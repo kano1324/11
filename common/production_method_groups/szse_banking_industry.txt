@@ -1,0 +1,8 @@
+﻿pmg_szse_banking_services = {
+    texture = "gfx/interface/icons/generic_icons/mixed_icon_base.dds"
+    production_methods = {
+        pm_szse_mercantile_banking
+        pm_szse_clearing_houses
+        pm_szse_modern_accounting
+    }
+}

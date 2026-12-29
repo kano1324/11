@@ -1,0 +1,143 @@
+﻿# Root country, saved company target. No cash movement and no share issuance.
+szse_offer_prepare_effect = {
+    if = { limit = { exists = scope:szse_offer_target scope:szse_offer_target = { owner = root szse_offer_can_prepare = 1 } }
+        scope:szse_offer_target = { var:szse_registry_entry = {
+            if = { limit = { NOT = { has_variable = szse_offer_schema } }
+                set_variable = { name = szse_offer_serial value = 0 }
+            }
+            set_variable = { name = szse_offer_schema value = 1 }
+            change_variable = { name = szse_offer_serial add = 1 }
+            set_variable = { name = szse_offer_status value = 1 }
+            set_variable = { name = szse_offer_domain value = 0 }
+            set_variable = { name = szse_offer_reason value = 0 }
+            set_variable = { name = szse_offer_book_serial value = 0 }
+            set_variable = { name = szse_offer_created value = game_date }
+            set_variable = { name = szse_offer_generation value = prev.var:szse_ipo_generation }
+            set_variable = { name = szse_offer_rolls value = prev.var:szse_ipo_rolls }
+            set_variable = { name = szse_offer_failures value = prev.var:szse_ipo_failures }
+            set_variable = { name = szse_offer_public_share value = prev.var:szse_ipo_public_share }
+            set_variable = { name = szse_offer_discount value = prev.var:szse_ipo_discount }
+            set_variable = { name = szse_offer_expansion_share value = prev.var:szse_ipo_expansion_share }
+            set_variable = { name = szse_offer_guarantee_required value = prev.var:szse_ipo_guarantee_required }
+            set_variable = { name = szse_offer_redisclosure_required value = prev.var:szse_ipo_redisclosure_required }
+        } }
+    }
+}
+# Called by the cash adapter AFTER its refund/payment commit barrier.
+# The adapter is isolated: a funded test contract does not mark a real listing.
+szse_offer_lab_finish_effect = {
+    if = { limit = { szse_sub_bound_display = 1 exists = var:szse_sub_bound_record }
+        var:szse_sub_bound_record = {
+            if = { limit = { var:szse_offer_status = 2 var:szse_offer_domain = 1
+                var:szse_offer_serial = root.var:szse_sub_bound_serial
+                var:szse_offer_book_serial = root.var:szse_sub_serial
+            }
+                set_variable = { name = szse_offer_status value = 5 }
+                set_variable = { name = szse_offer_reason value = 2 }
+                if = { limit = { root = { var:szse_sub_eligible = 1 } }
+                    set_variable = { name = szse_offer_status value = 3 }
+                    set_variable = { name = szse_offer_reason value = 0 }
+                    if = { limit = { root = { var:szse_sub_last_volume = 0 } }
+                        set_variable = { name = szse_offer_status value = 4 }
+                        set_variable = { name = szse_offer_reason value = 1 }
+                        # Once only, after refund. The bound identity was just checked.
+                        var:szse_reg_company = { szse_ipo_funding_shortfall_effect = yes }
+                    }
+                }
+                set_variable = { name = szse_offer_closed value = game_date }
+            }
+        }
+    }
+}
+# Country context. One daily chain while a bound cash book is open.
+szse_offer_watch_effect = {
+    if = { limit = { szse_offer_country_locked = 1 NOT = { has_variable = szse_offer_watch_scheduled } }
+        set_variable = szse_offer_watch_scheduled
+        set_variable = { name = szse_offer_next_check value = szse_ipo_tomorrow }
+        trigger_event = { id = szse_offer.1 days = 1 }
+    }
+}
+szse_offer_lab_funded_effect = {
+    if = { limit = { szse_offer_lab_can_bind = 1 }
+        szse_sub_audit_effect = yes
+        if = { limit = { var:szse_sub_ok = 1
+            var:szse_sub_state_cash >= 2000
+            var:szse_sub_corp_cash >= 800
+            var:szse_sub_hh_cash >= 400
+        }
+            var:szse_ipo_company = { save_scope_as = szse_offer_target }
+            szse_offer_prepare_effect = yes
+            if = { limit = { var:szse_ipo_company = { var:szse_registry_entry = { var:szse_offer_status = 1 szse_offer_matches = yes } } }
+                change_variable = { name = szse_sub_serial add = 1 }
+                set_variable = { name = szse_sub_bound value = 1 }
+                set_variable = { name = szse_sub_bound_record value = var:szse_ipo_company.var:szse_registry_entry }
+                set_variable = { name = szse_sub_bound_serial value = var:szse_sub_bound_record.var:szse_offer_serial }
+                var:szse_sub_bound_record = {
+                    set_variable = { name = szse_offer_status value = 2 }
+                    set_variable = { name = szse_offer_domain value = 1 }
+                    set_variable = { name = szse_offer_book_serial value = root.var:szse_sub_serial }
+                }
+                set_variable = { name = szse_sub_status value = 1 }
+                set_variable = { name = szse_sub_due value = szse_sub_due_new }
+                set_variable = { name = szse_sub_last_proceeds value = 0 }
+                set_variable = { name = szse_sub_last_volume value = 0 }
+                set_variable = { name = szse_sub_state_request value = 250 }
+                set_variable = { name = szse_sub_state_fill value = 0 }
+                change_variable = { name = szse_sub_state_cash subtract = 2000 }
+                set_variable = { name = szse_sub_state_frozen value = 2000 }
+                set_variable = { name = szse_sub_corp_request value = 100 }
+                set_variable = { name = szse_sub_corp_fill value = 0 }
+                change_variable = { name = szse_sub_corp_cash subtract = 800 }
+                set_variable = { name = szse_sub_corp_frozen value = 800 }
+                set_variable = { name = szse_sub_hh_request value = 50 }
+                set_variable = { name = szse_sub_hh_fill value = 0 }
+                change_variable = { name = szse_sub_hh_cash subtract = 400 }
+                set_variable = { name = szse_sub_hh_frozen value = 400 }
+                szse_sub_audit_effect = yes
+                szse_offer_watch_effect = yes
+            }
+        }
+    }
+}
+szse_offer_lab_shortfall_effect = {
+    if = { limit = { szse_offer_lab_can_bind = 1 }
+        szse_sub_audit_effect = yes
+        if = { limit = { var:szse_sub_ok = 1
+            var:szse_sub_state_cash >= 800
+            var:szse_sub_corp_cash >= 800
+            var:szse_sub_hh_cash >= 0
+        }
+            var:szse_ipo_company = { save_scope_as = szse_offer_target }
+            szse_offer_prepare_effect = yes
+            if = { limit = { var:szse_ipo_company = { var:szse_registry_entry = { var:szse_offer_status = 1 szse_offer_matches = yes } } }
+                change_variable = { name = szse_sub_serial add = 1 }
+                set_variable = { name = szse_sub_bound value = 1 }
+                set_variable = { name = szse_sub_bound_record value = var:szse_ipo_company.var:szse_registry_entry }
+                set_variable = { name = szse_sub_bound_serial value = var:szse_sub_bound_record.var:szse_offer_serial }
+                var:szse_sub_bound_record = {
+                    set_variable = { name = szse_offer_status value = 2 }
+                    set_variable = { name = szse_offer_domain value = 1 }
+                    set_variable = { name = szse_offer_book_serial value = root.var:szse_sub_serial }
+                }
+                set_variable = { name = szse_sub_status value = 1 }
+                set_variable = { name = szse_sub_due value = szse_sub_due_new }
+                set_variable = { name = szse_sub_last_proceeds value = 0 }
+                set_variable = { name = szse_sub_last_volume value = 0 }
+                set_variable = { name = szse_sub_state_request value = 100 }
+                set_variable = { name = szse_sub_state_fill value = 0 }
+                change_variable = { name = szse_sub_state_cash subtract = 800 }
+                set_variable = { name = szse_sub_state_frozen value = 800 }
+                set_variable = { name = szse_sub_corp_request value = 100 }
+                set_variable = { name = szse_sub_corp_fill value = 0 }
+                change_variable = { name = szse_sub_corp_cash subtract = 800 }
+                set_variable = { name = szse_sub_corp_frozen value = 800 }
+                set_variable = { name = szse_sub_hh_request value = 0 }
+                set_variable = { name = szse_sub_hh_fill value = 0 }
+                change_variable = { name = szse_sub_hh_cash subtract = 0 }
+                set_variable = { name = szse_sub_hh_frozen value = 0 }
+                szse_sub_audit_effect = yes
+                szse_offer_watch_effect = yes
+            }
+        }
+    }
+}

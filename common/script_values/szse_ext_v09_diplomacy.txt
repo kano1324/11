@@ -1,0 +1,82 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Debt Diplomacy, Restructuring & Reparations Values
+# ==============================================================================
+
+# Whether player can open the 3-Tier Sovereign Default & Restructuring Desk (5-year CD & mutually exclusive with active default mods!)
+szse_ext_v09_can_restructure_menu = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_bond_schema
+			szse_bond_outstanding >= 1000
+			NOT = { has_variable = szse_v09_default_cd_t }
+			NOT = { has_modifier = szse_ext_haircut_stigma }
+			NOT = { has_modifier = szse_ext_v09_orderly_restruct_mod }
+			NOT = { has_modifier = szse_ext_v09_forced_haircut_mod }
+			NOT = { has_modifier = szse_ext_v09_repudiation_pariah }
+			OR = {
+				szse_bond_arrears > 0
+				szse_bus_d >= 25
+				scaled_debt >= 0.35
+			}
+		}
+		value = 1
+	}
+}
+
+# Whether player currently receives 1.15.3 money_transfer treaty (or legacy war_reparations pact) from any non-securitized power
+szse_ext_v09_has_reparations_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_temporary_scope_as = v09_rep_owner
+		if = {
+			limit = {
+				any_country = {
+					exists = this
+					NOT = { this = scope:v09_rep_owner }
+					NOT = { has_variable = szse_v09_rep_securitized }
+					save_temporary_scope_as = v09_rep_payer
+					OR = {
+						scope:v09_rep_owner = {
+							has_diplomatic_pact = {
+								who = scope:v09_rep_payer
+								type = war_reparations
+								is_initiator = yes
+							}
+						}
+						scope:v09_rep_owner = {
+							any_scope_treaty = {
+								binds = scope:v09_rep_payer
+								any_scope_article = {
+									has_type = money_transfer
+									source_country = scope:v09_rep_payer
+									target_country = scope:v09_rep_owner
+								}
+							}
+						}
+					}
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Total face value of securitized war reparations bonds minted by player
+szse_ext_v09_reparations_minted_total = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_v09_reparations_minted_total } value = var:szse_ext_v09_reparations_minted_total }
+}
+
+# Count of active directed loans / financial shields extended by player
+szse_ext_v09_loan_diplomacy_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_v09_loan_diplomacy_count } value = var:szse_ext_v09_loan_diplomacy_count }
+}
+
+# Last restructuring path chosen (0=none, 1=orderly, 2=forced haircut, 3=unilateral repudiation)
+szse_ext_v09_last_default_path = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_v09_last_default_path } value = var:szse_ext_v09_last_default_path }
+}

@@ -1,0 +1,717 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Core Effects & Monthly Orchestrator
+# Modules:
+#   A. Exchange Rate Policy (FX), 1873 Silver Crisis, Gold Rush & Monetary Union
+#   B. Financial Magnates, Morgan Syndicate Rescue, Campaign Finance & Capital Strike
+#   C. Global Financial Hegemony Race (Top-5 Leaderboard & Reserve Seigniorage)
+#   D. Smart Comprehensive SWF Auto-Pilot & 3-Tier Difficulty Presets
+# Strict cash conservation, zero new containers, auto-expiring timed modifiers!
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Instant O(1) Sync for FX Policy & Difficulty Preset
+# ------------------------------------------------------------------------------
+szse_ext_v11_sync_fx_instant_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		# Gold Standard strictly forbids Competitive Devaluation (auto-reset to Market Parity)
+		if = {
+			limit = { szse_ext_monetary_std = 1 szse_v11_fx_policy = 1 }
+			set_variable = { name = szse_v11_fx_policy value = 0 }
+		}
+		remove_modifier = szse_ext_v11_fx_deval
+		remove_modifier = szse_ext_v11_fx_strong
+		remove_modifier = szse_ext_v11_fx_mercantile_synergy
+		remove_modifier = szse_ext_v11_fx_freetrade_synergy
+		if = {
+			limit = { szse_v11_fx_policy = 1 }
+			add_modifier = { name = szse_ext_v11_fx_deval }
+			if = {
+				limit = { OR = { has_law = law_type:law_mercantilism has_law = law_type:law_protectionism } }
+				add_modifier = { name = szse_ext_v11_fx_mercantile_synergy }
+			}
+		}
+		else_if = {
+			limit = { szse_v11_fx_policy = 2 }
+			add_modifier = { name = szse_ext_v11_fx_strong }
+			if = {
+				limit = { has_law = law_type:law_free_trade }
+				add_modifier = { name = szse_ext_v11_fx_freetrade_synergy }
+			}
+		}
+
+		# Difficulty Preset Modifiers
+		remove_modifier = szse_ext_v11_diff_casual
+		remove_modifier = szse_ext_v11_diff_hardcore
+		if = { limit = { szse_v11_difficulty = 0 } add_modifier = { name = szse_ext_v11_diff_casual } }
+		else_if = { limit = { szse_v11_difficulty = 2 } add_modifier = { name = szse_ext_v11_diff_hardcore } }
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 2. Module A: Power Bloc Monetary Union Toggle & Auto-Expiring Sync
+# ------------------------------------------------------------------------------
+szse_ext_v11_sync_monetary_union_effect = {
+	# Cleanly deactivate FIRST if country lost leadership or left bloc (independent of member sync!)
+	if = {
+		limit = { szse_v11_monetary_union_on = 1 OR = { is_in_power_bloc = no is_power_bloc_leader = no } }
+		set_variable = { name = szse_v11_monetary_union_on value = 0 }
+		remove_modifier = szse_ext_v11_monetary_union_leader
+	}
+	if = {
+		limit = {
+			is_in_power_bloc = yes
+			is_power_bloc_leader = yes
+			szse_v11_monetary_union_on = 1
+		}
+		save_temporary_scope_as = v11_union_leader
+		remove_modifier = szse_ext_v11_monetary_union_leader
+		add_modifier = { name = szse_ext_v11_monetary_union_leader months = 2 }
+
+		power_bloc = {
+			every_power_bloc_member = {
+				limit = { exists = this NOT = { this = scope:v11_union_leader } }
+				remove_modifier = szse_ext_v11_monetary_union_member
+				add_modifier = { name = szse_ext_v11_monetary_union_member months = 2 }
+				# Union Contagion: if leader defaults or suffers a severe bank run, contagion hits all members!
+				if = {
+					limit = {
+						scope:v11_union_leader = {
+							OR = {
+								szse_bond_arrears > 0
+								has_modifier = szse_ext_bank_run_panic
+								szse_cb_currency_backing < 55
+							}
+						}
+					}
+					remove_modifier = szse_ext_v11_union_contagion
+					add_modifier = { name = szse_ext_v11_union_contagion months = 2 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { is_in_power_bloc = yes is_power_bloc_leader = no }
+		if = {
+			limit = { power_bloc.power_bloc_leader ?= { has_variable = szse_v11_monetary_union_on var:szse_v11_monetary_union_on = 1 } }
+			remove_modifier = szse_ext_v11_monetary_union_member
+			add_modifier = { name = szse_ext_v11_monetary_union_member months = 2 }
+			if = {
+				limit = {
+					power_bloc.power_bloc_leader ?= {
+						OR = {
+							szse_bond_arrears > 0
+							has_modifier = szse_ext_bank_run_panic
+							szse_cb_currency_backing < 55
+						}
+					}
+				}
+				remove_modifier = szse_ext_v11_union_contagion
+				add_modifier = { name = szse_ext_v11_union_contagion months = 2 }
+			}
+		}
+	}
+}
+
+szse_ext_v11_toggle_monetary_union_effect = {
+	if = {
+		limit = { is_ai = no has_variable = szse_schema_version is_in_power_bloc = yes is_power_bloc_leader = yes }
+		if = {
+			limit = { szse_v11_monetary_union_on = 1 }
+			set_variable = { name = szse_v11_monetary_union_on value = 0 }
+			remove_modifier = szse_ext_v11_monetary_union_leader
+		}
+		else_if = {
+			limit = { szse_bond_arrears = 0 }
+			set_variable = { name = szse_v11_monetary_union_on value = 1 }
+			szse_ext_v11_sync_monetary_union_effect = yes
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 3. Module B: Campaign Finance & Capital Strike Anti-Exploit Enforcement
+# ------------------------------------------------------------------------------
+szse_ext_v11_accept_campaign_finance_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_schema_version
+			NOT = { has_modifier = szse_ext_v11_campaign_finance }
+			NOT = { has_modifier = szse_ext_v11_capital_strike }
+			NOT = { has_variable = szse_v11_campaign_cd_t }
+			NOT = { szse_ext_reg_law = 3 }
+			NOT = { szse_ext_stamp_tax = 2 }
+		}
+		add_modifier = { name = szse_ext_v11_campaign_finance years = 5 }
+		set_variable = { name = szse_v11_donor_promise_t value = 1 days = 1825 }
+		set_variable = { name = szse_v11_campaign_cd_t value = 1 days = 1825 }
+		# Vanilla Election Integration: Extra war-chest momentum if accepted during a live Election Campaign!
+		if = {
+			limit = { in_election_campaign = yes }
+			add_modifier = { name = szse_ext_v11_election_warchest years = 2 }
+			ig:ig_industrialists ?= {
+				if = {
+					limit = { has_party = yes }
+					party = { add_momentum = momentum_medium }
+				}
+			}
+		}
+	}
+}
+
+szse_ext_v11_check_capital_strike_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_v11_donor_promise_t
+			OR = {
+				szse_ext_reg_law = 3
+				szse_ext_stamp_tax = 2
+				is_enacting_law = law_type:law_graduated_taxation
+				is_enacting_law = law_type:law_command_economy
+				is_enacting_law = law_type:law_cooperative_ownership
+			}
+		}
+		remove_variable = szse_v11_donor_promise_t
+		remove_modifier = szse_ext_v11_campaign_finance
+		remove_modifier = szse_ext_v11_election_warchest
+		remove_modifier = szse_ext_v11_capital_strike
+		add_modifier = { name = szse_ext_v11_capital_strike years = 3 }
+		szse_ext_apply_credit_rating_effect = yes
+		if = {
+			limit = { is_ai = no }
+			trigger_event = { id = szse_v11_events.30 }
+		}
+	}
+}
+
+# Morgan Syndicate Emergency Rescue Execution (100% QE-Capped Liability-Backed Cash + State-Owned B1 Recap + 5Y Laissez-Faire Lock)
+szse_ext_v11_syndicate_accept_effect = {
+	if = {
+		limit = { is_ai = no has_variable = szse_schema_version szse_cb_qe_allowed = 1 szse_cb_qe_room >= 50000 }
+		# 100% of syndicate cash injection is booked onto CB liquidity balance strictly within szse_cb_qe_room (0% free magic money!)
+		save_temporary_scope_value_as = { name = syn_cash value = { value = gdp multiply = 0.015 min = 100000 max = 500000 max = szse_cb_qe_room floor = yes min = 0 } }
+		if = {
+			limit = { scope:syn_cash >= 1 }
+			change_variable = { name = szse_state_cash add = scope:syn_cash }
+			if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+			change_variable = { name = szse_cb_qe_balance add = scope:syn_cash }
+		}
+		if = {
+			limit = { has_variable = szse_banking_schema szse_banking_b1_valid = yes szse_cb_qe_room >= 1000 }
+			save_temporary_scope_value_as = { name = syn_b1_room value = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 floor = yes } }
+			save_temporary_scope_value_as = { name = syn_bank value = { value = scope:syn_cash multiply = 0.20 max = scope:syn_b1_room max = szse_cb_qe_room min = 0 floor = yes } }
+			if = {
+				limit = { scope:syn_bank >= 1 }
+				change_variable = { name = szse_cb_qe_balance add = scope:syn_bank }
+				save_temporary_scope_value_as = { name = eq_st value = scope:syn_bank }
+				save_temporary_scope_value_as = { name = eq_co value = 0 }
+				szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
+				remove_modifier = szse_ext_bank_run_panic
+			}
+		}
+		szse_ext_v10_sync_inflation_effect = yes
+		# Hard political price: Lock Financial Regulation to Laissez-Faire (0) for 5 years!
+		set_variable = { name = szse_ext_reg_law value = 0 }
+		set_variable = { name = szse_v11_reg_locked_t value = 1 days = 1825 }
+		szse_ext_sync_player_regime_instant_effect = yes
+		add_modifier = { name = szse_ext_v11_syndicate_pact years = 5 }
+
+		# Spawn Financial Dynasty Magnate into Industrialists if non-marginal
+		if = {
+			limit = { ig:ig_industrialists ?= { ig_counts_as_marginal = no } }
+			create_character = {
+				interest_group = ig:ig_industrialists
+				ideology = ideology_market_liberal
+				traits = {
+					szse_trait_banking_dynasty
+					charismatic
+				}
+				on_created = {
+					set_as_interest_group_leader = yes
+				}
+			}
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 4. Module D: SWF Stance 4 - Smart Comprehensive Auto-Pilot (Strictly Cash-Conserving!)
+# ------------------------------------------------------------------------------
+szse_ext_v11_swf_smart_month_effect = {
+	if = {
+		limit = { is_ai = no has_variable = szse_schema_version has_variable = szse_state_cash var:szse_state_cash >= 60000 }
+		save_temporary_scope_as = v11_swf_owner
+		# Priority 1: Protect currency gold-backing by retiring up to £50k QE debt automatically
+		if = {
+			limit = { szse_cb_qe_balance >= 10000 szse_cb_currency_backing < 92 }
+			save_temporary_scope_value_as = { name = swf_excess value = { value = var:szse_state_cash subtract = 50000 min = 0 } }
+			save_temporary_scope_value_as = { name = auto_qt value = { value = 50000 max = szse_cb_qe_balance max = scope:swf_excess floor = yes min = 0 } }
+			if = {
+				limit = { scope:auto_qt >= 1000 }
+				change_variable = { name = szse_state_cash subtract = scope:auto_qt }
+				change_variable = { name = szse_cb_qe_balance subtract = scope:auto_qt }
+				if = { limit = { var:szse_cb_qe_balance < 1 } set_variable = { name = szse_cb_qe_balance value = 0 } }
+				szse_ext_v10_sync_inflation_effect = yes
+				set_variable = { name = szse_ext_swf_last_action value = 4 }
+				set_variable = { name = szse_ext_swf_last_amount value = scope:auto_qt }
+			}
+		}
+		# Priority 2: Counter-cyclical domestic bond buyback during market panic / stress
+		else_if = {
+			limit = { OR = { szse_fe_bubble_days > 0 szse_fe_debt_days > 0 szse_fr_fragility >= 0.30 } szse_ext_has_buyback_candidate = 1 }
+			szse_ext_bond_buyback_effect = yes
+			set_variable = { name = szse_ext_swf_last_action value = 4 }
+			set_variable = { name = szse_ext_swf_last_amount value = szse_ext_last_buyback_paid }
+		}
+		# Priority 3: Allocate £10k into high-grade peaceful foreign sovereign bond if available
+		else_if = {
+			limit = {
+				any_in_global_list = {
+					variable = szse_bond_issuers
+					exists = this
+					NOT = { this = scope:v11_swf_owner }
+					NOT = { has_war_with = scope:v11_swf_owner }
+					szse_bond_country_live = yes
+					szse_bond_arrears = 0
+					szse_ext_credit_rating >= 4
+					szse_bond_offer_live = yes
+					szse_bond_offer_remaining >= 10000
+				}
+			}
+			random_in_global_list = {
+				variable = szse_bond_issuers
+				limit = {
+					exists = this
+					NOT = { this = scope:v11_swf_owner }
+					NOT = { has_war_with = scope:v11_swf_owner }
+					szse_bond_country_live = yes
+					szse_bond_arrears = 0
+					szse_ext_credit_rating >= 4
+					szse_bond_offer_live = yes
+					szse_bond_offer_remaining >= 10000
+				}
+				scope:v11_swf_owner = {
+					save_scope_as = szse_bond_buyer
+					set_variable = { name = szse_ext_swf_last_action value = 4 }
+					set_variable = { name = szse_ext_swf_last_amount value = 10000 }
+				}
+				set_variable = { name = szse_bond_pool value = 4 }
+				set_variable = { name = szse_bond_request value = 10000 }
+				szse_bond_subscribe_effect = yes
+			}
+		}
+		# Priority 4: Support domestic listed company expansion via £10k new-share injection
+		else_if = {
+			limit = { has_variable = szse_reg_schema }
+			ordered_in_list = {
+				variable = szse_reg_entries
+				limit = {
+					has_variable = szse_cap_schema
+					szse_cap_live = yes
+					szse_cap_book_valid = yes
+					var:szse_reg_listed = 1
+					has_variable = szse_cap_price
+					var:szse_cap_price >= 0.10
+					var:szse_cap_price <= 10000
+					var:szse_reg_shares < 90000000
+				}
+				order_by = szse_ext_swf_ind_priority
+				max = 1
+				save_temporary_scope_value_as = { name = sm_new_sh value = { value = 10000 divide = var:szse_cap_price floor = yes min = 0 max = 500000 } }
+				save_temporary_scope_value_as = { name = sm_pay value = { value = scope:sm_new_sh multiply = var:szse_cap_price floor = yes max = 10000 min = 0 } }
+				if = {
+					limit = { scope:sm_new_sh >= 1 scope:sm_pay >= 1 scope:v11_swf_owner.var:szse_state_cash >= scope:sm_pay }
+					if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
+					scope:v11_swf_owner = {
+						change_variable = { name = szse_state_cash subtract = scope:sm_pay }
+						set_variable = { name = szse_ext_swf_last_action value = 4 }
+						set_variable = { name = szse_ext_swf_last_amount value = scope:sm_pay }
+					}
+					change_variable = { name = szse_reg_issuer_cash add = scope:sm_pay }
+					change_variable = { name = szse_reg_restricted add = scope:sm_pay }
+					change_variable = { name = szse_reg_shares add = scope:sm_new_sh }
+					change_variable = { name = szse_reg_state add = scope:sm_new_sh }
+					set_variable = { name = szse_cap_basis value = { value = var:szse_cap_price add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
+					if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+					change_variable = { name = szse_cap_mechanical_revision add = 1 }
+					set_variable = { name = szse_cap_mechanical_day value = game_date }
+					set_variable = { name = szse_cap_mechanical_kind value = 2 }
+					scope:v11_swf_owner = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
+				}
+			}
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 5. Module C: Global Financial Hegemony Race (Multi-Power Top-5 & Seigniorage)
+# O(9) monthly scan reusing szse_ext_ai_markets + ALL human players (MP-safe global dedup once/month!).
+# ------------------------------------------------------------------------------
+szse_ext_v11_hegemony_month_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_schema_version
+			OR = {
+				NOT = { has_global_variable = szse_v11_heg_sync_month }
+				global_var:szse_v11_heg_sync_month < szse_fin_month_key
+			}
+		}
+		set_global_variable = { name = szse_v11_heg_sync_month value = szse_fin_month_key }
+		save_temporary_scope_as = v11_heg_player
+
+		# First clear stale rank/share from previous global Top-5 members
+		if = {
+			limit = { has_global_variable_list = szse_v11_hegemony_top5_global }
+			every_in_global_list = {
+				variable = szse_v11_hegemony_top5_global
+				limit = { exists = this }
+				set_variable = { name = szse_v11_heg_rank value = 0 }
+				set_variable = { name = szse_v11_heg_share value = 0 }
+			}
+		}
+		else_if = {
+			limit = { has_variable_list = szse_v11_hegemony_top5 }
+			every_in_list = {
+				variable = szse_v11_hegemony_top5
+				limit = { exists = this }
+				set_variable = { name = szse_v11_heg_rank value = 0 }
+				set_variable = { name = szse_v11_heg_share value = 0 }
+			}
+		}
+
+		# Build clean candidate list (ALL initialized human players + Top-8 AI Markets)
+		clear_variable_list = szse_v11_heg_candidates
+		clear_global_variable_list = szse_v11_hegemony_top5_global
+		every_country = {
+			limit = { exists = this is_ai = no has_variable = szse_schema_version szse_bond_country_live = yes }
+			set_variable = { name = szse_v11_last_clearing_fee value = 0 }
+			clear_variable_list = szse_v11_hegemony_top5
+			scope:v11_heg_player = { add_to_variable_list = { name = szse_v11_heg_candidates target = prev } }
+		}
+
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this is_ai = yes szse_bond_country_live = yes }
+			scope:v11_heg_player = { add_to_variable_list = { name = szse_v11_heg_candidates target = prev } }
+		}
+
+		# Pass 1: Compute each contender's score and global total BEFORE stripping old crown (prevents threshold oscillation!)
+		save_temporary_scope_value_as = { name = heg_total value = 0 }
+		every_in_list = {
+			variable = szse_v11_heg_candidates
+			limit = { exists = this }
+			set_variable = { name = szse_v11_heg_score value = szse_v11_hegemony_score_live }
+			set_variable = { name = szse_v11_heg_rank value = 0 }
+			save_temporary_scope_value_as = { name = heg_total value = { value = scope:heg_total add = var:szse_v11_heg_score } }
+		}
+
+		# Pass 2: Compute global share (%) safely (divide first to guarantee zero fixed-point overflow!)
+		if = {
+			limit = { scope:heg_total >= 1 }
+			every_in_list = {
+				variable = szse_v11_heg_candidates
+				limit = { exists = this }
+				set_variable = { name = szse_v11_heg_share value = { value = var:szse_v11_heg_score divide = scope:heg_total multiply = 100 min = 0 max = 100 } }
+			}
+		}
+
+		# Pass 3: Populate ordered Top-5 leaderboard & assign Rank 1..5 (sync to every human player's list for UI!)
+		save_temporary_scope_value_as = { name = rank_idx value = 0 }
+		ordered_in_list = {
+			variable = szse_v11_heg_candidates
+			limit = { exists = this }
+			order_by = szse_v11_hegemony_score_disp
+			max = 5
+			save_temporary_scope_value_as = { name = rank_idx value = { value = scope:rank_idx add = 1 } }
+			set_variable = { name = szse_v11_heg_rank value = scope:rank_idx }
+			save_temporary_scope_as = v11_top5_entry
+			add_to_global_variable_list = { name = szse_v11_hegemony_top5_global target = this }
+			every_country = {
+				limit = { exists = this is_ai = no has_variable = szse_schema_version }
+				add_to_variable_list = { name = szse_v11_hegemony_top5 target = scope:v11_top5_entry }
+			}
+
+			# Rank #1: Global Financial Hegemon Crown & International Reserve Currency Seigniorage!
+			if = {
+				limit = { scope:rank_idx = 1 szse_bond_arrears = 0 }
+				if = {
+					limit = { OR = { is_ai = yes szse_ext_capital_controls_active = 0 } }
+					save_temporary_scope_as = v11_new_hegemon
+					remove_modifier = szse_ext_v11_reserve_hegemon
+					add_modifier = { name = szse_ext_v11_reserve_hegemon months = 2 }
+				}
+			}
+		}
+
+		# Pass 4: Strip hegemon crown from every contender that is NOT the current #1 (strictly 1 global hegemon!)
+		every_in_list = {
+			variable = szse_v11_heg_candidates
+			limit = {
+				exists = this
+				has_modifier = szse_ext_v11_reserve_hegemon
+				OR = {
+					NOT = { exists = scope:v11_new_hegemon }
+					NOT = { this = scope:v11_new_hegemon }
+				}
+			}
+			remove_modifier = szse_ext_v11_reserve_hegemon
+		}
+
+		# Clearing fee income strictly to the single Rank #1 human Reserve Currency Hegemon
+		if = {
+			limit = { exists = scope:v11_new_hegemon scope:v11_new_hegemon = { is_ai = no has_variable = szse_state_cash } }
+			save_temporary_scope_value_as = { name = clr_fee value = { value = scope:heg_total multiply = 12 min = 3000 max = 20000 floor = yes } }
+			scope:v11_new_hegemon = {
+				change_variable = { name = szse_state_cash add = scope:clr_fee }
+				set_variable = { name = szse_v11_last_clearing_fee value = scope:clr_fee }
+			}
+		}
+
+		# Historic Financial Hegemony Shift Detection (broadcast to ALL human players in MP!)
+		if = {
+			limit = { exists = scope:v11_new_hegemon }
+			if = {
+				limit = {
+					has_global_variable = szse_v11_hegemon_country
+					exists = global_var:szse_v11_hegemon_country
+					NOT = { global_var:szse_v11_hegemon_country = scope:v11_new_hegemon }
+					NOT = { has_global_variable = szse_v11_heg_shift_cd }
+				}
+				global_var:szse_v11_hegemon_country = {
+					save_scope_as = szse_v11_old_hegemon
+					remove_modifier = szse_ext_v11_reserve_hegemon
+					add_modifier = { name = szse_ext_v11_hegemon_dethroned years = 3 }
+				}
+				scope:v11_new_hegemon = {
+					save_scope_as = szse_v11_new_hegemon_ev
+					add_modifier = { name = szse_ext_v11_hegemon_ascendant years = 5 }
+				}
+				set_global_variable = { name = szse_v11_hegemon_country value = scope:v11_new_hegemon }
+				set_global_variable = { name = szse_v11_heg_shift_cd value = 1 days = 365 }
+				every_country = {
+					limit = { exists = this is_ai = no has_variable = szse_schema_version }
+					trigger_event = { id = szse_v11_events.40 }
+				}
+			}
+			else_if = {
+				limit = {
+					OR = {
+						NOT = { has_global_variable = szse_v11_hegemon_country }
+						NOT = { exists = global_var:szse_v11_hegemon_country }
+					}
+				}
+				set_global_variable = { name = szse_v11_hegemon_country value = scope:v11_new_hegemon }
+			}
+		}
+
+		# Immediately prune temporary candidate list to keep save clean!
+		clear_variable_list = szse_v11_heg_candidates
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 6. Monthly v1.1.0 Master Orchestrator (Called from events/szse_calendar.txt)
+# ------------------------------------------------------------------------------
+szse_ext_v11_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version is_ai = no }
+		save_temporary_scope_as = v11_country
+
+		# A0. Scan Active Financial Magnate Characters -> Cache O(1) Scalars & Feed Into Market Bubble!
+		set_variable = { name = szse_v11_has_banking_dynasty value = 0 }
+		set_variable = { name = szse_v11_has_railway_tycoon value = 0 }
+		set_variable = { name = szse_v11_has_market_speculator value = 0 }
+		set_variable = { name = szse_v11_has_central_banker value = 0 }
+		if = { limit = { any_scope_character = { has_trait = szse_trait_banking_dynasty } } set_variable = { name = szse_v11_has_banking_dynasty value = 1 } }
+		if = { limit = { any_scope_character = { has_trait = szse_trait_railway_tycoon } } set_variable = { name = szse_v11_has_railway_tycoon value = 1 } }
+		if = { limit = { any_scope_character = { has_trait = szse_trait_market_speculator } } set_variable = { name = szse_v11_has_market_speculator value = 1 } }
+		if = { limit = { any_scope_character = { has_trait = szse_trait_central_banker } } set_variable = { name = szse_v11_has_central_banker value = 1 } }
+
+		# Magnate live market feedback: Speculator fuels bubble (+3/mo -> real motive to exile!), Central Banker cools it (-2/mo)
+		if = {
+			limit = { has_variable = szse_reg_schema OR = { szse_v11_has_market_speculator = 1 szse_v11_has_central_banker = 1 } }
+			every_in_list = {
+				variable = szse_reg_entries
+				limit = { has_variable = szse_cycle_bubble }
+				if = { limit = { scope:v11_country = { szse_v11_has_market_speculator = 1 } } change_variable = { name = szse_cycle_bubble add = 3 } }
+				if = { limit = { scope:v11_country = { szse_v11_has_central_banker = 1 } } change_variable = { name = szse_cycle_bubble subtract = 2 } }
+				clamp_variable = { name = szse_cycle_bubble min = 0 max = 100 }
+			}
+		}
+
+		# A1. Sync Exchange Rate Policy & Difficulty Preset Modifiers
+		szse_ext_v11_sync_fx_instant_effect = yes
+
+		# A2. Competitive Devaluation Foreign-Debt FX Surcharge & Targeted Trade Partner Friction
+		if = {
+			limit = { szse_v11_fx_policy = 1 }
+			if = {
+				limit = { szse_bond_foreign >= 10000 has_variable = szse_state_cash var:szse_state_cash >= 500 }
+				save_temporary_scope_value_as = { name = fx_loss value = { value = szse_bond_foreign multiply = 0.0015 max = var:szse_state_cash max = 15000 floor = yes min = 0 } }
+				if = {
+					limit = { scope:fx_loss >= 100 }
+					change_variable = { name = szse_state_cash subtract = scope:fx_loss }
+				}
+			}
+			if = {
+				limit = { NOT = { has_variable = szse_v11_deval_friction_cd } }
+				set_variable = { name = szse_v11_deval_friction_cd value = 1 days = 365 }
+				# Target real trade partners & overlapping Great Powers rather than a random market!
+				every_in_global_list = {
+					variable = szse_ext_ai_markets
+					limit = {
+						exists = this
+						is_ai = yes
+						szse_bond_country_live = yes
+						NOT = { is_subject_of = scope:v11_country }
+						OR = {
+							has_overlapping_interests = scope:v11_country
+							any_scope_treaty = { binds = scope:v11_country any_scope_article = { has_type = trade_privilege } }
+						}
+					}
+					change_relations = { country = scope:v11_country value = -6 }
+				}
+			}
+		}
+
+		# A3. Sync Power Bloc Monetary Union & Union Contagion
+		szse_ext_v11_sync_monetary_union_effect = yes
+
+		# B1. Enforce Capital Strike Check if Donor Promise Violated (Mod Regulation / Stamp Tax / Vanilla Laws!)
+		szse_ext_v11_check_capital_strike_effect = yes
+
+		# C1. Update Global Financial Hegemony Top-5 Race & Reserve Seigniorage
+		szse_ext_v11_hegemony_month_effect = yes
+
+		# C2. State Clearing Hub Real-Map Coupling: Exchange States boom when country leads Hegemony or Monetary Union!
+		if = {
+			limit = {
+				OR = {
+					has_modifier = szse_ext_v11_reserve_hegemon
+					has_modifier = szse_ext_v11_monetary_union_leader
+				}
+			}
+			every_scope_state = {
+				limit = {
+					is_incorporated = yes
+					any_scope_building = { is_building_type = building_szse_stock_exchange level >= 1 }
+				}
+				remove_modifier = szse_ext_v11_state_clearing_hub
+				add_modifier = { name = szse_ext_v11_state_clearing_hub months = 2 }
+			}
+		}
+
+		# D1. Difficulty-Driven Dynamic Pressure (Casual relief vs Hardcore AI financial pressure)
+		if = {
+			limit = { szse_v11_difficulty = 0 }
+			# Casual mode gently dampens excess contagion & bubble spikes
+			if = {
+				limit = { has_variable = szse_ext_contagion_index var:szse_ext_contagion_index > 10 }
+				change_variable = { name = szse_ext_contagion_index subtract = 5 }
+				clamp_variable = { name = szse_ext_contagion_index min = 0 max = 100 }
+			}
+		}
+		else_if = {
+			limit = { szse_v11_difficulty = 2 }
+			# Hardcore mode: Rival Great Powers actively squeeze player credit & amplify contagion
+			if = {
+				limit = {
+					is_ai = no
+					szse_ext_contagion_index >= 30
+					NOT = { has_variable = szse_ext_contagion_cd_t }
+				}
+				set_variable = { name = szse_ext_contagion_cd_t value = 1 days = 540 }
+				trigger_event = { id = szse_global_crisis.1 }
+			}
+			if = {
+				limit = { NOT = { has_variable = szse_v11_hc_ai_cd } }
+				random_in_global_list = {
+					variable = szse_ext_ai_markets
+					limit = {
+						exists = this
+						is_ai = yes
+						country_rank >= rank_value:great_power
+						"relations(scope:v11_country)" <= -25
+					}
+					scope:v11_country = {
+						set_variable = { name = szse_v11_hc_ai_cd value = 1 days = 540 }
+						if = {
+							limit = { has_variable = szse_ext_contagion_index }
+							change_variable = { name = szse_ext_contagion_index add = 10 }
+							clamp_variable = { name = szse_ext_contagion_index min = 0 max = 100 }
+						}
+					}
+				}
+			}
+		}
+
+		# E. Historic & Dynamic v1.1 Events (Strict Cooldowns, Zero Spam!)
+		if = {
+			limit = { is_ai = no }
+
+			# Event 1: 1873 Silver Crisis (Once per campaign, when year >= 1870 and not yet on Gold Standard)
+			if = {
+				limit = {
+					year >= 1870
+					NOT = { has_variable = szse_v11_ev_silver_done }
+					OR = { szse_ext_monetary_std = 0 szse_ext_monetary_std = 3 }
+				}
+				set_variable = { name = szse_v11_ev_silver_done value = 1 }
+				trigger_event = { id = szse_v11_events.1 }
+			}
+
+			# Event 2: Great Gold Rush Shock (High gold reserves or gold fields era, 1825-day cooldown)
+			if = {
+				limit = {
+					year >= 1848
+					scaled_gold_reserves >= 0.45
+					NOT = { has_variable = szse_v11_ev_goldrush_cd }
+				}
+				set_variable = { name = szse_v11_ev_goldrush_cd value = 1 days = 1825 }
+				trigger_event = { id = szse_v11_events.2 }
+			}
+
+			# Event 10: Morgan-Style Emergency Syndicate Rescue (War/High Debt/Bank Run, 1460-day cooldown)
+			if = {
+				limit = {
+					NOT = { has_variable = szse_v11_ev_syndicate_cd }
+					NOT = { has_modifier = szse_ext_v11_syndicate_pact }
+					OR = {
+						AND = { is_at_war = yes scaled_debt >= 0.25 }
+						scaled_debt >= 0.45
+						has_modifier = szse_ext_bank_run_panic
+					}
+				}
+				set_variable = { name = szse_v11_ev_syndicate_cd value = 1 days = 1460 }
+				trigger_event = { id = szse_v11_events.10 }
+			}
+
+			# Event 20: Speculator Financial Scandal Hearing (Laissez-Faire + High Bubble, 1460-day cooldown)
+			if = {
+				limit = {
+					szse_ext_reg_law = 0
+					szse_fr_bubble >= 60
+					NOT = { szse_v11_difficulty = 0 }
+					NOT = { has_variable = szse_v11_ev_scandal_cd }
+				}
+				set_variable = { name = szse_v11_ev_scandal_cd value = 1 days = 1460 }
+				trigger_event = { id = szse_v11_events.20 }
+			}
+
+			# Event 25: Rise of Financial Titans (Railway Tycoon or Iron Central Banker, 2190-day cooldown)
+			if = {
+				limit = {
+					has_technology_researched = railways
+					szse_cycle_count_display >= 1
+					NOT = { has_variable = szse_v11_ev_titan_cd }
+				}
+				set_variable = { name = szse_v11_ev_titan_cd value = 1 days = 2190 }
+				trigger_event = { id = szse_v11_events.25 }
+			}
+		}
+	}
+}

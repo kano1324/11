@@ -1,0 +1,38 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 4: Exposure & Cross-Border Governance GUIs
+# ==============================================================================
+
+szse_ext_toggle_portfolio = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { has_law = law_type:law_isolationism }
+	}
+	effect = {
+		if = { limit = { is_ai = no } szse_ext_toggle_portfolio_effect = yes szse_ext_refresh_caps_effect = yes }
+	}
+}
+
+szse_ext_toggle_capital_controls = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+	}
+	effect = {
+		if = { limit = { is_ai = no } szse_ext_toggle_capital_controls_effect = yes szse_ext_refresh_caps_effect = yes }
+	}
+}
+
+szse_ext_uncompensated_expropriate = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_bond_schema
+		szse_bond_foreign > 0
+	}
+	effect = {
+		if = { limit = { is_ai = no } szse_ext_uncompensated_expropriate_effect = yes }
+	}
+}

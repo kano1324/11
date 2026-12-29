@@ -1,0 +1,58 @@
+﻿# Profit/PE are observed decision proxies; never paid dividends or cash.
+szse_ld_cycle_pe = { value = 0 if = { limit = { has_variable = szse_cycle_pe } value = var:szse_cycle_pe } }
+szse_ld_cycle_pe_ready = { value = 0 if = { limit = { has_variable = szse_cycle_pe_ready } value = var:szse_cycle_pe_ready } }
+szse_ld_cycle_ttm = { value = 0 if = { limit = { has_variable = szse_cycle_ttm } value = var:szse_cycle_ttm } }
+szse_ld_cycle_ttm_ready = { value = 0 if = { limit = { has_variable = szse_cycle_ttm_ready } value = var:szse_cycle_ttm_ready } }
+szse_ld_cycle_month = { value = -1 if = { limit = { has_variable = szse_cycle_month } value = var:szse_cycle_month } }
+szse_ld_fair_pe = { value = 0 if = { limit = { has_variable = szse_cycle_growth } value = szse_cycle_justified_pe } }
+szse_ld_fundamental_ready = { value = 0 if = { limit = {
+ szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+ szse_ld_cycle_month = szse_fin_month_key szse_ld_cycle_pe_ready = 1
+ szse_ld_cycle_ttm_ready = 1 szse_ld_cycle_ttm > 0 szse_ld_cycle_pe > 0
+ var:szse_reg_shares > 0 var:szse_cap_price > 0 szse_ld_fair_pe > 0
+ } value = 1 } }
+szse_ld_earnings_yield = {
+ value = 0 if = { limit = { szse_ld_fundamental_ready = 1 }
+ value = 100 divide = { value = szse_ld_cycle_pe add = 1 } } }
+szse_ld_earnings_carry = { value = szse_sc_paid_yield if = { limit = { szse_ld_fundamental_ready = 1 } add = { value = szse_ld_earnings_yield subtract = szse_sc_paid_yield min = 0 multiply = 0.5 } } }
+szse_ld_valuation_upside = {
+ value = 0 if = { limit = { szse_ld_fundamental_ready = 1 }
+ value = szse_ld_fair_pe subtract = szse_ld_cycle_pe min = 0
+ multiply = 15 divide = szse_ld_fair_pe } }
+szse_ld_candidate_return = { value = 0 if = { limit = { szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key } value = szse_sc_expected } }
+szse_ld_household_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_household_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_household_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
+szse_ld_household_whole_qty = { value = szse_ld_household_affordable_qty divide = 100 floor = yes multiply = 100 }
+szse_ld_household_whole_cost = { value = szse_ld_household_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_company_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_company_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_company_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
+szse_ld_company_whole_qty = { value = szse_ld_company_affordable_qty divide = 100 floor = yes multiply = 100 }
+szse_ld_company_whole_cost = { value = szse_ld_company_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_state_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_state_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_state_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
+szse_ld_state_whole_qty = { value = szse_ld_state_affordable_qty divide = 100 floor = yes multiply = 100 }
+szse_ld_state_whole_cost = { value = szse_ld_state_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_b1_income_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_income_period } value = var:szse_ld_b1_income_period } }
+szse_ld_b1_recovery_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_recovery_period } value = var:szse_ld_b1_recovery_period } }
+szse_ld_b1_loss_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_loss_period } value = var:szse_ld_b1_loss_period } }
+szse_ld_b1_income_total = { value = 0 if = { limit = { has_variable = szse_sc_b1_income } value = var:szse_sc_b1_income } }
+szse_ld_b1_recovered_total = { value = 0 if = { limit = { has_variable = szse_sc_b1_recovered } value = var:szse_sc_b1_recovered } }
+szse_ld_b1_loss_total = { value = 0 if = { limit = { has_variable = szse_sc_b1_loss } value = var:szse_sc_b1_loss } }
+szse_ld_b1_interest_period = { value = 0 if = { limit = { has_variable = szse_sc_household_b1_owed } add = var:szse_sc_household_b1_owed } if = { limit = { has_variable = szse_sc_company_b1_owed } add = var:szse_sc_company_b1_owed } if = { limit = { has_variable = szse_sc_state_b1_owed } add = var:szse_sc_state_b1_owed }  }
+szse_ld_b2_income_period = { value = 0 if = { limit = { has_variable = szse_ld_b2_income_period } value = var:szse_ld_b2_income_period } }
+szse_ld_b2_recovery_period = { value = 0 if = { limit = { has_variable = szse_ld_b2_recovery_period } value = var:szse_ld_b2_recovery_period } }
+szse_ld_b2_loss_period = { value = 0 if = { limit = { has_variable = szse_ld_b2_loss_period } value = var:szse_ld_b2_loss_period } }
+szse_ld_b2_income_total = { value = 0 if = { limit = { has_variable = szse_sc_b2_income } value = var:szse_sc_b2_income } }
+szse_ld_b2_recovered_total = { value = 0 if = { limit = { has_variable = szse_sc_b2_recovered } value = var:szse_sc_b2_recovered } }
+szse_ld_b2_loss_total = { value = 0 if = { limit = { has_variable = szse_sc_b2_loss } value = var:szse_sc_b2_loss } }
+szse_ld_b2_interest_period = { value = 0 if = { limit = { has_variable = szse_sc_household_b2_owed } add = var:szse_sc_household_b2_owed } if = { limit = { has_variable = szse_sc_company_b2_owed } add = var:szse_sc_company_b2_owed } if = { limit = { has_variable = szse_sc_state_b2_owed } add = var:szse_sc_state_b2_owed }  }
+szse_ld_b3_income_period = { value = 0 if = { limit = { has_variable = szse_ld_b3_income_period } value = var:szse_ld_b3_income_period } }
+szse_ld_b3_recovery_period = { value = 0 if = { limit = { has_variable = szse_ld_b3_recovery_period } value = var:szse_ld_b3_recovery_period } }
+szse_ld_b3_loss_period = { value = 0 if = { limit = { has_variable = szse_ld_b3_loss_period } value = var:szse_ld_b3_loss_period } }
+szse_ld_b3_income_total = { value = 0 if = { limit = { has_variable = szse_sc_b3_income } value = var:szse_sc_b3_income } }
+szse_ld_b3_recovered_total = { value = 0 if = { limit = { has_variable = szse_sc_b3_recovered } value = var:szse_sc_b3_recovered } }
+szse_ld_b3_loss_total = { value = 0 if = { limit = { has_variable = szse_sc_b3_loss } value = var:szse_sc_b3_loss } }
+szse_ld_b3_interest_period = { value = 0 if = { limit = { has_variable = szse_sc_household_b3_owed } add = var:szse_sc_household_b3_owed } if = { limit = { has_variable = szse_sc_company_b3_owed } add = var:szse_sc_company_b3_owed } if = { limit = { has_variable = szse_sc_state_b3_owed } add = var:szse_sc_state_b3_owed }  }
+szse_ld_trend = { value = szse_sc_trend }
+szse_ld_paid_yield = { value = szse_sc_paid_yield }
+szse_ld_volatility = { value = szse_sc_volatility }
+szse_ld_valuation_penalty = { value = szse_sc_valuation_discount }
+
+# Continuous expected return curve v1

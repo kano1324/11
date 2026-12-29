@@ -1,0 +1,216 @@
+﻿# Generated; read-only economic adapter. HQ reserves are NOT transferable pool cash.
+szse_fin_capture_hq_effect = {
+    scope:szse_fin_company = {
+        change_variable = { name = szse_fin_new_weekly add = prev.szse_fin_weekly_source }
+        change_variable = { name = szse_fin_new_cash add = prev.szse_fin_cash_source }
+        change_variable = { name = szse_fin_new_count add = 1 }
+    }
+}
+szse_fin_sample_company_effect = {
+    if = { limit = { has_variable = szse_fin_schema var:szse_fin_schema < 2 } remove_variable = szse_fin_month remove_variable = szse_fin_schema }
+    if = {
+        limit = { OR = { NOT = { has_variable = szse_fin_month } var:szse_fin_month < szse_fin_month_key } }
+        save_scope_as = szse_fin_company
+set_variable = { name = szse_fin_new_weekly value = 0 }
+set_variable = { name = szse_fin_new_cash value = 0 }
+set_variable = { name = szse_fin_new_count value = 0 }
+set_variable = { name = szse_fin_new_source value = 0 }
+
+        if = {
+            limit = { exists = var:szse_fin_hq }
+            var:szse_fin_hq = {
+                if = {
+                    limit = { is_building_group = bg_company_headquarter owner = scope:szse_fin_company.owner }
+                    szse_fin_capture_hq_effect = yes
+                    scope:szse_fin_company = { set_variable = { name = szse_fin_new_source value = 1 } }
+                }
+            }
+            every_scope_regional_hqs = {
+                limit = { NOT = { this = scope:szse_fin_company.var:szse_fin_hq } }
+                szse_fin_capture_hq_effect = yes
+            }
+        }
+        if = {
+            limit = { has_variable = szse_fin_schema }
+if = { limit = { var:szse_fin_history_count >= 11 }
+set_variable = { name = szse_fin_h_11_month value = var:szse_fin_h_10_month }
+set_variable = { name = szse_fin_h_11_end_month value = var:szse_fin_h_10_end_month }
+set_variable = { name = szse_fin_h_11_days value = var:szse_fin_h_10_days }
+set_variable = { name = szse_fin_h_11_profit value = var:szse_fin_h_10_profit }
+set_variable = { name = szse_fin_h_11_valid value = var:szse_fin_h_10_valid }
+set_variable = { name = szse_fin_h_11_source value = var:szse_fin_h_10_source }
+set_variable = { name = szse_fin_h_11_owned value = var:szse_fin_h_10_owned }
+set_variable = { name = szse_fin_h_11_productivity value = var:szse_fin_h_10_productivity }
+set_variable = { name = szse_fin_h_11_prosperity value = var:szse_fin_h_10_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 10 }
+set_variable = { name = szse_fin_h_10_month value = var:szse_fin_h_9_month }
+set_variable = { name = szse_fin_h_10_end_month value = var:szse_fin_h_9_end_month }
+set_variable = { name = szse_fin_h_10_days value = var:szse_fin_h_9_days }
+set_variable = { name = szse_fin_h_10_profit value = var:szse_fin_h_9_profit }
+set_variable = { name = szse_fin_h_10_valid value = var:szse_fin_h_9_valid }
+set_variable = { name = szse_fin_h_10_source value = var:szse_fin_h_9_source }
+set_variable = { name = szse_fin_h_10_owned value = var:szse_fin_h_9_owned }
+set_variable = { name = szse_fin_h_10_productivity value = var:szse_fin_h_9_productivity }
+set_variable = { name = szse_fin_h_10_prosperity value = var:szse_fin_h_9_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 9 }
+set_variable = { name = szse_fin_h_9_month value = var:szse_fin_h_8_month }
+set_variable = { name = szse_fin_h_9_end_month value = var:szse_fin_h_8_end_month }
+set_variable = { name = szse_fin_h_9_days value = var:szse_fin_h_8_days }
+set_variable = { name = szse_fin_h_9_profit value = var:szse_fin_h_8_profit }
+set_variable = { name = szse_fin_h_9_valid value = var:szse_fin_h_8_valid }
+set_variable = { name = szse_fin_h_9_source value = var:szse_fin_h_8_source }
+set_variable = { name = szse_fin_h_9_owned value = var:szse_fin_h_8_owned }
+set_variable = { name = szse_fin_h_9_productivity value = var:szse_fin_h_8_productivity }
+set_variable = { name = szse_fin_h_9_prosperity value = var:szse_fin_h_8_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 8 }
+set_variable = { name = szse_fin_h_8_month value = var:szse_fin_h_7_month }
+set_variable = { name = szse_fin_h_8_end_month value = var:szse_fin_h_7_end_month }
+set_variable = { name = szse_fin_h_8_days value = var:szse_fin_h_7_days }
+set_variable = { name = szse_fin_h_8_profit value = var:szse_fin_h_7_profit }
+set_variable = { name = szse_fin_h_8_valid value = var:szse_fin_h_7_valid }
+set_variable = { name = szse_fin_h_8_source value = var:szse_fin_h_7_source }
+set_variable = { name = szse_fin_h_8_owned value = var:szse_fin_h_7_owned }
+set_variable = { name = szse_fin_h_8_productivity value = var:szse_fin_h_7_productivity }
+set_variable = { name = szse_fin_h_8_prosperity value = var:szse_fin_h_7_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 7 }
+set_variable = { name = szse_fin_h_7_month value = var:szse_fin_h_6_month }
+set_variable = { name = szse_fin_h_7_end_month value = var:szse_fin_h_6_end_month }
+set_variable = { name = szse_fin_h_7_days value = var:szse_fin_h_6_days }
+set_variable = { name = szse_fin_h_7_profit value = var:szse_fin_h_6_profit }
+set_variable = { name = szse_fin_h_7_valid value = var:szse_fin_h_6_valid }
+set_variable = { name = szse_fin_h_7_source value = var:szse_fin_h_6_source }
+set_variable = { name = szse_fin_h_7_owned value = var:szse_fin_h_6_owned }
+set_variable = { name = szse_fin_h_7_productivity value = var:szse_fin_h_6_productivity }
+set_variable = { name = szse_fin_h_7_prosperity value = var:szse_fin_h_6_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 6 }
+set_variable = { name = szse_fin_h_6_month value = var:szse_fin_h_5_month }
+set_variable = { name = szse_fin_h_6_end_month value = var:szse_fin_h_5_end_month }
+set_variable = { name = szse_fin_h_6_days value = var:szse_fin_h_5_days }
+set_variable = { name = szse_fin_h_6_profit value = var:szse_fin_h_5_profit }
+set_variable = { name = szse_fin_h_6_valid value = var:szse_fin_h_5_valid }
+set_variable = { name = szse_fin_h_6_source value = var:szse_fin_h_5_source }
+set_variable = { name = szse_fin_h_6_owned value = var:szse_fin_h_5_owned }
+set_variable = { name = szse_fin_h_6_productivity value = var:szse_fin_h_5_productivity }
+set_variable = { name = szse_fin_h_6_prosperity value = var:szse_fin_h_5_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 5 }
+set_variable = { name = szse_fin_h_5_month value = var:szse_fin_h_4_month }
+set_variable = { name = szse_fin_h_5_end_month value = var:szse_fin_h_4_end_month }
+set_variable = { name = szse_fin_h_5_days value = var:szse_fin_h_4_days }
+set_variable = { name = szse_fin_h_5_profit value = var:szse_fin_h_4_profit }
+set_variable = { name = szse_fin_h_5_valid value = var:szse_fin_h_4_valid }
+set_variable = { name = szse_fin_h_5_source value = var:szse_fin_h_4_source }
+set_variable = { name = szse_fin_h_5_owned value = var:szse_fin_h_4_owned }
+set_variable = { name = szse_fin_h_5_productivity value = var:szse_fin_h_4_productivity }
+set_variable = { name = szse_fin_h_5_prosperity value = var:szse_fin_h_4_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 4 }
+set_variable = { name = szse_fin_h_4_month value = var:szse_fin_h_3_month }
+set_variable = { name = szse_fin_h_4_end_month value = var:szse_fin_h_3_end_month }
+set_variable = { name = szse_fin_h_4_days value = var:szse_fin_h_3_days }
+set_variable = { name = szse_fin_h_4_profit value = var:szse_fin_h_3_profit }
+set_variable = { name = szse_fin_h_4_valid value = var:szse_fin_h_3_valid }
+set_variable = { name = szse_fin_h_4_source value = var:szse_fin_h_3_source }
+set_variable = { name = szse_fin_h_4_owned value = var:szse_fin_h_3_owned }
+set_variable = { name = szse_fin_h_4_productivity value = var:szse_fin_h_3_productivity }
+set_variable = { name = szse_fin_h_4_prosperity value = var:szse_fin_h_3_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 3 }
+set_variable = { name = szse_fin_h_3_month value = var:szse_fin_h_2_month }
+set_variable = { name = szse_fin_h_3_end_month value = var:szse_fin_h_2_end_month }
+set_variable = { name = szse_fin_h_3_days value = var:szse_fin_h_2_days }
+set_variable = { name = szse_fin_h_3_profit value = var:szse_fin_h_2_profit }
+set_variable = { name = szse_fin_h_3_valid value = var:szse_fin_h_2_valid }
+set_variable = { name = szse_fin_h_3_source value = var:szse_fin_h_2_source }
+set_variable = { name = szse_fin_h_3_owned value = var:szse_fin_h_2_owned }
+set_variable = { name = szse_fin_h_3_productivity value = var:szse_fin_h_2_productivity }
+set_variable = { name = szse_fin_h_3_prosperity value = var:szse_fin_h_2_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 2 }
+set_variable = { name = szse_fin_h_2_month value = var:szse_fin_h_1_month }
+set_variable = { name = szse_fin_h_2_end_month value = var:szse_fin_h_1_end_month }
+set_variable = { name = szse_fin_h_2_days value = var:szse_fin_h_1_days }
+set_variable = { name = szse_fin_h_2_profit value = var:szse_fin_h_1_profit }
+set_variable = { name = szse_fin_h_2_valid value = var:szse_fin_h_1_valid }
+set_variable = { name = szse_fin_h_2_source value = var:szse_fin_h_1_source }
+set_variable = { name = szse_fin_h_2_owned value = var:szse_fin_h_1_owned }
+set_variable = { name = szse_fin_h_2_productivity value = var:szse_fin_h_1_productivity }
+set_variable = { name = szse_fin_h_2_prosperity value = var:szse_fin_h_1_prosperity }
+}
+if = { limit = { var:szse_fin_history_count >= 1 }
+set_variable = { name = szse_fin_h_1_month value = var:szse_fin_h_0_month }
+set_variable = { name = szse_fin_h_1_end_month value = var:szse_fin_h_0_end_month }
+set_variable = { name = szse_fin_h_1_days value = var:szse_fin_h_0_days }
+set_variable = { name = szse_fin_h_1_profit value = var:szse_fin_h_0_profit }
+set_variable = { name = szse_fin_h_1_valid value = var:szse_fin_h_0_valid }
+set_variable = { name = szse_fin_h_1_source value = var:szse_fin_h_0_source }
+set_variable = { name = szse_fin_h_1_owned value = var:szse_fin_h_0_owned }
+set_variable = { name = szse_fin_h_1_productivity value = var:szse_fin_h_0_productivity }
+set_variable = { name = szse_fin_h_1_prosperity value = var:szse_fin_h_0_prosperity }
+}
+set_variable = { name = szse_fin_h_0_month value = var:szse_fin_month }
+set_variable = { name = szse_fin_h_0_end_month value = szse_fin_month_key }
+set_variable = { name = szse_fin_h_0_days value = szse_fin_period_days }
+set_variable = { name = szse_fin_h_0_profit value = szse_fin_period_estimate }
+set_variable = { name = szse_fin_h_0_valid value = 0 }
+set_variable = { name = szse_fin_h_0_source value = var:szse_fin_source_ready }
+set_variable = { name = szse_fin_h_0_owned value = var:szse_fin_owned }
+set_variable = { name = szse_fin_h_0_productivity value = var:szse_fin_productivity }
+set_variable = { name = szse_fin_h_0_prosperity value = var:szse_fin_prosperity }
+
+            if = {
+                limit = {
+                    szse_fin_month_key = szse_fin_next_month
+                    var:szse_fin_dom = 1 szse_fin_day_in_month = 1
+                    var:szse_fin_source_ready = 1 var:szse_fin_new_source = 1
+                    var:szse_fin_hq_count = var:szse_fin_new_count
+                }
+                set_variable = { name = szse_fin_h_0_valid value = 1 }
+                if = { limit = { var:szse_fin_ema_samples = 0 } set_variable = { name = szse_fin_ema value = var:szse_fin_h_0_profit } }
+                else = { set_variable = { name = szse_fin_ema value = szse_fin_ema_next } }
+                change_variable = { name = szse_fin_ema_samples add = 1 }
+                clamp_variable = { name = szse_fin_ema_samples max = 12 min = 0 }
+            }
+            else = {
+                set_variable = { name = szse_fin_ema_samples value = 0 }
+                set_variable = { name = szse_fin_ema value = 0 }
+            }
+            change_variable = { name = szse_fin_history_count add = 1 }
+            clamp_variable = { name = szse_fin_history_count max = 12 min = 0 }
+        }
+        else = {
+            set_variable = { name = szse_fin_history_count value = 0 }
+            set_variable = { name = szse_fin_ema_samples value = 0 }
+            set_variable = { name = szse_fin_ema value = 0 }
+            set_variable = { name = szse_fin_revision value = 0 }
+        }
+set_variable = { name = szse_fin_schema value = 2 }
+set_variable = { name = szse_fin_month value = szse_fin_month_key }
+set_variable = { name = szse_fin_year value = year }
+set_variable = { name = szse_fin_month_number value = szse_fin_month_number }
+set_variable = { name = szse_fin_dom value = szse_fin_day_in_month }
+set_variable = { name = szse_fin_day value = game_date }
+set_variable = { name = szse_fin_owned value = szse_fin_owned_source }
+set_variable = { name = szse_fin_employed value = szse_fin_employed_source }
+set_variable = { name = szse_fin_productivity value = szse_fin_productivity_source }
+set_variable = { name = szse_fin_prosperity value = szse_fin_prosperity_source }
+set_variable = { name = szse_fin_weekly value = var:szse_fin_new_weekly }
+set_variable = { name = szse_fin_hq_cash value = var:szse_fin_new_cash }
+set_variable = { name = szse_fin_hq_count value = var:szse_fin_new_count }
+set_variable = { name = szse_fin_source_ready value = var:szse_fin_new_source }
+set_variable = { name = szse_fin_debt_ready value = 0 }
+set_variable = { name = szse_fin_assets_ready value = 0 }
+set_variable = { name = szse_fin_distributable_ready value = 0 }
+set_variable = { name = szse_fin_valuation_ready value = 0 }
+
+        change_variable = { name = szse_fin_revision add = 1 }
+    }
+}
+szse_fin_sample_country_effect = {
+    every_company = { szse_fin_sample_company_effect = yes }
+}

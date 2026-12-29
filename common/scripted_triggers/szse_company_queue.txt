@@ -1,0 +1,11 @@
+﻿szse_nq_ticket_valid = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+ szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1
+ szse_pj_active = no exists = var:szse_nq_target exists = var:szse_nq_hq
+ var:szse_nq_amount >= 1000
+ var:szse_nq_hq = { is_building_group = bg_company_headquarter owner = scope:szse_eval_country }
+ var:szse_nq_target = { szse_xp_candidate = yes }
+ var:szse_reg_restricted >= var:szse_nq_amount
+ szse_dn_available >= var:szse_nq_amount
+ NOT = { has_variable = szse_dn_quarantined }
+}

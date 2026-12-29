@@ -1,0 +1,8 @@
+﻿l_simp_chinese:
+ SZSE_REG_REGISTER:0 "建立证券档案"
+ SZSE_REG_TITLE:0 "发行准备"
+ SZSE_REG_ID:0 "本国证券编号：[Company.MakeScope.ScriptValue('szse_reg_serial_display')|0]　实际发行：[Company.MakeScope.ScriptValue('szse_reg_shares_display')|0] 股"
+ SZSE_REG_PREPARING:0 "公司登记有效。完成财务核验与实际认购后，才能发行并进入指数。"
+ SZSE_REG_SUSPENDED:0 "登记暂停：公司归属或记录异常，需要核对后恢复。"
+ SZSE_REG_HOLDINGS:0 "原始股东 [Company.MakeScope.ScriptValue('szse_reg_founder_display')|0]　国家 [Company.MakeScope.ScriptValue('szse_reg_state_display')|0]\n企业 [Company.MakeScope.ScriptValue('szse_reg_company_shares_display')|0]　居民 [Company.MakeScope.ScriptValue('szse_reg_household_display')|0]\n公司证券账户：@money![Company.MakeScope.ScriptValue('szse_reg_issuer_cash_display')|2]"
+ SZSE_REG_VERIFY:0 "核对证券档案"

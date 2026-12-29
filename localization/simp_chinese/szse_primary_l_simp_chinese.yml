@@ -1,0 +1,8 @@
+﻿l_simp_chinese:
+ SZSE_PRIMARY_TITLE:0 "开发验证：公司合同与三池核算"
+ SZSE_PRIMARY_NOTICE:0 "仅独立存档：将当前公司置为筹备通过，冻结现有国家池 £112。发行价 £7，上限15股，最低 £105，7天后核算。企业／居民保持零现金；三池非零组合另作纯算术验证。此处不付款、不发股。"
+ SZSE_PRIMARY_STATUS:0 "状态 1等待／2达标待交割／3不足退款／4失效退款／5撤销；账本异常；核算次数\n申请／合同／剩余天；计划股数／应付分／余款分；算术通过\n[GetPlayer.MakeScope.ScriptValue('szse_pc_status_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_fault_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_evaluations_display')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_generation_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_serial_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_days')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_shares_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_proceeds_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_refunds_display')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_math_passes_display')|0] / 6"
+ SZSE_PRIMARY_START:0 "建立公司合同并冻结现有 £112"
+ SZSE_PRIMARY_CHECK:0 "尝试到期核算／重复回调"
+ SZSE_PRIMARY_INVALIDATE:0 "测试申请换代：退款且不处罚新申请"
+ SZSE_PRIMARY_CANCEL:0 "撤销合同并退回所有冻结"

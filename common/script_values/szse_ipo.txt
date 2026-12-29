@@ -1,0 +1,112 @@
+﻿# Company-context scores. Neutral unconnected inputs are disclosed, never money.
+szse_ipo_household_score = { value = owner.average_sol subtract = 5 multiply = 5 min = 0 max = 100 }
+szse_ipo_performance_score = {
+    value = 50
+    if = { limit = { has_variable = szse_fin_history_count var:szse_fin_history_count >= 1 var:szse_fin_h_0_productivity > 0 }
+        value = var:szse_fin_productivity divide = var:szse_fin_h_0_productivity subtract = 1 multiply = 100 add = 50 min = 0 max = 100
+    }
+}
+szse_ipo_law_score = {
+    value = 50
+    if = { limit = { owner = { has_law = law_type:law_isolationism } } value = 20 }
+    else_if = { limit = { owner = { has_law = law_type:law_free_trade } } value = 80 }
+}
+szse_ipo_politics_score = {
+    value = 50
+    if = { limit = { owner = { has_law = law_type:law_autocracy } } value = 20 }
+    else_if = { limit = { owner = { has_law = law_type:law_universal_suffrage } } value = 80 }
+}
+szse_ipo_willingness = {
+    value = 65
+    if = { limit = { owner = { has_law = law_type:law_isolationism } } subtract = 20 }
+    if = { limit = { owner = { has_law = law_type:law_agrarianism } } subtract = 15 }
+}
+szse_ipo_stage_score = {
+    value = 50
+    if = { limit = { var:szse_ipo_stage = 1 }
+        value = szse_ipo_household_score multiply = 0.60
+        add = { value = szse_ipo_performance_score multiply = 0.25 }
+        add = { value = company_prosperity min = 0 max = 100 multiply = 0.15 }
+    }
+    else_if = { limit = { var:szse_ipo_stage = 2 }
+        value = szse_ipo_law_score multiply = 0.40
+        add = { value = szse_ipo_politics_score multiply = 0.25 }
+        add = { value = var:szse_ipo_compliance multiply = 0.25 }
+        add = 5
+    }
+    else_if = { limit = { var:szse_ipo_stage = 3 }
+        # National ease is a read-only weekly snapshot. Price attractiveness
+        # remains neutral until an issuance-price producer is validated.
+        value = owner.szse_macro_ease_display multiply = 0.35
+        add = 15
+        add = { value = var:szse_ipo_credibility multiply = 0.20 }
+        add = { value = szse_ipo_performance_score multiply = 0.15 }
+    }
+    min = 0 max = 100
+}
+# +15 percentage points on the base, retaining the existing 5..95% bounds.
+szse_ipo_chance = { value = szse_ipo_stage_score multiply = 0.7 add = 30 add = var:szse_ipo_adjustment min = 5 max = 95 }
+# New applications have three setbacks. Preserve legacy in-flight contracts.
+szse_ipo_failure_limit = { value = 3 if = { limit = { has_variable = szse_ipo_status NOT = { has_variable = szse_ipo_rules_version } } value = 4 } }
+szse_ipo_new_due = { value = game_date add = var:szse_ipo_duration }
+szse_ipo_tomorrow = { value = game_date add = 1 }
+szse_ipo_new_cooldown = { value = szse_fin_month_key add = 12 }
+szse_ipo_remaining = { value = 0 if = { limit = { has_variable = szse_ipo_due var:szse_ipo_status = 1 var:szse_ipo_choice_pending = 0 } value = var:szse_ipo_due subtract = game_date min = 0 } }
+szse_ipo_progress = { value = 0 if = { limit = { has_variable = szse_ipo_duration var:szse_ipo_duration > 0 var:szse_ipo_choice_pending = 0 } value = game_date subtract = var:szse_ipo_started divide = var:szse_ipo_duration min = 0 max = 1 } }
+szse_ipo_country_active = { value = 0 if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { if = { limit = { var:szse_ipo_status = 1 } value = 1 } } } }
+# Country context. A marker alone cannot prove that a callback still exists.
+# Do not recover a callback due today; the engine may deliver it later today.
+szse_ipo_needs_recovery = {
+    value = 0
+    if = { limit = { szse_ipo_country_active = 1 }
+        if = { limit = { NOT = { has_variable = szse_ipo_tick_scheduled } } value = 1 }
+        else_if = { limit = { NOT = { has_variable = szse_ipo_next_tick } } value = 1 }
+        else_if = { limit = { var:szse_ipo_next_tick < szse_fin_today } value = 1 }
+    }
+}
+# A same-date next year is exactly 365 days in the engine calendar. Do not rely
+# on a duration expressed in twelve generic 30-day months. Existing failed
+# saves retain the final roll's due date, so they also use the full interval.
+szse_ipo_cooldown_days_remaining = { value = 0 if = { limit = { has_variable = szse_ipo_status var:szse_ipo_status = 3 has_variable = szse_ipo_due } value = var:szse_ipo_due add = 365 subtract = game_date min = 0 } }
+szse_ipo_cooldown_remaining = { value = 0 if = { limit = { szse_ipo_cooldown_days_remaining > 0 has_variable = szse_ipo_cooldown } value = var:szse_ipo_cooldown subtract = szse_fin_month_key min = 1 } }
+szse_ipo_company_can_apply = {
+    value = 0
+    if = { limit = {
+        szse_reg_company_is_current = yes
+        owner = { has_variable = szse_exchange_open var:szse_exchange_open = 1 szse_offer_country_locked = 0 }
+        has_variable = szse_fin_schema company_owned_levels > 0 szse_ipo_willingness >= 30
+        szse_ipo_cooldown_days_remaining = 0
+        OR = { NOT = { has_variable = szse_ipo_status } var:szse_ipo_status = 0 var:szse_ipo_status = 3 }
+    } value = 1
+        if = { limit = { has_variable = szse_registry_entry szse_reg_usable = 0 } value = 0 }
+    }
+}
+szse_ipo_operational_status = {
+    value = szse_ipo_status_display
+    if = { limit = { OR = { szse_ipo_status_display = 1 szse_ipo_status_display = 2 } szse_reg_usable = 0 } value = 4 }
+}
+szse_ipo_commitments_visible = {
+    value = 0
+    if = { limit = {
+        OR = { szse_ipo_operational_status = 1 szse_ipo_operational_status = 2 }
+        OR = { szse_ipo_public_share_display > 0 szse_ipo_discount_display > 0 szse_ipo_expansion_share_display > 0 szse_ipo_guarantee_required_display > 0 szse_ipo_redisclosure_required_display > 0 }
+    } value = 1 }
+}
+szse_ipo_status_display = { value = 0 if = { limit = { has_variable = szse_ipo_status } value = var:szse_ipo_status } }
+szse_ipo_stage_display = { value = 0 if = { limit = { has_variable = szse_ipo_stage } value = var:szse_ipo_stage } }
+szse_ipo_failures_display = { value = 0 if = { limit = { has_variable = szse_ipo_failures } value = var:szse_ipo_failures } }
+szse_ipo_choice_pending_display = { value = 0 if = { limit = { has_variable = szse_ipo_choice_pending } value = var:szse_ipo_choice_pending } }
+szse_ipo_compliance_display = { value = 0 if = { limit = { has_variable = szse_ipo_compliance } value = var:szse_ipo_compliance } }
+szse_ipo_credibility_display = { value = 0 if = { limit = { has_variable = szse_ipo_credibility } value = var:szse_ipo_credibility } }
+szse_ipo_public_share_display = { value = 0 if = { limit = { has_variable = szse_ipo_public_share } value = var:szse_ipo_public_share } }
+szse_ipo_discount_display = { value = 0 if = { limit = { has_variable = szse_ipo_discount } value = var:szse_ipo_discount } }
+szse_ipo_expansion_share_display = { value = 0 if = { limit = { has_variable = szse_ipo_expansion_share } value = var:szse_ipo_expansion_share } }
+szse_ipo_guarantee_required_display = { value = 0 if = { limit = { has_variable = szse_ipo_guarantee_required } value = var:szse_ipo_guarantee_required } }
+szse_ipo_redisclosure_required_display = { value = 0 if = { limit = { has_variable = szse_ipo_redisclosure_required } value = var:szse_ipo_redisclosure_required } }
+szse_ipo_rolls_display = { value = 0 if = { limit = { has_variable = szse_ipo_rolls } value = var:szse_ipo_rolls } }
+szse_ipo_last_pass_display = { value = 0 if = { limit = { has_variable = szse_ipo_last_pass } value = var:szse_ipo_last_pass } }
+szse_ipo_penalty_pending_display = { value = 0 if = { limit = { has_variable = szse_ipo_penalty_pending } value = var:szse_ipo_penalty_pending } }
+szse_ipo_pass_chance_display = { value = 0
+ if = { limit = { has_variable = szse_ipo_pass_chance } value = var:szse_ipo_pass_chance }
+ if = { limit = { has_variable = szse_ipo_status var:szse_ipo_status = 1 } value = szse_ipo_chance }
+}

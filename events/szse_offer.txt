@@ -1,0 +1,11 @@
+﻿namespace = szse_offer
+szse_offer.1 = {
+    type = country_event hidden = yes
+    immediate = {
+        if = { limit = { has_variable = szse_offer_watch_scheduled szse_sub_today >= var:szse_offer_next_check }
+            remove_variable = szse_offer_watch_scheduled
+            if = { limit = { szse_offer_country_locked = 1 } szse_sub_settle_effect = yes }
+            szse_offer_watch_effect = yes
+        }
+    }
+}

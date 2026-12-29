@@ -1,0 +1,72 @@
+﻿szse_cap_order_lot = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+    exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } }
+    scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_cycle_lot_effect = yes } } } } }
+szse_cap_order_lot_100 = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_tr_selected_lot value = 100 } } }
+} } }
+szse_cap_order_lot_1000 = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_tr_selected_lot value = 1000 } } }
+} } }
+szse_cap_order_lot_10000 = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_tr_selected_lot value = 10000 } } }
+} } }
+szse_cap_order_lot_1000000 = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root
+ exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_tr_selected_lot value = 1000000 } } }
+} } }
+szse_cap_order_founder_buy = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_founder_side = 0 } szse_tr_lot <= szse_tr_max_safe_lot szse_tr_order_cost >= 0.01 szse_tr_order_cost <= 800000000 var:szse_cap_founder_cash >= szse_tr_order_cost  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_founder_buy_effect = yes } } } } }
+szse_cap_order_founder_sell = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_founder_side = 0 } szse_tr_founder_free_shares >= szse_tr_lot  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_founder_sell_effect = yes } } } } }
+szse_cap_order_state_buy = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 } szse_tr_lot <= szse_tr_state_max_safe_lot szse_tr_state_order_cost >= 0.01 szse_tr_state_order_cost <= 800000000 var:szse_reg_issuer.szse_budget_state_usable >= szse_tr_state_order_cost var:szse_reg_issuer.szse_commit_ready = 1  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_state_buy_effect = yes } } } } }
+szse_cap_order_state_sell = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 } szse_tr_state_free_shares >= szse_tr_lot  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_state_sell_effect = yes } } } } }
+szse_cap_order_company_buy = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 } szse_tr_lot <= szse_tr_max_safe_lot szse_tr_order_cost >= 0.01 szse_tr_order_cost <= 800000000 var:szse_reg_issuer.szse_budget_company_usable >= szse_tr_order_cost var:szse_reg_issuer.szse_commit_ready = 1 var:szse_reg_issuer.szse_auto_company_buy_budget >= szse_tr_order_cost  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_company_buy_effect = yes } } } } }
+szse_cap_order_company_sell = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 } szse_tr_company_free_shares >= szse_tr_lot  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_company_sell_effect = yes } } } } }
+szse_cap_order_household_buy = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 } szse_tr_lot <= szse_tr_max_safe_lot szse_tr_order_cost >= 0.01 szse_tr_order_cost <= 800000000 var:szse_reg_issuer.szse_budget_household_usable >= szse_tr_order_cost var:szse_reg_issuer.szse_commit_ready = 1 var:szse_reg_issuer.szse_auto_household_buy_budget >= szse_tr_order_cost  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_household_buy_effect = yes } } } } }
+szse_cap_order_household_sell = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 } szse_tr_household_free_shares >= szse_tr_lot  } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_household_sell_effect = yes } } } } }
+szse_cap_order_founder_cancel = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_funds_valid = yes var:szse_tr_founder_side > 0 } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_founder_cancel_effect = yes } } } } }
+szse_cap_order_state_cancel = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_funds_valid = yes var:szse_tr_state_side > 0 } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_state_cancel_effect = yes } } } } }
+szse_cap_order_company_cancel = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_funds_valid = yes var:szse_tr_company_side > 0 } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_company_cancel_effect = yes } } } } }
+szse_cap_order_household_cancel = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_funds_valid = yes var:szse_tr_household_side > 0 } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_household_cancel_effect = yes } } } } }
+szse_cap_order_cancel = { scope = country saved_scopes = { szse_cap_target }
+is_valid = { is_ai = no exists = scope:szse_cap_target scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_funds_valid = yes } } }
+effect = { if = { limit = { exists = scope:szse_cap_target scope:szse_cap_target = { owner = root } } scope:szse_cap_target = { var:szse_registry_entry = { szse_tr_order_release_effect = yes } } } } }

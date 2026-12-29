@@ -1,0 +1,66 @@
+﻿# Registry scope; a needs-based paid tranche, at most once per month.
+szse_af_price_raw = { value = var:szse_cap_price multiply = 0.98 }
+szse_af_price = { value = { value = szse_af_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_af_price_raw subtract = { value = szse_af_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+# Keep existing project reservations unavailable to new construction.
+szse_af_reserved = { value = szse_pj_reserved_total min = 0 max = var:szse_reg_restricted }
+szse_af_available_cash = { value = var:szse_reg_issuer_cash subtract = szse_af_reserved subtract = szse_cr_service_cash min = 0 }
+szse_af_available_earmark = { value = var:szse_reg_restricted subtract = szse_af_reserved min = 0 }
+# Match the independent construction calibration and current market materials.
+# This remains a project budget, not the engine's final goods/wage bill.
+szse_af_fallback_project_budget = { value = var:szse_xp_target_1.type.required_construction
+ multiply = 50 multiply = szse_pj_material_index min = 500 max = 500000 ceiling = yes }
+szse_af_project_budget = { value = 0
+ if = { limit = { exists = var:szse_pj_candidate }
+  value = szse_pj_budget_next max = 500000 }
+ else_if = { limit = { exists = var:szse_xp_target_1 }
+  value = szse_af_fallback_project_budget }
+}
+szse_af_working_target = { value = szse_cap_assets multiply = 0.10
+ min = { value = szse_af_project_budget multiply = 2 } max = 1000000 }
+# Restricted cash is a subset of issuer cash. Use the larger shortfall, never
+# add both balances or count the same construction need twice.
+szse_af_need = { value = szse_af_working_target subtract = szse_af_available_cash min = 0
+ min = { value = szse_af_project_budget multiply = 2 subtract = szse_af_available_earmark min = 0 divide = 0.70 } }
+szse_af_raise_budget = { value = szse_af_need
+ max = var:szse_reg_issuer.var:szse_company_cash
+ max = var:szse_reg_issuer.szse_budget_company_usable
+ max = var:szse_reg_issuer.szse_auto_company_buy_budget
+ max = { value = szse_auto_company_security_target subtract = szse_auto_company_security_value min = 0 } min = 0 }
+# Clamp before flooring; zero is a legitimate result when one funded lot is unavailable.
+szse_af_quantity_raw = { value = szse_af_raise_budget divide = szse_af_price
+ max = { value = var:szse_reg_shares multiply = 0.10 } max = 10000
+ max = { value = 100000000 subtract = var:szse_reg_shares } min = 0
+ divide = 100 floor = yes multiply = 100 }
+szse_af_quantity = { value = 0 if = { limit = { szse_af_price >= 0.01 }
+ value = szse_af_quantity_raw } }
+szse_af_cost = { value = szse_af_price multiply = szse_af_quantity }
+szse_af_earmark_raw = { value = szse_af_cost multiply = 0.70 }
+szse_af_earmark = { value = { value = szse_af_earmark_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_af_earmark_raw subtract = { value = szse_af_earmark_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_af_price_after_raw = {
+ value = var:szse_af_old_price
+ add = { value = var:szse_af_price subtract = var:szse_af_old_price
+         multiply = var:szse_af_quantity divide = { value = var:szse_af_old_shares add = var:szse_af_quantity } }
+}
+szse_af_price_after = { value = { value = szse_af_price_after_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_af_price_after_raw subtract = { value = szse_af_price_after_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_af_chance = {
+ value = 65
+ add = { value = var:szse_gr_score subtract = 50 multiply = 0.60 }
+ add = { value = szse_gr_company_mood subtract = 50 multiply = 0.40 }
+ min = 35 max = 95
+}
+szse_af_raised = { value = 0 if = { limit = { has_variable = szse_af_raised } value = var:szse_af_raised } }
+szse_af_next_due = { value = 0
+ if = { limit = { has_variable = szse_af_last_month } value = var:szse_af_last_month add = 1 }
+ else_if = { limit = { has_variable = szse_af_next_month } value = var:szse_af_next_month } }
+szse_af_last_paid = { value = 0
+ if = { limit = { has_variable = szse_af_last_month }
+  if = { limit = { var:szse_af_last_month = szse_fin_month_key has_variable = szse_af_last_paid }
+   value = var:szse_af_last_paid
+  }
+ }
+}
+szse_af_raised_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_af_raised } } }
+szse_af_last_paid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_af_last_paid } } }
+# Credit recovery adapter v1

@@ -1,0 +1,194 @@
+﻿# Registry context unless explicitly documented as country.
+szse_mkt_premium = { value = 0 if = { limit = { has_variable = szse_mkt_pressure } value = var:szse_mkt_pressure } }
+szse_mkt_pending = { value = 0 if = { limit = { has_variable = szse_mkt_pressure_pending } value = var:szse_mkt_pressure_pending } }
+szse_mkt_target = { value = szse_cap_price_raw_base multiply = szse_gr_factor multiply = szse_cycle_quote_factor multiply = var:szse_reg_issuer.szse_fe_quote_factor multiply = var:szse_reg_issuer.szse_ext_regime_quote_factor multiply = { value = 1 add = szse_mkt_premium } min = 0.01 max = 100000 }
+# Do not compound a permanent dividend haircut into every future valuation.
+# Existing prices migrate by bounded weekly convergence, expanding during quarterly earnings months.
+szse_mkt_anchor = { value = var:szse_cap_price min = 0.10 }
+szse_mkt_fundamental_drift = { value = szse_mkt_target subtract = szse_mkt_anchor multiply = szse_ext_drift_speed
+ min = { value = szse_mkt_anchor multiply = szse_ext_drift_bound multiply = -1 } max = { value = szse_mkt_anchor multiply = szse_ext_drift_bound } }
+szse_mkt_price_candidate = { value = szse_mkt_target
+ if = { limit = { has_variable = szse_cap_quote_week }
+  value = { value = szse_mkt_anchor add = szse_mkt_fundamental_drift
+   add = { value = szse_mkt_anchor multiply = szse_mkt_quote_impact }
+   min = { value = szse_mkt_anchor multiply = szse_ext_week_floor_mult } max = { value = szse_mkt_anchor multiply = szse_ext_week_ceil_mult } } }
+ min = 0.01 max = 100000 }
+szse_mkt_quote_impact = { value = 0 if = { limit = { has_variable = szse_mkt_quote_impact } value = var:szse_mkt_quote_impact } }
+# Both executable order depth and real turnover scale the impulse. A tiny
+# one-sided order cannot move a large issuer by the same amount as a large one.
+# Registry scope: multi-participant internal turnover within aggregate Enterprise & Household pools
+# (Millions of retail investors & hundreds of firms naturally trade among themselves inside public float;
+# strictly £0 net cash & 0 net share creation, while providing real market depth and turnover!)
+szse_mkt_public_float = {
+ value = var:szse_reg_company_shares
+ add = var:szse_reg_household
+ min = 0
+}
+szse_mkt_internal_pool_turnover = {
+ value = 0
+ if = {
+  limit = { var:szse_reg_listed = 1 var:szse_cap_price > 0 szse_mkt_public_float >= 1000 }
+  value = szse_mkt_public_float
+  multiply = 0.05
+  if = { limit = { var:szse_reg_issuer = { szse_ext_is_earnings_month = 1 } } multiply = 1.5 }
+  if = { limit = { var:szse_reg_issuer.szse_auto_household_mood_display >= 55 } multiply = 1.25 }
+  min = 1000
+  max = szse_mkt_public_float
+  max = 1000000
+  floor = yes
+ }
+ else_if = {
+  limit = { var:szse_reg_listed = 1 var:szse_cap_price > 0 szse_mkt_public_float >= 50 }
+  value = szse_mkt_public_float
+  multiply = 0.15
+  min = 50
+  max = szse_mkt_public_float
+  floor = yes
+ }
+}
+szse_mkt_auction_depth = { value = var:szse_tr_buy_total add = var:szse_tr_sell_total
+ add = var:szse_tr_volume add = szse_mkt_internal_pool_turnover divide = { value = var:szse_reg_shares multiply = 0.10 min = 100 }
+ min = 0 max = 1 }
+szse_mkt_auction_impact = {
+ value = szse_mkt_imbalance
+ multiply = szse_mkt_auction_depth
+ multiply = 0.06
+ # Dampen zero-volume one-sided order-book pumping to prevent runaway price drift without real trades.
+ if = { limit = { var:szse_tr_volume <= 0 szse_mkt_internal_pool_turnover <= 0 } multiply = 0.20 }
+ else_if = { limit = { var:szse_tr_volume <= 0 } multiply = 0.45 }
+ min = -0.06
+ max = 0.06
+}
+szse_mkt_imbalance = { value = 0
+ if = { limit = { OR = { var:szse_tr_buy_total > 0 var:szse_tr_sell_total > 0 } }
+  value = var:szse_tr_buy_total subtract = var:szse_tr_sell_total
+  divide = { value = var:szse_tr_buy_total add = var:szse_tr_sell_total add = { value = szse_mkt_internal_pool_turnover multiply = 2 } min = 1 } } }
+szse_mkt_change = { value = 0
+ if = { limit = { has_variable = szse_mkt_previous_price var:szse_mkt_previous_price > 0 }
+  value = var:szse_cap_price divide = var:szse_mkt_previous_price subtract = 1 multiply = 100 } }
+szse_mkt_change_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_previous_price } value = szse_mkt_change } } } }
+szse_mkt_flow_in_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_flow_in } value = var:szse_mkt_flow_in } } } }
+szse_mkt_flow_out_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_flow_out } value = var:szse_mkt_flow_out } } } }
+szse_mkt_last_in_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_in } value = var:szse_mkt_last_in } } } }
+szse_mkt_last_out_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_out } value = var:szse_mkt_last_out } } } }
+szse_mkt_pressure_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_pressure } value = szse_mkt_premium } } } }
+szse_mkt_last_imbalance_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_imbalance } value = var:szse_mkt_last_imbalance } } } }
+szse_mkt_bid_interest_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_bid_interest } value = var:szse_mkt_bid_interest } } } }
+szse_mkt_ask_interest_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_ask_interest } value = var:szse_mkt_ask_interest } } } }
+szse_mkt_last_bid_interest_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_bid_interest } value = var:szse_mkt_last_bid_interest } } } }
+szse_mkt_last_ask_interest_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_ask_interest } value = var:szse_mkt_last_ask_interest } } } }
+szse_mkt_samples_display = { value = 0 if = { limit = { has_variable = szse_mkt_samples } value = var:szse_mkt_samples } }
+szse_mkt_reg_state_val_k = { value = var:szse_reg_state multiply = 0.001 multiply = var:szse_cap_price }
+szse_mkt_reg_company_val_k = { value = var:szse_reg_company_shares multiply = 0.001 multiply = var:szse_cap_price }
+szse_mkt_reg_household_val_k = { value = var:szse_reg_household multiply = 0.001 multiply = var:szse_cap_price }
+szse_mkt_state_securities = { value = 0
+ if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
+  limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
+  if = { limit = { szse_mkt_reg_state_val_k <= 800000 }
+   add = { value = var:szse_reg_state multiply = var:szse_cap_price }
+  } else = {
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
+  } } } }
+szse_mkt_state_assets = { value = szse_state_cash_display add = szse_state_frozen_display add = szse_mkt_state_securities add = szse_bond_state_assets add = szse_banking_state_assets add = szse_cb_state_assets 
+if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_state_buffer subtract = szse_sc_state_principal subtract = szse_sc_state_owed }
+}
+
+szse_mkt_state_external = { value = 0
+ if = { limit = { has_variable = szse_state_inflow } add = var:szse_state_inflow }
+ if = { limit = { has_variable = szse_state_outflow } subtract = var:szse_state_outflow }
+}
+szse_mkt_state_pnl_now = { value = szse_mkt_state_assets subtract = var:szse_mkt_state_nav
+ subtract = szse_mkt_state_external add = var:szse_mkt_state_source }
+szse_mkt_state_return_now = { value = 0 if = { limit = { var:szse_mkt_state_nav > 0 }
+ value = szse_mkt_state_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_state_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
+szse_mkt_state_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_state_return } value = var:szse_mkt_state_return } }
+szse_mkt_state_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_state_ready } value = var:szse_mkt_state_ready } }
+szse_mkt_company_securities = { value = 0
+ if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
+  limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
+  if = { limit = { szse_mkt_reg_company_val_k <= 800000 }
+   add = { value = var:szse_reg_company_shares multiply = var:szse_cap_price }
+  } else = {
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  } } }
+ add = szse_ext_company_foreign_equity_display }
+szse_mkt_company_assets = { value = szse_company_cash_display add = szse_company_frozen_display add = szse_mkt_company_securities add = szse_bond_company_assets add = szse_banking_company_assets add = szse_cb_company_assets 
+if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_company_buffer subtract = szse_sc_company_principal subtract = szse_sc_company_owed }
+}
+
+szse_mkt_company_external = { value = 0
+ if = { limit = { has_variable = szse_company_source_inflow } add = var:szse_company_source_inflow }
+ if = { limit = { has_variable = szse_company_source_outflow } subtract = var:szse_company_source_outflow }
+}
+szse_mkt_company_pnl_now = { value = szse_mkt_company_assets subtract = var:szse_mkt_company_nav
+ subtract = szse_mkt_company_external add = var:szse_mkt_company_source }
+szse_mkt_company_return_now = { value = 0 if = { limit = { var:szse_mkt_company_nav > 0 }
+ value = szse_mkt_company_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_company_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
+szse_mkt_company_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_company_return } value = var:szse_mkt_company_return } }
+szse_mkt_company_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_company_ready } value = var:szse_mkt_company_ready } }
+szse_mkt_household_securities = { value = 0
+ if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
+  limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
+  if = { limit = { szse_mkt_reg_household_val_k <= 800000 }
+   add = { value = var:szse_reg_household multiply = var:szse_cap_price }
+  } else = {
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  } } }
+ add = szse_ext_household_foreign_equity_display }
+szse_mkt_household_assets = { value = szse_household_cash_display add = szse_household_frozen_display add = szse_mkt_household_securities add = szse_bond_household_assets add = szse_banking_household_assets add = szse_cb_household_assets 
+if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_household_buffer subtract = szse_sc_household_principal subtract = szse_sc_household_owed }
+}
+
+szse_mkt_household_external = { value = 0
+ if = { limit = { has_variable = szse_household_grant_inflow } add = var:szse_household_grant_inflow }
+ if = { limit = { has_variable = szse_household_grant_returned } subtract = var:szse_household_grant_returned }
+ if = { limit = { has_variable = szse_auto_household_inflow } add = var:szse_auto_household_inflow }
+ if = { limit = { has_variable = szse_auto_household_outflow } subtract = var:szse_auto_household_outflow }
+}
+szse_mkt_household_pnl_now = { value = szse_mkt_household_assets subtract = var:szse_mkt_household_nav
+ subtract = szse_mkt_household_external add = var:szse_mkt_household_source }
+szse_mkt_household_return_now = { value = 0 if = { limit = { var:szse_mkt_household_nav > 0 }
+ value = szse_mkt_household_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_household_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
+szse_mkt_household_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_household_return } value = var:szse_mkt_household_return } }
+szse_mkt_household_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_household_ready } value = var:szse_mkt_household_ready } }
+# Financial events adapter v1
+
+# Securities credit adapter v1

@@ -1,0 +1,70 @@
+﻿# Native docs/triggers.log: a country is alive when it owns a map state.
+szse_bond_country_live = { is_country_alive = yes }
+# National aggregate accounts survive zero balances and individual company closures.
+szse_bond_parties_live = {
+ exists = var:szse_bond_issuer exists = var:szse_bond_buyer
+ var:szse_bond_issuer = { szse_bond_country_live = yes }
+ var:szse_bond_buyer = { szse_bond_country_live = yes }
+ OR = {
+  AND = { var:szse_bond_account = 1 var:szse_bond_buyer = { has_variable = szse_company_cash } }
+  AND = { var:szse_bond_account = 2 var:szse_bond_buyer = { has_variable = szse_household_cash } }
+  var:szse_bond_account = 3
+  AND = { var:szse_bond_account = 4 var:szse_bond_buyer = { has_variable = szse_state_cash } }
+  AND = { var:szse_bond_account = 5 var:szse_bond_buyer = { szse_bond_b1_account_live = yes } }
+  AND = { var:szse_bond_account = 6 var:szse_bond_buyer = { szse_bond_b2_account_live = yes } }
+  AND = { var:szse_bond_account = 7 var:szse_bond_buyer = { szse_bond_b3_account_live = yes } }
+ }
+}
+szse_bond_can_offer = {
+ szse_bond_country_live = yes
+ OR = { has_variable = szse_schema_version has_variable = szse_bond_schema } gdp > 0 szse_bond_capacity >= szse_bond_amount
+ szse_bond_offer_remaining = 0 szse_bond_arrears = 0 szse_bond_active_lots < 128
+ OR = { szse_bond_term = 1 szse_bond_term = 5 szse_bond_term = 10 szse_bond_term = 30 }
+}
+szse_bond_offer_live = {
+ szse_bond_country_live = yes
+ has_variable = szse_bond_schema szse_bond_offer_remaining >= 1
+ szse_bond_offer_until > game_date szse_bond_capacity >= 1
+ szse_bond_arrears = 0 szse_bond_active_lots < 128
+}
+# Repayments/liveness require the account, never solvency or an operating facility.
+szse_bond_b1_account_live = { has_variable = szse_banking_schema var:szse_banking_schema = 1
+ has_variable = szse_banking_b1_reserves has_variable = szse_banking_b1_bonds
+ has_variable = szse_banking_b1_equity has_variable = szse_banking_b1_loss }
+szse_bond_b1_manual_ready = { szse_bond_offer_live = yes szse_bond_b1_account_live = yes
+ szse_banking_b1_valid = yes szse_bank_facility_present = yes var:szse_banking_b1_equity > 0
+ szse_bond_b1_purchase >= 1 }
+# Repayments/liveness require the account, never solvency or an operating facility.
+szse_bond_b2_account_live = { has_variable = szse_banking_schema var:szse_banking_schema = 1
+ has_variable = szse_banking_b2_reserves has_variable = szse_banking_b2_bonds
+ has_variable = szse_banking_b2_equity has_variable = szse_banking_b2_loss }
+szse_bond_b2_manual_ready = { szse_bond_offer_live = yes szse_bond_b2_account_live = yes
+ szse_banking_b2_valid = yes szse_bank_facility_present = yes var:szse_banking_b2_equity > 0
+ szse_bond_b2_purchase >= 1 }
+# Repayments/liveness require the account, never solvency or an operating facility.
+szse_bond_b3_account_live = { has_variable = szse_banking_schema var:szse_banking_schema = 1
+ has_variable = szse_banking_b3_reserves has_variable = szse_banking_b3_bonds
+ has_variable = szse_banking_b3_equity has_variable = szse_banking_b3_loss }
+szse_bond_b3_manual_ready = { szse_bond_offer_live = yes szse_bond_b3_account_live = yes
+ szse_banking_b3_valid = yes szse_bank_facility_present = yes var:szse_banking_b3_equity > 0
+ szse_bond_b3_purchase >= 1 }
+# Lot scope, before native treasury debit. Zero/negative equity still accepts repayment.
+szse_bond_bank_payment_ready = {
+ save_temporary_scope_as = szse_bond_bank_payment_check
+ OR = { var:szse_bond_account <= 4
+AND = { var:szse_bond_account = 5
+ var:szse_bond_buyer = { szse_banking_b1_valid = yes
+ var:szse_banking_b1_bonds >= scope:szse_bond_bank_payment_check.var:szse_bond_principal
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = scope:szse_bond_bank_payment_check.var:szse_bond_payment } } }
+AND = { var:szse_bond_account = 6
+ var:szse_bond_buyer = { szse_banking_b2_valid = yes
+ var:szse_banking_b2_bonds >= scope:szse_bond_bank_payment_check.var:szse_bond_principal
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = scope:szse_bond_bank_payment_check.var:szse_bond_payment } } }
+AND = { var:szse_bond_account = 7
+ var:szse_bond_buyer = { szse_banking_b3_valid = yes
+ var:szse_banking_b3_bonds >= scope:szse_bond_bank_payment_check.var:szse_bond_principal
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = scope:szse_bond_bank_payment_check.var:szse_bond_payment } } }
+}
+}
+szse_bond_bank_cash_authorized = { OR = { var:szse_bond_account <= 4
+ AND = { var:szse_bond_account >= 5 var:szse_bond_account <= 7 var:szse_bond_cash_paid = 1 } } }

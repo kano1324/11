@@ -1,0 +1,31 @@
+﻿# Country scope, after enterprise lending. One bounded weekly automatic pass.
+szse_ba_bonds_effect = {
+ if = { limit = { szse_banking_management_live = yes szse_bank_facility_present = yes
+ OR = { NOT = { has_variable = szse_ba_bond_day }
+ szse_banking_today >= { value = var:szse_ba_bond_day add = 7 } } }
+ set_variable = { name = szse_ba_bond_day value = game_date }
+ # Existing reconciliation once, then each successful subscription updates the index.
+ szse_bond_reconcile_effect = yes
+ if = { limit = { szse_bond_offer_live = yes szse_bond_b1_account_live = yes
+ szse_banking_b1_valid = yes var:szse_banking_b1_equity > 0 szse_ba_b1_purchase >= 1 }
+ save_scope_as = szse_bond_buyer
+ set_variable = { name = szse_bond_pool value = 5 }
+ set_variable = { name = szse_bond_request value = szse_ba_b1_purchase }
+ szse_bond_subscribe_effect = yes
+ }
+ if = { limit = { szse_bond_offer_live = yes szse_bond_b2_account_live = yes
+ szse_banking_b2_valid = yes var:szse_banking_b2_equity > 0 szse_ba_b2_purchase >= 1 }
+ save_scope_as = szse_bond_buyer
+ set_variable = { name = szse_bond_pool value = 6 }
+ set_variable = { name = szse_bond_request value = szse_ba_b2_purchase }
+ szse_bond_subscribe_effect = yes
+ }
+ if = { limit = { szse_bond_offer_live = yes szse_bond_b3_account_live = yes
+ szse_banking_b3_valid = yes var:szse_banking_b3_equity > 0 szse_ba_b3_purchase >= 1 }
+ save_scope_as = szse_bond_buyer
+ set_variable = { name = szse_bond_pool value = 7 }
+ set_variable = { name = szse_bond_request value = szse_ba_b3_purchase }
+ szse_bond_subscribe_effect = yes
+ }
+ }
+}

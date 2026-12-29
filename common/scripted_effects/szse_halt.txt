@@ -1,0 +1,57 @@
+﻿szse_halt_cleanup_effect = {
+ remove_modifier = szse_halt_penalty_1
+ remove_modifier = szse_halt_penalty_2
+ remove_modifier = szse_halt_penalty_3
+ remove_modifier = szse_halt_penalty_4
+ remove_modifier = szse_halt_penalty_5
+}
+# No game UI state participates in authorization or money movement.
+szse_halt_close_effect = {
+ if = { limit = { szse_halt_can_close = yes }
+  set_variable = { name = szse_halt_active value = 1 }
+  set_variable = { name = szse_halt_start value = game_date }
+  set_variable = { name = szse_halt_level value = 1 }
+  set_variable = { name = szse_halt_next value = { value = game_date add = 7 } }
+ remove_modifier = szse_halt_penalty_1
+ remove_modifier = szse_halt_penalty_2
+ remove_modifier = szse_halt_penalty_3
+ remove_modifier = szse_halt_penalty_4
+ remove_modifier = szse_halt_penalty_5
+  if = { limit = { has_variable = szse_reg_schema }
+   every_in_list = { variable = szse_reg_entries
+    if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 }
+     szse_tr_order_release_effect = yes }
+    if = { limit = { has_variable = szse_cap_schema var:szse_cap_status = 2 }
+     szse_cap_refund_effect = yes }
+    # Canceled orders cannot affect the reopening quote.
+    remove_variable = szse_mkt_pressure_pending
+   }
+  }
+  trigger_event = { id = szse_halt.1 days = 7 }
+ }
+}
+szse_halt_tick_effect = {
+ if = { limit = { has_variable = szse_halt_active var:szse_halt_active = 1 var:szse_halt_next <= szse_cap_today }
+  set_variable = { name = szse_halt_next value = { value = game_date add = 7 } }
+  set_variable = { name = szse_halt_level value = szse_halt_level_next }
+ remove_modifier = szse_halt_penalty_1
+ remove_modifier = szse_halt_penalty_2
+ remove_modifier = szse_halt_penalty_3
+ remove_modifier = szse_halt_penalty_4
+ remove_modifier = szse_halt_penalty_5
+  trigger_event = { id = szse_halt.1 days = 7 }
+ }
+}
+szse_halt_reopen_effect = {
+ if = { limit = { has_variable = szse_halt_active var:szse_halt_active = 1 }
+  szse_halt_tick_effect = yes
+  set_variable = { name = szse_halt_active value = 0 }
+  set_variable = { name = szse_halt_cooldown value = { value = game_date add = 30 } }
+ remove_modifier = szse_halt_penalty_1
+ remove_modifier = szse_halt_penalty_2
+ remove_modifier = szse_halt_penalty_3
+ remove_modifier = szse_halt_penalty_4
+ remove_modifier = szse_halt_penalty_5
+  # Fresh orders still start their own full seven-day waiting period.
+ }
+}

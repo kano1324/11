@@ -1,0 +1,9 @@
+﻿l_simp_chinese:
+ SZSE_IPO_HUD_TITLE:0 "上市筹备 · [Company.GetName]"
+ SZSE_IPO_HUD_TIMER:0 "通过率 #p [Company.MakeScope.ScriptValue('szse_ipo_pass_chance_display')|1]%#!　剩余 [Company.MakeScope.ScriptValue('szse_ipo_remaining')|0] 天"
+ SZSE_IPO_HUD_PENDING:0 "等待选择筹备策略"
+ SZSE_IPO_HUD_STAGE_1:0 "公布意向"
+ SZSE_IPO_HUD_STAGE_2:0 "监管审查"
+ SZSE_IPO_HUD_STAGE_3:0 "路演认购"
+ SZSE_IPO_HUD_SETBACKS:0 "挫折 [Company.MakeScope.ScriptValue('szse_ipo_failures_display')|0]/[Company.MakeScope.ScriptValue('szse_ipo_failure_limit')|0] · 满额终止"
+ SZSE_IPO_HUD_TT:0 "$SZSE_IPO_STATUS$\n\n有待处理策略时，请在对应事件中选择。点击打开金融面板。到期只判断一次，打开界面不会重掷。"

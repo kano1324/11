@@ -1,0 +1,245 @@
+# ==============================================================================
+# Stock Exchange Expansion - Layer 1: Journal Entries (3 Era Milestones)
+# Native Victoria 3 1.15.3 (Ivan-Chai) outcome + activation_description syntax!
+# ==============================================================================
+
+je_szse_modern_exchange = {
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	group = je_group_internal_affairs
+
+	activation_description = {
+		always = yes
+	}
+
+	is_shown_when_inactive = {
+		is_player = yes
+		NOT = { has_variable = szse_je_modern_exchange_done }
+		has_technology_researched = banking
+	}
+
+	possible = {
+		NOT = { has_variable = szse_je_modern_exchange_done }
+		has_technology_researched = stock_exchange
+		has_variable = szse_schema_version
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_szse_modern_exchange_tt_banks
+				any_scope_building = {
+					is_building_type = building_szse_commercial_bank
+					level >= 2
+				}
+			}
+			custom_tooltip = {
+				text = je_szse_modern_exchange_tt_listed
+				szse_cycle_count_display >= 1
+			}
+			custom_tooltip = {
+				text = je_szse_modern_exchange_tt_bonds
+				szse_bond_issued >= 10000
+			}
+		}
+		effect = {
+			set_variable = szse_je_modern_exchange_done
+			add_modifier = {
+				name = szse_ext_modern_exchange_reward
+				years = 20
+			}
+		}
+	}
+
+	weight = 100
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_szse_great_panic = {
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	group = je_group_crises
+
+	activation_description = {
+		always = yes
+	}
+
+	is_shown_when_inactive = {
+		is_player = yes
+		has_variable = szse_schema_version
+	}
+
+	possible = {
+		OR = {
+			szse_fe_debt_days > 0
+			szse_fe_bubble_days > 0
+			szse_fr_fragility >= 0.35
+			szse_fr_bubble >= 65
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_szse_great_panic_tt_calm
+				szse_fe_debt_days = 0
+				szse_fe_bubble_days = 0
+				szse_fr_fragility < 0.20
+				szse_fr_bubble < 35
+				szse_bond_arrears = 0
+			}
+		}
+		effect = {
+			add_modifier = {
+				name = szse_ext_resilient_finance_reward
+				years = 10
+			}
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		flags = { timeout }
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+		effect = {
+			add_modifier = {
+				name = szse_ext_credit_crunch_t1
+				years = 3
+			}
+		}
+	}
+
+	timeout = 1825
+	weight = 120
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_szse_world_financial_center = {
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	group = je_group_internal_affairs
+
+	activation_description = {
+		always = yes
+	}
+
+	is_shown_when_inactive = {
+		is_player = yes
+		NOT = { has_variable = szse_je_wfc_done }
+		has_technology_researched = central_banking
+		has_variable = szse_schema_version
+	}
+
+	possible = {
+		NOT = { has_variable = szse_je_wfc_done }
+		country_rank >= rank_value:major_power
+		has_variable = szse_schema_version
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_szse_wfc_tt_banks
+				szse_banking_total_reserves >= 500000
+			}
+			custom_tooltip = {
+				text = je_szse_wfc_tt_foreign
+				OR = {
+					szse_bond_foreign >= 100000
+					szse_ext_total_foreign_exposure >= 100000
+				}
+			}
+			custom_tooltip = {
+				text = je_szse_wfc_tt_credit
+				szse_bond_arrears = 0
+				szse_ext_perm_expropriation_risk = 0
+			}
+			custom_tooltip = {
+				text = je_szse_wfc_tt_decree
+				any_scope_state = {
+					has_decree = decree_szse_financial_free_zone
+				}
+			}
+		}
+		effect = {
+			set_variable = szse_je_wfc_done
+			add_modifier = {
+				name = szse_ext_world_financial_center_reward
+				years = 30
+			}
+		}
+	}
+
+	weight = 90
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_szse_v11_financial_hegemony = {
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	group = je_group_internal_affairs
+
+	activation_description = {
+		always = yes
+	}
+
+	is_shown_when_inactive = {
+		is_player = yes
+		NOT = { has_variable = szse_je_v11_heg_done }
+		has_variable = szse_schema_version
+		country_rank >= rank_value:major_power
+	}
+
+	possible = {
+		NOT = { has_variable = szse_je_v11_heg_done }
+		has_variable = szse_schema_version
+		OR = {
+			has_technology_researched = central_banking
+			szse_v10_exchange_levels >= 1
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_szse_v11_heg_tt_rank1
+				szse_v11_is_global_hegemon = 1
+			}
+			custom_tooltip = {
+				text = je_szse_v11_heg_tt_backing
+				szse_cb_currency_backing >= 85
+				szse_bond_arrears = 0
+			}
+			custom_tooltip = {
+				text = je_szse_v11_heg_tt_exchange
+				OR = {
+					szse_v10_landmark_count >= 1
+					szse_v10_exchange_levels >= 3
+				}
+			}
+		}
+		effect = {
+			set_variable = szse_je_v11_heg_done
+			add_modifier = {
+				name = szse_ext_v11_financial_empire_reward
+				years = 30
+			}
+		}
+	}
+
+	weight = 95
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}

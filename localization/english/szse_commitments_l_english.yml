@@ -1,0 +1,11 @@
+﻿l_english:
+ SZSE_COMMIT_PROBE_TITLE:0 "DEV: shared budget reservations"
+ SZSE_COMMIT_PROBE_NOTICE:0 "ISOLATED SAVES ONLY. Reserves existing state cash; no shares or issuer payments. A subscription £70, B buy £40, C subscription £20. Cancellation refunds cash, not weekly turnover."
+ SZSE_COMMIT_PROBE_STATUS:0 "0 draft / 1 frozen / 2 cancelled; cash / frozen; period / capacity / committed / usable; accepted / cancelled\nA [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_a_status')|0] / B [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_b_status')|0] / C [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_c_status')|0]\n@money![GetPlayer.MakeScope.ScriptValue('szse_state_cash_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_state_frozen_display')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_commit_revision_display')|0] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_limit_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_committed_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_usable')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_commit_accepted_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_commit_cancelled_display')|0]"
+ SZSE_COMMIT_PROBE_START:0 "Create three receipts (no deposit)"
+ SZSE_COMMIT_PROBE_RESERVE_A:0 "Submit A: subscription £70"
+ SZSE_COMMIT_PROBE_CANCEL_A:0 "Cancel A"
+ SZSE_COMMIT_PROBE_RESERVE_B:0 "Submit B: buy £40"
+ SZSE_COMMIT_PROBE_CANCEL_B:0 "Cancel B"
+ SZSE_COMMIT_PROBE_RESERVE_C:0 "Submit C: subscription £20"
+ SZSE_COMMIT_PROBE_CANCEL_C:0 "Cancel C"

@@ -1,0 +1,120 @@
+﻿namespace = szse_financial_events
+szse_financial_events.1 = {
+ type = country_event duration = 1
+ title = SZSE_FE_EASE_T desc = SZSE_FE_EASE_D flavor = SZSE_FE_EASE_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = { name = SZSE_FE_ACK default_option = yes custom_tooltip = SZSE_FE_NOTICE }
+}
+szse_financial_events.2 = {
+ type = country_event duration = 1
+ title = SZSE_FE_TIGHT_T desc = SZSE_FE_TIGHT_D flavor = SZSE_FE_TIGHT_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = { name = SZSE_FE_ACK default_option = yes custom_tooltip = SZSE_FE_NOTICE }
+}
+szse_financial_events.3 = {
+ type = country_event duration = 1
+ title = SZSE_FE_MIXED_T desc = SZSE_FE_MIXED_D flavor = SZSE_FE_MIXED_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = { name = SZSE_FE_ACK default_option = yes custom_tooltip = SZSE_FE_NOTICE }
+}
+# Crisis Event 10: Credit Chain Break -> Multi-Option Cabinet Response
+szse_financial_events.10 = {
+ type = country_event duration = 1
+ title = SZSE_FE_DEBT_T desc = SZSE_FE_DEBT_D flavor = SZSE_FE_DEBT_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_fire.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = {
+  name = SZSE_FE_OPT_BAILOUT
+  trigger = { has_variable = szse_banking_schema szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+  custom_tooltip = SZSE_FE_OPT_BAILOUT_TT
+  szse_ext_crisis_bailout_effect = yes
+ }
+ option = {
+  name = SZSE_FE_OPT_CLEARING
+  default_option = yes
+  custom_tooltip = SZSE_FE_OPT_CLEARING_TT
+  szse_ext_crisis_clearing_effect = yes
+ }
+ option = {
+  name = SZSE_FE_OPT_MORATORIUM
+  custom_tooltip = SZSE_FE_OPT_MORATORIUM_TT
+  szse_ext_crisis_moratorium_effect = yes
+ }
+}
+# Crisis Event 11: Speculative Bubble Burst -> Multi-Option Cabinet Response
+szse_financial_events.11 = {
+ type = country_event duration = 1
+ title = SZSE_FE_BUBBLE_T desc = SZSE_FE_BUBBLE_D flavor = SZSE_FE_BUBBLE_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_fire.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = {
+  name = SZSE_FE_OPT_BAILOUT
+  trigger = { has_variable = szse_banking_schema szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+  custom_tooltip = SZSE_FE_OPT_BAILOUT_TT
+  szse_ext_crisis_bailout_effect = yes
+ }
+ option = {
+  name = SZSE_FE_OPT_CLEARING
+  default_option = yes
+  custom_tooltip = SZSE_FE_OPT_CLEARING_TT
+  szse_ext_crisis_clearing_effect = yes
+ }
+ option = {
+  name = SZSE_FE_OPT_MORATORIUM
+  custom_tooltip = SZSE_FE_OPT_MORATORIUM_TT
+  szse_ext_crisis_moratorium_effect = yes
+ }
+}
+# Crisis Event 12: Valuation Re-Pricing -> Multi-Option Cabinet Response
+szse_financial_events.12 = {
+ type = country_event duration = 1
+ title = SZSE_FE_VALUATION_T desc = SZSE_FE_VALUATION_D flavor = SZSE_FE_VALUATION_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = {
+  name = SZSE_FE_OPT_CLEARING
+  default_option = yes
+  custom_tooltip = SZSE_FE_OPT_CLEARING_TT
+  szse_ext_crisis_clearing_effect = yes
+ }
+ option = {
+  name = SZSE_FE_OPT_MORATORIUM
+  custom_tooltip = SZSE_FE_OPT_MORATORIUM_TT
+  szse_ext_crisis_moratorium_effect = yes
+ }
+}
+szse_financial_events.20 = {
+ type = country_event duration = 1
+ title = SZSE_FE_REAL_T desc = SZSE_FE_REAL_D flavor = SZSE_FE_REAL_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_trade.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = { name = SZSE_FE_ACK default_option = yes custom_tooltip = SZSE_FE_NOTICE }
+}
+# Boom Event 21: Paper Boom / Speculative Mania -> Cool Down vs Ride the Wave
+szse_financial_events.21 = {
+ type = country_event duration = 1
+ title = SZSE_FE_PAPER_T desc = SZSE_FE_PAPER_D flavor = SZSE_FE_PAPER_F
+ event_image = { video = "europenorthamerica_capitalists_meeting" }
+ icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ option = {
+  name = SZSE_FE_OPT_RIDE_BOOM
+  default_option = yes
+  custom_tooltip = SZSE_FE_NOTICE
+ }
+ option = {
+  name = SZSE_FE_OPT_COOL_MANIA
+  custom_tooltip = SZSE_FE_OPT_COOL_MANIA_TT
+  szse_ext_crisis_clearing_effect = yes
+ }
+}

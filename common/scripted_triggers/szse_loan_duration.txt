@@ -1,0 +1,70 @@
+﻿# Country triggers. Forecast returns do not accelerate principal.
+szse_lterm_household_b1_draw_window = { OR = {
+ var:szse_sc_household_b1_principal = 0
+ AND = { var:szse_sc_household_b1_principal > 0 has_variable = szse_sc_household_b1_due
+ var:szse_sc_household_b1_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_household_b2_draw_window = { OR = {
+ var:szse_sc_household_b2_principal = 0
+ AND = { var:szse_sc_household_b2_principal > 0 has_variable = szse_sc_household_b2_due
+ var:szse_sc_household_b2_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_household_b3_draw_window = { OR = {
+ var:szse_sc_household_b3_principal = 0
+ AND = { var:szse_sc_household_b3_principal > 0 has_variable = szse_sc_household_b3_due
+ var:szse_sc_household_b3_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_household_hard_exit = { OR = {
+ szse_sc_household_equity <= 0 var:szse_sc_household_collateral <= 0 szse_sc_household_overdue >= 0.01
+} }
+szse_lterm_household_risk_call = { szse_sc_household_principal > 0 OR = {
+ szse_lterm_household_hard_exit = yes
+ AND = { szse_sc_household_prin_k > szse_sc_household_maint_k
+ var:szse_sc_household_margin_day > 0 szse_cap_today >= { value = var:szse_sc_household_margin_day add = 14 } }
+} }
+szse_lterm_company_b1_draw_window = { OR = {
+ var:szse_sc_company_b1_principal = 0
+ AND = { var:szse_sc_company_b1_principal > 0 has_variable = szse_sc_company_b1_due
+ var:szse_sc_company_b1_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_company_b2_draw_window = { OR = {
+ var:szse_sc_company_b2_principal = 0
+ AND = { var:szse_sc_company_b2_principal > 0 has_variable = szse_sc_company_b2_due
+ var:szse_sc_company_b2_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_company_b3_draw_window = { OR = {
+ var:szse_sc_company_b3_principal = 0
+ AND = { var:szse_sc_company_b3_principal > 0 has_variable = szse_sc_company_b3_due
+ var:szse_sc_company_b3_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_company_hard_exit = { OR = {
+ szse_sc_company_equity <= 0 var:szse_sc_company_collateral <= 0 szse_sc_company_overdue >= 0.01
+} }
+szse_lterm_company_risk_call = { szse_sc_company_principal > 0 OR = {
+ szse_lterm_company_hard_exit = yes
+ AND = { szse_sc_company_prin_k > szse_sc_company_maint_k
+ var:szse_sc_company_margin_day > 0 szse_cap_today >= { value = var:szse_sc_company_margin_day add = 14 } }
+} }
+szse_lterm_state_b1_draw_window = { OR = {
+ var:szse_sc_state_b1_principal = 0
+ AND = { var:szse_sc_state_b1_principal > 0 has_variable = szse_sc_state_b1_due
+ var:szse_sc_state_b1_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_state_b2_draw_window = { OR = {
+ var:szse_sc_state_b2_principal = 0
+ AND = { var:szse_sc_state_b2_principal > 0 has_variable = szse_sc_state_b2_due
+ var:szse_sc_state_b2_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_state_b3_draw_window = { OR = {
+ var:szse_sc_state_b3_principal = 0
+ AND = { var:szse_sc_state_b3_principal > 0 has_variable = szse_sc_state_b3_due
+ var:szse_sc_state_b3_due >= { value = game_date add = 365 } }
+} }
+szse_lterm_state_hard_exit = { OR = {
+ szse_sc_state_equity <= 0 var:szse_sc_state_collateral <= 0 szse_sc_state_overdue >= 0.01
+} }
+szse_lterm_state_risk_call = { szse_sc_state_principal > 0 OR = {
+ szse_lterm_state_hard_exit = yes
+ AND = { szse_sc_state_prin_k > szse_sc_state_maint_k
+ var:szse_sc_state_margin_day > 0 szse_cap_today >= { value = var:szse_sc_state_margin_day add = 14 } }
+} }

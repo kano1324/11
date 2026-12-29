@@ -1,0 +1,9 @@
+﻿szse_halt_market_open = {
+ OR = { NOT = { has_variable = szse_halt_active } var:szse_halt_active = 0 }
+}
+szse_halt_can_close = {
+ has_variable = szse_schema_version szse_halt_market_open = yes
+ OR = { NOT = { has_variable = szse_halt_cooldown } var:szse_halt_cooldown <= szse_cap_today }
+ szse_halt_unsafe_orders = 0
+ szse_offer_country_locked = 0 szse_primary_country_locked = 0
+}

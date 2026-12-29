@@ -1,0 +1,25 @@
+﻿szse_fe_ledgers_observed = {
+ has_variable = szse_fe_bank_ledger_day
+ szse_fe_bank_ledger_age >= 0 szse_fe_bank_ledger_age <= 8
+ OR = { NOT = { has_variable = szse_cb_schema } AND = { has_variable = szse_fe_cb_ledger_day szse_fe_cb_ledger_age >= 0 szse_fe_cb_ledger_age <= 8 } }
+}
+szse_fe_boom_sources_ready = {
+ var:szse_cycle_real_ready = 1 var:szse_fe_profit_ready = 1
+ var:szse_cycle_pe_count > 0 var:szse_cycle_risk_count > 0 szse_fe_ledgers_observed = yes
+}
+szse_fe_crisis_active = { OR = { szse_fe_debt_days > 0 szse_fe_bubble_days > 0 szse_fe_valuation_days > 0 } }
+szse_fe_real_conditions = {
+ szse_fe_crisis_active = no szse_fe_boom_sources_ready = yes
+ var:szse_cycle_pe_count > 0 var:szse_cycle_risk_count > 0
+ var:szse_cycle_nominal_growth > 0.03 var:szse_cycle_sol_delta > 0.1
+ var:szse_fe_profit_growth > 0.05 var:szse_cycle_bubble < 40
+ var:szse_cycle_overvaluation < 0.25 var:szse_cycle_fragility < 0.30
+ var:szse_fe_arrears_observed < 0.01
+}
+szse_fe_paper_conditions = {
+ szse_fe_crisis_active = no szse_fe_boom_sources_ready = yes
+ var:szse_cycle_pe_count > 0 var:szse_cycle_overvaluation > 0.25
+ var:szse_cycle_bubble >= 30 var:szse_cycle_bubble < 60
+ var:szse_cycle_bubble > var:szse_fe_last_bubble
+ OR = { var:szse_fe_profit_growth < 0.05 var:szse_cycle_sol_delta <= 0 }
+}

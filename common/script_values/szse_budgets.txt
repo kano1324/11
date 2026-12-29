@@ -1,0 +1,35 @@
+﻿# Country scope. Read-only, constant work per visible pool.
+szse_budget_turnover = 0.10
+szse_budget_participation_min = 0.10
+szse_budget_participation_range = 0.70
+szse_budget_participation = { value = szse_macro_ease_display min = 0 max = 100 divide = 100 multiply = szse_budget_participation_range add = szse_budget_participation_min }
+szse_budget_valid = { value = 0 if = { limit = { has_variable = szse_budget_schema var:szse_budget_schema = 1 var:szse_schema_version = 1 var:szse_exchange_open = 1 has_variable = szse_budget_next szse_fin_today < var:szse_budget_next } value = 1 } }
+szse_budget_remaining_days = { value = 0 if = { limit = { has_variable = szse_budget_next } value = var:szse_budget_next subtract = game_date min = 0 } }
+szse_budget_schema_display = { value = 0 if = { limit = { has_variable = szse_budget_schema } value = var:szse_budget_schema } }
+szse_budget_revision_display = { value = 0 if = { limit = { has_variable = szse_budget_revision } value = var:szse_budget_revision } }
+szse_budget_ease_display = { value = 0 if = { limit = { has_variable = szse_budget_ease } value = var:szse_budget_ease } }
+szse_budget_participation_display = { value = 0 if = { limit = { has_variable = szse_budget_participation } value = var:szse_budget_participation } }
+szse_budget_year_display = { value = 0 if = { limit = { has_variable = szse_budget_year } value = var:szse_budget_year } }
+szse_budget_month_display = { value = 0 if = { limit = { has_variable = szse_budget_month } value = var:szse_budget_month } }
+szse_budget_dom_display = { value = 0 if = { limit = { has_variable = szse_budget_dom } value = var:szse_budget_dom } }
+szse_budget_state_reserve_default = 0
+szse_budget_state_reserve = { value = szse_budget_state_reserve_default if = { limit = { has_variable = szse_budget_state_floor } value = var:szse_budget_state_floor min = 0 } }
+szse_budget_state_deployable = { value = szse_state_cash_display subtract = szse_budget_state_reserve min = 0 }
+szse_budget_state_candidate_raw = { value = szse_budget_state_deployable max = 900000000 multiply = szse_budget_turnover multiply = szse_budget_participation }
+szse_budget_state_candidate = { value = { value = szse_budget_state_candidate_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_budget_state_candidate_raw subtract = { value = szse_budget_state_candidate_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_budget_state_limit_display = { value = 0 if = { limit = { has_variable = szse_budget_state_limit } value = var:szse_budget_state_limit } }
+szse_budget_state_usable = { value = 0 if = { limit = { szse_budget_valid = 1 } value = szse_budget_state_deployable min = 0 } }
+szse_budget_company_reserve_default = 0
+szse_budget_company_reserve = { value = szse_budget_company_reserve_default if = { limit = { has_variable = szse_budget_company_floor } value = var:szse_budget_company_floor min = 0 } }
+szse_budget_company_deployable = { value = szse_company_cash_display subtract = szse_budget_company_reserve min = 0 }
+szse_budget_company_candidate_raw = { value = szse_budget_company_deployable max = 900000000 multiply = 0.80 multiply = szse_budget_participation }
+szse_budget_company_candidate = { value = { value = szse_budget_company_candidate_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_budget_company_candidate_raw subtract = { value = szse_budget_company_candidate_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_budget_company_limit_display = { value = 0 if = { limit = { has_variable = szse_budget_company_limit } value = var:szse_budget_company_limit } }
+szse_budget_company_usable = { value = 0 if = { limit = { szse_budget_valid = 1 has_variable = szse_budget_company_limit } value = var:szse_budget_company_limit subtract = szse_budget_company_committed_display max = szse_budget_company_deployable min = 0 } }
+szse_budget_household_reserve_default = 0
+szse_budget_household_reserve = { value = szse_budget_household_reserve_default if = { limit = { has_variable = szse_budget_household_floor } value = var:szse_budget_household_floor min = 0 } }
+szse_budget_household_deployable = { value = szse_household_cash_display subtract = szse_budget_household_reserve min = 0 }
+szse_budget_household_candidate_raw = { value = szse_budget_household_deployable max = 900000000 multiply = 0.70 multiply = szse_budget_participation }
+szse_budget_household_candidate = { value = { value = szse_budget_household_candidate_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_budget_household_candidate_raw subtract = { value = szse_budget_household_candidate_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_budget_household_limit_display = { value = 0 if = { limit = { has_variable = szse_budget_household_limit } value = var:szse_budget_household_limit } }
+szse_budget_household_usable = { value = 0 if = { limit = { szse_budget_valid = 1 has_variable = szse_budget_household_limit } value = var:szse_budget_household_limit subtract = szse_budget_household_committed_display max = szse_budget_household_deployable min = 0 } }

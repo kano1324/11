@@ -1,0 +1,6 @@
+﻿# All open exchanges now use autonomous private investors.
+szse_pool_standing_tick_effect = {
+ if = { limit = { has_variable = szse_schema_version has_variable = szse_exchange_open }
+  szse_auto_month_effect = yes
+ }
+}

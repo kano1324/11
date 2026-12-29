@@ -1,0 +1,9 @@
+﻿l_english:
+ SZSE_IPO_HUD_TITLE:0 "IPO preparation · [Company.GetName]"
+ SZSE_IPO_HUD_TIMER:0 "Pass #p [Company.MakeScope.ScriptValue('szse_ipo_pass_chance_display')|1]%#! · [Company.MakeScope.ScriptValue('szse_ipo_remaining')|0] days left"
+ SZSE_IPO_HUD_PENDING:0 "Choose a preparation strategy"
+ SZSE_IPO_HUD_STAGE_1:0 "Disclosure"
+ SZSE_IPO_HUD_STAGE_2:0 "Review"
+ SZSE_IPO_HUD_STAGE_3:0 "Roadshow"
+ SZSE_IPO_HUD_SETBACKS:0 "Setbacks [Company.MakeScope.ScriptValue('szse_ipo_failures_display')|0]/[Company.MakeScope.ScriptValue('szse_ipo_failure_limit')|0] · limit ends IPO"
+ SZSE_IPO_HUD_TT:0 "$SZSE_IPO_STATUS$\n\nChoose pending strategies in their events. Click to open Finance. Opening the panel never rerolls a result."

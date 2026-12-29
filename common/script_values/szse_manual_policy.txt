@@ -1,0 +1,2 @@
+﻿szse_mp_input_display = { value = 0 if = { limit = { has_variable = szse_mp_input } value = var:szse_mp_input } }
+szse_mp_delta_display = { value = szse_banking_draft_policy_rate_display subtract = szse_banking_policy_rate }

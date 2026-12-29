@@ -1,0 +1,13 @@
+﻿types szse_dividends_types {
+type szse_dividends_company = flowcontainer { direction = vertical spacing = 6
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3')]"
+    szse_heading = { text = "SZSE_DIV_TITLE" }
+    szse_text = { text = "SZSE_DIV_PROPOSAL" }
+    button = { using = default_button size = { 508 34 } text = "SZSE_DIV_PAY"
+        tooltip = "SZSE_DIV_PAY_TT"
+        enabled = "[GetScriptedGui('szse_div_pay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_div_pay').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+    szse_text = { text = "SZSE_DIV_PAID" }
+}
+}
+# Reserve safety and readable tables v1

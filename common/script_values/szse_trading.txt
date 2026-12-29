@@ -1,0 +1,131 @@
+﻿szse_tr_order_days = { value = 0 if = { limit = { var:szse_tr_order_status = 1 } value = var:szse_tr_order_due subtract = game_date min = 0 } }
+szse_tr_buy_limit_raw = { value = var:szse_cap_price multiply = 1.05 }
+szse_tr_sell_limit_raw = { value = var:szse_cap_price multiply = 0.95 }
+szse_tr_order_active_count = { value = 0 if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } add = 1 } } }
+szse_tr_execution_day = { value = game_date subtract = var:szse_reg_issuer.var:szse_tr_order_epoch add = 13 divide = 7 floor = yes multiply = 7 add = var:szse_reg_issuer.var:szse_tr_order_epoch }
+szse_tr_next_week = { value = game_date subtract = var:szse_tr_order_epoch divide = 7 floor = yes add = 1 multiply = 7 add = var:szse_tr_order_epoch }
+szse_tr_week_delay = { value = var:szse_tr_order_next subtract = game_date }
+szse_tr_selected_whole_lots = { value = var:szse_tr_selected_lot divide = 100 floor = yes multiply = 100 }
+szse_tr_lot = { value = 100 if = { limit = { has_variable = szse_tr_selected_lot
+    OR = { var:szse_tr_selected_lot = 10 var:szse_tr_selected_lot = 50
+        AND = { var:szse_tr_selected_lot >= 100 var:szse_tr_selected_lot <= 1000000
+            var:szse_tr_selected_lot = szse_tr_selected_whole_lots } } }
+    value = var:szse_tr_selected_lot } }
+szse_tr_lot_display = { value = 100 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+    value = szse_tr_lot } } }
+szse_tr_quote_version_now = { value = 0 if = { limit = { has_variable = szse_cap_quote_revision }
+    value = var:szse_cap_quote_revision } }
+szse_tr_buy_limit = { value = { value = szse_tr_buy_limit_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_tr_buy_limit_raw subtract = { value = szse_tr_buy_limit_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_sell_limit = { value = { value = szse_tr_sell_limit_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_tr_sell_limit_raw subtract = { value = szse_tr_sell_limit_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_max_safe_lot = { value = 800000000 divide = { value = szse_tr_buy_limit min = 0.01 } floor = yes }
+szse_tr_order_cost = { value = 800000001
+ if = { limit = { szse_tr_lot <= szse_tr_max_safe_lot } value = szse_tr_buy_limit multiply = szse_tr_lot } }
+szse_tr_founder_escrow_cent = { value = { value = var:szse_tr_founder_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_founder_escrow subtract = { value = var:szse_tr_founder_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_founder_quantity = { value = 10
+    if = { limit = { has_variable = szse_tr_founder_qty var:szse_tr_founder_qty > 0 } value = var:szse_tr_founder_qty } }
+szse_tr_founder_whole_lots = { value = szse_tr_founder_quantity divide = 100 floor = yes multiply = 100 }
+szse_tr_founder_expected_escrow = { value = var:szse_tr_founder_limit multiply = szse_tr_founder_quantity }
+szse_tr_state_escrow_cent = { value = { value = var:szse_tr_state_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_state_escrow subtract = { value = var:szse_tr_state_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_state_quantity = { value = 10
+    if = { limit = { has_variable = szse_tr_state_qty var:szse_tr_state_qty > 0 } value = var:szse_tr_state_qty } }
+szse_tr_state_whole_lots = { value = szse_tr_state_quantity divide = 100 floor = yes multiply = 100 }
+szse_tr_state_expected_escrow = { value = var:szse_tr_state_limit multiply = szse_tr_state_quantity }
+szse_tr_company_escrow_cent = { value = { value = var:szse_tr_company_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_company_escrow subtract = { value = var:szse_tr_company_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_company_quantity = { value = 10
+    if = { limit = { has_variable = szse_tr_company_qty var:szse_tr_company_qty > 0 } value = var:szse_tr_company_qty } }
+szse_tr_company_whole_lots = { value = szse_tr_company_quantity divide = 100 floor = yes multiply = 100 }
+szse_tr_company_expected_escrow = { value = var:szse_tr_company_limit multiply = szse_tr_company_quantity }
+szse_tr_household_escrow_cent = { value = { value = var:szse_tr_household_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_household_escrow subtract = { value = var:szse_tr_household_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_household_quantity = { value = 10
+    if = { limit = { has_variable = szse_tr_household_qty var:szse_tr_household_qty > 0 } value = var:szse_tr_household_qty } }
+szse_tr_household_whole_lots = { value = szse_tr_household_quantity divide = 100 floor = yes multiply = 100 }
+szse_tr_household_expected_escrow = { value = var:szse_tr_household_limit multiply = szse_tr_household_quantity }
+szse_tr_founder_free_shares = { value = var:szse_reg_founder subtract = var:szse_reg_frozen_founder }
+szse_tr_state_free_shares = { value = var:szse_reg_state subtract = var:szse_reg_frozen_state }
+szse_tr_company_free_shares = { value = var:szse_reg_company_shares subtract = var:szse_reg_frozen_company }
+szse_tr_household_free_shares = { value = var:szse_reg_household subtract = var:szse_reg_frozen_household }
+szse_tr_order_days_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = szse_tr_order_days } } } }
+szse_tr_last_volume_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_last_volume } } } }
+szse_tr_last_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_last_price } } } }
+szse_tr_founder_side_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_founder_side } } } }
+szse_tr_state_side_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_state_side } } } }
+szse_tr_company_side_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_company_side } } } }
+szse_tr_household_side_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema } value = var:szse_tr_household_side } } } }
+szse_tr_founder_limit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_limit var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_limit } } } }
+szse_tr_founder_escrow_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_escrow var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_escrow } } } }
+szse_tr_founder_created_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_created var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_created } } } }
+szse_tr_founder_eligible_day_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_eligible_day var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_eligible_day } } } }
+szse_tr_founder_due_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_due var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_due } } } }
+szse_tr_founder_quote_version_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_quote_version var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_quote_version } } } }
+szse_tr_founder_quote_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_quote_price var:szse_tr_founder_side > 0 } value = var:szse_tr_founder_quote_price } } } }
+szse_tr_founder_age_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_created var:szse_tr_founder_side > 0 }
+        value = { value = game_date subtract = var:szse_tr_founder_created min = 0 } } } } }
+szse_tr_founder_eligibility_wait_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_founder_eligible_day var:szse_tr_founder_side > 0 }
+        value = { value = var:szse_tr_founder_eligible_day subtract = game_date min = 0 } } } } }
+szse_tr_founder_qty_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_founder_side > 0 }
+        value = szse_tr_founder_quantity } } } }
+szse_tr_founder_wait_display = { value = 0 if = { limit = { szse_tr_founder_due_display > 0 } value = szse_tr_founder_due_display subtract = game_date min = 0 } }
+szse_tr_founder_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_founder } } }
+szse_tr_founder_frozen_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_frozen_founder } } }
+szse_tr_state_limit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_limit var:szse_tr_state_side > 0 } value = var:szse_tr_state_limit } } } }
+szse_tr_state_escrow_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_escrow var:szse_tr_state_side > 0 } value = var:szse_tr_state_escrow } } } }
+szse_tr_state_created_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_created var:szse_tr_state_side > 0 } value = var:szse_tr_state_created } } } }
+szse_tr_state_eligible_day_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_eligible_day var:szse_tr_state_side > 0 } value = var:szse_tr_state_eligible_day } } } }
+szse_tr_state_due_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_due var:szse_tr_state_side > 0 } value = var:szse_tr_state_due } } } }
+szse_tr_state_quote_version_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_quote_version var:szse_tr_state_side > 0 } value = var:szse_tr_state_quote_version } } } }
+szse_tr_state_quote_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_quote_price var:szse_tr_state_side > 0 } value = var:szse_tr_state_quote_price } } } }
+szse_tr_state_age_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_created var:szse_tr_state_side > 0 }
+        value = { value = game_date subtract = var:szse_tr_state_created min = 0 } } } } }
+szse_tr_state_eligibility_wait_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_eligible_day var:szse_tr_state_side > 0 }
+        value = { value = var:szse_tr_state_eligible_day subtract = game_date min = 0 } } } } }
+szse_tr_state_qty_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_state_side > 0 }
+        value = szse_tr_state_quantity } } } }
+szse_tr_state_wait_display = { value = 0 if = { limit = { szse_tr_state_due_display > 0 } value = szse_tr_state_due_display subtract = game_date min = 0 } }
+szse_tr_state_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_state } } }
+szse_tr_state_frozen_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_frozen_state } } }
+szse_tr_company_limit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_limit var:szse_tr_company_side > 0 } value = var:szse_tr_company_limit } } } }
+szse_tr_company_escrow_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_escrow var:szse_tr_company_side > 0 } value = var:szse_tr_company_escrow } } } }
+szse_tr_company_created_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_created var:szse_tr_company_side > 0 } value = var:szse_tr_company_created } } } }
+szse_tr_company_eligible_day_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_eligible_day var:szse_tr_company_side > 0 } value = var:szse_tr_company_eligible_day } } } }
+szse_tr_company_due_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_due var:szse_tr_company_side > 0 } value = var:szse_tr_company_due } } } }
+szse_tr_company_quote_version_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_quote_version var:szse_tr_company_side > 0 } value = var:szse_tr_company_quote_version } } } }
+szse_tr_company_quote_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_quote_price var:szse_tr_company_side > 0 } value = var:szse_tr_company_quote_price } } } }
+szse_tr_company_age_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_created var:szse_tr_company_side > 0 }
+        value = { value = game_date subtract = var:szse_tr_company_created min = 0 } } } } }
+szse_tr_company_eligibility_wait_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_company_eligible_day var:szse_tr_company_side > 0 }
+        value = { value = var:szse_tr_company_eligible_day subtract = game_date min = 0 } } } } }
+szse_tr_company_qty_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_company_side > 0 }
+        value = szse_tr_company_quantity } } } }
+szse_tr_company_wait_display = { value = 0 if = { limit = { szse_tr_company_due_display > 0 } value = szse_tr_company_due_display subtract = game_date min = 0 } }
+szse_tr_company_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_company_shares } } }
+szse_tr_company_frozen_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_frozen_company } } }
+szse_tr_household_limit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_limit var:szse_tr_household_side > 0 } value = var:szse_tr_household_limit } } } }
+szse_tr_household_escrow_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_escrow var:szse_tr_household_side > 0 } value = var:szse_tr_household_escrow } } } }
+szse_tr_household_created_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_created var:szse_tr_household_side > 0 } value = var:szse_tr_household_created } } } }
+szse_tr_household_eligible_day_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_eligible_day var:szse_tr_household_side > 0 } value = var:szse_tr_household_eligible_day } } } }
+szse_tr_household_due_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_due var:szse_tr_household_side > 0 } value = var:szse_tr_household_due } } } }
+szse_tr_household_quote_version_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_quote_version var:szse_tr_household_side > 0 } value = var:szse_tr_household_quote_version } } } }
+szse_tr_household_quote_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_quote_price var:szse_tr_household_side > 0 } value = var:szse_tr_household_quote_price } } } }
+szse_tr_household_age_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_created var:szse_tr_household_side > 0 }
+        value = { value = game_date subtract = var:szse_tr_household_created min = 0 } } } } }
+szse_tr_household_eligibility_wait_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_household_eligible_day var:szse_tr_household_side > 0 }
+        value = { value = var:szse_tr_household_eligible_day subtract = game_date min = 0 } } } } }
+szse_tr_household_qty_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_household_side > 0 }
+        value = szse_tr_household_quantity } } } }
+szse_tr_household_wait_display = { value = 0 if = { limit = { szse_tr_household_due_display > 0 } value = szse_tr_household_due_display subtract = game_date min = 0 } }
+szse_tr_household_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_household } } }
+szse_tr_household_frozen_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_frozen_household } } }
+
+# Credit flow adapter v1

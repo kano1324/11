@@ -1,0 +1,48 @@
+﻿# Country scope. Migration starts counters at zero, never replays old
+# dividends already present in an existing securities balance.
+szse_income_initialize_effect = {
+ if = { limit = { NOT = { has_variable = szse_income_schema } }
+  set_variable = { name = szse_income_schema value = 1 }
+  set_variable = { name = szse_income_month value = szse_fin_month_key }
+  set_variable = { name = szse_income_treasury_total value = 0 }
+  set_variable = { name = szse_income_treasury_month value = 0 }
+  set_variable = { name = szse_income_pending value = 0 }
+  set_variable = { name = szse_income_company_month value = 0 }
+  set_variable = { name = szse_income_household_month value = 0 }
+ }
+ if = { limit = { NOT = { has_variable = szse_income_loss_total } }
+  set_variable = { name = szse_income_loss_total value = 0 }
+  set_variable = { name = szse_income_loss_month value = 0 }
+  set_variable = { name = szse_income_received_month value = 0 }
+ }
+ if = { limit = { var:szse_income_month < szse_fin_month_key }
+  set_variable = { name = szse_income_month value = szse_fin_month_key }
+  set_variable = { name = szse_income_treasury_month value = 0 }
+  set_variable = { name = szse_income_company_month value = 0 }
+  set_variable = { name = szse_income_household_month value = 0 }
+  set_variable = { name = szse_income_received_month value = 0 }
+  set_variable = { name = szse_income_loss_month value = 0 }
+ }
+}
+szse_income_remit_effect = {
+ szse_income_initialize_effect = yes
+ set_variable = { name = szse_income_actual value = 0 }
+ set_variable = { name = szse_income_loss value = 0 }
+ # Preserve the policy: automatic dividends stay in securities during debt.
+ # Use the verified reserve-space bound, never an unreliable balance delta.
+ if = { limit = { var:szse_income_pending > 0 szse_state_gold_lower_bound > 0 principal <= 0 var:szse_state_cash > 0 }
+  set_variable = { name = szse_income_request value = { value = var:szse_income_pending max = var:szse_state_cash max = szse_state_withdraw_capacity min = 0 } }
+  if = { limit = { var:szse_income_request > 0 }
+   set_variable = { name = szse_income_actual value = var:szse_income_request }
+   add_treasury = var:szse_income_actual
+   change_variable = { name = szse_state_cash subtract = var:szse_income_actual }
+   change_variable = { name = szse_state_outflow add = var:szse_income_actual }
+   change_variable = { name = szse_income_treasury_month add = var:szse_income_actual }
+   change_variable = { name = szse_income_treasury_total add = var:szse_income_actual }
+   change_variable = { name = szse_income_pending subtract = var:szse_income_actual }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+ }
+}
+szse_div_country_month_effect = { szse_income_initialize_effect = yes szse_pd_country_month_effect = yes szse_income_remit_effect = yes }
+# Pooled owner-profit distribution adapter v2

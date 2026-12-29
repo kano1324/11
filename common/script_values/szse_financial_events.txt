@@ -1,0 +1,143 @@
+﻿szse_fe_today = { value = game_date }
+szse_fe_bank_ledger_age = { value = game_date subtract = var:szse_fe_bank_ledger_day }
+szse_fe_cb_ledger_age = { value = game_date subtract = var:szse_fe_cb_ledger_day }
+szse_fe_delta_rate_display = { value = 0 if = { limit = { has_variable = szse_fe_delta_rate } value = var:szse_fe_delta_rate } }
+szse_fe_delta_reserve_display = { value = 0 if = { limit = { has_variable = szse_fe_delta_reserve } value = var:szse_fe_delta_reserve } }
+szse_fe_delta_risk_display = { value = 0 if = { limit = { has_variable = szse_fe_delta_risk } value = var:szse_fe_delta_risk } }
+szse_fe_delta_auto_display = { value = 0 if = { limit = { has_variable = szse_fe_delta_auto } value = var:szse_fe_delta_auto } }
+# Display-only mapping: 0 = off, 1 = unchanged, 2 = on.
+szse_fe_delta_auto_state_code = { value = szse_fe_delta_auto_display add = 1 }
+szse_fe_direction_display = { value = 0 if = { limit = { has_variable = szse_fe_direction } value = var:szse_fe_direction } }
+szse_fe_strength_display = { value = 0 if = { limit = { has_variable = szse_fe_strength } value = var:szse_fe_strength } }
+szse_fe_last_event_display = { value = 0 if = { limit = { has_variable = szse_fe_last_event } value = var:szse_fe_last_event } }
+szse_fe_profit_count_display = { value = 0 if = { limit = { has_variable = szse_fe_profit_count } value = var:szse_fe_profit_count } }
+szse_fe_credit_observed_display = { value = 0 if = { limit = { has_variable = szse_fe_credit_observed } value = var:szse_fe_credit_observed } }
+szse_fe_profit_growth_display = { value = 0 if = { limit = { has_variable = szse_fe_profit_growth } value = var:szse_fe_profit_growth } }
+szse_fe_loss_pending_display = { value = 0 if = { limit = { has_variable = szse_fe_loss_pending } value = var:szse_fe_loss_pending } }
+szse_fe_loss_rate_display = { value = 0 if = { limit = { has_variable = szse_fe_loss_rate } value = var:szse_fe_loss_rate } }
+szse_fe_arrears_rate_display = { value = 0 if = { limit = { has_variable = szse_fe_arrears_rate } value = var:szse_fe_arrears_rate } }
+szse_fe_policy_days = { value = 0 if = { limit = { has_variable = szse_fe_policy_until } value = var:szse_fe_policy_until subtract = game_date min = 0 } }
+szse_fe_policy_decay = { value = 0 if = { limit = { has_variable = szse_fe_policy_duration var:szse_fe_policy_duration > 0 } value = szse_fe_policy_days divide = var:szse_fe_policy_duration min = 0 max = 1 } }
+szse_fe_debt_days = { value = 0 if = { limit = { has_variable = szse_fe_debt_until } value = var:szse_fe_debt_until subtract = game_date min = 0 } }
+szse_fe_debt_decay = { value = 0 if = { limit = { has_variable = szse_fe_debt_duration var:szse_fe_debt_duration > 0 } value = szse_fe_debt_days divide = var:szse_fe_debt_duration min = 0 max = 1 } }
+szse_fe_bubble_days = { value = 0 if = { limit = { has_variable = szse_fe_bubble_until } value = var:szse_fe_bubble_until subtract = game_date min = 0 } }
+szse_fe_bubble_decay = { value = 0 if = { limit = { has_variable = szse_fe_bubble_duration var:szse_fe_bubble_duration > 0 } value = szse_fe_bubble_days divide = var:szse_fe_bubble_duration min = 0 max = 1 } }
+szse_fe_valuation_days = { value = 0 if = { limit = { has_variable = szse_fe_valuation_until } value = var:szse_fe_valuation_until subtract = game_date min = 0 } }
+szse_fe_valuation_decay = { value = 0 if = { limit = { has_variable = szse_fe_valuation_duration var:szse_fe_valuation_duration > 0 } value = szse_fe_valuation_days divide = var:szse_fe_valuation_duration min = 0 max = 1 } }
+szse_fe_boom_days = { value = 0 if = { limit = { has_variable = szse_fe_boom_until } value = var:szse_fe_boom_until subtract = game_date min = 0 } }
+szse_fe_boom_decay = { value = 0 if = { limit = { has_variable = szse_fe_boom_duration var:szse_fe_boom_duration > 0 } value = szse_fe_boom_days divide = var:szse_fe_boom_duration min = 0 max = 1 } }
+szse_fe_quote_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_quote } add = { value = var:szse_fe_policy_quote multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_quote } add = { value = var:szse_fe_debt_quote multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_quote } add = { value = var:szse_fe_bubble_quote multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_quote } add = { value = var:szse_fe_valuation_quote multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_quote } add = { value = var:szse_fe_boom_quote multiply = szse_fe_boom_decay } }
+min = -0.45 max = 0.3 }
+szse_fe_equity_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_equity } add = { value = var:szse_fe_policy_equity multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_equity } add = { value = var:szse_fe_debt_equity multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_equity } add = { value = var:szse_fe_bubble_equity multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_equity } add = { value = var:szse_fe_valuation_equity multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_equity } add = { value = var:szse_fe_boom_equity multiply = szse_fe_boom_decay } }
+min = -25 max = 20 }
+szse_fe_spread_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_spread } add = { value = var:szse_fe_policy_spread multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_spread } add = { value = var:szse_fe_debt_spread multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_spread } add = { value = var:szse_fe_bubble_spread multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_spread } add = { value = var:szse_fe_valuation_spread multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_spread OR = { var:szse_fe_boom_spread >= 0 AND = { NOT = { szse_fe_crisis_active = yes } NOT = { var:szse_cycle_stress = 1 } NOT = { var:szse_fe_arrears_observed >= 0.01 } } } } add = { value = var:szse_fe_boom_spread multiply = szse_fe_boom_decay } }
+min = -0.5 max = 8 }
+szse_fe_flow_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_flow } add = { value = var:szse_fe_policy_flow multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_flow } add = { value = var:szse_fe_debt_flow multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_flow } add = { value = var:szse_fe_bubble_flow multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_flow } add = { value = var:szse_fe_valuation_flow multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_flow } add = { value = var:szse_fe_boom_flow multiply = szse_fe_boom_decay } }
+min = -0.65 max = 0.25 }
+szse_fe_deposit_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_deposit } add = { value = var:szse_fe_policy_deposit multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_deposit } add = { value = var:szse_fe_debt_deposit multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_deposit } add = { value = var:szse_fe_bubble_deposit multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_deposit } add = { value = var:szse_fe_valuation_deposit multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_deposit } add = { value = var:szse_fe_boom_deposit multiply = szse_fe_boom_decay } }
+min = -10 max = 10 }
+szse_fe_bubble_impact = { value = 0
+if = { limit = { has_variable = szse_fe_policy_bubble } add = { value = var:szse_fe_policy_bubble multiply = szse_fe_policy_decay } }
+if = { limit = { has_variable = szse_fe_debt_bubble } add = { value = var:szse_fe_debt_bubble multiply = szse_fe_debt_decay } }
+if = { limit = { has_variable = szse_fe_bubble_bubble } add = { value = var:szse_fe_bubble_bubble multiply = szse_fe_bubble_decay } }
+if = { limit = { has_variable = szse_fe_valuation_bubble } add = { value = var:szse_fe_valuation_bubble multiply = szse_fe_valuation_decay } }
+if = { limit = { has_variable = szse_fe_boom_bubble } add = { value = var:szse_fe_boom_bubble multiply = szse_fe_boom_decay } }
+min = 0 max = 3 }
+szse_fe_quote_factor = { value = 1 add = szse_fe_quote_impact }
+szse_fe_equity_shift = { value = szse_fe_equity_impact }
+szse_fe_rate_spread = { value = szse_fe_spread_impact }
+szse_fe_flow_factor = { value = 1 add = szse_fe_flow_impact }
+szse_fe_deposit_target = { value = 0.05 add = { value = szse_banking_policy_rate multiply = 0.03 } add = { value = szse_fe_deposit_impact divide = 100 } min = 0.05 max = 0.50 }
+szse_fe_any_days = { value = szse_fe_policy_days min = szse_fe_debt_days min = szse_fe_bubble_days min = szse_fe_valuation_days min = szse_fe_boom_days }
+szse_fe_remaining = { value = 9999
+if = { limit = { szse_fe_policy_days > 0 } max = szse_fe_policy_days }
+if = { limit = { szse_fe_debt_days > 0 } max = szse_fe_debt_days }
+if = { limit = { szse_fe_bubble_days > 0 } max = szse_fe_bubble_days }
+if = { limit = { szse_fe_valuation_days > 0 } max = szse_fe_valuation_days }
+if = { limit = { szse_fe_boom_days > 0 } max = szse_fe_boom_days }
+if = { limit = { szse_fe_any_days = 0 } value = 0 } }
+szse_fe_delta_rate_source = { value = szse_banking_policy_rate subtract = var:szse_fe_old_rate }
+szse_fe_delta_reserve_source = { value = szse_banking_reserve_policy subtract = var:szse_fe_old_reserve }
+szse_fe_delta_risk_source = { value = szse_banking_risk_policy subtract = var:szse_fe_old_risk }
+szse_fe_delta_auto_source = { value = szse_banking_auto_display subtract = var:szse_fe_old_auto }
+szse_fe_r_source = { value = var:szse_fe_delta_rate divide = -4 min = -1 max = 1 }
+szse_fe_r_abs = { value = var:szse_fe_r if = { limit = { var:szse_fe_r < 0 } multiply = -1 } }
+szse_fe_q_source = { value = var:szse_fe_delta_reserve divide = -30 min = -1 max = 1 }
+szse_fe_q_abs = { value = var:szse_fe_q if = { limit = { var:szse_fe_q < 0 } multiply = -1 } }
+szse_fe_p_source = { value = var:szse_fe_delta_risk divide = -5 min = -1 max = 1 }
+szse_fe_p_abs = { value = var:szse_fe_p if = { limit = { var:szse_fe_p < 0 } multiply = -1 } }
+szse_fe_a_source = { value = var:szse_fe_delta_auto divide = 1 min = -1 max = 1 }
+szse_fe_a_abs = { value = var:szse_fe_a if = { limit = { var:szse_fe_a < 0 } multiply = -1 } }
+szse_fe_direction_source = { value = var:szse_fe_r multiply = 0.40 add = { value = var:szse_fe_q multiply = 0.35 } add = { value = var:szse_fe_p multiply = 0.15 } add = { value = var:szse_fe_a multiply = 0.10 } }
+szse_fe_strength_source = { value = szse_fe_r_abs multiply = 0.40 add = { value = szse_fe_q_abs multiply = 0.35 } add = { value = szse_fe_p_abs multiply = 0.15 } add = { value = szse_fe_a_abs multiply = 0.10 } min = 0 max = 1 }
+szse_fe_policy_duration_source = { value = szse_fe_strength_source multiply = 365 add = 730 ceiling = yes }
+szse_fe_policy_quote_source = { value = var:szse_fe_r multiply = 0.08 add = { value = var:szse_fe_q multiply = 0.06 } add = { value = var:szse_fe_p multiply = 0.02 } add = { value = var:szse_fe_a multiply = 0.02 } }
+szse_fe_policy_equity_source = { value = var:szse_fe_r multiply = 6 add = { value = var:szse_fe_q multiply = 6 } add = { value = var:szse_fe_p multiply = 2 } add = { value = var:szse_fe_a multiply = 2 } }
+szse_fe_profit_growth_source = { value = var:szse_fe_profit_recent multiply = 0.001 divide = { value = var:szse_fe_profit_previous multiply = 0.001 min = 0.00001 } subtract = 1 min = -5 max = 5 }
+szse_fe_loss_rate_source = { value = var:szse_fe_loss_pending multiply = 0.001 divide = { value = var:szse_fe_credit_base multiply = 0.001 min = 0.00001 } min = 0 max = 1 }
+szse_fe_arrears_rate_source = { value = var:szse_fe_arrears_observed multiply = 0.001 divide = { value = var:szse_fe_credit_base multiply = 0.001 min = 0.00001 } min = 0 max = 1 }
+szse_fe_credit_source = { value = szse_banking_credit if = { limit = { has_variable = szse_fe_cb_credit } add = var:szse_fe_cb_credit } }
+szse_fe_arrears_source = { value = 0 if = { limit = { has_variable = szse_fe_bank_arrears } add = var:szse_fe_bank_arrears } if = { limit = { has_variable = szse_fe_cb_arrears } add = var:szse_fe_cb_arrears } }
+szse_fe_company_revision = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_mechanical_revision } value = var:szse_cap_mechanical_revision } } } }
+szse_fe_peak_source = { value = var:szse_tr_h_0_index min = var:szse_tr_h_1_index min = var:szse_tr_h_2_index }
+szse_fe_drawdown_source = { value = 1 subtract = { value = var:szse_tr_h_0_index divide = szse_fe_peak_source } min = 0 max = 1 }
+szse_fe_u_normalized = { value = var:szse_fe_u subtract = 0.25 divide = 0.75 min = 0 max = 1 }
+szse_fe_crisis_duration = { value = var:szse_fe_u multiply = 365 add = 365 ceiling = yes }
+szse_fe_real_duration = { value = var:szse_fe_u multiply = 95 add = 270 ceiling = yes }
+szse_fe_paper_duration = { value = var:szse_fe_u multiply = 90 add = 180 ceiling = yes }
+szse_fe_debt_strength = { value = var:szse_fe_loss_rate divide = 0.10 min = { value = var:szse_fe_arrears_rate divide = 0.05 } min = 0.25 max = 1 }
+szse_fe_bubble_strength = { value = var:szse_cycle_bubble subtract = 60 divide = 40 add = { value = var:szse_fe_drawdown divide = 0.30 } min = 0.25 max = 1 }
+szse_fe_valuation_strength = { value = var:szse_cycle_overvaluation subtract = 0.50 divide = 1.50 min = 0.25 max = 1 }
+szse_fe_real_strength = { value = var:szse_fe_profit_growth divide = 0.20 min = 0.25 max = 1 }
+szse_fe_paper_strength = { value = var:szse_cycle_bubble divide = 60 min = 0.25 max = 1 }
+szse_fe_debt_quote_source = { value = szse_fe_u_normalized multiply = -0.15 add = -0.1 }
+szse_fe_debt_equity_source = { value = szse_fe_u_normalized multiply = -8 add = -6 }
+szse_fe_debt_spread_source = { value = szse_fe_u_normalized multiply = 3 add = 2 }
+szse_fe_debt_flow_source = { value = szse_fe_u_normalized multiply = -0.3 add = -0.3 }
+szse_fe_bubble_quote_source = { value = szse_fe_u_normalized multiply = -0.15 add = -0.15 }
+szse_fe_bubble_equity_source = { value = szse_fe_u_normalized multiply = -8 add = -8 }
+szse_fe_bubble_spread_source = { value = szse_fe_u_normalized multiply = 2 add = 1 }
+szse_fe_bubble_flow_source = { value = szse_fe_u_normalized multiply = -0.25 add = -0.25 }
+szse_fe_valuation_quote_source = { value = szse_fe_u_normalized multiply = -0.1 add = -0.05 }
+szse_fe_valuation_equity_source = { value = szse_fe_u_normalized multiply = -6 add = -4 }
+szse_fe_valuation_spread_source = { value = szse_fe_u_normalized multiply = 1.5 add = 0.5 }
+szse_fe_valuation_flow_source = { value = szse_fe_u_normalized multiply = 0 add = 0 }
+szse_fe_real_quote_source = { value = szse_fe_u_normalized multiply = 0.05 add = 0.03 }
+szse_fe_real_equity_source = { value = szse_fe_u_normalized multiply = 3 add = 3 }
+szse_fe_real_spread_source = { value = szse_fe_u_normalized multiply = 0 add = 0 }
+szse_fe_real_flow_source = { value = szse_fe_u_normalized multiply = 0.1 add = 0.1 }
+szse_fe_paper_quote_source = { value = szse_fe_u_normalized multiply = 0.07 add = 0.03 }
+szse_fe_paper_equity_source = { value = szse_fe_u_normalized multiply = 6 add = 4 }
+szse_fe_paper_spread_source = { value = szse_fe_u_normalized multiply = -0.4 add = -0.1 }
+szse_fe_paper_flow_source = { value = szse_fe_u_normalized multiply = 0 add = 0 }
+szse_fe_paper_bubble_source = { value = szse_fe_u_normalized multiply = 2 add = 1 }
+szse_fe_previous_month = { value = 0 if = { limit = { has_variable = szse_fe_month } value = var:szse_fe_month add = 1 } }
+szse_fe_month_key = { value = szse_fin_month_key }
+szse_fe_prior_month_key = { value = szse_fin_month_key subtract = 1 }
+szse_fe_two_months_ago = { value = szse_fin_month_key subtract = 2 }
+# Bank allocation adapter v1

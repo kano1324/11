@@ -1,0 +1,3 @@
+﻿l_english:
+ CAPITAL_MONEY_DELAYED:0 "\n$TOOLTIP_DELIMITER$\n$INVESTMENT_POOL$\n$TOOLTIP_DELIMITER$\n[SelectLocalization(GreaterThan_CFixedPoint(GetPlayer.GetUnrealizedTaxes, '(CFixedPoint)0'), 'UNREALIZED_TAXES', '')][GetPlayer.GetIncomeBreakdown]\n$SZSE_INCOME_TREASURY_LINE$\n\n[GetPlayer.GetExpensesBreakdown]"
+ TOTAL_INCOME_BREAKDOWN:0 "[GetPlayer.GetIncomeBreakdown]\n$SZSE_INCOME_TREASURY_LINE$"

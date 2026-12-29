@@ -1,0 +1,140 @@
+﻿# Inside the existing once-per-week publication guard, before pricing.
+szse_mkt_quote_prepare_effect = {
+ # One-time self-heal for saves where a stock was split under the old single-bound clamp_variable bug (crushed to £0.10)
+ if = {
+  limit = {
+   var:szse_reg_listed = 1
+   has_variable = szse_cap_mechanical_kind
+   var:szse_cap_mechanical_kind = 3
+   var:szse_cap_price <= 0.11
+   szse_mkt_target >= 0.50
+  }
+  save_temporary_scope_value_as = { name = heal_p value = { value = szse_mkt_target multiply = 100 floor = yes divide = 100 } }
+  set_variable = { name = szse_cap_price value = scope:heal_p }
+  if = { limit = { has_variable = szse_mkt_previous_price } set_variable = { name = szse_mkt_previous_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_auto_price } set_variable = { name = szse_auto_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_tr_last_price var:szse_tr_last_price <= 0.11 } set_variable = { name = szse_tr_last_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_0_price var:szse_cap_qh_0_price <= 0.11 } set_variable = { name = szse_cap_qh_0_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_1_price var:szse_cap_qh_1_price <= 0.11 } set_variable = { name = szse_cap_qh_1_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_2_price var:szse_cap_qh_2_price <= 0.11 } set_variable = { name = szse_cap_qh_2_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_3_price var:szse_cap_qh_3_price <= 0.11 } set_variable = { name = szse_cap_qh_3_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_4_price var:szse_cap_qh_4_price <= 0.11 } set_variable = { name = szse_cap_qh_4_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_5_price var:szse_cap_qh_5_price <= 0.11 } set_variable = { name = szse_cap_qh_5_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_6_price var:szse_cap_qh_6_price <= 0.11 } set_variable = { name = szse_cap_qh_6_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_7_price var:szse_cap_qh_7_price <= 0.11 } set_variable = { name = szse_cap_qh_7_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_8_price var:szse_cap_qh_8_price <= 0.11 } set_variable = { name = szse_cap_qh_8_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_9_price var:szse_cap_qh_9_price <= 0.11 } set_variable = { name = szse_cap_qh_9_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_10_price var:szse_cap_qh_10_price <= 0.11 } set_variable = { name = szse_cap_qh_10_price value = scope:heal_p } }
+  if = { limit = { has_variable = szse_cap_qh_11_price var:szse_cap_qh_11_price <= 0.11 } set_variable = { name = szse_cap_qh_11_price value = scope:heal_p } }
+  set_variable = { name = szse_cap_mechanical_kind value = 4 }
+  if = {
+   limit = { exists = var:szse_reg_company }
+   var:szse_reg_company = {
+    set_variable = { name = szse_security_reference_price value = scope:heal_p }
+    set_variable = { name = szse_tr_last_price value = scope:heal_p }
+    set_variable = { name = szse_split_rebase_month value = szse_fin_month_key }
+    remove_variable = szse_viz_quote_cache_version
+   }
+  }
+ }
+ set_variable = { name = szse_mkt_previous_price value = var:szse_cap_price }
+ if = { limit = { has_variable = szse_cap_qh_0_price }
+  set_variable = { name = szse_mkt_previous_price value = var:szse_cap_qh_0_price } }
+ set_variable = { name = szse_mkt_quote_impact value = szse_mkt_pending }
+ set_variable = { name = szse_mkt_pressure value = { value = szse_mkt_premium multiply = 0.90 add = szse_mkt_pending min = -0.20 max = 0.20 } }
+ set_variable = { name = szse_mkt_pressure_pending value = 0 }
+ # Quiet-week multi-agent internal turnover within public float (strictly £0 net cash / 0 net share creation).
+ if = {
+  limit = {
+   var:szse_reg_listed = 1
+   OR = { NOT = { has_variable = szse_mkt_flow_in } var:szse_mkt_flow_in <= 0 }
+   szse_mkt_internal_pool_turnover >= 10
+  }
+  save_temporary_scope_value_as = { name = q_int_vol value = szse_mkt_internal_pool_turnover }
+  save_temporary_scope_value_as = { name = q_int_val value = { value = scope:q_int_vol multiply = var:szse_cap_price } }
+  set_variable = { name = szse_mkt_flow_in value = scope:q_int_val }
+  set_variable = { name = szse_mkt_flow_out value = scope:q_int_val }
+  if = { limit = { NOT = { has_variable = szse_mkt_bid_interest } } set_variable = { name = szse_mkt_bid_interest value = 0 } set_variable = { name = szse_mkt_ask_interest value = 0 } }
+  change_variable = { name = szse_mkt_bid_interest add = scope:q_int_val }
+  change_variable = { name = szse_mkt_ask_interest add = scope:q_int_val }
+  set_variable = { name = szse_tr_last_volume value = scope:q_int_vol }
+  set_variable = { name = szse_tr_last_trade_qty value = scope:q_int_vol }
+  set_variable = { name = szse_tr_last_price value = var:szse_cap_price }
+ }
+}
+# Called after the auction plan is valid, before slots/quantities are cleared.
+# Only funded, mature, executable orders are in the two totals.
+szse_mkt_record_auction_effect = {
+ set_variable = { name = szse_mkt_last_imbalance value = szse_mkt_imbalance }
+ set_variable = { name = szse_mkt_pressure_pending value = { value = szse_mkt_pending add = szse_mkt_auction_impact min = -0.06 max = 0.06 } }
+ if = { limit = { NOT = { has_variable = szse_mkt_flow_in } }
+  set_variable = { name = szse_mkt_flow_in value = 0 }
+  set_variable = { name = szse_mkt_flow_out value = 0 } }
+ save_temporary_scope_value_as = { name = mkt_int_vol value = szse_mkt_internal_pool_turnover }
+ save_temporary_scope_value_as = { name = mkt_tot_vol value = { value = var:szse_tr_volume add = scope:mkt_int_vol } }
+ change_variable = { name = szse_mkt_flow_in add = { value = scope:mkt_tot_vol multiply = var:szse_cap_price } }
+ change_variable = { name = szse_mkt_flow_out add = { value = scope:mkt_tot_vol multiply = var:szse_cap_price } }
+ if = { limit = { NOT = { has_variable = szse_mkt_bid_interest } }
+  set_variable = { name = szse_mkt_bid_interest value = 0 }
+  set_variable = { name = szse_mkt_ask_interest value = 0 } }
+ # Executable order interest + symmetrical internal multi-agent pool liquidity (strictly zero fake cash).
+ change_variable = { name = szse_mkt_bid_interest add = { value = var:szse_tr_buy_total add = scope:mkt_int_vol multiply = var:szse_cap_price } }
+ change_variable = { name = szse_mkt_ask_interest add = { value = var:szse_tr_sell_total add = scope:mkt_int_vol multiply = var:szse_cap_price } }
+}
+# Country: sample after weekly published prices, before new autonomous orders.
+# First observation establishes a baseline, never invents historical returns.
+szse_mkt_week_effect = {
+ if = { limit = { has_variable = szse_macro_schema has_variable = szse_schema_version }
+  if = { limit = { OR = { NOT = { has_variable = szse_mkt_week } var:szse_mkt_week < var:szse_macro_weeks } }
+   szse_bond_reconcile_effect = yes }
+  if = { limit = { NOT = { has_variable = szse_mkt_week } }
+   set_variable = { name = szse_mkt_week value = var:szse_macro_weeks }
+   set_variable = { name = szse_mkt_samples value = 0 }
+   set_variable = { name = szse_mkt_state_nav value = szse_mkt_state_assets }
+   set_variable = { name = szse_mkt_state_source value = szse_mkt_state_external }
+   set_variable = { name = szse_mkt_state_return value = 0 }
+   set_variable = { name = szse_mkt_state_ready value = 0 }
+   set_variable = { name = szse_mkt_company_nav value = szse_mkt_company_assets }
+   set_variable = { name = szse_mkt_company_source value = szse_mkt_company_external }
+   set_variable = { name = szse_mkt_company_return value = 0 }
+   set_variable = { name = szse_mkt_company_ready value = 0 }
+   set_variable = { name = szse_mkt_household_nav value = szse_mkt_household_assets }
+   set_variable = { name = szse_mkt_household_source value = szse_mkt_household_external }
+   set_variable = { name = szse_mkt_household_return value = 0 }
+   set_variable = { name = szse_mkt_household_ready value = 0 }
+  }
+  else_if = { limit = { var:szse_mkt_week < var:szse_macro_weeks }
+   set_variable = { name = szse_mkt_week value = var:szse_macro_weeks }
+   change_variable = { name = szse_mkt_samples add = 1 }
+   set_variable = { name = szse_mkt_state_ready value = 0 }
+   if = { limit = { var:szse_mkt_state_nav > 0 } set_variable = { name = szse_mkt_state_ready value = 1 } }
+   set_variable = { name = szse_mkt_state_return value = szse_mkt_state_return_now }
+   set_variable = { name = szse_mkt_state_nav value = szse_mkt_state_assets }
+   set_variable = { name = szse_mkt_state_source value = szse_mkt_state_external }
+   set_variable = { name = szse_mkt_company_ready value = 0 }
+   if = { limit = { var:szse_mkt_company_nav > 0 } set_variable = { name = szse_mkt_company_ready value = 1 } }
+   set_variable = { name = szse_mkt_company_return value = szse_mkt_company_return_now }
+   set_variable = { name = szse_mkt_company_nav value = szse_mkt_company_assets }
+   set_variable = { name = szse_mkt_company_source value = szse_mkt_company_external }
+   set_variable = { name = szse_mkt_household_ready value = 0 }
+   if = { limit = { var:szse_mkt_household_nav > 0 } set_variable = { name = szse_mkt_household_ready value = 1 } }
+   set_variable = { name = szse_mkt_household_return value = szse_mkt_household_return_now }
+   set_variable = { name = szse_mkt_household_nav value = szse_mkt_household_assets }
+   set_variable = { name = szse_mkt_household_source value = szse_mkt_household_external }
+   if = { limit = { has_variable = szse_reg_schema }
+    every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema }
+     if = { limit = { has_variable = szse_mkt_flow_in }
+      set_variable = { name = szse_mkt_last_in value = var:szse_mkt_flow_in }
+      set_variable = { name = szse_mkt_last_out value = var:szse_mkt_flow_out } }
+     set_variable = { name = szse_mkt_flow_in value = 0 }
+     set_variable = { name = szse_mkt_flow_out value = 0 }
+     if = { limit = { has_variable = szse_mkt_bid_interest }
+      set_variable = { name = szse_mkt_last_bid_interest value = var:szse_mkt_bid_interest }
+      set_variable = { name = szse_mkt_last_ask_interest value = var:szse_mkt_ask_interest } }
+     set_variable = { name = szse_mkt_bid_interest value = 0 }
+     set_variable = { name = szse_mkt_ask_interest value = 0 }
+    }
+   }
+  }
+ }
+}

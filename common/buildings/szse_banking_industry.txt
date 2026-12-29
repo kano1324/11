@@ -1,0 +1,15 @@
+﻿# A normally constructed service business, independent of script bank contracts.
+building_szse_commercial_bank = {
+    building_group = bg_szse_banking
+    icon = "gfx/interface/icons/building_icons/building_financial_district.dds"
+    city_type = city
+    levels_per_mesh = 50
+    unlocking_technologies = { banking }
+    production_method_groups = { pmg_szse_banking_services }
+    buildable = yes
+    expandable = yes
+    downsizeable = yes
+    required_construction = construction_cost_medium
+    ownership_type = self
+    background = "gfx/interface/icons/building_icons/backgrounds/building_panel_bg_light_industry.dds"
+}

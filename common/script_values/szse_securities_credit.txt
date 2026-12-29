@@ -1,0 +1,599 @@
+﻿szse_sc_household_b1_effective_rate = {
+value = szse_banking_b1_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b1_principal > 0 } value = var:szse_sc_household_b1_rate }
+}
+szse_sc_household_b1_concentration_room = {
+value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity subtract = var:szse_sc_household_b1_principal min = 0
+}
+szse_sc_household_b2_effective_rate = {
+value = szse_banking_b2_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b2_principal > 0 } value = var:szse_sc_household_b2_rate }
+}
+szse_sc_household_b2_concentration_room = {
+value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity subtract = var:szse_sc_household_b2_principal min = 0
+}
+szse_sc_household_b3_effective_rate = {
+value = szse_banking_b3_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b3_principal > 0 } value = var:szse_sc_household_b3_rate }
+}
+szse_sc_household_b3_concentration_room = {
+value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity subtract = var:szse_sc_household_b3_principal min = 0
+}
+szse_sc_household_overdue = {
+value = 0 if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b1_first_unpaid > 0 } add = var:szse_sc_household_b1_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b2_first_unpaid > 0 } add = var:szse_sc_household_b2_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_household_b3_first_unpaid > 0 } add = var:szse_sc_household_b3_owed } 
+}
+szse_sc_company_b1_effective_rate = {
+value = szse_banking_b1_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b1_principal > 0 } value = var:szse_sc_company_b1_rate }
+}
+szse_sc_company_b1_concentration_room = {
+value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity subtract = var:szse_sc_company_b1_principal min = 0
+}
+szse_sc_company_b2_effective_rate = {
+value = szse_banking_b2_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b2_principal > 0 } value = var:szse_sc_company_b2_rate }
+}
+szse_sc_company_b2_concentration_room = {
+value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity subtract = var:szse_sc_company_b2_principal min = 0
+}
+szse_sc_company_b3_effective_rate = {
+value = szse_banking_b3_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b3_principal > 0 } value = var:szse_sc_company_b3_rate }
+}
+szse_sc_company_b3_concentration_room = {
+value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity subtract = var:szse_sc_company_b3_principal min = 0
+}
+szse_sc_company_overdue = {
+value = 0 if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b1_first_unpaid > 0 } add = var:szse_sc_company_b1_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b2_first_unpaid > 0 } add = var:szse_sc_company_b2_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_company_b3_first_unpaid > 0 } add = var:szse_sc_company_b3_owed } 
+}
+szse_sc_state_b1_effective_rate = {
+value = szse_banking_b1_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b1_principal > 0 } value = var:szse_sc_state_b1_rate }
+}
+szse_sc_state_b1_concentration_room = {
+value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity subtract = var:szse_sc_state_b1_principal min = 0
+}
+szse_sc_state_b2_effective_rate = {
+value = szse_banking_b2_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b2_principal > 0 } value = var:szse_sc_state_b2_rate }
+}
+szse_sc_state_b2_concentration_room = {
+value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity subtract = var:szse_sc_state_b2_principal min = 0
+}
+szse_sc_state_b3_effective_rate = {
+value = szse_banking_b3_rate if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b3_principal > 0 } value = var:szse_sc_state_b3_rate }
+}
+szse_sc_state_b3_concentration_room = {
+value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity subtract = var:szse_sc_state_b3_principal min = 0
+}
+szse_sc_state_overdue = {
+value = 0 if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b1_first_unpaid > 0 } add = var:szse_sc_state_b1_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b2_first_unpaid > 0 } add = var:szse_sc_state_b2_owed } if = { limit = { has_variable = szse_sc_schema var:szse_sc_state_b3_first_unpaid > 0 } add = var:szse_sc_state_b3_owed } 
+}
+szse_sc_state_enabled = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_enabled }
+}
+szse_sc_b1_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_household_b1_principal add = var:szse_sc_company_b1_principal add = var:szse_sc_state_b1_principal  }
+}
+szse_sc_b1_capacity = {
+value = 0 if = { limit = { szse_banking_b1_valid = yes szse_bank_facility_present = yes var:szse_banking_b1_equity > 0 } value = szse_banking_b1_loan_room max = szse_banking_b1_credit_room max = { value = 1000000000 subtract = var:szse_banking_b1_loans } min = 0 }
+}
+szse_sc_b2_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_household_b2_principal add = var:szse_sc_company_b2_principal add = var:szse_sc_state_b2_principal  }
+}
+szse_sc_b2_capacity = {
+value = 0 if = { limit = { szse_banking_b2_valid = yes szse_bank_facility_present = yes var:szse_banking_b2_equity > 0 } value = szse_banking_b2_loan_room max = szse_banking_b2_credit_room max = { value = 1000000000 subtract = var:szse_banking_b2_loans } min = 0 }
+}
+szse_sc_b3_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_household_b3_principal add = var:szse_sc_company_b3_principal add = var:szse_sc_state_b3_principal  }
+}
+szse_sc_b3_capacity = {
+value = 0 if = { limit = { szse_banking_b3_valid = yes szse_bank_facility_present = yes var:szse_banking_b3_equity > 0 } value = szse_banking_b3_loan_room max = szse_banking_b3_credit_room max = { value = 1000000000 subtract = var:szse_banking_b3_loans } min = 0 }
+}
+szse_sc_household_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_household_b1_principal add = var:szse_sc_household_b2_principal add = var:szse_sc_household_b3_principal  }
+}
+szse_sc_household_owed = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_household_b1_owed add = var:szse_sc_household_b2_owed add = var:szse_sc_household_b3_owed  }
+}
+szse_sc_household_free = {
+value = var:szse_household_cash subtract = szse_budget_household_reserve subtract = szse_household_grant_repayable min = 0
+}
+szse_sc_household_equity = {
+value = szse_sc_household_free add = var:szse_sc_household_buffer add = var:szse_sc_household_collateral subtract = szse_sc_household_principal subtract = szse_sc_household_owed min = 0
+}
+szse_sc_household_return = {
+value = 0 if = { limit = { var:szse_sc_household_weight > 0 } value = var:szse_sc_household_return_sum divide = var:szse_sc_household_weight }
+}
+szse_sc_household_risk = {
+value = 0 if = { limit = { var:szse_sc_household_weight > 0 } value = var:szse_sc_household_risk_sum divide = var:szse_sc_household_weight min = 0 max = 1 }
+}
+szse_sc_household_spread = {
+value = szse_sc_household_return subtract = var:szse_sc_household_quote min = 0 max = 24
+}
+szse_sc_household_curve = {
+value = szse_sc_household_spread multiply = szse_sc_household_spread divide = { value = szse_sc_household_spread multiply = szse_sc_household_spread add = 16 }
+}
+szse_sc_household_target_raw = {
+value = szse_sc_household_equity max = 800000000 multiply = 0.30 multiply = szse_sc_household_curve multiply = szse_sc_household_risk
+}
+szse_sc_household_target_value = { value = { value = szse_sc_household_target_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_household_target_raw subtract = { value = szse_sc_household_target_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_collateral_room = {
+value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } subtract = szse_sc_household_principal subtract = var:szse_sc_household_commit min = 0
+}
+szse_sc_household_buffer_need = {
+value = 0 add = { value = var:szse_sc_household_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b1_rate multiply = 9 } add = { value = var:szse_sc_household_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b2_rate multiply = 9 } add = { value = var:szse_sc_household_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b3_rate multiply = 9 } min = szse_sc_household_owed
+}
+szse_sc_household_interest_uncovered = { value = { value = { value = szse_sc_household_owed subtract = var:szse_sc_household_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_household_owed subtract = var:szse_sc_household_buffer min = 0 add = 0.00999 } subtract = { value = { value = szse_sc_household_owed subtract = var:szse_sc_household_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_prin_k = { value = szse_sc_household_principal multiply = 0.001 }
+szse_sc_household_maint_k = { value = var:szse_sc_household_collateral multiply = 0.001 multiply = 0.45 }
+szse_sc_company_prin_k = { value = szse_sc_company_principal multiply = 0.001 }
+szse_sc_company_maint_k = { value = var:szse_sc_company_collateral multiply = 0.001 multiply = 0.55 }
+szse_sc_state_prin_k = { value = szse_sc_state_principal multiply = 0.001 }
+szse_sc_state_maint_k = { value = var:szse_sc_state_collateral multiply = 0.001 multiply = 0.30 }
+szse_sc_household_carry_rate = {
+value = 0 if = { limit = { szse_sc_household_principal > 0 } add = { value = var:szse_sc_household_b1_principal multiply = 0.001 divide = { value = szse_sc_household_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_household_b1_rate } add = { value = var:szse_sc_household_b2_principal multiply = 0.001 divide = { value = szse_sc_household_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_household_b2_rate } add = { value = var:szse_sc_household_b3_principal multiply = 0.001 divide = { value = szse_sc_household_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_household_b3_rate } }
+}
+szse_sc_household_sale_need = {
+value = 0 if = { limit = { szse_sc_household_principal > 0 var:szse_sc_household_liquidate = 1 } value = var:szse_sc_household_reduce_need max = { value = szse_sc_household_principal add = szse_sc_household_owed } subtract = var:szse_sc_household_sale_committed min = 0 }
+}
+szse_sc_household_sale_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_household_sale_credit } value = var:szse_sc_household_sale_credit }
+}
+szse_sc_household_sale_qty = {
+value = 0
+if = { limit = { var:szse_cap_price > 0 }
+ if = { limit = { var:szse_reg_issuer.szse_sc_household_sale_need <= 800000000 }
+  value = var:szse_reg_issuer.szse_sc_household_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_household_sale_need > { value = var:szse_reg_issuer.szse_sc_household_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
+ } else = {
+  value = var:szse_reg_issuer.szse_sc_household_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+ }
+}
+}
+szse_sc_household_principal_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_household_principal }
+}
+szse_sc_household_owed_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_household_owed }
+}
+szse_sc_household_equity_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_household_equity }
+}
+szse_sc_household_return_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_household_return }
+}
+szse_sc_household_collateral_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_collateral }
+}
+szse_sc_household_buffer_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_buffer }
+}
+szse_sc_household_quote_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_quote }
+}
+szse_sc_household_pause_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_pause }
+}
+szse_sc_household_commit_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_commit }
+}
+szse_sc_household_margin_day_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_household_margin_day }
+}
+szse_sc_company_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_company_b1_principal add = var:szse_sc_company_b2_principal add = var:szse_sc_company_b3_principal  }
+}
+szse_sc_company_owed = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_company_b1_owed add = var:szse_sc_company_b2_owed add = var:szse_sc_company_b3_owed  }
+}
+szse_sc_company_free = {
+value = var:szse_company_cash subtract = szse_budget_company_reserve min = 0
+}
+szse_sc_company_equity = {
+value = szse_sc_company_free add = var:szse_sc_company_buffer add = var:szse_sc_company_collateral subtract = szse_sc_company_principal subtract = szse_sc_company_owed min = 0
+}
+szse_sc_company_return = {
+value = 0 if = { limit = { var:szse_sc_company_weight > 0 } value = var:szse_sc_company_return_sum divide = var:szse_sc_company_weight }
+}
+szse_sc_company_risk = {
+value = 0 if = { limit = { var:szse_sc_company_weight > 0 } value = var:szse_sc_company_risk_sum divide = var:szse_sc_company_weight min = 0 max = 1 }
+}
+szse_sc_company_spread = {
+value = szse_sc_company_return subtract = var:szse_sc_company_quote min = 0 max = 24
+}
+szse_sc_company_curve = {
+value = szse_sc_company_spread multiply = szse_sc_company_spread divide = { value = szse_sc_company_spread multiply = szse_sc_company_spread add = 16 }
+}
+szse_sc_company_target_raw = {
+value = szse_sc_company_equity max = 800000000 multiply = 0.50 multiply = szse_sc_company_curve multiply = szse_sc_company_risk
+}
+szse_sc_company_target_value = { value = { value = szse_sc_company_target_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_company_target_raw subtract = { value = szse_sc_company_target_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_collateral_room = {
+value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } subtract = szse_sc_company_principal subtract = var:szse_sc_company_commit min = 0
+}
+szse_sc_company_buffer_need = {
+value = 0 add = { value = var:szse_sc_company_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b1_rate multiply = 9 } add = { value = var:szse_sc_company_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b2_rate multiply = 9 } add = { value = var:szse_sc_company_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b3_rate multiply = 9 } min = szse_sc_company_owed
+}
+szse_sc_company_interest_uncovered = { value = { value = { value = szse_sc_company_owed subtract = var:szse_sc_company_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_company_owed subtract = var:szse_sc_company_buffer min = 0 add = 0.00999 } subtract = { value = { value = szse_sc_company_owed subtract = var:szse_sc_company_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_carry_rate = {
+value = 0 if = { limit = { szse_sc_company_principal > 0 } add = { value = var:szse_sc_company_b1_principal multiply = 0.001 divide = { value = szse_sc_company_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_company_b1_rate } add = { value = var:szse_sc_company_b2_principal multiply = 0.001 divide = { value = szse_sc_company_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_company_b2_rate } add = { value = var:szse_sc_company_b3_principal multiply = 0.001 divide = { value = szse_sc_company_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_company_b3_rate } }
+}
+szse_sc_company_sale_need = {
+value = 0 if = { limit = { szse_sc_company_principal > 0 var:szse_sc_company_liquidate = 1 } value = var:szse_sc_company_reduce_need max = { value = szse_sc_company_principal add = szse_sc_company_owed } subtract = var:szse_sc_company_sale_committed min = 0 }
+}
+szse_sc_company_sale_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_company_sale_credit } value = var:szse_sc_company_sale_credit }
+}
+szse_sc_company_sale_qty = {
+value = 0
+if = { limit = { var:szse_cap_price > 0 }
+ if = { limit = { var:szse_reg_issuer.szse_sc_company_sale_need <= 800000000 }
+  value = var:szse_reg_issuer.szse_sc_company_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_company_sale_need > { value = var:szse_reg_issuer.szse_sc_company_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
+ } else = {
+  value = var:szse_reg_issuer.szse_sc_company_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+ }
+}
+}
+szse_sc_company_principal_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_company_principal }
+}
+szse_sc_company_owed_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_company_owed }
+}
+szse_sc_company_equity_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_company_equity }
+}
+szse_sc_company_return_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_company_return }
+}
+szse_sc_company_collateral_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_collateral }
+}
+szse_sc_company_buffer_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_buffer }
+}
+szse_sc_company_quote_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_quote }
+}
+szse_sc_company_pause_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_pause }
+}
+szse_sc_company_commit_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_commit }
+}
+szse_sc_company_margin_day_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_company_margin_day }
+}
+szse_sc_state_principal = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_state_b1_principal add = var:szse_sc_state_b2_principal add = var:szse_sc_state_b3_principal  }
+}
+szse_sc_state_owed = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = 0 add = var:szse_sc_state_b1_owed add = var:szse_sc_state_b2_owed add = var:szse_sc_state_b3_owed  }
+}
+szse_sc_state_free = {
+value = var:szse_state_cash subtract = szse_budget_state_reserve min = 0
+}
+szse_sc_state_equity = {
+value = szse_sc_state_free add = var:szse_sc_state_buffer add = var:szse_sc_state_collateral subtract = szse_sc_state_principal subtract = szse_sc_state_owed min = 0
+}
+szse_sc_state_return = {
+value = 0 if = { limit = { var:szse_sc_state_weight > 0 } value = var:szse_sc_state_return_sum divide = var:szse_sc_state_weight }
+}
+szse_sc_state_risk = {
+value = 0 if = { limit = { var:szse_sc_state_weight > 0 } value = var:szse_sc_state_risk_sum divide = var:szse_sc_state_weight min = 0 max = 1 }
+}
+szse_sc_state_spread = {
+value = szse_sc_state_return subtract = var:szse_sc_state_quote min = 0 max = 24
+}
+szse_sc_state_curve = {
+value = szse_sc_state_spread multiply = szse_sc_state_spread divide = { value = szse_sc_state_spread multiply = szse_sc_state_spread add = 16 }
+}
+szse_sc_state_target_raw = {
+value = szse_sc_state_equity max = 800000000 multiply = 0.15 multiply = szse_sc_state_curve multiply = szse_sc_state_risk
+}
+szse_sc_state_target_value = { value = { value = szse_sc_state_target_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_state_target_raw subtract = { value = szse_sc_state_target_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_collateral_room = {
+value = var:szse_sc_state_collateral max = 5000000000 multiply = 0.15 add = { value = var:szse_sc_state_collateral max = 5000000000 multiply = 0.15 } subtract = szse_sc_state_principal subtract = var:szse_sc_state_commit min = 0
+}
+szse_sc_state_buffer_need = {
+value = 0 add = { value = var:szse_sc_state_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b1_rate multiply = 9 } add = { value = var:szse_sc_state_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b2_rate multiply = 9 } add = { value = var:szse_sc_state_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b3_rate multiply = 9 } min = szse_sc_state_owed
+}
+szse_sc_state_interest_uncovered = { value = { value = { value = szse_sc_state_owed subtract = var:szse_sc_state_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_state_owed subtract = var:szse_sc_state_buffer min = 0 add = 0.00999 } subtract = { value = { value = szse_sc_state_owed subtract = var:szse_sc_state_buffer min = 0 add = 0.00999 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_carry_rate = {
+value = 0 if = { limit = { szse_sc_state_principal > 0 } add = { value = var:szse_sc_state_b1_principal multiply = 0.001 divide = { value = szse_sc_state_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_state_b1_rate } add = { value = var:szse_sc_state_b2_principal multiply = 0.001 divide = { value = szse_sc_state_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_state_b2_rate } add = { value = var:szse_sc_state_b3_principal multiply = 0.001 divide = { value = szse_sc_state_principal multiply = 0.001 min = 0.00001 } multiply = var:szse_sc_state_b3_rate } }
+}
+szse_sc_state_sale_need = {
+value = 0 if = { limit = { szse_sc_state_principal > 0 var:szse_sc_state_liquidate = 1 } value = var:szse_sc_state_reduce_need max = { value = szse_sc_state_principal add = szse_sc_state_owed } subtract = var:szse_sc_state_sale_committed min = 0 }
+}
+szse_sc_state_sale_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_state_sale_credit } value = var:szse_sc_state_sale_credit }
+}
+szse_sc_state_sale_qty = {
+value = 0
+if = { limit = { var:szse_cap_price > 0 }
+ if = { limit = { var:szse_reg_issuer.szse_sc_state_sale_need <= 800000000 }
+  value = var:szse_reg_issuer.szse_sc_state_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_state_sale_need > { value = var:szse_reg_issuer.szse_sc_state_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
+ } else = {
+  value = var:szse_reg_issuer.szse_sc_state_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+ }
+}
+}
+szse_sc_state_principal_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_state_principal }
+}
+szse_sc_state_owed_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_state_owed }
+}
+szse_sc_state_equity_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_state_equity }
+}
+szse_sc_state_return_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = szse_sc_state_return }
+}
+szse_sc_state_collateral_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_collateral }
+}
+szse_sc_state_buffer_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_buffer }
+}
+szse_sc_state_quote_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_quote }
+}
+szse_sc_state_pause_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_pause }
+}
+szse_sc_state_commit_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_commit }
+}
+szse_sc_state_margin_day_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_state_margin_day }
+}
+szse_sc_div_slot = {
+value = szse_fin_month_key modulo = 12
+}
+szse_sc_paid_yield = {
+value = 0 if = { limit = { var:szse_cap_price > 0 } value = { value = 0 if = { limit = { has_variable = szse_sc_div_0_month szse_sc_div_0_month_safe <= szse_fin_month_key szse_sc_div_0_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_0_safe } if = { limit = { has_variable = szse_sc_div_1_month szse_sc_div_1_month_safe <= szse_fin_month_key szse_sc_div_1_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_1_safe } if = { limit = { has_variable = szse_sc_div_2_month szse_sc_div_2_month_safe <= szse_fin_month_key szse_sc_div_2_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_2_safe } if = { limit = { has_variable = szse_sc_div_3_month szse_sc_div_3_month_safe <= szse_fin_month_key szse_sc_div_3_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_3_safe } if = { limit = { has_variable = szse_sc_div_4_month szse_sc_div_4_month_safe <= szse_fin_month_key szse_sc_div_4_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_4_safe } if = { limit = { has_variable = szse_sc_div_5_month szse_sc_div_5_month_safe <= szse_fin_month_key szse_sc_div_5_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_5_safe } if = { limit = { has_variable = szse_sc_div_6_month szse_sc_div_6_month_safe <= szse_fin_month_key szse_sc_div_6_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_6_safe } if = { limit = { has_variable = szse_sc_div_7_month szse_sc_div_7_month_safe <= szse_fin_month_key szse_sc_div_7_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_7_safe } if = { limit = { has_variable = szse_sc_div_8_month szse_sc_div_8_month_safe <= szse_fin_month_key szse_sc_div_8_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_8_safe } if = { limit = { has_variable = szse_sc_div_9_month szse_sc_div_9_month_safe <= szse_fin_month_key szse_sc_div_9_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_9_safe } if = { limit = { has_variable = szse_sc_div_10_month szse_sc_div_10_month_safe <= szse_fin_month_key szse_sc_div_10_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_10_safe } if = { limit = { has_variable = szse_sc_div_11_month szse_sc_div_11_month_safe <= szse_fin_month_key szse_sc_div_11_month_safe > { value = szse_fin_month_key subtract = 12 } } add = szse_sc_div_11_safe }  } divide = var:szse_cap_price multiply = 100 }
+}
+szse_sc_trend = {
+value = 0 if = { limit = { szse_sc_history_ready_safe = 1 szse_sc_price_6_safe > 0 } value = szse_sc_price_0_safe divide = szse_sc_price_6_safe subtract = 1 multiply = 200 min = -30 max = 30 multiply = 0.5 }
+}
+szse_sc_abs_0 = {
+value = { value = szse_sc_price_0_safe divide = szse_sc_price_1_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_0_safe divide = szse_sc_price_1_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_abs_1 = {
+value = { value = szse_sc_price_1_safe divide = szse_sc_price_2_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_1_safe divide = szse_sc_price_2_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_abs_2 = {
+value = { value = szse_sc_price_2_safe divide = szse_sc_price_3_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_2_safe divide = szse_sc_price_3_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_abs_3 = {
+value = { value = szse_sc_price_3_safe divide = szse_sc_price_4_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_3_safe divide = szse_sc_price_4_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_abs_4 = {
+value = { value = szse_sc_price_4_safe divide = szse_sc_price_5_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_4_safe divide = szse_sc_price_5_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_abs_5 = {
+value = { value = szse_sc_price_5_safe divide = szse_sc_price_6_safe subtract = 1 multiply = 100 } min = { value = { value = szse_sc_price_5_safe divide = szse_sc_price_6_safe subtract = 1 multiply = 100 } multiply = -1 }
+}
+szse_sc_volatility = {
+value = 0 if = { limit = { szse_sc_history_ready_safe = 1 } add = szse_sc_abs_0 add = szse_sc_abs_1 add = szse_sc_abs_2 add = szse_sc_abs_3 add = szse_sc_abs_4 add = szse_sc_abs_5  divide = 12 max = 5 }
+}
+szse_sc_valuation_discount = { value = 10 if = { limit = { szse_ld_cycle_pe_ready = 1 szse_ld_cycle_month = szse_fin_month_key szse_ld_fair_pe > 0 } value = szse_ld_cycle_pe divide = szse_ld_fair_pe subtract = 1 min = 0 multiply = 10 max = 10 } }
+szse_sc_expected = { value = szse_rc_expected }
+szse_sc_liquidity_risk = {
+value = 0.25 if = { limit = { has_variable = szse_tr_last_volume var:szse_reg_shares > 0 } value = var:szse_tr_last_volume divide = { value = var:szse_reg_shares multiply = 0.01 min = 1 } min = 0.25 max = 1 }
+}
+szse_sc_household_b1_pay_interest = { value = { value = { value = var:szse_sc_household_b1_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_household_b1_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_household_b1_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_b2_pay_interest = { value = { value = { value = var:szse_sc_household_b2_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_household_b2_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_household_b2_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_b3_pay_interest = { value = { value = { value = var:szse_sc_household_b3_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_household_b3_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_household_b3_owed max = { value = szse_sc_household_free add = var:szse_sc_household_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_b1_pay_interest = { value = { value = { value = var:szse_sc_company_b1_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_company_b1_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_company_b1_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_b2_pay_interest = { value = { value = { value = var:szse_sc_company_b2_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_company_b2_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_company_b2_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_b3_pay_interest = { value = { value = { value = var:szse_sc_company_b3_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_company_b3_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_company_b3_owed max = { value = szse_sc_company_free add = var:szse_sc_company_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_b1_pay_interest = { value = { value = { value = var:szse_sc_state_b1_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_state_b1_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_state_b1_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_b2_pay_interest = { value = { value = { value = var:szse_sc_state_b2_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_state_b2_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_state_b2_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_b3_pay_interest = { value = { value = { value = var:szse_sc_state_b3_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_sc_state_b3_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } subtract = { value = { value = var:szse_sc_state_b3_owed max = { value = szse_sc_state_free add = var:szse_sc_state_buffer } max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_release_cents = { value = { value = var:szse_sc_release_raw divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_sc_release_raw subtract = { value = var:szse_sc_release_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_interest_reserve = { value = { value = { value = szse_sc_household_interest_uncovered max = szse_sc_household_free } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_household_interest_uncovered max = szse_sc_household_free } subtract = { value = { value = szse_sc_household_interest_uncovered max = szse_sc_household_free } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_interest_reserve = { value = { value = { value = szse_sc_company_interest_uncovered max = szse_sc_company_free } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_company_interest_uncovered max = szse_sc_company_free } subtract = { value = { value = szse_sc_company_interest_uncovered max = szse_sc_company_free } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_interest_reserve = { value = { value = { value = szse_sc_state_interest_uncovered max = szse_sc_state_free } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_sc_state_interest_uncovered max = szse_sc_state_free } subtract = { value = { value = szse_sc_state_interest_uncovered max = szse_sc_state_free } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_repay_cents = { value = { value = var:szse_sc_repay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_sc_repay_raw subtract = { value = var:szse_sc_repay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_household_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_household_order_credit } value = var:szse_sc_household_order_credit }
+}
+szse_sc_household_effective_escrow = {
+value = var:szse_tr_household_escrow add = szse_sc_household_credit
+}
+szse_sc_household_order_cost = {
+value = var:szse_sc_household_order_qty multiply = szse_tr_buy_limit
+}
+szse_sc_household_lot = { value = 0
+ if = { limit = { szse_ld_household_affordable_qty >= 100 szse_ld_household_whole_cost >= 1000 } value = szse_ld_household_whole_qty }
+ if = { limit = { szse_ld_household_affordable_qty >= 50 szse_ld_household_affordable_qty < 100 szse_tr_buy_limit >= 20 } value = 50 }
+ if = { limit = { szse_ld_household_affordable_qty >= 10 szse_ld_household_affordable_qty < 50 szse_tr_buy_limit >= 100 } value = 10 } }
+szse_sc_household_interest_hold_raw = {
+value = szse_sc_household_order_cost divide = 365 multiply = var:szse_reg_issuer.var:szse_sc_household_quote divide = 100 multiply = 90 add = { value = var:szse_reg_issuer.szse_sc_household_buffer_need subtract = var:szse_reg_issuer.var:szse_sc_household_buffer min = 0 } add = 0.01
+}
+szse_sc_household_interest_hold = { value = { value = szse_sc_household_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_household_interest_hold_raw subtract = { value = szse_sc_household_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_company_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_company_order_credit } value = var:szse_sc_company_order_credit }
+}
+szse_sc_company_effective_escrow = {
+value = var:szse_tr_company_escrow add = szse_sc_company_credit
+}
+szse_sc_company_order_cost = {
+value = var:szse_sc_company_order_qty multiply = szse_tr_buy_limit
+}
+szse_sc_company_lot = { value = 0
+ if = { limit = { szse_ld_company_affordable_qty >= 100 szse_ld_company_whole_cost >= 1000 } value = szse_ld_company_whole_qty }
+ if = { limit = { szse_ld_company_affordable_qty >= 50 szse_ld_company_affordable_qty < 100 szse_tr_buy_limit >= 20 } value = 50 }
+ if = { limit = { szse_ld_company_affordable_qty >= 10 szse_ld_company_affordable_qty < 50 szse_tr_buy_limit >= 100 } value = 10 } }
+szse_sc_company_interest_hold_raw = {
+value = szse_sc_company_order_cost divide = 365 multiply = var:szse_reg_issuer.var:szse_sc_company_quote divide = 100 multiply = 90 add = { value = var:szse_reg_issuer.szse_sc_company_buffer_need subtract = var:szse_reg_issuer.var:szse_sc_company_buffer min = 0 } add = 0.01
+}
+szse_sc_company_interest_hold = { value = { value = szse_sc_company_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_company_interest_hold_raw subtract = { value = szse_sc_company_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_state_credit = {
+value = 0 if = { limit = { has_variable = szse_sc_state_order_credit } value = var:szse_sc_state_order_credit }
+}
+szse_sc_state_effective_escrow = {
+value = var:szse_tr_state_escrow add = szse_sc_state_credit
+}
+szse_sc_state_order_cost = {
+value = var:szse_sc_state_order_qty multiply = szse_tr_buy_limit
+}
+szse_sc_state_lot = { value = 0
+ if = { limit = { szse_ld_state_affordable_qty >= 100 szse_ld_state_whole_cost >= 1000 } value = szse_ld_state_whole_qty }
+ if = { limit = { szse_ld_state_affordable_qty >= 50 szse_ld_state_affordable_qty < 100 szse_tr_buy_limit >= 20 } value = 50 }
+ if = { limit = { szse_ld_state_affordable_qty >= 10 szse_ld_state_affordable_qty < 50 szse_tr_buy_limit >= 100 } value = 10 } }
+szse_sc_state_interest_hold_raw = {
+value = szse_sc_state_order_cost divide = 365 multiply = var:szse_reg_issuer.var:szse_sc_state_quote divide = 100 multiply = 90 add = { value = var:szse_reg_issuer.szse_sc_state_buffer_need subtract = var:szse_reg_issuer.var:szse_sc_state_buffer min = 0 } add = 0.01
+}
+szse_sc_state_interest_hold = { value = { value = szse_sc_state_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_sc_state_interest_hold_raw subtract = { value = szse_sc_state_interest_hold_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_sc_b1_income_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b1_income }
+}
+szse_sc_b1_recovered_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b1_recovered }
+}
+szse_sc_b1_loss_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b1_loss }
+}
+szse_sc_b2_income_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b2_income }
+}
+szse_sc_b2_recovered_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b2_recovered }
+}
+szse_sc_b2_loss_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b2_loss }
+}
+szse_sc_b3_income_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b3_income }
+}
+szse_sc_b3_recovered_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b3_recovered }
+}
+szse_sc_b3_loss_display = {
+value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b3_loss }
+}
+szse_sc_history_ready_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_history_ready } value = var:szse_sc_history_ready }
+}
+szse_sc_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_month } value = var:szse_sc_month }
+}
+szse_sc_revision_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_revision } value = var:szse_sc_revision }
+}
+szse_sc_count_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_count } value = var:szse_sc_count }
+}
+szse_sc_expected_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_expected } value = var:szse_sc_expected }
+}
+szse_sc_price_0_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_0 } value = var:szse_sc_price_0 }
+}
+szse_sc_price_1_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_1 } value = var:szse_sc_price_1 }
+}
+szse_sc_price_2_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_2 } value = var:szse_sc_price_2 }
+}
+szse_sc_price_3_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_3 } value = var:szse_sc_price_3 }
+}
+szse_sc_price_4_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_4 } value = var:szse_sc_price_4 }
+}
+szse_sc_price_5_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_5 } value = var:szse_sc_price_5 }
+}
+szse_sc_price_6_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_price_6 } value = var:szse_sc_price_6 }
+}
+szse_sc_div_0_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_0 } value = var:szse_sc_div_0 }
+}
+szse_sc_div_1_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_1 } value = var:szse_sc_div_1 }
+}
+szse_sc_div_2_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_2 } value = var:szse_sc_div_2 }
+}
+szse_sc_div_3_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_3 } value = var:szse_sc_div_3 }
+}
+szse_sc_div_4_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_4 } value = var:szse_sc_div_4 }
+}
+szse_sc_div_5_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_5 } value = var:szse_sc_div_5 }
+}
+szse_sc_div_6_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_6 } value = var:szse_sc_div_6 }
+}
+szse_sc_div_7_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_7 } value = var:szse_sc_div_7 }
+}
+szse_sc_div_8_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_8 } value = var:szse_sc_div_8 }
+}
+szse_sc_div_9_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_9 } value = var:szse_sc_div_9 }
+}
+szse_sc_div_10_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_10 } value = var:szse_sc_div_10 }
+}
+szse_sc_div_11_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_div_11 } value = var:szse_sc_div_11 }
+}
+szse_sc_div_0_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_0_month } value = var:szse_sc_div_0_month }
+}
+szse_sc_div_1_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_1_month } value = var:szse_sc_div_1_month }
+}
+szse_sc_div_2_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_2_month } value = var:szse_sc_div_2_month }
+}
+szse_sc_div_3_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_3_month } value = var:szse_sc_div_3_month }
+}
+szse_sc_div_4_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_4_month } value = var:szse_sc_div_4_month }
+}
+szse_sc_div_5_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_5_month } value = var:szse_sc_div_5_month }
+}
+szse_sc_div_6_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_6_month } value = var:szse_sc_div_6_month }
+}
+szse_sc_div_7_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_7_month } value = var:szse_sc_div_7_month }
+}
+szse_sc_div_8_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_8_month } value = var:szse_sc_div_8_month }
+}
+szse_sc_div_9_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_9_month } value = var:szse_sc_div_9_month }
+}
+szse_sc_div_10_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_10_month } value = var:szse_sc_div_10_month }
+}
+szse_sc_div_11_month_safe = {
+value = -1 if = { limit = { has_variable = szse_sc_div_11_month } value = var:szse_sc_div_11_month }
+}
+szse_sc_household_order_bank_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_household_order_bank } value = var:szse_sc_household_order_bank }
+}
+szse_sc_household_liquidation_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_household_liquidation } value = var:szse_sc_household_liquidation }
+}
+szse_sc_company_order_bank_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_company_order_bank } value = var:szse_sc_company_order_bank }
+}
+szse_sc_company_liquidation_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_company_liquidation } value = var:szse_sc_company_liquidation }
+}
+szse_sc_state_order_bank_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_state_order_bank } value = var:szse_sc_state_order_bank }
+}
+szse_sc_state_liquidation_safe = {
+value = 0 if = { limit = { has_variable = szse_sc_state_liquidation } value = var:szse_sc_state_liquidation }
+}
+
+# Loan demand adapter v1
+
+# Continuous expected return curve v1

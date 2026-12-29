@@ -1,0 +1,77 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Modules 11, 12 & 6-Finish Scripted GUIs
+# ==============================================================================
+
+# --- Module 12: Financial Regulation (0..3) ---
+szse_ext_reg_set_0 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_reg_law value = 0 } szse_ext_sync_player_regime_instant_effect = yes } }
+szse_ext_reg_set_1 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version NOT = { has_variable = szse_v11_reg_locked_t } } effect = { set_variable = { name = szse_ext_reg_law value = 1 } szse_ext_sync_player_regime_instant_effect = yes } }
+szse_ext_reg_set_2 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version NOT = { has_variable = szse_v11_reg_locked_t } } effect = { set_variable = { name = szse_ext_reg_law value = 2 } szse_ext_sync_player_regime_instant_effect = yes } }
+szse_ext_reg_set_3 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version NOT = { has_variable = szse_v11_reg_locked_t } } effect = { set_variable = { name = szse_ext_reg_law value = 3 } set_variable = { name = szse_ext_portfolio_open value = 0 } szse_ext_sync_player_regime_instant_effect = yes szse_ext_refresh_caps_effect = yes szse_ext_v11_check_capital_strike_effect = yes } }
+
+# --- Module 12: Monetary Standard / Gold Standard Club (0..3, 365-day switch CD & 0 QE + YCC lock respected!) ---
+szse_ext_mon_set_0 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version NOT = { szse_ext_monetary_std = 0 } NOT = { has_variable = szse_ext_mon_cd_t } } effect = { set_variable = { name = szse_ext_monetary_std value = 0 } set_variable = { name = szse_ext_mon_cd_t value = 1 days = 365 } szse_ext_sync_player_regime_instant_effect = yes szse_ext_v11_sync_fx_instant_effect = yes } }
+szse_ext_mon_set_1 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { szse_ext_monetary_std = 1 }
+		NOT = { has_variable = szse_ext_mon_cd_t }
+		OR = { szse_v12_ycc_mode = 0 NOT = { has_variable = szse_v12_ycc_exit_cd_t } }
+		szse_bond_arrears = 0
+		szse_cb_qe_balance <= 0
+		scaled_gold_reserves >= 0.05
+	}
+	effect = { set_variable = { name = szse_ext_monetary_std value = 1 } set_variable = { name = szse_ext_mon_cd_t value = 1 days = 365 } set_variable = { name = szse_v12_ycc_mode value = 0 } set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 } remove_modifier = szse_ext_v12_ycc_active_mod szse_ext_sync_player_regime_instant_effect = yes szse_ext_v11_sync_fx_instant_effect = yes }
+}
+szse_ext_mon_set_2 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version NOT = { szse_ext_monetary_std = 2 } NOT = { has_variable = szse_ext_mon_cd_t } has_technology_researched = central_banking }
+	effect = { set_variable = { name = szse_ext_monetary_std value = 2 } set_variable = { name = szse_ext_mon_cd_t value = 1 days = 365 } szse_ext_sync_player_regime_instant_effect = yes szse_ext_v11_sync_fx_instant_effect = yes }
+}
+szse_ext_mon_set_3 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version NOT = { szse_ext_monetary_std = 3 } NOT = { has_variable = szse_ext_mon_cd_t } has_technology_researched = central_banking }
+	effect = { set_variable = { name = szse_ext_monetary_std value = 3 } set_variable = { name = szse_ext_mon_cd_t value = 1 days = 365 } szse_ext_sync_player_regime_instant_effect = yes szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+# --- Module 12: Securities Stamp Tax (0=0%, 1=0.2%/mo, 2=0.6%/mo, cap £25k/pool/mo) ---
+szse_ext_stamp_0 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_stamp_tax value = 0 } szse_ext_sync_v08_regime_ig_effect = yes } }
+szse_ext_stamp_1 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_stamp_tax value = 1 } szse_ext_sync_v08_regime_ig_effect = yes } }
+szse_ext_stamp_2 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_stamp_tax value = 2 } szse_ext_sync_v08_regime_ig_effect = yes szse_ext_v11_check_capital_strike_effect = yes } }
+
+# --- Module 6-Finish: Short Selling Open / Close ---
+szse_ext_short_open = {
+	scope = country
+	is_valid = { is_ai = no szse_ext_short_can_open = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_short_open_effect = yes } }
+}
+
+szse_ext_short_close = {
+	scope = country
+	is_valid = { is_ai = no szse_ext_short_active = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_short_close_effect = yes } }
+}
+
+# --- Module 11: Pre-War Financial Strike ---
+szse_fex_financial_strike = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			is_ai = yes
+			szse_bond_country_live = yes
+			szse_fex_active = 1
+			NOT = { is_subject_of = root }
+			NOT = { has_variable = szse_fex_strike_cd_t }
+			OR = { szse_fex_actor_shares > 0 szse_fex_actor_adr_status = 2 }
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_target } szse_fex_financial_strike_effect = yes }
+	}
+}

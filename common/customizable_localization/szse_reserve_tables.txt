@@ -1,0 +1,9 @@
+﻿szse_rt_bond_account = { type = container random_valid = no
+text = { trigger = { var:szse_bond_account = 1 } localization_key = SZSE_BOND_ACCOUNT_1 }
+text = { trigger = { var:szse_bond_account = 2 } localization_key = SZSE_BOND_ACCOUNT_2 }
+text = { trigger = { var:szse_bond_account = 3 } localization_key = SZSE_BOND_ACCOUNT_3 }
+text = { trigger = { var:szse_bond_account = 4 } localization_key = SZSE_BOND_ACCOUNT_4 }
+text = { trigger = { var:szse_bond_account = 5 } localization_key = SZSE_BOND_ACCOUNT_5 }
+text = { trigger = { var:szse_bond_account = 6 } localization_key = SZSE_BOND_ACCOUNT_6 }
+text = { trigger = { var:szse_bond_account = 7 } localization_key = SZSE_BOND_ACCOUNT_7 }
+}

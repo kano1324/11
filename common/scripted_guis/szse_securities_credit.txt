@@ -1,0 +1,5 @@
+﻿szse_sc_state_toggle = {
+scope = country
+is_valid = { is_ai = no szse_banking_country_ready = yes }
+effect = { szse_sc_initialize_effect = yes if = { limit = { var:szse_sc_state_enabled = 1 } set_variable = { name = szse_sc_state_enabled value = 0 } } else = { set_variable = { name = szse_sc_state_enabled value = 1 } } }
+}

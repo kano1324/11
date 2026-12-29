@@ -1,0 +1,249 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Central Bank QE/QT, One-Click Refund All
+# & 8 Historic Financial Exchange Landmarks
+# Strictly balanced, zero new containers, timed landmark auto-expiry (months = 2)!
+# ==============================================================================
+
+# Helper: Instant O(1) sync of Currency Depreciation / Inflation tier & Credit Rating
+szse_ext_v10_sync_inflation_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		remove_modifier = szse_ext_v10_infl_t1
+		remove_modifier = szse_ext_v10_infl_t2
+		remove_modifier = szse_ext_v10_infl_t3
+		if = { limit = { szse_cb_currency_backing < 55 } add_modifier = { name = szse_ext_v10_infl_t3 } }
+		else_if = { limit = { szse_cb_currency_backing < 75 } add_modifier = { name = szse_ext_v10_infl_t2 } }
+		else_if = { limit = { szse_cb_currency_backing < 90 } add_modifier = { name = szse_ext_v10_infl_t1 } }
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# QE Action 1: Issue £100,000 Central Bank Credit Money into State Securities Cash
+szse_ext_v10_qe_issue_100k_effect = {
+	if = {
+		limit = { szse_cb_qe_allowed = 1 szse_cb_qe_room >= 100000 }
+		if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+		change_variable = { name = szse_cb_qe_balance add = 100000 }
+		change_variable = { name = szse_state_cash add = 100000 }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}
+
+# QE Action 2: Issue £1,000,000 Central Bank Credit Money (Large-Empire Emergency QE)
+szse_ext_v10_qe_issue_1m_effect = {
+	if = {
+		limit = { szse_cb_qe_allowed = 1 szse_cb_qe_room >= 1000000 }
+		if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+		change_variable = { name = szse_cb_qe_balance add = 1000000 }
+		change_variable = { name = szse_state_cash add = 1000000 }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}
+
+# QE Action 3: Central Bank Direct Bank Recapitalization (£100,000 -> B1/B2/B3 Reserves & Fair NAV State Units!)
+szse_ext_v10_qe_rescue_banks_effect = {
+	if = {
+		limit = { szse_cb_qe_allowed = 1 szse_cb_qe_room >= 100000 has_variable = szse_banking_schema }
+		if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+		save_temporary_scope_value_as = { name = qe_pre value = var:szse_cb_qe_balance }
+		change_variable = { name = szse_cb_qe_balance add = 100000 }
+		save_temporary_scope_value_as = { name = eq_co value = 0 }
+		save_temporary_scope_value_as = { name = eq_st value = 40000 }
+		szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
+		save_temporary_scope_value_as = { name = eq_st value = 40000 }
+		szse_ext_v13_bank_apply_recap_effect = { BANK = b2 }
+		save_temporary_scope_value_as = { name = eq_st value = 20000 }
+		szse_ext_v13_bank_apply_recap_effect = { BANK = b3 }
+		if = { limit = { var:szse_cb_qe_balance > scope:qe_pre } remove_modifier = szse_ext_bank_run_panic }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}
+
+# QT Action 1: Retire £100,000 Central Bank QE Debt (Burns cash -> Restores Currency Gold-Backing!)
+szse_ext_v10_qt_refund_100k_effect = {
+	if = {
+		limit = { szse_cb_qe_balance >= 1 has_variable = szse_state_cash var:szse_state_cash >= 1000 }
+		save_temporary_scope_value_as = { name = qt_pay value = { value = 100000 max = szse_cb_qe_balance max = var:szse_state_cash floor = yes min = 0 } }
+		if = {
+			limit = { scope:qt_pay >= 1 }
+			change_variable = { name = szse_state_cash subtract = scope:qt_pay }
+			change_variable = { name = szse_cb_qe_balance subtract = scope:qt_pay }
+			if = { limit = { var:szse_cb_qe_balance < 1 } set_variable = { name = szse_cb_qe_balance value = 0 } }
+			szse_ext_v10_sync_inflation_effect = yes
+		}
+	}
+}
+
+# QT Action 2: One-Click Refund All Central Bank QE Debt!
+szse_ext_v10_qt_refund_all_effect = {
+	if = {
+		limit = { szse_cb_qe_balance >= 1 has_variable = szse_state_cash var:szse_state_cash >= 1 }
+		save_temporary_scope_value_as = { name = qt_pay value = { value = szse_cb_qe_balance max = var:szse_state_cash floor = yes min = 0 } }
+		if = {
+			limit = { scope:qt_pay >= 1 }
+			change_variable = { name = szse_state_cash subtract = scope:qt_pay }
+			change_variable = { name = szse_cb_qe_balance subtract = scope:qt_pay }
+			if = { limit = { var:szse_cb_qe_balance < 1 } set_variable = { name = szse_cb_qe_balance value = 0 } }
+			szse_ext_v10_sync_inflation_effect = yes
+		}
+	}
+}
+
+# One-Click Sovereign Bond Refund All (Retires all affordable domestic lots in 1 click, strict double-entry + GC!)
+szse_ext_v10_bond_buyback_all_effect = {
+	if = {
+		limit = { szse_ext_has_buyback_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_bb_all_country
+		save_temporary_scope_value_as = { name = bb_all_face value = 0 }
+		save_temporary_scope_value_as = { name = bb_all_paid value = 0 }
+
+		szse_scan_sv_begin_effect = yes
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_bb_all_country
+				var:szse_bond_buyer = scope:szse_ext_bb_all_country
+				OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 5 var:szse_bond_account = 6 var:szse_bond_account = 7 }
+				var:szse_bond_principal >= 1
+			}
+			save_temporary_scope_value_as = { name = bb_face value = var:szse_bond_principal }
+			save_temporary_scope_value_as = { name = bb_owed value = var:szse_bond_owed }
+			save_temporary_scope_value_as = { name = bb_pv value = { value = szse_ext_bond_lot_buy_price min = 1 } }
+			save_temporary_scope_value_as = { name = bb_total value = { value = scope:bb_pv add = scope:bb_owed } }
+			save_temporary_scope_value_as = { name = bb_pnl value = { value = scope:bb_pv subtract = scope:bb_face } }
+			save_temporary_scope_value_as = { name = bb_res_lim value = { value = 1000000000 subtract = scope:bb_total min = 0 } }
+			save_temporary_scope_value_as = { name = bb_eq_loss value = { value = scope:bb_face subtract = scope:bb_total min = 0 } }
+
+			if = {
+				limit = {
+					scope:szse_ext_bb_all_country.var:szse_state_cash >= scope:bb_total
+					OR = {
+						var:szse_bond_account = 1
+						var:szse_bond_account = 2
+						AND = { var:szse_bond_account = 5 scope:szse_ext_bb_all_country.var:szse_banking_b1_reserves <= scope:bb_res_lim scope:szse_ext_bb_all_country.var:szse_banking_b1_equity > scope:bb_eq_loss }
+						AND = { var:szse_bond_account = 6 scope:szse_ext_bb_all_country.var:szse_banking_b2_reserves <= scope:bb_res_lim scope:szse_ext_bb_all_country.var:szse_banking_b2_equity > scope:bb_eq_loss }
+						AND = { var:szse_bond_account = 7 scope:szse_ext_bb_all_country.var:szse_banking_b3_reserves <= scope:bb_res_lim scope:szse_ext_bb_all_country.var:szse_banking_b3_equity > scope:bb_eq_loss }
+					}
+				}
+				scope:szse_ext_bb_all_country = {
+					change_variable = { name = szse_state_cash subtract = scope:bb_total }
+					change_variable = { name = szse_bond_redeemed add = scope:bb_face }
+					change_variable = { name = szse_bond_interest_paid add = scope:bb_owed }
+				}
+				save_temporary_scope_value_as = { name = bb_all_face value = { value = scope:bb_all_face add = scope:bb_face } }
+				save_temporary_scope_value_as = { name = bb_all_paid value = { value = scope:bb_all_paid add = scope:bb_total } }
+
+				if = { limit = { var:szse_bond_account = 1 } scope:szse_ext_bb_all_country = { change_variable = { name = szse_company_cash add = scope:bb_total } } }
+				else_if = { limit = { var:szse_bond_account = 2 } scope:szse_ext_bb_all_country = { change_variable = { name = szse_household_cash add = scope:bb_total } } }
+				else_if = {
+					limit = { var:szse_bond_account = 5 }
+					scope:szse_ext_bb_all_country = {
+						change_variable = { name = szse_banking_b1_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b1_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b1_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 6 }
+					scope:szse_ext_bb_all_country = {
+						change_variable = { name = szse_banking_b2_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b2_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b2_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 7 }
+					scope:szse_ext_bb_all_country = {
+						change_variable = { name = szse_banking_b3_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b3_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b3_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				set_variable = { name = szse_bond_principal value = 0 }
+				set_variable = { name = szse_bond_owed value = 0 }
+				set_variable = { name = szse_bond_status value = 3 }
+				szse_scan_sv_close_effect = yes
+			}
+		}
+		szse_scan_sv_flush_effect = yes
+
+		if = {
+			limit = { scope:bb_all_face > 0 }
+			set_variable = { name = szse_ext_last_buyback_face value = scope:bb_all_face }
+			set_variable = { name = szse_ext_last_buyback_paid value = scope:bb_all_paid }
+		}
+		szse_bond_reconcile_effect = yes
+		# Refresh D immediately after Refund All (overflow-safe divide-first)!
+		save_temporary_scope_value_as = { name = weekly_inc_safe value = { value = fixed_income min = 1000 } }
+		set_variable = {
+			name = szse_bus_d
+			value = { value = szse_bond_outstanding multiply = 0.001 divide = { value = scope:weekly_inc_safe multiply = 0.001 min = 0.001 } multiply = szse_ext_bond_rate_10y divide = 52 min = 0 max = 200 }
+		}
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# ==============================================================================
+# Monthly v1.0.0 Orchestrator: Exchange Landmarks Scan + Central Bank QE Interest & Inflation
+# ==============================================================================
+szse_ext_v10_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_scope_as = szse_v10_country
+
+		# 1. Scan completed National Stock Exchange buildings & refresh 8 Historic City Landmarks (months = 2!)
+		save_temporary_scope_value_as = { name = ex_lv_sum value = 0 }
+		save_temporary_scope_value_as = { name = ex_lm_cnt value = 0 }
+
+		every_scope_state = {
+			limit = {
+				is_incorporated = yes
+				any_scope_building = { is_building_type = building_szse_stock_exchange level >= 1 }
+			}
+			every_scope_building = {
+				limit = { is_building_type = building_szse_stock_exchange level >= 1 }
+				save_temporary_scope_value_as = { name = ex_lv_sum value = { value = scope:ex_lv_sum add = level } }
+			}
+			# Activate historic landmark bonus if built in one of the 8 world financial hubs (conquerable!)
+			if = { limit = { state_region = s:STATE_HOME_COUNTIES } remove_modifier = szse_ext_v10_landmark_lse add_modifier = { name = szse_ext_v10_landmark_lse months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_ILE_DE_FRANCE } remove_modifier = szse_ext_v10_landmark_paris add_modifier = { name = szse_ext_v10_landmark_paris months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_NEW_YORK } remove_modifier = szse_ext_v10_landmark_nyse add_modifier = { name = szse_ext_v10_landmark_nyse months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_SUZHOU } remove_modifier = szse_ext_v10_landmark_shanghai add_modifier = { name = szse_ext_v10_landmark_shanghai months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_BRANDENBURG } remove_modifier = szse_ext_v10_landmark_berlin add_modifier = { name = szse_ext_v10_landmark_berlin months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_AUSTRIA } remove_modifier = szse_ext_v10_landmark_vienna add_modifier = { name = szse_ext_v10_landmark_vienna months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_KANTO } remove_modifier = szse_ext_v10_landmark_tokyo add_modifier = { name = szse_ext_v10_landmark_tokyo months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+			else_if = { limit = { state_region = s:STATE_HOLLAND } remove_modifier = szse_ext_v10_landmark_amsterdam add_modifier = { name = szse_ext_v10_landmark_amsterdam months = 2 } save_temporary_scope_value_as = { name = ex_lm_cnt value = { value = scope:ex_lm_cnt add = 1 } } }
+		}
+
+		set_variable = { name = szse_v10_exchange_levels value = scope:ex_lv_sum }
+		set_variable = { name = szse_v10_landmark_count value = scope:ex_lm_cnt }
+
+		# 2. Central Bank QE Monthly Interest Service (3% p.a. = 0.25%/mo; compounds if unpaid)
+		if = {
+			limit = { szse_cb_qe_balance >= 1 }
+			save_temporary_scope_value_as = { name = qe_int value = szse_cb_qe_monthly_interest }
+			if = {
+				limit = { scope:qe_int >= 1 }
+				if = {
+					limit = { has_variable = szse_state_cash var:szse_state_cash >= scope:qe_int }
+					change_variable = { name = szse_state_cash subtract = scope:qe_int }
+					if = { limit = { NOT = { has_variable = szse_cb_qe_total_interest } } set_variable = { name = szse_cb_qe_total_interest value = 0 } }
+					change_variable = { name = szse_cb_qe_total_interest add = scope:qe_int }
+				}
+				else = {
+					# Unpaid CB interest compounds onto QE balance (capped at £800M to prevent CFixedPoint divide overflow!)
+					change_variable = { name = szse_cb_qe_balance add = scope:qe_int }
+					clamp_variable = { name = szse_cb_qe_balance min = 0 max = 800000000 }
+				}
+			}
+		}
+
+		# 3. Sync Inflation / Currency Depreciation Tier
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}

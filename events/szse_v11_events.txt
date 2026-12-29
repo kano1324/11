@@ -1,0 +1,299 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Historic Monetary Shocks, Financial Magnates
+# & Global Financial Hegemony Transfer Events
+# ==============================================================================
+
+namespace = szse_v11_events
+
+# ------------------------------------------------------------------------------
+# Event 1: The 1873 Silver Crisis (Gresham's Law & Gold-Silver Parity Shock)
+# ------------------------------------------------------------------------------
+szse_v11_events.1 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV1_T
+	desc = SZSE_V11_EV1_D
+	flavor = SZSE_V11_EV1_F
+	event_image = { video = "europenorthamerica_london_center" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Bite the Bullet & Adopt Classical Gold Standard (requires 5% gold reserves, no arrears & 0 QE balance)
+	option = {
+		name = SZSE_V11_EV1_A
+		custom_tooltip = SZSE_V11_EV1_A_TT
+		trigger = {
+			szse_bond_arrears = 0
+			szse_cb_qe_balance <= 0
+			scaled_gold_reserves >= 0.05
+			OR = { szse_v12_ycc_mode = 0 NOT = { has_variable = szse_v12_ycc_exit_cd_t } }
+		}
+		set_variable = { name = szse_ext_monetary_std value = 1 }
+		set_variable = { name = szse_v12_ycc_mode value = 0 }
+		set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		remove_modifier = szse_ext_v12_ycc_active_mod
+		szse_ext_sync_player_regime_instant_effect = yes
+		szse_ext_v11_sync_fx_instant_effect = yes
+		add_modifier = { name = szse_ext_v11_silver_crisis_shock years = 2 }
+	}
+
+	# B: Defend Silver & Agrarian Exporters (Switch to Competitive Devaluation + Agrarian Shield)
+	option = {
+		name = SZSE_V11_EV1_B
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV1_B_TT
+		set_variable = { name = szse_v11_fx_policy value = 1 }
+		szse_ext_v11_sync_fx_instant_effect = yes
+		add_modifier = { name = szse_ext_v11_silver_agrarian_shield years = 5 }
+	}
+
+	# C: Emergency Capital Controls & Bullion Embargo
+	option = {
+		name = SZSE_V11_EV1_C
+		custom_tooltip = SZSE_V11_EV1_C_TT
+		set_variable = { name = szse_ext_capital_controls_active value = 1 }
+		set_variable = { name = szse_ext_portfolio_open value = 0 }
+		szse_ext_sync_capital_access_instant_effect = yes
+		szse_ext_refresh_caps_effect = yes
+		add_modifier = { name = szse_ext_v11_silver_crisis_shock years = 1 }
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 2: The Great Gold Rush (Bullion Inflow & Speculation Surge)
+# ------------------------------------------------------------------------------
+szse_v11_events.2 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV2_T
+	desc = SZSE_V11_EV2_D
+	flavor = SZSE_V11_EV2_F
+	event_image = { video = "europenorthamerica_gold_prospectors" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Sterilize Bullion into Central Bank Vaults (Strong Backing + Retire £50k QE if any)
+	option = {
+		name = SZSE_V11_EV2_A
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV2_A_TT
+		add_modifier = { name = szse_ext_v11_gold_rush_vault years = 5 }
+		if = {
+			limit = { szse_cb_qe_balance >= 1 }
+			save_temporary_scope_value_as = { name = gr_qt value = { value = 50000 max = szse_cb_qe_balance floor = yes min = 0 } }
+			change_variable = { name = szse_cb_qe_balance subtract = scope:gr_qt }
+			szse_ext_v10_sync_inflation_effect = yes
+		}
+	}
+
+	# B: Let the Gold Fever Fuel Capital Markets (Investment Boom + Bubble Heat)
+	option = {
+		name = SZSE_V11_EV2_B
+		custom_tooltip = SZSE_V11_EV2_B_TT
+		add_modifier = { name = szse_ext_v11_gold_rush_boom years = 5 }
+		add_investment_pool = 50000
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 10: "Morgan-Style" Emergency Syndicate Rescue (Money for Political Power)
+# ------------------------------------------------------------------------------
+szse_v11_events.10 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV10_T
+	desc = SZSE_V11_EV10_D
+	flavor = SZSE_V11_EV10_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Accept the Syndicate Rescue (Big Real Cash + Bank Bailout; Lock Laissez-Faire 5Y + Banker Enters Cabinet!)
+	option = {
+		name = SZSE_V11_EV10_A
+		trigger = { szse_cb_qe_allowed = 1 szse_cb_qe_room >= 50000 }
+		custom_tooltip = SZSE_V11_EV10_A_TT
+		szse_ext_v11_syndicate_accept_effect = yes
+	}
+
+	# B: Refuse the Bankers' Ultimatum (Keep Regulatory Sovereignty, Weather the Storm Alone)
+	option = {
+		name = SZSE_V11_EV10_B
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV10_B_TT
+		add_modifier = { name = szse_ext_v11_scandal_crackdown years = 2 }
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 20: Speculator Financial Scandal & Parliamentary Hearing
+# ------------------------------------------------------------------------------
+szse_v11_events.20 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV20_T
+	desc = SZSE_V11_EV20_D
+	flavor = SZSE_V11_EV20_F
+	event_image = { video = "middleeast_courtroom_upheaval" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	immediate = {
+		if = {
+			limit = { ig:ig_industrialists ?= { ig_counts_as_marginal = no } empty_agitator_slots >= 1 }
+			create_character = {
+				is_agitator = yes
+				interest_group = ig:ig_industrialists
+				ideology = ideology_market_liberal
+				traits = {
+					szse_trait_market_speculator
+				}
+			}
+		}
+	}
+
+	# A: Prosecute & Confiscate Illicit Assets (Cool Market Bubble + Seize Cash + Push Prudential Regulation)
+	option = {
+		name = SZSE_V11_EV20_A
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV20_A_TT
+		add_modifier = { name = szse_ext_v11_scandal_crackdown years = 4 }
+		if = {
+			limit = { has_variable = szse_company_cash var:szse_company_cash >= 1 }
+			save_temporary_scope_value_as = { name = conf_amt value = { value = 25000 max = var:szse_company_cash floor = yes min = 0 } }
+			if = {
+				limit = { scope:conf_amt >= 1 }
+				change_variable = { name = szse_company_cash subtract = scope:conf_amt }
+				if = { limit = { NOT = { has_variable = szse_state_cash } } set_variable = { name = szse_state_cash value = 0 } }
+				change_variable = { name = szse_state_cash add = scope:conf_amt }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = szse_v11_reg_locked_t } }
+			set_variable = { name = szse_ext_reg_law value = 2 }
+			szse_ext_sync_player_regime_instant_effect = yes
+		}
+	}
+
+	# B: Quietly Bail Out & Hush the Scandal (Pay £30k to appease Industrialists, but Radicals soar!)
+	option = {
+		name = SZSE_V11_EV20_B
+		custom_tooltip = SZSE_V11_EV20_B_TT
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 30000 }
+		change_variable = { name = szse_state_cash subtract = 30000 }
+		if = { limit = { NOT = { has_variable = szse_company_cash } } set_variable = { name = szse_company_cash value = 0 } }
+		change_variable = { name = szse_company_cash add = 30000 }
+		add_modifier = { name = szse_ext_v11_scandal_coverup years = 4 }
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 25: Rise of Financial Titans (Railway Tycoon vs Iron Central Banker)
+# ------------------------------------------------------------------------------
+szse_v11_events.25 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV25_T
+	desc = SZSE_V11_EV25_D
+	flavor = SZSE_V11_EV25_F
+	event_image = { video = "unspecific_trains" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Elevate the Railway Capital Tycoon (Industrialists)
+	option = {
+		name = SZSE_V11_EV25_A
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV25_A_TT
+		if = {
+			limit = { ig:ig_industrialists ?= { ig_counts_as_marginal = no } }
+			create_character = {
+				interest_group = ig:ig_industrialists
+				ideology = ideology_market_liberal
+				traits = {
+					szse_trait_railway_tycoon
+				}
+				on_created = {
+					set_as_interest_group_leader = yes
+				}
+			}
+		}
+	}
+
+	# B: Appoint the Iron Central Banker (Petty Bourgeoisie / Intelligentsia)
+	option = {
+		name = SZSE_V11_EV25_B
+		custom_tooltip = SZSE_V11_EV25_B_TT
+		if = {
+			limit = { ig:ig_intelligentsia ?= { ig_counts_as_marginal = no } }
+			create_character = {
+				interest_group = ig:ig_intelligentsia
+				ideology = ideology_moderate
+				traits = {
+					szse_trait_central_banker
+				}
+				on_created = {
+					set_as_interest_group_leader = yes
+				}
+			}
+		}
+		else_if = {
+			limit = { ig:ig_petty_bourgeoisie ?= { ig_counts_as_marginal = no } }
+			create_character = {
+				interest_group = ig:ig_petty_bourgeoisie
+				ideology = ideology_moderate
+				traits = {
+					szse_trait_central_banker
+				}
+				on_created = {
+					set_as_interest_group_leader = yes
+				}
+			}
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 30: Capital Strike! (Triggered When Violating Campaign Finance Promise)
+# ------------------------------------------------------------------------------
+szse_v11_events.30 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV30_T
+	desc = SZSE_V11_EV30_D
+	flavor = SZSE_V11_EV30_F
+	event_image = { video = "unspecific_vandalized_storefront" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_V11_EV30_A
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV30_A_TT
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 40: Historic Shift of World Financial Hegemony (London -> New York Moment!)
+# ------------------------------------------------------------------------------
+szse_v11_events.40 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V11_EV40_T
+	desc = SZSE_V11_EV40_D
+	flavor = SZSE_V11_EV40_F
+	event_image = { video = "europenorthamerica_london_center" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_V11_EV40_A
+		default_option = yes
+		custom_tooltip = SZSE_V11_EV40_A_TT
+	}
+
+	after = {
+		clear_saved_scope = szse_v11_old_hegemon
+		clear_saved_scope = szse_v11_new_hegemon_ev
+	}
+}

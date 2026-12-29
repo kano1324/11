@@ -1,0 +1,1 @@
+﻿szse_dn_company_binding_supported = { always = no }

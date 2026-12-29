@@ -1,0 +1,9 @@
+﻿l_simp_chinese:
+ SZSE_ALLOC_TITLE:0 "开发验证：同批认购比例分配"
+ SZSE_ALLOC_NOTICE:0 "独立存档测试。A／B／C 请求 £180／£90／£30，最低 £80／£30／£10。只冻结现有国家池资金；分配后统一检查不足，不发股、不向公司付款。分币余数留在池内，不给排在前面的申请。"
+ SZSE_ALLOC_STATUS:0 "状态 0待分配／1冻结／2已检查／3取消／4拒绝；逆序标记；检查次数\n分配 A／B／C；现金／冻结／本周已承诺；大数算术探针\n[GetPlayer.MakeScope.ScriptValue('szse_ab_status_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_reverse_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_evaluations_display')|0]\nA / B / C: @money![GetPlayer.MakeScope.ScriptValue('szse_ab_a_amount_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_ab_b_amount_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_ab_c_amount_display')|2]\n@money![GetPlayer.MakeScope.ScriptValue('szse_state_cash_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_state_frozen_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_committed_display')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_ab_math_0_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_math_1_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_math_2_display')|0]"
+ SZSE_ALLOC_START_0:0 "建立 A → B → C 请求队列"
+ SZSE_ALLOC_START_1:0 "建立 C → B → A 请求队列"
+ SZSE_ALLOC_ADMIT:0 "固定本批额度并按比例冻结"
+ SZSE_ALLOC_EVALUATE:0 "统一检查最低额并退款（不再分配）"
+ SZSE_ALLOC_CANCEL:0 "撤销剩余冻结（重复调用测试）"

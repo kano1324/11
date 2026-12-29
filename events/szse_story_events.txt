@@ -1,0 +1,456 @@
+namespace = szse_story
+
+# ==============================================================================
+# 12 Victorian Financial Chronicle Events (Strictly Real-Cash Conserving)
+# ==============================================================================
+
+# 1. Railway Mania
+szse_story.1 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_1_T
+	desc = SZSE_ST_1_D
+	flavor = SZSE_ST_1_F
+	event_image = { video = "unspecific_trains" }
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_1_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_1_A_TT
+		szse_story_nudge_mood_effect = { COMP = 12 HOUSE = 15 }
+		add_modifier = { name = szse_story_railway_mania_mod years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_1_B
+		custom_tooltip = SZSE_ST_1_B_TT
+		szse_story_nudge_mood_effect = { COMP = -6 HOUSE = -8 }
+		add_modifier = { name = szse_story_prudent_rail_mod years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_1_C
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 10000 }
+		custom_tooltip = SZSE_ST_1_C_TT
+		szse_story_state_to_inv_pool_effect = { AMT = 10000 }
+		add_modifier = { name = szse_story_state_rail_syndicate years = 3 }
+	}
+}
+
+# 2. The Bucket Shop Scandal
+szse_story.2 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_2_T
+	desc = SZSE_ST_2_D
+	flavor = SZSE_ST_2_F
+	event_image = { video = "middleeast_police_breaking_door" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_2_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_2_A_TT
+		if = { limit = { szse_ext_reg_law < 3 NOT = { has_variable = szse_v11_reg_locked_t } }
+			set_variable = { name = szse_ext_reg_law value = { value = szse_ext_reg_law add = 1 max = 3 } }
+			if = {
+				limit = { szse_ext_reg_law = 3 }
+				set_variable = { name = szse_ext_portfolio_open value = 0 }
+				szse_ext_refresh_caps_effect = yes
+				szse_ext_v11_check_capital_strike_effect = yes
+			}
+			szse_ext_sync_player_regime_instant_effect = yes
+		}
+		szse_story_nudge_mood_effect = { COMP = -4 HOUSE = -6 }
+		add_modifier = { name = szse_story_clean_market_mod years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_2_B
+		trigger = { has_variable = szse_household_cash var:szse_household_cash >= 10000 has_variable = szse_state_cash }
+		custom_tooltip = SZSE_ST_2_B_TT
+		change_variable = { name = szse_household_cash subtract = 10000 }
+		change_variable = { name = szse_state_cash add = 10000 }
+		szse_story_nudge_mood_effect = { COMP = -4 HOUSE = -12 }
+	}
+
+	option = {
+		name = SZSE_ST_2_C
+		custom_tooltip = SZSE_ST_2_C_TT
+		szse_story_nudge_mood_effect = { COMP = 6 HOUSE = 10 }
+		add_modifier = { name = szse_story_bucket_shop_rot years = 3 }
+	}
+}
+
+# 3. Insider Telegraph Scandal
+szse_story.3 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_3_T
+	desc = SZSE_ST_3_D
+	flavor = SZSE_ST_3_F
+	event_image = { video = "middleeast_courtroom_upheaval" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_3_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_3_A_TT
+		szse_story_nudge_mood_effect = { COMP = -6 HOUSE = 4 }
+		add_modifier = { name = szse_story_disclosure_act years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_3_B
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 15000 szse_banking_b1_valid = yes }
+		custom_tooltip = SZSE_ST_3_B_TT
+		szse_story_company_to_b1_effect = { AMT = 15000 }
+		szse_story_nudge_mood_effect = { COMP = -4 HOUSE = 2 }
+	}
+
+	option = {
+		name = SZSE_ST_3_C
+		custom_tooltip = SZSE_ST_3_C_TT
+		szse_story_nudge_mood_effect = { COMP = 6 HOUSE = -4 }
+		add_modifier = { name = szse_story_crony_coverup years = 3 }
+	}
+}
+
+# 4. The Bankers' Syndicate
+szse_story.4 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_4_T
+	desc = SZSE_ST_4_D
+	flavor = SZSE_ST_4_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_4_A
+		trigger = { NOT = { has_variable = szse_v11_reg_locked_t } }
+		custom_tooltip = SZSE_ST_4_A_TT
+		set_variable = { name = szse_ext_reg_law value = 1 }
+		szse_ext_sync_player_regime_instant_effect = yes
+		add_modifier = { name = szse_story_banker_pact_mod years = 4 }
+	}
+
+	option = {
+		name = SZSE_ST_4_B
+		default_option = yes
+		custom_tooltip = SZSE_ST_4_B_TT
+		szse_story_nudge_mood_effect = { COMP = -8 HOUSE = 4 }
+		add_modifier = { name = szse_story_fiscal_sovereignty years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_4_C
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 20000 szse_banking_b1_valid = yes }
+		custom_tooltip = SZSE_ST_4_C_TT
+		szse_story_company_to_b1_effect = { AMT = 20000 }
+		add_modifier = { name = szse_story_capitalized_banks_mod years = 3 }
+	}
+}
+
+# 5. Clerks on the Trading Floor
+szse_story.5 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_5_T
+	desc = SZSE_ST_5_D
+	flavor = SZSE_ST_5_F
+	event_image = { video = "europenorthamerica_london_center" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_5_A
+		trigger = { has_variable = szse_household_cash var:szse_household_cash >= 15000 }
+		custom_tooltip = SZSE_ST_5_A_TT
+		change_variable = { name = szse_household_cash subtract = 15000 }
+		add_investment_pool = 15000
+		add_modifier = { name = szse_story_middle_class_boom years = 4 }
+	}
+
+	option = {
+		name = SZSE_ST_5_B
+		default_option = yes
+		custom_tooltip = SZSE_ST_5_B_TT
+		set_variable = { name = szse_ext_stamp_tax value = 1 }
+		szse_ext_sync_v08_regime_ig_effect = yes
+		add_modifier = { name = szse_story_stamp_discipline_mod years = 4 }
+	}
+
+	option = {
+		name = SZSE_ST_5_C
+		custom_tooltip = SZSE_ST_5_C_TT
+		szse_story_nudge_mood_effect = { COMP = 6 HOUSE = 15 }
+		add_modifier = { name = szse_story_retail_frenzy years = 3 }
+	}
+}
+
+# 6. Workers Protest Speculation
+szse_story.6 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_6_T
+	desc = SZSE_ST_6_D
+	flavor = SZSE_ST_6_F
+	event_image = { video = "europenorthamerica_rich_and_poor" }
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_6_A
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 15000 }
+		custom_tooltip = SZSE_ST_6_A_TT
+		szse_story_state_to_inv_pool_effect = { AMT = 15000 }
+		add_modifier = { name = szse_story_labor_accord years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_6_B
+		custom_tooltip = SZSE_ST_6_B_TT
+		set_variable = { name = szse_ext_stamp_tax value = 2 }
+		szse_ext_sync_v08_regime_ig_effect = yes
+		szse_ext_v11_check_capital_strike_effect = yes
+		szse_story_nudge_mood_effect = { COMP = -8 HOUSE = -6 }
+		add_modifier = { name = szse_story_anti_finance_tax years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_6_C
+		default_option = yes
+		custom_tooltip = SZSE_ST_6_C_TT
+		szse_story_nudge_mood_effect = { COMP = 8 HOUSE = 4 }
+		add_modifier = { name = szse_story_capital_defiance years = 3 }
+	}
+}
+
+# 7. Wartime Patriotic Bond Rally
+szse_story.7 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_7_T
+	desc = SZSE_ST_7_D
+	flavor = SZSE_ST_7_F
+	event_image = { video = "unspecific_military_parade" }
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_7_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_7_A_TT
+		set_variable = { name = szse_ext_bond_mode value = 1 }
+		add_modifier = { name = szse_story_war_rally_mod years = 2 }
+	}
+
+	option = {
+		name = SZSE_ST_7_B
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 25000 has_variable = szse_state_cash }
+		custom_tooltip = SZSE_ST_7_B_TT
+		change_variable = { name = szse_company_cash subtract = 25000 }
+		change_variable = { name = szse_state_cash add = 25000 }
+		szse_story_nudge_mood_effect = { COMP = -10 HOUSE = -4 }
+	}
+
+	option = {
+		name = SZSE_ST_7_C
+		custom_tooltip = SZSE_ST_7_C_TT
+		add_modifier = { name = szse_story_calm_wartime_credit years = 3 }
+	}
+}
+
+# 8. Foreign Sovereign Default Shockwave
+szse_story.8 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_8_T
+	desc = SZSE_ST_8_D
+	flavor = SZSE_ST_8_F
+	event_image = { video = "unspecific_signed_contract" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_8_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_8_A_TT
+		add_modifier = { name = szse_story_cautious_creditors years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_8_B
+		custom_tooltip = SZSE_ST_8_B_TT
+		szse_story_nudge_mood_effect = { COMP = 8 HOUSE = 6 }
+		add_modifier = { name = szse_story_vulture_syndicate years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_8_C
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 15000 szse_banking_b1_valid = yes }
+		custom_tooltip = SZSE_ST_8_C_TT
+		szse_story_state_to_b1_deposit_effect = { AMT = 15000 }
+		add_modifier = { name = szse_story_cautious_creditors years = 2 }
+	}
+}
+
+# 9. Gold Rush & Bullion Inflow
+szse_story.9 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_9_T
+	desc = SZSE_ST_9_D
+	flavor = SZSE_ST_9_F
+	event_image = { video = "europenorthamerica_gold_prospectors" }
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_9_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_9_A_TT
+		szse_story_nudge_mood_effect = { COMP = 10 HOUSE = 10 }
+		add_modifier = { name = szse_story_bullion_boom years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_9_B
+		custom_tooltip = SZSE_ST_9_B_TT
+		szse_story_nudge_mood_effect = { COMP = -4 HOUSE = -4 }
+		add_modifier = { name = szse_story_sterilized_gold years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_9_C
+		trigger = {
+			szse_bond_arrears = 0
+			szse_cb_qe_balance <= 0
+			scaled_gold_reserves >= 0.05
+			OR = { szse_v12_ycc_mode = 0 NOT = { has_variable = szse_v12_ycc_exit_cd_t } }
+		}
+		custom_tooltip = SZSE_ST_9_C_TT
+		set_variable = { name = szse_ext_monetary_std value = 1 }
+		set_variable = { name = szse_v12_ycc_mode value = 0 }
+		set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		remove_modifier = szse_ext_v12_ycc_active_mod
+		szse_ext_sync_player_regime_instant_effect = yes
+		szse_ext_v11_sync_fx_instant_effect = yes
+		add_modifier = { name = szse_story_gold_anchor_prestige years = 3 }
+	}
+}
+
+# 10. Foreign ADR Roadshow
+szse_story.10 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_10_T
+	desc = SZSE_ST_10_D
+	flavor = SZSE_ST_10_F
+	event_image = { video = "unspecific_steam_ship" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_10_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_10_A_TT
+		szse_story_nudge_mood_effect = { COMP = 8 HOUSE = 8 }
+		add_modifier = { name = szse_story_adr_hub_mod years = 4 }
+	}
+
+	option = {
+		name = SZSE_ST_10_B
+		custom_tooltip = SZSE_ST_10_B_TT
+		add_modifier = { name = szse_story_strict_listing_mod years = 4 }
+	}
+
+	option = {
+		name = SZSE_ST_10_C
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 20000 }
+		custom_tooltip = SZSE_ST_10_C_TT
+		change_variable = { name = szse_company_cash subtract = 20000 }
+		add_investment_pool = 20000
+		add_modifier = { name = szse_story_state_rail_syndicate years = 3 }
+	}
+}
+
+# 11. Offshore Bear Raid
+szse_story.11 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_11_T
+	desc = SZSE_ST_11_D
+	flavor = SZSE_ST_11_F
+	event_image = { video = "unspecific_vandalized_storefront" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_11_A
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 20000 has_variable = szse_company_cash }
+		custom_tooltip = SZSE_ST_11_A_TT
+		change_variable = { name = szse_state_cash subtract = 20000 }
+		change_variable = { name = szse_company_cash add = 20000 }
+		szse_story_nudge_mood_effect = { COMP = 14 HOUSE = 10 }
+		add_modifier = { name = szse_story_short_squeeze_victory years = 2 }
+	}
+
+	option = {
+		name = SZSE_ST_11_B
+		custom_tooltip = SZSE_ST_11_B_TT
+		szse_story_nudge_mood_effect = { COMP = -2 HOUSE = -4 }
+		add_modifier = { name = szse_story_anti_bear_rules years = 3 }
+	}
+
+	option = {
+		name = SZSE_ST_11_C
+		default_option = yes
+		custom_tooltip = SZSE_ST_11_C_TT
+		szse_story_nudge_mood_effect = { COMP = -8 HOUSE = -10 }
+		add_modifier = { name = szse_story_free_price_discovery years = 3 }
+	}
+}
+
+# 12. The World Financial Congress
+szse_story.12 = {
+	type = country_event
+	duration = 1
+	title = SZSE_ST_12_T
+	desc = SZSE_ST_12_D
+	flavor = SZSE_ST_12_F
+	event_image = { video = "unspecific_world_fair" }
+	icon = "gfx/interface/icons/event_icons/event_imperial_eagle.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_ST_12_A
+		default_option = yes
+		custom_tooltip = SZSE_ST_12_A_TT
+		add_modifier = { name = szse_story_global_clearing_hegemon years = 5 }
+	}
+
+	option = {
+		name = SZSE_ST_12_B
+		trigger = { NOT = { has_law = law_type:law_isolationism } }
+		custom_tooltip = SZSE_ST_12_B_TT
+		set_variable = { name = szse_ext_portfolio_open value = 1 }
+		set_variable = { name = szse_ext_capital_controls_active value = 0 }
+		szse_ext_sync_capital_access_instant_effect = yes
+		szse_ext_refresh_caps_effect = yes
+		szse_story_nudge_mood_effect = { COMP = 10 HOUSE = 10 }
+		add_modifier = { name = szse_story_open_capital_charter years = 5 }
+	}
+
+	option = {
+		name = SZSE_ST_12_C
+		custom_tooltip = SZSE_ST_12_C_TT
+		add_modifier = { name = szse_story_prudent_summit years = 5 }
+	}
+}

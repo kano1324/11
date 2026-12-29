@@ -1,0 +1,30 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Scripted GUIs (3-Tier Default & Securitized Reparations)
+# ==============================================================================
+
+szse_ext_v09_open_default_menu = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_ext_v09_can_restructure_menu = 1
+		NOT = { has_variable = szse_v09_menu_open_t }
+	}
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = szse_v09_menu_open_t } }
+			set_variable = { name = szse_v09_menu_open_t value = 1 days = 30 }
+			trigger_event = { id = szse_v09_events.10 }
+		}
+	}
+}
+
+szse_ext_v09_securitize_reparations = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_ext_v09_has_reparations_candidate = 1
+	}
+	effect = {
+		szse_ext_v09_securitize_reparations_effect = yes
+	}
+}

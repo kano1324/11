@@ -1,0 +1,82 @@
+﻿# Registry scope. Missing or unsupported legacy selections default to 100 shares.
+szse_ca_lot = { value = 100
+    if = { limit = { has_variable = szse_ca_selected_lot
+        OR = { var:szse_ca_selected_lot = 100 var:szse_ca_selected_lot = 1000
+            var:szse_ca_selected_lot = 10000 var:szse_ca_selected_lot = 1000000 } }
+        value = var:szse_ca_selected_lot } }
+szse_ca_share_room = { value = 100000000 subtract = var:szse_reg_shares }
+szse_ca_issue_price_raw = { value = var:szse_cap_price multiply = 0.95 }
+szse_ca_issue_price = { value = { value = szse_ca_issue_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_ca_issue_price_raw subtract = { value = szse_ca_issue_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_ca_issue_max_safe_lot = { value = 800000000 divide = { value = szse_ca_issue_price min = 0.01 } floor = yes }
+szse_ca_issue_cost = { value = 800000001
+ if = { limit = { szse_ca_lot <= szse_ca_issue_max_safe_lot } value = szse_ca_issue_price multiply = szse_ca_lot } }
+# Use the paid quantity snapshot, keeping products below the fixed-point range.
+szse_ca_price_after_raw = { value = var:szse_ca_old_price add = { value = var:szse_ca_issue_price subtract = var:szse_ca_old_price multiply = { value = var:szse_ca_issue_qty divide = { value = var:szse_ca_old_shares add = var:szse_ca_issue_qty min = 1 } } } }
+szse_ca_expansion_add_raw = { value = var:szse_ca_issue_cost divide = 100 multiply = { value = var:szse_cap_expansion_share min = 70 max = 100 } }
+szse_ca_price_after = { value = { value = szse_ca_price_after_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_ca_price_after_raw subtract = { value = szse_ca_price_after_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_ca_expansion_add = { value = { value = szse_ca_expansion_add_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_ca_expansion_add_raw subtract = { value = szse_ca_expansion_add_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_ca_tender_price_raw = { value = var:szse_cap_price multiply = 1.05 }
+szse_ca_tender_price = { value = { value = szse_ca_tender_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_ca_tender_price_raw subtract = { value = szse_ca_tender_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_ca_tender_max_safe_lot = { value = 800000000 divide = { value = szse_ca_tender_price min = 0.01 } floor = yes }
+szse_ca_tender_cost = { value = 800000001
+ if = { limit = { szse_ca_lot <= szse_ca_tender_max_safe_lot } value = szse_ca_tender_price multiply = szse_ca_lot } }
+szse_ca_state_fraction = { value = var:szse_reg_state divide = var:szse_reg_shares multiply = 100 }
+szse_ca_lot_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = szse_ca_lot } } } }
+szse_ca_issue_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = szse_ca_issue_price } } } }
+szse_ca_issue_cost_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = szse_ca_issue_cost } } } }
+szse_ca_last_cost_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_ca_last_cost } value = var:szse_ca_last_cost } } } }
+szse_ca_expansion_deployed_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_ca_expansion_deployed } value = var:szse_ca_expansion_deployed } } } }
+szse_ca_mechanical_revision_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_mechanical_revision } value = var:szse_cap_mechanical_revision } } } }
+szse_ca_tender_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = szse_ca_tender_price } } } }
+szse_ca_tender_cost_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = szse_ca_tender_cost } } } }
+szse_ca_tender_cumulative_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_ca_tender_cumulative } value = var:szse_ca_tender_cumulative } } } }
+szse_ca_state_fraction_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 } value = szse_ca_state_fraction } } } }
+szse_ca_restricted_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = var:szse_reg_restricted } } } }
+szse_ca_issuer_cash_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema  } value = var:szse_reg_issuer_cash } } } }
+szse_ca_issue_reason = { value = 0
+ if = { limit = { szse_ca_can_issue = no }
+  value = 9
+  if = { limit = { szse_cap_live = no } value = 1 }
+  else_if = { limit = { szse_cap_book_valid = no } value = 2 }
+  else_if = { limit = { has_variable = szse_ca_last_issue_month var:szse_ca_last_issue_month >= szse_fin_month_key } value = 3 }
+else_if = { limit = { var:szse_reg_issuer = { szse_halt_market_open = no } } value = 6 }
+ else_if = { limit = { var:szse_reg_issuer.var:szse_state_cash < szse_ca_issue_cost } value = 7 }
+else_if = { limit = { szse_ca_share_room < szse_ca_lot } value = 10 }
+} }
+szse_ca_issue_reason_display = { value = 9 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_ca_issue_reason } } }
+szse_ca_deploy_reason = { value = 0
+ if = { limit = { szse_ca_can_deploy = no }
+  value = 9
+  if = { limit = { szse_cap_live = no } value = 1 }
+  else_if = { limit = { szse_cap_book_valid = no } value = 2 }
+  else_if = { limit = { has_variable = szse_ca_last_deploy_day var:szse_ca_last_deploy_day >= szse_cap_today } value = 3 }
+else_if = { limit = { var:szse_reg_restricted < 1000 } value = 4 }
+ else_if = { limit = { var:szse_reg_issuer_cash < 1000 } value = 5 }
+} }
+szse_ca_deploy_reason_display = { value = 9 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_ca_deploy_reason } } }
+szse_ca_tender_reason = { value = 0
+ if = { limit = { szse_ca_can_tender = no }
+  value = 9
+  if = { limit = { szse_cap_live = no } value = 1 }
+  else_if = { limit = { szse_cap_book_valid = no } value = 2 }
+  else_if = { limit = { has_variable = szse_ca_tender_day var:szse_ca_tender_day >= szse_cap_today } value = 3 }
+else_if = { limit = { var:szse_reg_issuer = { szse_halt_market_open = no } } value = 6 }
+ else_if = { limit = { var:szse_reg_issuer.var:szse_state_cash < szse_ca_tender_cost } value = 7 }
+else_if = { limit = { var:szse_reg_founder < szse_ca_lot } value = 8 }
+} }
+szse_ca_tender_reason_display = { value = 9 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_ca_tender_reason } } }

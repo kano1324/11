@@ -1,0 +1,226 @@
+﻿# Company scope: twelve complete observed HQ operating-profit ESTIMATES.
+# Financing costs are not subtracted: NOT shareholder net earnings or cash.
+szse_cycle_ttm_source = { value = 0
+    add = var:szse_fin_h_0_profit
+    add = var:szse_fin_h_1_profit
+    add = var:szse_fin_h_2_profit
+    add = var:szse_fin_h_3_profit
+    add = var:szse_fin_h_4_profit
+    add = var:szse_fin_h_5_profit
+    add = var:szse_fin_h_6_profit
+    add = var:szse_fin_h_7_profit
+    add = var:szse_fin_h_8_profit
+    add = var:szse_fin_h_9_profit
+    add = var:szse_fin_h_10_profit
+    add = var:szse_fin_h_11_profit
+}
+szse_cycle_recent_source = { value = 0
+    add = var:szse_fin_h_0_profit
+    add = var:szse_fin_h_1_profit
+    add = var:szse_fin_h_2_profit
+    add = var:szse_fin_h_3_profit
+    add = var:szse_fin_h_4_profit
+    add = var:szse_fin_h_5_profit
+}
+szse_cycle_previous_source = { value = 0
+    add = var:szse_fin_h_6_profit
+    add = var:szse_fin_h_7_profit
+    add = var:szse_fin_h_8_profit
+    add = var:szse_fin_h_9_profit
+    add = var:szse_fin_h_10_profit
+    add = var:szse_fin_h_11_profit
+}
+szse_cycle_history_end_0 = { value = szse_fin_month_key subtract = 0 }
+szse_cycle_history_start_0 = { value = szse_fin_month_key subtract = 1 }
+szse_cycle_history_end_1 = { value = szse_fin_month_key subtract = 1 }
+szse_cycle_history_start_1 = { value = szse_fin_month_key subtract = 2 }
+szse_cycle_history_end_2 = { value = szse_fin_month_key subtract = 2 }
+szse_cycle_history_start_2 = { value = szse_fin_month_key subtract = 3 }
+szse_cycle_history_end_3 = { value = szse_fin_month_key subtract = 3 }
+szse_cycle_history_start_3 = { value = szse_fin_month_key subtract = 4 }
+szse_cycle_history_end_4 = { value = szse_fin_month_key subtract = 4 }
+szse_cycle_history_start_4 = { value = szse_fin_month_key subtract = 5 }
+szse_cycle_history_end_5 = { value = szse_fin_month_key subtract = 5 }
+szse_cycle_history_start_5 = { value = szse_fin_month_key subtract = 6 }
+szse_cycle_history_end_6 = { value = szse_fin_month_key subtract = 6 }
+szse_cycle_history_start_6 = { value = szse_fin_month_key subtract = 7 }
+szse_cycle_history_end_7 = { value = szse_fin_month_key subtract = 7 }
+szse_cycle_history_start_7 = { value = szse_fin_month_key subtract = 8 }
+szse_cycle_history_end_8 = { value = szse_fin_month_key subtract = 8 }
+szse_cycle_history_start_8 = { value = szse_fin_month_key subtract = 9 }
+szse_cycle_history_end_9 = { value = szse_fin_month_key subtract = 9 }
+szse_cycle_history_start_9 = { value = szse_fin_month_key subtract = 10 }
+szse_cycle_history_end_10 = { value = szse_fin_month_key subtract = 10 }
+szse_cycle_history_start_10 = { value = szse_fin_month_key subtract = 11 }
+szse_cycle_history_end_11 = { value = szse_fin_month_key subtract = 11 }
+szse_cycle_history_start_11 = { value = szse_fin_month_key subtract = 12 }
+# Country essential basket: equal relative-price weights, NOT CPI.
+szse_cycle_basket_traded = { value = 0
+ if = { limit = { exists = market } market = {
+ mg:grain = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ add = 1
+ } }
+ mg:clothes = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ add = 1
+ } }
+ mg:wood = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ add = 1
+ } }
+ } }
+}
+szse_cycle_basket_source = { value = 3
+ if = { limit = { exists = market } market = {
+ mg:grain = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ if = { limit = { market_goods_pricier > 0 } add = market_goods_pricier }
+ else_if = { limit = { market_goods_cheaper > 0 } subtract = market_goods_cheaper }
+ } }
+ mg:clothes = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ if = { limit = { market_goods_pricier > 0 } add = market_goods_pricier }
+ else_if = { limit = { market_goods_cheaper > 0 } subtract = market_goods_cheaper }
+ } }
+ mg:wood = { if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+ if = { limit = { market_goods_pricier > 0 } add = market_goods_pricier }
+ else_if = { limit = { market_goods_cheaper > 0 } subtract = market_goods_cheaper }
+ } }
+ } }
+ divide = 3
+}
+szse_cycle_basket_month_0 = { value = szse_fin_month_key subtract = 0 }
+szse_cycle_basket_month_1 = { value = szse_fin_month_key subtract = 1 }
+szse_cycle_basket_month_2 = { value = szse_fin_month_key subtract = 2 }
+szse_cycle_basket_month_3 = { value = szse_fin_month_key subtract = 3 }
+szse_cycle_basket_month_4 = { value = szse_fin_month_key subtract = 4 }
+szse_cycle_basket_month_5 = { value = szse_fin_month_key subtract = 5 }
+szse_cycle_basket_month_6 = { value = szse_fin_month_key subtract = 6 }
+szse_cycle_basket_month_7 = { value = szse_fin_month_key subtract = 7 }
+szse_cycle_basket_month_8 = { value = szse_fin_month_key subtract = 8 }
+szse_cycle_basket_month_9 = { value = szse_fin_month_key subtract = 9 }
+szse_cycle_basket_month_10 = { value = szse_fin_month_key subtract = 10 }
+szse_cycle_basket_month_11 = { value = szse_fin_month_key subtract = 11 }
+szse_cycle_basket_month_12 = { value = szse_fin_month_key subtract = 12 }
+szse_cycle_basket_change_source = { value = var:szse_cycle_h_0_index divide = var:szse_cycle_h_12_index subtract = 1 }
+# Registry scope. All denominators are guarded by tick effects.
+szse_cycle_mcap_k = { value = var:szse_reg_shares multiply = 0.001 multiply = var:szse_cap_price }
+szse_cycle_market_cap_source = {
+ if = { limit = { szse_cycle_mcap_k <= 800000 }
+  value = var:szse_reg_shares multiply = var:szse_cap_price
+ } else = {
+  value = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
+ }
+}
+szse_cycle_pe_source = { value = szse_cycle_market_cap_source multiply = 0.001 divide = { value = var:szse_cycle_ttm multiply = 0.001 min = 0.00001 } }
+szse_cycle_growth_source = { value = var:szse_reg_company.szse_cycle_recent_source multiply = 0.001 divide = { value = var:szse_reg_company.szse_cycle_previous_source multiply = 0.001 min = 0.00001 } subtract = 1 min = 0 max = 1 }
+szse_cycle_justified_pe = { value = var:szse_cycle_growth add = 1 multiply = 15 }
+szse_cycle_overvaluation_source = { value = var:szse_cycle_pe divide = szse_cycle_justified_pe subtract = 1 min = 0 }
+szse_cycle_leverage_source = { value = var:szse_cycle_debt multiply = 0.001 divide = { value = var:szse_cycle_ttm multiply = 0.001 min = 0.00001 } }
+szse_cycle_fragility_source = { value = szse_cycle_leverage_source divide = 5 min = 0 max = 1 }
+szse_cycle_factor_source = { value = 1 divide = { value = 1 add = { value = var:szse_cycle_overvaluation multiply = 0.04 } add = { value = var:szse_cycle_fragility multiply = 0.05 } } min = 0.85 max = 1.05 }
+szse_cycle_bubble_source = { value = szse_cycle_bubble_display multiply = 0.9 add = { value = var:szse_cycle_overvaluation multiply = 8 } add = { value = var:szse_cycle_fragility multiply = 4 } min = 0 max = 100 }
+# Public registry quote factor: legacy, inactive or stale metrics are neutral.
+szse_cycle_quote_factor = { value = 1
+    if = { limit = { szse_cap_live = yes var:szse_reg_listed = 1 has_variable = szse_cycle_factor has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key }
+        value = var:szse_cycle_factor
+    }
+}
+# Public country annual FRACTION (banking converts to percent for contracts).
+szse_cycle_rate_spread = { value = 0 if = { limit = { has_variable = szse_cycle_rate has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = var:szse_cycle_rate } }
+szse_cycle_recognized_rate_source = { value = var:szse_cycle_bubble multiply = 0.001 add = { value = var:szse_cycle_fragility multiply = 0.03 } add = 0.02 min = 0 max = 0.15 }
+szse_cycle_perceived_rate_source = { value = var:szse_cycle_fragility multiply = 0.03 multiply = { value = 1 subtract = { value = var:szse_cycle_optimism multiply = 0.8 } } min = 0 max = 0.15 }
+szse_cycle_average_overvaluation = { value = var:szse_cycle_overvaluation_sum divide = var:szse_cycle_pe_count }
+szse_cycle_average_fragility = { value = var:szse_cycle_fragility_sum divide = var:szse_cycle_risk_count }
+szse_cycle_average_bubble = { value = var:szse_cycle_bubble_sum divide = var:szse_cycle_count }
+# Country presentation queries retain the previous observation, with explicit
+# freshness. Generic historical pressure queries stay usable for accumulation.
+szse_cycle_sample_ready = { value = 0 if = { limit = { has_variable = szse_cycle_month } value = 1 } }
+szse_cycle_current = { value = 0 if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = 1 } }
+szse_cycle_sample_year = { value = 0 if = { limit = { has_variable = szse_cycle_month } value = var:szse_cycle_month divide = 12 floor = yes } }
+szse_cycle_sample_month_number = { value = 0 if = { limit = { has_variable = szse_cycle_month } value = var:szse_cycle_month modulo = 12 add = 1 } }
+szse_cycle_ttm_display = { value = 0 if = { limit = { has_variable = szse_cycle_ttm } value = var:szse_cycle_ttm } }
+szse_cycle_ttm_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_ttm_ready } value = var:szse_cycle_ttm_ready } }
+szse_cycle_pe_display = { value = 0 if = { limit = { has_variable = szse_cycle_pe } value = var:szse_cycle_pe } }
+szse_cycle_pe_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_pe_ready } value = var:szse_cycle_pe_ready } }
+szse_cycle_growth_display = { value = 0 if = { limit = { has_variable = szse_cycle_growth } value = var:szse_cycle_growth } }
+szse_cycle_growth_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_growth_ready } value = var:szse_cycle_growth_ready } }
+szse_cycle_overvaluation_display = { value = 0 if = { limit = { has_variable = szse_cycle_overvaluation } value = var:szse_cycle_overvaluation } }
+szse_cycle_debt_display = { value = 0 if = { limit = { has_variable = szse_cycle_debt } value = var:szse_cycle_debt } }
+szse_cycle_debt_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_debt_ready } value = var:szse_cycle_debt_ready } }
+szse_cycle_arrears_display = { value = 0 if = { limit = { has_variable = szse_cycle_arrears } value = var:szse_cycle_arrears } }
+szse_cycle_leverage_display = { value = 0 if = { limit = { has_variable = szse_cycle_leverage } value = var:szse_cycle_leverage } }
+szse_cycle_leverage_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_leverage_ready } value = var:szse_cycle_leverage_ready } }
+szse_cycle_fragility_display = { value = 0 if = { limit = { has_variable = szse_cycle_fragility } value = var:szse_cycle_fragility } }
+szse_cycle_risk_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_risk_ready } value = var:szse_cycle_risk_ready } }
+szse_cycle_bubble_display = { value = 0 if = { limit = { has_variable = szse_cycle_bubble } value = var:szse_cycle_bubble } }
+szse_cycle_phase_display = { value = 0 if = { limit = { has_variable = szse_cycle_phase } value = var:szse_cycle_phase } }
+szse_cycle_count_display = { value = 0 if = { limit = { has_variable = szse_cycle_count } value = var:szse_cycle_count } }
+szse_cycle_pe_count_display = { value = 0 if = { limit = { has_variable = szse_cycle_pe_count } value = var:szse_cycle_pe_count } }
+szse_cycle_risk_count_display = { value = 0 if = { limit = { has_variable = szse_cycle_risk_count } value = var:szse_cycle_risk_count } }
+szse_cycle_nominal_growth_display = { value = 0 if = { limit = { has_variable = szse_cycle_nominal_growth } value = var:szse_cycle_nominal_growth } }
+szse_cycle_sol_delta_display = { value = 0 if = { limit = { has_variable = szse_cycle_sol_delta } value = var:szse_cycle_sol_delta } }
+szse_cycle_real_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_real_ready } value = var:szse_cycle_real_ready } }
+szse_cycle_price_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_price_ready } value = var:szse_cycle_price_ready } }
+szse_cycle_price_change_display = { value = 0 if = { limit = { has_variable = szse_cycle_price_change } value = var:szse_cycle_price_change } }
+szse_cycle_basket_ready_display = { value = 0 if = { limit = { has_variable = szse_cycle_basket_ready } value = var:szse_cycle_basket_ready } }
+szse_cycle_basket_index_display = { value = 0 if = { limit = { has_variable = szse_cycle_basket_index } value = var:szse_cycle_basket_index } }
+szse_cycle_optimism_display = { value = 0 if = { limit = { has_variable = szse_cycle_optimism } value = var:szse_cycle_optimism } }
+szse_cycle_stress_display = { value = 0 if = { limit = { has_variable = szse_cycle_stress } value = var:szse_cycle_stress } }
+szse_cycle_company_ttm_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_ttm_display } } } }
+szse_cycle_company_ttm_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_ttm_ready_display } } } }
+szse_cycle_company_pe_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_pe_display } } } }
+szse_cycle_company_pe_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_pe_ready_display } } } }
+szse_cycle_company_growth_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_growth_display } } } }
+szse_cycle_company_growth_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_growth_ready_display } } } }
+szse_cycle_company_overvaluation_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_overvaluation_display } } } }
+szse_cycle_company_debt_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_debt_display } } } }
+szse_cycle_company_debt_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_debt_ready_display } } } }
+szse_cycle_company_arrears_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_arrears_display } } } }
+szse_cycle_company_leverage_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_leverage_display } } } }
+szse_cycle_company_leverage_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_leverage_ready_display } } } }
+szse_cycle_company_fragility_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_fragility_display } } } }
+szse_cycle_company_risk_ready_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_risk_ready_display } } } }
+szse_cycle_company_bubble_display = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key } value = szse_cycle_bubble_display } } } }
+# Trade observations only: never replace an absent execution with a quote.
+szse_cycle_trade_ready = { value = 0
+ if = { limit = { szse_reg_usable = 1 exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_last_price has_variable = szse_tr_last_trade_day has_variable = szse_tr_last_trade_qty var:szse_tr_last_price > 0 var:szse_tr_last_trade_qty > 0 } value = 1 } } } }
+szse_cycle_trade_price = { value = 0 if = { limit = { szse_cycle_trade_ready = 1 } value = var:szse_registry_entry.var:szse_tr_last_price } }
+szse_cycle_trade_day = { value = 0 if = { limit = { szse_cycle_trade_ready = 1 } value = var:szse_registry_entry.var:szse_tr_last_trade_day } }
+szse_cycle_trade_qty = { value = 0 if = { limit = { szse_cycle_trade_ready = 1 } value = var:szse_registry_entry.var:szse_tr_last_trade_qty } }

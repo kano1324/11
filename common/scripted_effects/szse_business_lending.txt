@@ -1,0 +1,43 @@
+﻿# Reuse the one weekly issuer pass and fixed three-bank quote sequence.
+szse_bl_quote_effect = {
+ if = { limit = { var:szse_reg_issuer.var:szse_banking_issue_success = 0 }
+ set_variable = { name = szse_credit_request value = 0 }
+ if = { limit = { var:szse_reg_issuer.szse_credit_purpose = 1 }
+ set_variable = { name = szse_credit_request value = szse_bl_project_quote } }
+ else_if = { limit = { szse_bl_working_eligible = yes }
+ set_variable = { name = szse_credit_request value = szse_credit_working_request } }
+ var:szse_reg_issuer = { set_variable = { name = szse_banking_auto_request value = prev.var:szse_credit_request } }
+ if = { limit = { var:szse_credit_request >= 1000 } set_variable = { name = szse_credit_reason value = 2 } }
+ if = { limit = { var:szse_credit_request >= 1000 szse_credit_cashflow_ready = no } set_variable = { name = szse_credit_reason value = 5 } }
+ if = { limit = { OR = { szse_banking_arrears >= 0.01 szse_cb_arrears >= 0.01 } } set_variable = { name = szse_credit_reason value = 6 } }
+ } }
+# Roll back ONLY the verified new contract and this attempt's own cash reservation.
+szse_bl_rollback_effect = {
+ if = { limit = { exists = var:szse_bl_new_contract
+ var:szse_bl_new_contract = { szse_banking_contract_live = yes var:szse_banking_status = 1
+ var:szse_banking_start = game_date var:szse_banking_purpose = 1 } }
+ change_variable = { name = szse_reg_restricted subtract = var:szse_bl_new_contract.var:szse_banking_project_funding }
+ change_variable = { name = szse_banking_project_earmark subtract = var:szse_bl_new_contract.var:szse_banking_project_funding }
+ change_variable = { name = szse_reg_restricted subtract = var:szse_bl_self_payment }
+ change_variable = { name = szse_banking_project_earmark subtract = var:szse_bl_self_payment }
+ set_variable = { name = szse_pd_rollback_cash value = szse_pd_cash }
+ var:szse_bl_new_contract = {
+ set_variable = { name = szse_banking_request value = var:szse_banking_principal }
+ szse_banking_pay_effect = yes }
+ if = { limit = { var:szse_bl_new_contract = {
+ var:szse_banking_status = 2 var:szse_banking_principal = 0 szse_banking_owed_cents = 0 } }
+ set_variable = { name = szse_pd_cash value = { value = var:szse_pd_rollback_cash max = var:szse_reg_issuer_cash min = 0 } } }
+ remove_variable = szse_pd_rollback_cash
+ set_variable = { name = szse_bl_self_payment value = 0 }
+ }
+ set_variable = { name = szse_credit_reason value = 4 }
+}
+szse_bl_trim_service_effect = {
+ if = { limit = { szse_cr_service_cash > szse_bl_contract_service_target
+ var:szse_banking_record = { szse_cr_service_cash >= prev.szse_cr_service_cash } }
+ set_variable = { name = szse_bl_service_release value = { value = szse_cr_service_cash subtract = szse_bl_contract_service_target } }
+ var:szse_banking_record = { change_variable = { name = szse_cr_service_cash subtract = prev.var:szse_bl_service_release } }
+ change_variable = { name = szse_cr_service_cash subtract = var:szse_bl_service_release }
+ remove_variable = szse_bl_service_release
+ } }
+# Pooled owner-profit distribution adapter v2

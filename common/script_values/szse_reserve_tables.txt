@@ -1,0 +1,33 @@
+﻿# Read-only fixed bank ledgers; no iteration or cash mutation (64-bit CFixedPoint overflow-proof up to £1B+).
+szse_rt_b1_withdraw_room = {
+ value = var:szse_banking_b1_reserves subtract = szse_banking_b1_reserve_floor min = 0
+ add = { value = var:szse_banking_b1_reserves subtract = szse_banking_b1_reserve_floor min = 0 multiply = { value = szse_banking_reserve_policy divide = { value = 100 subtract = szse_banking_reserve_policy min = 1 } } }
+ max = var:szse_banking_b1_reserves min = 0
+}
+szse_rt_b1_after_withdraw = { value = var:szse_banking_b1_reserves subtract = szse_banking_transfer_amount }
+szse_rt_b1_after_floor = { value = szse_banking_b1_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b1_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_rt_b1_ratio = { value = 0 if = { limit = { szse_banking_b1_deposits > 0 } value = { value = var:szse_banking_b1_reserves multiply = 0.001 } divide = { value = szse_banking_b1_deposits multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_rt_b1_shortfall = { value = szse_banking_b1_reserve_floor subtract = var:szse_banking_b1_reserves min = 0 }
+szse_rt_b2_withdraw_room = {
+ value = var:szse_banking_b2_reserves subtract = szse_banking_b2_reserve_floor min = 0
+ add = { value = var:szse_banking_b2_reserves subtract = szse_banking_b2_reserve_floor min = 0 multiply = { value = szse_banking_reserve_policy divide = { value = 100 subtract = szse_banking_reserve_policy min = 1 } } }
+ max = var:szse_banking_b2_reserves min = 0
+}
+szse_rt_b2_after_withdraw = { value = var:szse_banking_b2_reserves subtract = szse_banking_transfer_amount }
+szse_rt_b2_after_floor = { value = szse_banking_b2_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b2_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_rt_b2_ratio = { value = 0 if = { limit = { szse_banking_b2_deposits > 0 } value = { value = var:szse_banking_b2_reserves multiply = 0.001 } divide = { value = szse_banking_b2_deposits multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_rt_b2_shortfall = { value = szse_banking_b2_reserve_floor subtract = var:szse_banking_b2_reserves min = 0 }
+szse_rt_b3_withdraw_room = {
+ value = var:szse_banking_b3_reserves subtract = szse_banking_b3_reserve_floor min = 0
+ add = { value = var:szse_banking_b3_reserves subtract = szse_banking_b3_reserve_floor min = 0 multiply = { value = szse_banking_reserve_policy divide = { value = 100 subtract = szse_banking_reserve_policy min = 1 } } }
+ max = var:szse_banking_b3_reserves min = 0
+}
+szse_rt_b3_after_withdraw = { value = var:szse_banking_b3_reserves subtract = szse_banking_transfer_amount }
+szse_rt_b3_after_floor = { value = szse_banking_b3_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b3_deposits subtract = szse_banking_transfer_amount min = 0 multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_rt_b3_ratio = { value = 0 if = { limit = { szse_banking_b3_deposits > 0 } value = { value = var:szse_banking_b3_reserves multiply = 0.001 } divide = { value = szse_banking_b3_deposits multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_rt_b3_shortfall = { value = szse_banking_b3_reserve_floor subtract = var:szse_banking_b3_reserves min = 0 }
+szse_rt_total_reserves = { value = szse_banking_b1_reserves_display add = szse_banking_b2_reserves_display add = szse_banking_b3_reserves_display }
+szse_rt_total_deposits = { value = szse_banking_b1_deposits_display add = szse_banking_b2_deposits_display add = szse_banking_b3_deposits_display }
+szse_rt_total_ratio = { value = 0 if = { limit = { szse_rt_total_deposits > 0 } value = { value = szse_rt_total_reserves multiply = 0.001 } divide = { value = szse_rt_total_deposits multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_rt_total_shortfall = { value = szse_rt_b1_shortfall add = szse_rt_b2_shortfall add = szse_rt_b3_shortfall }
+szse_rt_quote_change_ready = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_previous_price var:szse_mkt_previous_price > 0 } value = 1 } } } }

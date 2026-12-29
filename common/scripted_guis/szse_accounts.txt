@@ -1,0 +1,171 @@
+﻿szse_open_exchange = {
+    scope = country
+    is_valid = { is_ai = no NOT = { has_variable = szse_schema_version } }
+    effect = { szse_initialize_accounts_effect = yes }
+}
+szse_state_deposit = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_transfer_capacity >= szse_state_transfer_amount
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+        }
+    }
+    effect = { szse_state_deposit_effect = yes }
+}
+szse_state_withdraw = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_withdraw_capacity > 0
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+            OR = { NOT = { has_variable = szse_exchange_open } var:szse_exchange_open = 1 }
+            var:szse_state_cash > 0
+        }
+    }
+    effect = { szse_state_withdraw_effect = yes }
+}
+szse_state_deposit_10000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_transfer_capacity >= 10000
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+        }
+    }
+    effect = { szse_state_deposit_10000_effect = yes }
+}
+szse_state_withdraw_10000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_withdraw_capacity > 0
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+            OR = { NOT = { has_variable = szse_exchange_open } var:szse_exchange_open = 1 }
+            var:szse_state_cash > 0
+        }
+    }
+    effect = { szse_state_withdraw_10000_effect = yes }
+}
+szse_state_deposit_100000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_transfer_capacity >= 100000
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+        }
+    }
+    effect = { szse_state_deposit_100000_effect = yes }
+}
+szse_state_withdraw_100000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_withdraw_capacity > 0
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+            OR = { NOT = { has_variable = szse_exchange_open } var:szse_exchange_open = 1 }
+            var:szse_state_cash > 0
+        }
+    }
+    effect = { szse_state_withdraw_100000_effect = yes }
+}
+szse_state_deposit_1000000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_transfer_capacity >= 1000000
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+        }
+    }
+    effect = { szse_state_deposit_1000000_effect = yes }
+}
+szse_state_withdraw_1000000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_withdraw_capacity > 0
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+            OR = { NOT = { has_variable = szse_exchange_open } var:szse_exchange_open = 1 }
+            var:szse_state_cash > 0
+        }
+    }
+    effect = { szse_state_withdraw_1000000_effect = yes }
+}
+szse_state_deposit_10000000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_transfer_capacity >= 10000000
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+        }
+    }
+    effect = { szse_state_deposit_10000000_effect = yes }
+}
+szse_state_withdraw_10000000 = {
+    scope = country
+    is_valid = {
+        is_ai = no
+        szse_state_withdraw_capacity > 0
+        has_variable = szse_schema_version
+        trigger_if = {
+            limit = { has_variable = szse_schema_version }
+            var:szse_schema_version = 1
+            OR = { NOT = { has_variable = szse_exchange_open } var:szse_exchange_open = 1 }
+            var:szse_state_cash > 0
+        }
+    }
+    effect = { szse_state_withdraw_10000000_effect = yes }
+}
+szse_run_probe = {
+    scope = country
+    is_valid = { is_ai = no gold_reserves >= szse_state_transfer_amount }
+    effect = { szse_probe_accounts_effect = yes }
+}
+
+# Reload dependent scripted effect expansion.
+
+
+szse_verify_reload = {
+    scope = country
+    is_valid = { is_ai = no has_variable = szse_probe_registry has_variable = szse_probe_company_ref }
+    effect = {
+        set_variable = { name = szse_probe_reload_pass value = 0 }
+        if = {
+            limit = { var:szse_state_cash = 0 var:szse_state_inflow = var:szse_state_outflow var:szse_schema_version = 1 }
+            change_variable = { name = szse_probe_reload_pass add = 1 }
+        }
+        var:szse_probe_company_ref = {
+            if = { limit = { var:szse_probe_identity = 12345 } root = { change_variable = { name = szse_probe_reload_pass add = 1 } } }
+        }
+        var:szse_probe_registry = {
+            if = { limit = { var:szse_probe_balance = 987 } root = { change_variable = { name = szse_probe_reload_pass add = 1 } } }
+        }
+    }
+}

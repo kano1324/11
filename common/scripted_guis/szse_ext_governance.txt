@@ -1,0 +1,122 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Module 9 & 10 Scripted GUIs
+# ==============================================================================
+
+# --- SWF Auto-Stance Selector ---
+szse_ext_swf_set_0 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_swf_stance value = 0 } } }
+szse_ext_swf_set_1 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_swf_stance value = 1 } } }
+szse_ext_swf_set_2 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_swf_stance value = 2 } } }
+szse_ext_swf_set_3 = { scope = country is_valid = { is_ai = no has_variable = szse_schema_version } effect = { set_variable = { name = szse_ext_swf_stance value = 3 } } }
+
+# --- Company Shareholder Control Actions (20% / 35% / 51%) ---
+szse_ext_co_cycle_div = {
+	scope = company
+	is_valid = {
+		exists = owner
+		owner = { is_ai = no }
+		szse_ext_co_control_tier >= 1
+	}
+	effect = { szse_ext_co_cycle_div_policy_effect = yes }
+}
+
+szse_ext_co_d2e = {
+	scope = company
+	is_valid = {
+		exists = owner
+		owner = { is_ai = no }
+		szse_ext_co_d2e_ready = 1
+	}
+	effect = { szse_ext_co_debt_to_equity_effect = yes }
+}
+
+szse_ext_co_directive = {
+	scope = company
+	is_valid = {
+		exists = owner
+		owner = { is_ai = no has_variable = szse_state_cash var:szse_state_cash >= 10000 }
+		szse_ext_co_control_tier >= 3
+		exists = var:szse_registry_entry
+	}
+	effect = { szse_ext_co_strategic_directive_effect = yes }
+}
+
+# --- Central Bank Window Guidance & Emergency Reserve Injection ---
+szse_ext_wg_toggle_ind = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_banking_schema }
+	effect = {
+		if = { limit = { szse_ext_wg_industrial_push = 1 } set_variable = { name = szse_ext_wg_industrial_push value = 0 } }
+		else = { set_variable = { name = szse_ext_wg_industrial_push value = 1 } }
+		szse_ext_sync_wg_modifiers_instant_effect = yes
+	}
+}
+
+szse_ext_wg_toggle_merc = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_banking_schema }
+	effect = {
+		if = { limit = { szse_ext_wg_merchant_cap = 1 } set_variable = { name = szse_ext_wg_merchant_cap value = 0 } }
+		else = { set_variable = { name = szse_ext_wg_merchant_cap value = 1 } }
+		szse_ext_sync_wg_modifiers_instant_effect = yes
+	}
+}
+
+szse_ext_bank_emergency_inject = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_banking_schema
+		szse_banking_b1_valid = yes
+		var:szse_banking_b1_reserves <= 999975000
+		has_variable = szse_state_cash
+		var:szse_state_cash >= 25000
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 var:szse_state_cash >= 25000 }
+			change_variable = { name = szse_state_cash subtract = 25000 }
+			change_variable = { name = szse_banking_b1_reserves add = 25000 }
+			change_variable = { name = szse_banking_b1_state_deposits add = 25000 }
+		}
+	}
+}
+
+# One-Click 100-for-1 Stock Split (price >= £20, total shares <= 1M -> stays <= 100M szse_cap_book_valid cap!)
+szse_ext_stock_split_100 = {
+	scope = company
+	is_valid = {
+		owner = { is_ai = no }
+		exists = var:szse_registry_entry
+		var:szse_registry_entry = {
+			has_variable = szse_cap_schema
+			var:szse_reg_status = 1
+			var:szse_reg_listed = 1
+			var:szse_cap_status = 3
+			var:szse_cap_price >= 20
+			var:szse_reg_shares <= 1000000
+		}
+	}
+	effect = {
+		szse_ext_stock_split_effect = { FACTOR = 100 }
+	}
+}
+
+# One-Click 1000-for-1 Stock Split (price >= £200, total shares <= 100k -> stays <= 100M szse_cap_book_valid cap!)
+szse_ext_stock_split_1000 = {
+	scope = company
+	is_valid = {
+		owner = { is_ai = no }
+		exists = var:szse_registry_entry
+		var:szse_registry_entry = {
+			has_variable = szse_cap_schema
+			var:szse_reg_status = 1
+			var:szse_reg_listed = 1
+			var:szse_cap_status = 3
+			var:szse_cap_price >= 200
+			var:szse_reg_shares <= 100000
+		}
+	}
+	effect = {
+		szse_ext_stock_split_effect = { FACTOR = 1000 }
+	}
+}

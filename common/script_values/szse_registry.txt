@@ -1,0 +1,26 @@
+﻿# Country-qualified serials; no quotation or cash source is created here.
+szse_reg_owned_sum = { value = var:szse_reg_founder add = var:szse_reg_state add = var:szse_reg_company_shares add = var:szse_reg_household }
+szse_reg_serial_integer = { value = var:szse_reg_serial floor = yes }
+szse_reg_next_integer = { value = var:szse_reg_next floor = yes }
+# Company context. Pure queries; lifecycle reconciliation is an explicit effect.
+szse_reg_usable = {
+    value = 0
+    if = { limit = { szse_reg_company_is_current = yes exists = var:szse_registry_entry }
+        var:szse_registry_entry = {
+            if = { limit = { exists = var:szse_reg_company exists = var:szse_reg_issuer }
+                if = { limit = { szse_reg_record_valid = yes var:szse_reg_status = 1 var:szse_reg_company = prev var:szse_reg_issuer = prev.owner }
+                    value = 1
+                }
+            }
+        }
+    }
+}
+szse_reg_serial_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_serial } } }
+szse_reg_status_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_status } } }
+szse_reg_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_shares } } }
+szse_reg_founder_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_founder } } }
+szse_reg_state_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_state } } }
+szse_reg_company_shares_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_company_shares } } }
+szse_reg_household_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_household } } }
+szse_reg_issuer_cash_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_issuer_cash } } }
+szse_reg_reason_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = var:szse_reg_reason } } }

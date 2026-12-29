@@ -1,0 +1,47 @@
+﻿# Exact-cent allocation kernel inputs/results; internal arithmetic only (overflow-proof up to £1B+).
+szse_ar_request_cent = {
+    if = { limit = { var:szse_ar_request <= 800000000 }
+        value = { value = var:szse_ar_request divide = 100000 floor = yes multiply = 100000 }
+        add = { value = var:szse_ar_request subtract = { value = var:szse_ar_request divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 }
+    } else = { value = var:szse_ar_request floor = yes }
+}
+szse_ar_minimum_cent = {
+    if = { limit = { var:szse_ar_minimum <= 800000000 }
+        value = { value = var:szse_ar_minimum divide = 100000 floor = yes multiply = 100000 }
+        add = { value = var:szse_ar_minimum subtract = { value = var:szse_ar_minimum divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 }
+    } else = { value = var:szse_ar_minimum floor = yes }
+}
+szse_ar_request_x10 = { value = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request add = var:szse_ar_request }
+szse_ar_request_cents = { value = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 add = szse_ar_request_x10 }
+szse_ab_capacity_x10 = { value = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity add = var:szse_ab_capacity }
+szse_ab_capacity_cents = { value = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 add = szse_ab_capacity_x10 }
+szse_ab_total_x10 = { value = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total add = var:szse_ab_request_total }
+szse_ab_total_cents = { value = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 add = szse_ab_total_x10 }
+szse_ab_capacity_floor = {
+    if = { limit = { var:szse_ab_capacity <= 800000000 }
+        value = { value = var:szse_ab_capacity divide = 100000 floor = yes multiply = 100000 }
+        add = { value = var:szse_ab_capacity subtract = { value = var:szse_ab_capacity divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 }
+    } else = { value = var:szse_ab_capacity floor = yes }
+}
+szse_ab_state_capacity_raw = { value = root.szse_budget_state_usable max = var:szse_ab_request_total max = 1000000000 }
+szse_ab_company_capacity_raw = { value = root.szse_budget_company_usable max = var:szse_ab_request_total max = 1000000000 }
+szse_ab_household_capacity_raw = { value = root.szse_budget_household_usable max = var:szse_ab_request_total max = 1000000000 }
+szse_ab_schema_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_schema } value = var:szse_ab_schema } } } }
+szse_ab_status_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_status } value = var:szse_ab_status } } } }
+szse_ab_count_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_count } value = var:szse_ab_count } } } }
+szse_ab_request_total_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_request_total } value = var:szse_ab_request_total } } } }
+szse_ab_capacity_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_capacity } value = var:szse_ab_capacity } } } }
+szse_ab_planned_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_planned } value = var:szse_ab_planned } } } }
+szse_ab_revision_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_revision } value = var:szse_ab_revision } } } }
+szse_ab_ok_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_ok } value = var:szse_ab_ok } } } }
+szse_ab_evaluations_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_evaluations } value = var:szse_ab_evaluations } } } }
+szse_ab_reverse_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_reverse } value = var:szse_ab_reverse } } } }
+szse_ab_math_0_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_math_0 } value = var:szse_ab_math_0 } } } }
+szse_ab_math_1_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_math_1 } value = var:szse_ab_math_1 } } } }
+szse_ab_math_2_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe } var:szse_allocation_probe = { if = { limit = { has_variable = szse_ab_math_2 } value = var:szse_ab_math_2 } } } }
+szse_ab_a_amount_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_a } var:szse_allocation_probe_a = { value = var:szse_cr_amount } } }
+szse_ab_a_status_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_a } var:szse_allocation_probe_a = { value = var:szse_cr_status } } }
+szse_ab_b_amount_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_b } var:szse_allocation_probe_b = { value = var:szse_cr_amount } } }
+szse_ab_b_status_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_b } var:szse_allocation_probe_b = { value = var:szse_cr_status } } }
+szse_ab_c_amount_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_c } var:szse_allocation_probe_c = { value = var:szse_cr_amount } } }
+szse_ab_c_status_display = { value = 0 if = { limit = { exists = var:szse_allocation_probe_c } var:szse_allocation_probe_c = { value = var:szse_cr_status } } }

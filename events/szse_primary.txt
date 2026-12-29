@@ -1,0 +1,11 @@
+﻿namespace = szse_primary
+szse_primary.1 = { type = country_event hidden = yes immediate = {
+    if = { limit = { has_variable = szse_primary_scheduled szse_pc_today >= var:szse_primary_next }
+        remove_variable = szse_primary_scheduled
+        if = { limit = { exists = var:szse_primary_current }
+            var:szse_primary_current = { save_scope_as = szse_primary_contract }
+            szse_primary_check_effect = yes
+        }
+        szse_primary_watch_effect = yes
+    }
+} }

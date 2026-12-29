@@ -1,0 +1,48 @@
+﻿szse_bond_lot_visible = { scope = country saved_scopes = { szse_bond_row }
+ is_valid = { exists = scope:szse_bond_row scope:szse_bond_row = {
+  has_variable = szse_bond_status var:szse_bond_status < 3 szse_bond_parties_live = yes } }
+ effect = { }
+}
+szse_bond_term_1 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes } effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_term value = 1 } } } }
+szse_bond_term_5 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes } effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_term value = 5 } } } }
+szse_bond_term_10 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes } effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_term value = 10 } } } }
+szse_bond_term_30 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes } effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_term value = 30 } } } }
+szse_bond_amount_1000 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes }
+ effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_amount value = 1000 } } } }
+szse_bond_amount_10000 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes }
+ effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_amount value = 10000 } } } }
+szse_bond_amount_1000000 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes }
+ effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_amount value = 1000000 } } } }
+szse_bond_amount_10000000 = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes }
+ effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_bond_amount value = 10000000 } } } }
+szse_bond_amount_cycle = { scope = country is_valid = { is_ai = no } effect = {
+ szse_bond_initialize_effect = yes
+ if = { limit = { szse_bond_amount = 1000 } set_variable = { name = szse_bond_amount value = 10000 } }
+ else_if = { limit = { szse_bond_amount = 10000 } set_variable = { name = szse_bond_amount value = 1000000 } }
+ else_if = { limit = { szse_bond_amount = 1000000 } set_variable = { name = szse_bond_amount value = 10000000 } }
+ else = { set_variable = { name = szse_bond_amount value = 1000 } }
+} }
+szse_bond_open = { scope = country is_valid = { is_ai = no szse_bond_can_offer = yes } effect = { szse_bond_open_effect = yes } }
+szse_bond_cancel = { scope = country is_valid = { is_ai = no szse_bond_offer_remaining > 0 } effect = { set_variable = { name = szse_bond_offer_remaining value = 0 } } }
+szse_bond_pay = { scope = country is_valid = { is_ai = no szse_bond_country_live = yes szse_bond_active_lots > 0 szse_bond_payment_capacity >= 1 } effect = { szse_bond_service_effect = yes } }
+szse_bond_buy_foreign = { scope = country saved_scopes = { szse_bond_target }
+ is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_capital_controls_active = 0 szse_state_cash_display >= 1000 exists = scope:szse_bond_target
+  NOT = { this = scope:szse_bond_target } NOT = { has_war_with = scope:szse_bond_target }
+  scope:szse_bond_target = { szse_bond_offer_live = yes szse_bond_offer_remaining >= 1000 szse_bond_capacity >= 1000 } }
+ effect = { if = { limit = { szse_bond_country_live = yes szse_ext_capital_controls_active = 0 exists = scope:szse_bond_target }
+  szse_bond_reconcile_effect = yes save_scope_as = szse_bond_buyer scope:szse_bond_target = {
+  set_variable = { name = szse_bond_pool value = 4 } set_variable = { name = szse_bond_request value = 1000 }
+  szse_bond_subscribe_effect = yes } } }
+}
+szse_bond_buy_bank_1 = { scope = country
+ is_valid = { is_ai = no szse_bond_b1_manual_ready = yes }
+ effect = { if = { limit = { is_ai = no szse_bond_b1_manual_ready = yes }
+ szse_bond_buy_bank_1_effect = yes } } }
+szse_bond_buy_bank_2 = { scope = country
+ is_valid = { is_ai = no szse_bond_b2_manual_ready = yes }
+ effect = { if = { limit = { is_ai = no szse_bond_b2_manual_ready = yes }
+ szse_bond_buy_bank_2_effect = yes } } }
+szse_bond_buy_bank_3 = { scope = country
+ is_valid = { is_ai = no szse_bond_b3_manual_ready = yes }
+ effect = { if = { limit = { is_ai = no szse_bond_b3_manual_ready = yes }
+ szse_bond_buy_bank_3_effect = yes } } }

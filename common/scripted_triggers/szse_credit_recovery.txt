@@ -1,0 +1,46 @@
+﻿# Direct identity checks use fixed slots; weekly snapshots cannot authorize new credit.
+szse_cr_fixed_slots_safe = {
+OR = { NOT = { exists = var:szse_banking_loan_1 }
+ var:szse_banking_loan_1 = { OR = {
+ var:szse_banking_status = 2
+ AND = { var:szse_banking_status = 3 szse_cap_today >= { value = var:szse_banking_close_day add = 180 } }
+ AND = { var:szse_banking_status = 1 szse_banking_contract_live = yes
+ OR = { NOT = { has_variable = szse_cr_quarantine } var:szse_cr_quarantine = 0 }
+ OR = { NOT = { has_variable = szse_cr_stage } var:szse_cr_stage = 0 }
+ NOT = { AND = { has_variable = szse_cr_first_unpaid szse_cr_days_late >= 30 } }
+ } } } }
+OR = { NOT = { exists = var:szse_banking_loan_2 }
+ var:szse_banking_loan_2 = { OR = {
+ var:szse_banking_status = 2
+ AND = { var:szse_banking_status = 3 szse_cap_today >= { value = var:szse_banking_close_day add = 180 } }
+ AND = { var:szse_banking_status = 1 szse_banking_contract_live = yes
+ OR = { NOT = { has_variable = szse_cr_quarantine } var:szse_cr_quarantine = 0 }
+ OR = { NOT = { has_variable = szse_cr_stage } var:szse_cr_stage = 0 }
+ NOT = { AND = { has_variable = szse_cr_first_unpaid szse_cr_days_late >= 30 } }
+ } } } }
+OR = { NOT = { exists = var:szse_banking_loan_3 }
+ var:szse_banking_loan_3 = { OR = {
+ var:szse_banking_status = 2
+ AND = { var:szse_banking_status = 3 szse_cap_today >= { value = var:szse_banking_close_day add = 180 } }
+ AND = { var:szse_banking_status = 1 szse_banking_contract_live = yes
+ OR = { NOT = { has_variable = szse_cr_quarantine } var:szse_cr_quarantine = 0 }
+ OR = { NOT = { has_variable = szse_cr_stage } var:szse_cr_stage = 0 }
+ NOT = { AND = { has_variable = szse_cr_first_unpaid szse_cr_days_late >= 30 } }
+ } } } }
+}
+# Registry admission uses existing cash, never profits or newly borrowed service cash.
+szse_cr_borrower_review = {
+ szse_cr_fixed_slots_safe = yes
+ OR = { NOT = { has_variable = szse_cr_last_default } szse_cap_today >= { value = var:szse_cr_last_default add = 180 } }
+ szse_cr_quarantine_count = 0
+ szse_banking_arrears < 0.01 szse_cb_arrears < 0.01
+ szse_banking_issuer_free >= szse_bl_service_needed
+}
+szse_cr_can_writeoff = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes
+ has_variable = szse_cr_first_unpaid szse_cr_days_late >= 180 szse_cap_today >= var:szse_banking_due
+ var:szse_cr_stage = 2 var:szse_cr_recovery_complete = 1 var:szse_cr_quarantine = 0
+ OR = { NOT = { has_variable = szse_cr_pending_liquidation } var:szse_cr_pending_liquidation = 0 }
+ var:szse_banking_record = { szse_banking_issuer_free < 0.01 }
+}
+# Business lending adapter v2
+# Numeric saved-day comparisons v1

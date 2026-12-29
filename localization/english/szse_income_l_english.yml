@@ -1,0 +1,2 @@
+﻿l_english:
+ SZSE_INCOME_TREASURY_LINE:0 "\n#bold Securities dividends (calendar month, separate from weekly income)#!\n  Distributed @money![GetPlayer.MakeScope.ScriptValue('szse_income_received_month_display')|2] · Treasury received @money![GetPlayer.MakeScope.ScriptValue('szse_income_treasury_month_display')|2]\n  Legacy unverified gap @money![GetPlayer.MakeScope.ScriptValue('szse_income_loss_month_display')|2] · Pending @money![GetPlayer.MakeScope.ScriptValue('szse_income_pending_display')|2]"

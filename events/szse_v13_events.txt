@@ -1,0 +1,37 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.3.0 - Events
+# szse_v13_events.1 : Commercial Bank Insolvency Cabinet Crisis (3-Way Resolution)
+# ==============================================================================
+namespace = szse_v13_events
+
+szse_v13_events.1 = {
+	type = country_event
+	placement = root
+	title = SZSE_V13_EV1_T
+	desc = SZSE_V13_EV1_DESC
+	flavor = SZSE_V13_EV1_F
+	event_image = { video = "unspecific_politicians_arguing" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+
+	# Option A: Central Bank Nationalization & Recapitalization (Zero Contagion, Fiscal/QE & Moral Hazard Cost)
+	option = {
+		name = SZSE_V13_EV1_A
+		default_option = yes
+		szse_ext_v13_bank_resolve_nationalize_effect = yes
+	}
+
+	# Option B: Healthy Sibling Bank / Banking Dynasty Syndicate Takeover (Depositors Safe, Shareholders Wiped)
+	option = {
+		name = SZSE_V13_EV1_B
+		trigger = { szse_v13_has_syndicate_rescuer = 1 }
+		szse_ext_v13_bank_resolve_syndicate_effect = yes
+	}
+
+	# Option C: Let Bank Liquidate (Depositor Bail-In, Panic & Contagion, Releases 30%-Face NPL Package)
+	option = {
+		name = SZSE_V13_EV1_C
+		szse_ext_v13_bank_resolve_liquidate_effect = yes
+	}
+}

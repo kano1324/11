@@ -1,0 +1,60 @@
+﻿szse_pj_item_active = { OR = { szse_pj_status = 1 szse_pj_status = 2 } }
+szse_pj_active = { szse_pj_active_count > 0 }
+szse_pj_item_live = { exists = var:szse_pj_owner var:szse_pj_owner = { szse_cap_live = yes } }
+szse_pj_book_valid = {
+ exists = var:szse_pj_owner
+ var:szse_pj_owner = { szse_cap_book_valid = yes szse_pj_reserved_total <= var:szse_reg_restricted }
+ var:szse_pj_budget > 0 var:szse_pj_days >= 28
+ var:szse_pj_spent >= 0 var:szse_pj_spent <= var:szse_pj_budget
+ var:szse_pj_reserved >= 0 var:szse_pj_reserved <= var:szse_pj_owner.var:szse_reg_restricted
+ var:szse_pj_elapsed >= 0 var:szse_pj_elapsed <= var:szse_pj_days
+ var:szse_pj_reserved = szse_pj_unspent
+}
+szse_pj_site_valid = {
+ exists = var:szse_pj_target exists = var:szse_pj_state
+ save_temporary_scope_as = szse_pj_check
+ var:szse_pj_state = { owner = scope:szse_pj_check.var:szse_pj_owner.var:szse_reg_issuer }
+ var:szse_pj_target = { state = scope:szse_pj_check.var:szse_pj_state
+  level > 0 level < 256 }
+}
+szse_pj_can_work = {
+ szse_pj_site_valid = yes
+ var:szse_pj_target = { szse_xp_can_expand_here = yes is_under_construction = no occupancy >= 0.65
+  state = { infrastructure_delta >= 0 } }
+}
+szse_pj_site_eligible = {
+ szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1
+ has_variable = szse_pj_parallel_schema
+ var:szse_reg_issuer = { szse_pj_country_active_count < 60 }
+ OR = { szse_pj_slot_count < 60 any_in_list = { variable = szse_pj_projects szse_pj_slot_reusable = yes } }
+ exists = $TARGET$
+ save_temporary_scope_as = szse_pj_start_check
+ save_temporary_scope_as = szse_eval_record
+ var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+ var:szse_reg_issuer = { save_temporary_scope_as = szse_eval_country }
+ $TARGET$ = { level > 0 level < 256 weekly_profit > 0 occupancy >= 0.85
+  szse_xp_primary_industry = yes
+  szse_xp_can_expand_here = yes is_under_construction = no
+  state = { owner = scope:szse_pj_start_check.var:szse_reg_issuer infrastructure_delta >= 0 } }
+ # An old dispatched but unpaid command may still be queued. Do not duplicate
+ # its site until a native level increase proves that construction ended.
+ NOT = { AND = { has_variable = szse_nq_phase var:szse_nq_phase >= 3
+  exists = var:szse_nq_target var:szse_nq_target = $TARGET$
+  var:szse_nq_target.level <= var:szse_nq_level_before } }
+ var:szse_reg_issuer = { NOT = { any_in_list = { variable = szse_reg_entries
+  OR = {
+   AND = { NOT = { has_variable = szse_pj_parallel_schema }
+    szse_pj_site_locked = yes exists = var:szse_pj_target var:szse_pj_target = scope:szse_pj_start_check.$TARGET$ }
+   any_in_list = { variable = szse_pj_projects szse_pj_site_locked = yes
+    exists = var:szse_pj_target var:szse_pj_target = scope:szse_pj_start_check.$TARGET$ }
+  } } } }
+}
+szse_pj_can_start = {
+ szse_pj_site_eligible = { TARGET = var:szse_pj_candidate }
+ var:szse_pj_candidate = { szse_fp_profit_viable = yes }
+ szse_pj_available >= szse_pj_budget_next
+}
+szse_pj_site_locked = { OR = { szse_pj_item_active = yes szse_pj_status = 5
+ AND = { szse_pj_status = 4 has_variable = szse_pj_cooldown var:szse_pj_cooldown > game_date } } }
+szse_pj_slot_reusable = { OR = { szse_pj_status = 3
+ AND = { szse_pj_status = 4 OR = { NOT = { has_variable = szse_pj_cooldown } var:szse_pj_cooldown <= game_date } } } }

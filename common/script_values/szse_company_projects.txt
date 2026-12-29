@@ -1,0 +1,173 @@
+﻿# Project timing values run on project containers. Quotes/totals use the issuer registry.
+szse_pj_status = { value = 0 if = { limit = { has_variable = szse_pj_status } value = var:szse_pj_status } }
+szse_pj_expense_total = { value = 0 if = { limit = { has_variable = szse_pj_expense_total } value = var:szse_pj_expense_total } }
+# New contracts only: a deliberately scaled company-project price, not native cost.
+# The nominal 50/point is a gameplay calibration; material weights below are native.
+szse_pj_budget_next = { value = var:szse_pj_candidate.type.required_construction multiply = 50 multiply = szse_pj_material_index min = 500 ceiling = yes }
+szse_pj_days_next = { value = var:szse_pj_candidate.type.required_construction divide = 4 min = 28 ceiling = yes }
+szse_pj_available = { value = { value = var:szse_reg_issuer_cash subtract = szse_cr_service_cash min = 0 } min = 0 max = var:szse_reg_restricted subtract = szse_pj_reserved_total min = 0 }
+szse_pj_elapsed_next = { value = game_date subtract = var:szse_pj_tick min = 0 max = 7 add = var:szse_pj_elapsed max = var:szse_pj_days }
+szse_pj_due_total = { value = var:szse_pj_budget multiply = szse_pj_elapsed_next divide = var:szse_pj_days multiply = 100 floor = yes divide = 100
+ if = { limit = { szse_pj_elapsed_next >= var:szse_pj_days } value = var:szse_pj_budget } }
+szse_pj_due = { value = szse_pj_due_total subtract = var:szse_pj_spent min = 0 max = var:szse_pj_reserved }
+szse_pj_unspent = { value = var:szse_pj_budget subtract = var:szse_pj_spent }
+szse_pj_level_next = { value = var:szse_pj_level_before add = 1 }
+szse_pj_owned_next = { value = var:szse_pj_owned_before add = 1 }
+szse_pj_progress = { value = 0 if = { limit = { has_variable = szse_pj_days var:szse_pj_days > 0 } value = var:szse_pj_elapsed divide = var:szse_pj_days multiply = 100 } }
+szse_pj_remaining = { value = 0 if = { limit = { has_variable = szse_pj_days } value = var:szse_pj_days subtract = var:szse_pj_elapsed min = 0 } }
+szse_pj_has_target = { value = 0 if = { limit = { exists = var:szse_pj_target } value = 1 } }
+# Read-only row visibility. Do not build a GuiScope for an unbound list item.
+szse_pj_cancel_visible = { value = 0
+ if = { limit = { szse_pj_item_active = yes exists = var:szse_pj_owner
+  var:szse_pj_owner = { exists = var:szse_reg_issuer var:szse_reg_issuer = { is_local_player = yes } } }
+  value = 1 }
+}
+szse_pj_paused_days = { value = 0
+ if = { limit = { szse_pj_status = 2 has_variable = szse_pj_pause_since }
+  value = game_date subtract = var:szse_pj_pause_since min = 0 }
+}
+szse_pj_started_day = { value = game_date
+ if = { limit = { has_variable = szse_pj_started } value = var:szse_pj_started }
+ else_if = { limit = { has_variable = szse_pj_year has_variable = szse_pj_month has_variable = szse_pj_day
+                      var:szse_pj_month >= 1 var:szse_pj_month <= 12 var:szse_pj_day >= 1 var:szse_pj_day <= 31 }
+  value = game_date
+  subtract = { value = year subtract = var:szse_pj_year multiply = 365
+               add = szse_fin_day_in_month subtract = var:szse_pj_day }
+  if = { limit = { month = 1 } subtract = 31 }
+  if = { limit = { var:szse_pj_month = 2 } add = 31 }
+  if = { limit = { month = 2 } subtract = 59 }
+  if = { limit = { var:szse_pj_month = 3 } add = 59 }
+  if = { limit = { month = 3 } subtract = 90 }
+  if = { limit = { var:szse_pj_month = 4 } add = 90 }
+  if = { limit = { month = 4 } subtract = 120 }
+  if = { limit = { var:szse_pj_month = 5 } add = 120 }
+  if = { limit = { month = 5 } subtract = 151 }
+  if = { limit = { var:szse_pj_month = 6 } add = 151 }
+  if = { limit = { month = 6 } subtract = 181 }
+  if = { limit = { var:szse_pj_month = 7 } add = 181 }
+  if = { limit = { month = 7 } subtract = 212 }
+  if = { limit = { var:szse_pj_month = 8 } add = 212 }
+  if = { limit = { month = 8 } subtract = 243 }
+  if = { limit = { var:szse_pj_month = 9 } add = 243 }
+  if = { limit = { month = 9 } subtract = 273 }
+  if = { limit = { var:szse_pj_month = 10 } add = 273 }
+  if = { limit = { month = 10 } subtract = 304 }
+  if = { limit = { var:szse_pj_month = 11 } add = 304 }
+  if = { limit = { month = 11 } subtract = 334 }
+  if = { limit = { var:szse_pj_month = 12 } add = 334 }
+ }
+ max = game_date
+}
+szse_pj_material_index = { value = 9
+ if = { limit = { exists = var:szse_reg_issuer }
+  var:szse_reg_issuer = { market = {
+   mg:wood = {
+    if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+     if = { limit = { market_goods_pricier > 0 }
+      add = { value = market_goods_pricier multiply = 2 } }
+     else_if = { limit = { market_goods_cheaper > 0 }
+      subtract = { value = market_goods_cheaper multiply = 2 } }
+    }
+   }
+   mg:fabric = {
+    if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+     if = { limit = { market_goods_pricier > 0 }
+      add = { value = market_goods_pricier multiply = 1 } }
+     else_if = { limit = { market_goods_cheaper > 0 }
+      subtract = { value = market_goods_cheaper multiply = 1 } }
+    }
+   }
+   mg:iron = {
+    if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+     if = { limit = { market_goods_pricier > 0 }
+      add = { value = market_goods_pricier multiply = 5 } }
+     else_if = { limit = { market_goods_cheaper > 0 }
+      subtract = { value = market_goods_cheaper multiply = 5 } }
+    }
+   }
+   mg:tools = {
+    if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+     if = { limit = { market_goods_pricier > 0 }
+      add = { value = market_goods_pricier multiply = 1 } }
+     else_if = { limit = { market_goods_cheaper > 0 }
+      subtract = { value = market_goods_cheaper multiply = 1 } }
+    }
+   }
+  } }
+ }
+ divide = 9 min = 0.5 max = 1.5
+}
+# Legacy fallbacks count pre-migration contracts in the national guard too.
+szse_pj_active_count = { value = 0
+ if = { limit = { has_variable = szse_pj_parallel_schema }
+  every_in_list = { variable = szse_pj_projects limit = { szse_pj_item_active = yes } add = 1 }
+ } else_if = { limit = { szse_pj_item_active = yes } value = 1 }
+}
+szse_pj_country_active_count = { value = 0
+ if = { limit = { exists = scope:szse_scan_pj_count_country }
+  if = { limit = { scope:szse_scan_pj_count_country = this }
+   value = scope:szse_scan_pj_count_value }
+  else = { value = szse_pj_country_active_count_live }
+ }
+ else = { value = szse_pj_country_active_count_live }
+}
+szse_pj_country_active_count_live = { value = 0
+ every_in_list = { variable = szse_reg_entries add = szse_pj_active_count }
+}
+szse_pj_slot_count = { value = 0 every_in_list = { variable = szse_pj_projects add = 1 } }
+szse_pj_reserved_total = { value = 0
+ if = { limit = { has_variable = szse_pj_parallel_schema }
+  every_in_list = { variable = szse_pj_projects limit = { szse_pj_item_active = yes } add = var:szse_pj_reserved }
+ } else_if = { limit = { szse_pj_item_active = yes has_variable = szse_pj_reserved } value = var:szse_pj_reserved }
+}
+szse_pj_budget_total = { value = 0
+ if = { limit = { has_variable = szse_pj_parallel_schema }
+  every_in_list = { variable = szse_pj_projects limit = { szse_pj_item_active = yes } add = var:szse_pj_budget }
+ } else_if = { limit = { szse_pj_item_active = yes has_variable = szse_pj_budget } value = var:szse_pj_budget }
+}
+szse_pj_spent_total = { value = 0
+ if = { limit = { has_variable = szse_pj_parallel_schema }
+  every_in_list = { variable = szse_pj_projects limit = { szse_pj_item_active = yes } add = var:szse_pj_spent }
+ } else_if = { limit = { szse_pj_item_active = yes has_variable = szse_pj_spent } value = var:szse_pj_spent }
+}
+szse_pj_national_display = { value = 0 if = { limit = { exists = owner } owner = { value = szse_pj_country_active_count } } }
+szse_pj_status_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_status } } } }
+szse_pj_budget_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_budget } value = var:szse_pj_budget } } } }
+szse_pj_spent_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_spent } value = var:szse_pj_spent } } } }
+szse_pj_reserved_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_reserved } value = var:szse_pj_reserved } } } }
+szse_pj_days_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_days } value = var:szse_pj_days } } } }
+szse_pj_elapsed_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_elapsed } value = var:szse_pj_elapsed } } } }
+szse_pj_progress_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_progress } } } }
+szse_pj_remaining_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_remaining } } } }
+szse_pj_expense_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_expense_total } } } }
+szse_pj_completed_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_completed } value = var:szse_pj_completed } } } }
+szse_pj_reason_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_reason } value = var:szse_pj_reason } } } }
+szse_pj_has_target_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_has_target } } } }
+szse_pj_year_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_year } value = var:szse_pj_year } } } }
+szse_pj_month_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_month } value = var:szse_pj_month } } } }
+szse_pj_day_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_pj_day } value = var:szse_pj_day } } } }
+szse_pj_active_count_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_active_count } } } }
+szse_pj_reserved_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_reserved_total } } } }
+szse_pj_budget_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_budget_total } } } }
+szse_pj_spent_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = {  } value = szse_pj_spent_total } } } }
+# Credit recovery adapter v1
+# Finance scan adapter v2

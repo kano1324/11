@@ -1,0 +1,155 @@
+﻿# Independent HUD mount: dynamically clears Community Mod Framework (CMF)
+# custom sidebar buttons (0..N buttons) without replacing information_panel_bar.
+types szse_finance_launcher_types {
+    type szse_finance_launcher = flowcontainer {
+        name = "szse_finance_launcher"
+        # Native ledger ends at 200 + 580 + 40 = 820; dynamic spacers below auto-clear CMF buttons.
+        position = { 0 820 }
+        direction = vertical
+        spacing = 0
+        max_update_rate = 8
+        visible = "[And(GetPlayer.IsValid, And(IsInGame, And(Not(IsPauseMenuShown), Not(IsGameOverScreenShown))))]"
+        allow_outside = yes
+        alwaystransparent = yes
+        enabled = "[GetPlayer.IsValid]"
+
+        # Transparent 28px header/cap offset only when CMF custom sidebar buttons exist
+        widget = {
+            size = { 1 28 }
+            alwaystransparent = yes
+            visible = "[And(GetPlayer.IsValid, Not(And(IsDataModelEmpty(GetGlobalList('custom_button_list_flag')), IsDataModelEmpty(GetPlayer.MakeScope.GetList('custom_button_list_flag')))))]"
+        }
+
+        # Dynamic transparent spacer: 40px per visible global CMF sidebar button
+        flowcontainer = {
+            direction = vertical
+            spacing = 0
+            alwaystransparent = yes
+            visible = "[And(GetPlayer.IsValid, Not(IsDataModelEmpty(GetGlobalList('custom_button_list_flag'))))]"
+            datamodel = "[GetGlobalList('custom_button_list_flag')]"
+            item = {
+                widget = {
+                    size = { 1 40 }
+                    alwaystransparent = yes
+                    visible = "[Scope.IsSet]"
+                }
+            }
+        }
+
+        # Dynamic transparent spacer: 40px per visible country-scoped CMF sidebar button
+        flowcontainer = {
+            direction = vertical
+            spacing = 0
+            alwaystransparent = yes
+            visible = "[And(GetPlayer.IsValid, Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('custom_button_list_flag'))))]"
+            datamodel = "[GetPlayer.MakeScope.GetList('custom_button_list_flag')]"
+            item = {
+                widget = {
+                    size = { 1 40 }
+                    alwaystransparent = yes
+                    visible = "[Scope.IsSet]"
+                }
+            }
+        }
+
+        # Actual Finance Launcher Button Row (strictly below all vanilla + CMF buttons)
+        widget = {
+            allow_outside = yes
+            focuspolicy = all
+
+            widget = {
+                size = { 100% 100% }
+                using = clickthrough_blocker
+                alpha = 0
+                background = {
+                    using = dark_area
+                    alpha = 1
+                    margin_right = 40
+                    margin_top = -5
+                    margin_left = -25
+                    margin_bottom = -5
+                    modify_texture = {
+                        texture = "gfx/interface/masks/fade_horizontal_right.dds"
+                        spriteType = Corneredstretched
+                        spriteborder = { 0 0 }
+                        blend_mode = alphamultiply
+                    }
+                }
+                state = {
+                    name = show_sidebar_labels
+                    alpha = 0.7
+                    duration = 0.15
+                    using = Animation_Curve_Default
+                }
+                state = {
+                    name = hide_sidebar_labels
+                    alpha = 0
+                    duration = 0.15
+                    using = Animation_Curve_Default
+                }
+            }
+
+            flowcontainer = {
+                resizeparent = yes
+                margin = { 0 5 }
+                margin_right = -8
+                onmousehierarchyenter = "[PdxGuiInterruptThenTriggerAllAnimations('hide_sidebar_labels','show_sidebar_labels')]"
+                onmousehierarchyleave = "[PdxGuiInterruptThenTriggerAllAnimations('show_sidebar_labels','hide_sidebar_labels')]"
+
+                container = {
+                    widget = {
+                        size = { 50 40 }
+                        background = {
+                            texture = "gfx/interface/main_hud/sidebar_skin_bg_4.dds"
+                        }
+                    }
+                    sidebar_label_button_small = {
+                        position = { -100 0 }
+                        blockoverride "onclick" {
+                            using = szse_finance_launcher_action
+                        }
+                    }
+                    sidebar_label_text_small = {
+                        position = { -100 0 }
+                        text = "SZSE_FINANCE"
+                    }
+                    widget = {
+                        using = clickthrough_blocker
+                        using = sidebar_button_size_small
+                        using = selected_sidepanel_animation_small
+                        blockoverride "selected_visibility" {
+                            visible = "[GetVariableSystem.Exists('szse_ui_open')]"
+                        }
+                        sidepanel_button_small = {
+                            blockoverride "icon" {
+                                texture = "gfx/interface/icons/invention_icons/stock_exchanges.dds"
+                            }
+                            blockoverride "button_selected" {
+                                visible = "[GetVariableSystem.Exists('szse_ui_open')]"
+                            }
+                            using = szse_finance_launcher_action
+                        }
+                    }
+                    sidebar_tooltip_area_small = {
+                        position = { 0 0 }
+                        tooltip = "SZSE_FINANCE_TT"
+                    }
+                }
+            }
+        }
+    }
+}
+
+# Both the expanding label and the round icon use exactly the same action.
+template szse_finance_launcher_action {
+    onclick = "[InformationPanelBar.ClosePanel]"
+    onclick = "[MapListPanelManager.CloseCurrentPanel]"
+    onclick = "[MapListPanelManager.ResetActiveMapInteraction]"
+    onclick = "[GetVariableSystem.Clear('com_open_window')]"
+    onclick = "[GetVariableSystem.Set('szse_ui_tab', 'exchange')]"
+    onclick = "[GetVariableSystem.Set('szse_ui_stage', 'disclosure')]"
+    onclick = "[GetVariableSystem.Clear('szse_ui_event')]"
+    onclick = "[GetVariableSystem.Clear('szse_ui_details')]"
+    onclick = "[GetVariableSystem.Toggle('szse_ui_open')]"
+}
+# CMF-aware dynamic sidebar spacer v2

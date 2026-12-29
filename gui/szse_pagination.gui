@@ -1,0 +1,51 @@
+﻿types szse_pagination_types {
+type szse_pg_trade_row = szse_company_row {}
+type szse_pg_companies = widget { size = { 560 42 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed
+ divider_clean = { size = { 100% 2 } }
+ flowcontainer = { direction = horizontal spacing = 16 parentanchor = hcenter|vcenter
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter mirror = horizontal
+ using = decrease_button_sound using = tooltip_above tooltip = "SZSE_PG_PREV"
+ enabled = "[GreaterThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)0')]" onclick = "[GetScriptedGui('szse_pg_companies_prev').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+textbox = { size = { 170 30 } fontsize = 18 autoresize = no multiline = no parentanchor = vcenter align = hcenter|nobaseline text = "SZSE_PG_COMPANIES" tooltip = "SZSE_PG_HELP" }
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter 
+ using = increase_button_sound using = tooltip_above tooltip = "SZSE_PG_NEXT"
+ enabled = "[LessThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'))]" onclick = "[GetScriptedGui('szse_pg_companies_next').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+}
+}
+type szse_pg_companies_full = widget { size = { 0 42 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+ divider_clean = { size = { 100% 2 } }
+ flowcontainer = { direction = horizontal spacing = 16 parentanchor = hcenter|vcenter
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter mirror = horizontal
+ using = decrease_button_sound using = tooltip_above tooltip = "SZSE_PG_PREV"
+ enabled = "[GreaterThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)0')]" onclick = "[GetScriptedGui('szse_pg_companies_prev').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+textbox = { size = { 170 30 } fontsize = 18 autoresize = no multiline = no parentanchor = vcenter align = hcenter|nobaseline text = "SZSE_PG_COMPANIES" tooltip = "SZSE_PG_HELP" }
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter 
+ using = increase_button_sound using = tooltip_above tooltip = "SZSE_PG_NEXT"
+ enabled = "[LessThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'))]" onclick = "[GetScriptedGui('szse_pg_companies_next').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+}
+}
+type szse_pg_orders = widget { size = { 560 42 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed
+ divider_clean = { size = { 100% 2 } }
+ flowcontainer = { direction = horizontal spacing = 16 parentanchor = hcenter|vcenter
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter mirror = horizontal
+ using = decrease_button_sound using = tooltip_above tooltip = "SZSE_PG_PREV"
+ enabled = "[GreaterThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)0')]" onclick = "[GetScriptedGui('szse_pg_orders_prev').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+textbox = { size = { 170 30 } fontsize = 18 autoresize = no multiline = no parentanchor = vcenter align = hcenter|nobaseline text = "SZSE_PG_ORDERS" tooltip = "SZSE_PG_HELP" }
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter 
+ using = increase_button_sound using = tooltip_above tooltip = "SZSE_PG_NEXT"
+ enabled = "[LessThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'))]" onclick = "[GetScriptedGui('szse_pg_orders_next').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+}
+}
+type szse_pg_orders_full = widget { size = { 0 42 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+ divider_clean = { size = { 100% 2 } }
+ flowcontainer = { direction = horizontal spacing = 16 parentanchor = hcenter|vcenter
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter mirror = horizontal
+ using = decrease_button_sound using = tooltip_above tooltip = "SZSE_PG_PREV"
+ enabled = "[GreaterThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)0')]" onclick = "[GetScriptedGui('szse_pg_orders_prev').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+textbox = { size = { 170 30 } fontsize = 18 autoresize = no multiline = no parentanchor = vcenter align = hcenter|nobaseline text = "SZSE_PG_ORDERS" tooltip = "SZSE_PG_HELP" }
+button_select_arrow = { size = { 25 25 } parentanchor = vcenter 
+ using = increase_button_sound using = tooltip_above tooltip = "SZSE_PG_NEXT"
+ enabled = "[LessThan_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'))]" onclick = "[GetScriptedGui('szse_pg_orders_next').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
+}
+}
+}

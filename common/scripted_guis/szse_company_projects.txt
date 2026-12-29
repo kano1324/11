@@ -1,0 +1,10 @@
+﻿szse_pj_cancel = {
+ scope = country saved_scopes = { szse_pj_project }
+ is_valid = { is_ai = no exists = scope:szse_pj_project
+  scope:szse_pj_project = { szse_pj_item_active = yes exists = var:szse_pj_owner
+   var:szse_pj_owner = { var:szse_reg_issuer = root } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_pj_project
+  scope:szse_pj_project = { szse_pj_item_active = yes exists = var:szse_pj_owner
+   var:szse_pj_owner = { var:szse_reg_issuer = root } } }
+  scope:szse_pj_project = { szse_pj_cancel_effect = yes } } }
+}

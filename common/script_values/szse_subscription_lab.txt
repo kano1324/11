@@ -1,0 +1,58 @@
+﻿# All values in this harness are explicit integer test pounds/shares.
+szse_sub_today = { value = game_date }
+szse_sub_due_new = { value = game_date add = 7 }
+szse_sub_days = { value = 0 if = { limit = { has_variable = szse_sub_due szse_sub_status_display = 1 } value = var:szse_sub_due subtract = game_date min = 0 } }
+szse_sub_request_total = { value = var:szse_sub_state_request add = var:szse_sub_corp_request add = var:szse_sub_hh_request }
+szse_sub_fill_total = { value = var:szse_sub_state_fill add = var:szse_sub_corp_fill add = var:szse_sub_hh_fill }
+szse_sub_cash_total = { value = var:szse_sub_issuer_cash
+    add = var:szse_sub_state_cash add = var:szse_sub_state_frozen
+    add = var:szse_sub_corp_cash add = var:szse_sub_corp_frozen
+    add = var:szse_sub_hh_cash add = var:szse_sub_hh_frozen
+}
+szse_sub_share_total = { value = var:szse_sub_founder add = var:szse_sub_state_shares add = var:szse_sub_corp_shares add = var:szse_sub_hh_shares }
+szse_sub_expected_shares = { value = 1000 add = var:szse_sub_issued }
+szse_sub_state_cost = { value = var:szse_sub_state_request multiply = 8 }
+szse_sub_state_payment = { value = var:szse_sub_state_fill multiply = 8 }
+szse_sub_state_refund = { value = var:szse_sub_state_frozen subtract = szse_sub_state_payment }
+szse_sub_state_allocation = { value = var:szse_sub_state_request multiply = var:szse_sub_volume divide = szse_sub_request_total floor = yes }
+szse_sub_state_request_integer = { value = var:szse_sub_state_request floor = yes }
+szse_sub_state_shares_integer = { value = var:szse_sub_state_shares floor = yes }
+szse_sub_corp_cost = { value = var:szse_sub_corp_request multiply = 8 }
+szse_sub_corp_payment = { value = var:szse_sub_corp_fill multiply = 8 }
+szse_sub_corp_refund = { value = var:szse_sub_corp_frozen subtract = szse_sub_corp_payment }
+szse_sub_corp_allocation = { value = var:szse_sub_corp_request multiply = var:szse_sub_volume divide = szse_sub_request_total floor = yes }
+szse_sub_corp_request_integer = { value = var:szse_sub_corp_request floor = yes }
+szse_sub_corp_shares_integer = { value = var:szse_sub_corp_shares floor = yes }
+szse_sub_hh_cost = { value = var:szse_sub_hh_request multiply = 8 }
+szse_sub_hh_payment = { value = var:szse_sub_hh_fill multiply = 8 }
+szse_sub_hh_refund = { value = var:szse_sub_hh_frozen subtract = szse_sub_hh_payment }
+szse_sub_hh_allocation = { value = var:szse_sub_hh_request multiply = var:szse_sub_volume divide = szse_sub_request_total floor = yes }
+szse_sub_hh_request_integer = { value = var:szse_sub_hh_request floor = yes }
+szse_sub_hh_shares_integer = { value = var:szse_sub_hh_shares floor = yes }
+szse_sub_schema_display = { value = 0 if = { limit = { has_variable = szse_sub_schema } value = var:szse_sub_schema } }
+szse_sub_serial_display = { value = 0 if = { limit = { has_variable = szse_sub_serial } value = var:szse_sub_serial } }
+szse_sub_status_display = { value = 0 if = { limit = { has_variable = szse_sub_status } value = var:szse_sub_status } }
+szse_sub_ok_display = { value = 0 if = { limit = { has_variable = szse_sub_ok } value = var:szse_sub_ok } }
+szse_sub_total_display = { value = 0 if = { limit = { has_variable = szse_sub_total } value = var:szse_sub_total } }
+szse_sub_issuer_cash_display = { value = 0 if = { limit = { has_variable = szse_sub_issuer_cash } value = var:szse_sub_issuer_cash } }
+szse_sub_founder_display = { value = 0 if = { limit = { has_variable = szse_sub_founder } value = var:szse_sub_founder } }
+szse_sub_issued_display = { value = 0 if = { limit = { has_variable = szse_sub_issued } value = var:szse_sub_issued } }
+szse_sub_settlements_display = { value = 0 if = { limit = { has_variable = szse_sub_settlements } value = var:szse_sub_settlements } }
+szse_sub_last_proceeds_display = { value = 0 if = { limit = { has_variable = szse_sub_last_proceeds } value = var:szse_sub_last_proceeds } }
+szse_sub_last_volume_display = { value = 0 if = { limit = { has_variable = szse_sub_last_volume } value = var:szse_sub_last_volume } }
+szse_sub_state_cash_display = { value = 0 if = { limit = { has_variable = szse_sub_state_cash } value = var:szse_sub_state_cash } }
+szse_sub_state_frozen_display = { value = 0 if = { limit = { has_variable = szse_sub_state_frozen } value = var:szse_sub_state_frozen } }
+szse_sub_state_shares_display = { value = 0 if = { limit = { has_variable = szse_sub_state_shares } value = var:szse_sub_state_shares } }
+szse_sub_state_request_display = { value = 0 if = { limit = { has_variable = szse_sub_state_request } value = var:szse_sub_state_request } }
+szse_sub_state_fill_display = { value = 0 if = { limit = { has_variable = szse_sub_state_fill } value = var:szse_sub_state_fill } }
+szse_sub_corp_cash_display = { value = 0 if = { limit = { has_variable = szse_sub_corp_cash } value = var:szse_sub_corp_cash } }
+szse_sub_corp_frozen_display = { value = 0 if = { limit = { has_variable = szse_sub_corp_frozen } value = var:szse_sub_corp_frozen } }
+szse_sub_corp_shares_display = { value = 0 if = { limit = { has_variable = szse_sub_corp_shares } value = var:szse_sub_corp_shares } }
+szse_sub_corp_request_display = { value = 0 if = { limit = { has_variable = szse_sub_corp_request } value = var:szse_sub_corp_request } }
+szse_sub_corp_fill_display = { value = 0 if = { limit = { has_variable = szse_sub_corp_fill } value = var:szse_sub_corp_fill } }
+szse_sub_hh_cash_display = { value = 0 if = { limit = { has_variable = szse_sub_hh_cash } value = var:szse_sub_hh_cash } }
+szse_sub_hh_frozen_display = { value = 0 if = { limit = { has_variable = szse_sub_hh_frozen } value = var:szse_sub_hh_frozen } }
+szse_sub_hh_shares_display = { value = 0 if = { limit = { has_variable = szse_sub_hh_shares } value = var:szse_sub_hh_shares } }
+szse_sub_hh_request_display = { value = 0 if = { limit = { has_variable = szse_sub_hh_request } value = var:szse_sub_hh_request } }
+szse_sub_hh_fill_display = { value = 0 if = { limit = { has_variable = szse_sub_hh_fill } value = var:szse_sub_hh_fill } }
+szse_sub_cash_total_display = { value = 0 if = { limit = { has_variable = szse_sub_schema } value = szse_sub_cash_total } }

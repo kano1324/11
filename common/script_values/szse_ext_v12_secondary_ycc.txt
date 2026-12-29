@@ -1,0 +1,460 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.2.0 - Script Values (Hardened Anti-Arbitrage)
+# 1. Global Secondary Sovereign Bond Matching Desk (Real Foreign AI Buyers + YTM Gate)
+# 2. Central Bank Yield Curve Control (YCC - 10Y Peg Scaled by Actual Bond-Buying Ratio)
+# Strictly reuses canonical szse_bond_lot_indicative & dirty-price pricing.
+# Zero new script_containers, zero new persistent lists.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Part 1: Global Secondary Sovereign Bond Matching Desk
+# ------------------------------------------------------------------------------
+
+# Seller ask-price mode (Country scope):
+# 0 = Market Bid (PV * (1 - spread - slippage); guaranteed <= PV, instant liquidity)
+# 1 = Fair Par (100% PV clean; accepted by liquid AI for healthy non-arrears bonds)
+# 2 = Overpriced Ask (115% PV clean; ALWAYS rejected by AI since AI cap <= 100% PV)
+szse_v12_sec_ask_mode = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_sec_ask_mode } value = var:szse_v12_sec_ask_mode }
+}
+
+# Lot scope: Seller's clean ask quote (strictly derived from canonical PV / sell_price)
+szse_v12_sec_ask_clean = {
+	value = szse_ext_bond_lot_sell_price
+	if = {
+		limit = { exists = var:szse_bond_buyer var:szse_bond_buyer = { szse_v12_sec_ask_mode = 1 } }
+		value = szse_bond_lot_indicative
+	}
+	else_if = {
+		limit = { exists = var:szse_bond_buyer var:szse_bond_buyer = { szse_v12_sec_ask_mode = 2 } }
+		value = szse_bond_lot_indicative
+		multiply = 1.15
+	}
+	min = 1
+}
+
+# Lot scope: Seller's dirty settlement price (clean ask + accrued unpaid interest)
+szse_v12_sec_ask_dirty = {
+	value = szse_v12_sec_ask_clean
+	min = 1
+	add = var:szse_bond_owed
+}
+
+# Lot scope: Effective remaining maturity T = max(szse_bond_lot_years, 0.5)
+szse_v12_lot_t_eff = {
+	value = szse_bond_lot_years
+	min = 0.5
+}
+
+# Lot scope: Clean price-to-face ratio P / F (scale-free; prevents CFixedPoint overflow!)
+szse_v12_sec_ask_p_ratio = {
+	value = szse_v12_sec_ask_clean
+	divide = { value = var:szse_bond_principal min = 1 }
+	min = 0.20
+	max = 3.00
+}
+
+# Lot scope: Expected Annualized Yield-to-Maturity (r, in %) at clean ask price P:
+#   - Perpetual: r = coupon * F / P = coupon / (P / F)
+#   - Standard:  r = ((coupon * F / 100 + (F - P) / T) / ((F + P) / 2)) * 100
+#                  = (coupon + (1 - P/F) * 100 / T) / ((1 + P/F) / 2)
+szse_v12_sec_ask_ytm_num = {
+	value = 1
+	subtract = szse_v12_sec_ask_p_ratio
+	multiply = 100
+	divide = szse_v12_lot_t_eff
+	add = var:szse_bond_coupon
+}
+
+szse_v12_sec_ask_ytm_den = {
+	value = 1
+	add = szse_v12_sec_ask_p_ratio
+	divide = 2
+	min = 0.5
+}
+
+szse_v12_sec_ask_ytm = {
+	if = {
+		limit = { has_variable = szse_bond_perpetual var:szse_bond_perpetual = 1 }
+		value = var:szse_bond_coupon
+		divide = { value = szse_v12_sec_ask_p_ratio min = 0.20 }
+	}
+	else = {
+		value = szse_v12_sec_ask_ytm_num
+		divide = szse_v12_sec_ask_ytm_den
+	}
+	min = -50
+	max = 100
+}
+
+# Lot scope: YTM with +0.01 pp rounding tolerance (equivalent to threshold - 0.01; avoids false par rejections!)
+szse_v12_sec_ask_ytm_tol = {
+	value = szse_v12_sec_ask_ytm
+	add = 0.01
+}
+
+# Lot scope: Issuer's natural (pre-YCC) benchmark yield for this lot's maturity
+# Prevents foreign AI from being tricked into overpaying for a YCC-suppressed bond!
+szse_v12_lot_natural_yield = {
+	value = szse_bond_lot_yield
+	if = {
+		limit = { exists = var:szse_bond_issuer }
+		if = {
+			limit = { has_variable = szse_bond_perpetual var:szse_bond_perpetual = 1 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_10y_natural
+			add = 0.85
+			add = { value = var:szse_bond_issuer.szse_bond_ratio multiply = 0.015 }
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 1.5 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_1y
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 7 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_5y
+			add = { value = var:szse_bond_issuer.szse_v12_ycc_effective_cut multiply = 0.50 }
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 20 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_10y_natural
+		}
+		else = {
+			value = var:szse_bond_issuer.szse_ext_bond_rate_10y_natural
+			add = 0.85
+			add = { value = var:szse_bond_issuer.szse_bond_ratio multiply = 0.015 }
+		}
+	}
+	min = 1.5
+	max = 20
+}
+
+# Country scope (AI buyer): Minimum required annualized return = AI's own 1Y funding rate + 0.50%
+szse_v12_ai_min_return = {
+	value = szse_ext_bond_rate_1y
+	add = 0.50
+	min = 2.0
+	max = 20
+}
+
+# Lot scope: Strict AI buyer maximum clean price ceiling (NEVER exceeds 100% canonical PV!)
+# Healthy issuer: <= 100% PV; stressed/crisis issuer: <= Bid price; arrears issuer: <= 85% Bid price
+szse_v12_ai_max_bid_clean = {
+	value = szse_bond_lot_indicative
+	if = {
+		limit = {
+			exists = var:szse_bond_issuer
+			var:szse_bond_issuer = { szse_bond_arrears > 0 }
+		}
+		value = szse_ext_bond_lot_sell_price
+		multiply = 0.85
+	}
+	else_if = {
+		limit = {
+			exists = var:szse_bond_issuer
+			var:szse_bond_issuer = {
+				OR = {
+					szse_fe_debt_days > 0
+					szse_fe_bubble_days > 0
+					szse_fr_fragility >= 0.45
+				}
+			}
+		}
+		value = szse_ext_bond_lot_sell_price
+	}
+	max = szse_bond_lot_indicative
+	min = 1
+}
+
+# Lot scope: Strict AI buyer maximum dirty price ceiling (max clean bid + accrued interest)
+szse_v12_ai_max_bid_dirty = {
+	value = szse_v12_ai_max_bid_clean
+	min = 1
+	add = var:szse_bond_owed
+}
+
+# Country scope (AI counterparty): Domestic construction cash buffer preserved in investment_pool
+# Keeps at least max(£150,000, 1.5% GDP) untouched so AI construction never stalls!
+szse_v12_ai_ip_floor = {
+	value = gdp
+	multiply = 0.015
+	min = 150000
+	floor = yes
+}
+
+# Country scope (AI counterparty): Single-trade secondary absorption ceiling
+# Strictly bounded by BOTH surplus above construction floor AND primary-market cap min(10% IP, £1M)
+szse_v12_ai_secondary_cap = {
+	value = investment_pool
+	subtract = szse_v12_ai_ip_floor
+	min = 0
+	max = {
+		value = investment_pool
+		max = 10000000
+		multiply = 0.10
+		max = 1000000
+		min = 0
+	}
+	floor = yes
+	min = 0
+}
+
+# Country scope: Telemetry scalars for global secondary matching
+szse_v12_last_sec_sold_face = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_last_sec_sold_face } value = var:szse_v12_last_sec_sold_face }
+}
+
+szse_v12_last_sec_sold_price = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_last_sec_sold_price } value = var:szse_v12_last_sec_sold_price }
+}
+
+szse_v12_sec_volume_total = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_sec_volume_total } value = var:szse_v12_sec_volume_total }
+}
+
+# Country scope: Pre-flight check whether at least one state-held lot (account 4)
+# satisfies ask_clean <= ai_max_bid_clean, YTM >= max(lot_yield, natural_yield, AI_1Y + 0.5%),
+# AND has a live foreign AI counterparty with real funds! (Zero save_temporary_scope_value_as in script_values!)
+szse_v12_has_secondary_match = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_bond_schema
+			has_variable = szse_scan_sv_schema
+			szse_ext_capital_controls_active = 0
+			szse_bond_state_assets >= 1
+		}
+		save_temporary_scope_as = v12_chk_seller
+		every_in_list = {
+			variable = szse_scan_sv_holdings
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_buyer = scope:v12_chk_seller
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1
+				exists = var:szse_bond_issuer
+				var:szse_bond_issuer = { szse_bond_arrears = 0 }
+				szse_v12_sec_ask_clean <= szse_v12_ai_max_bid_clean
+				szse_v12_sec_ask_ytm_tol >= szse_bond_lot_yield
+			}
+			save_temporary_scope_as = v12_chk_lot
+			if = {
+				limit = {
+					OR = {
+						any_in_global_list = {
+							variable = szse_ext_ai_markets
+							exists = this
+							is_ai = yes
+							szse_bond_country_live = yes
+							is_country_type = recognized
+							NOT = { this = scope:v12_chk_seller }
+							NOT = { this = scope:v12_chk_lot.var:szse_bond_issuer }
+							NOT = { has_war_with = scope:v12_chk_seller }
+							NOT = { has_war_with = scope:v12_chk_lot.var:szse_bond_issuer }
+							NOT = { has_diplomatic_pact = { who = scope:v12_chk_seller type = rivalry } }
+							NOT = { has_diplomatic_pact = { who = scope:v12_chk_seller type = szse_financial_sanction } }
+							szse_bond_arrears = 0
+							szse_ext_capital_controls_active = 0
+							OR = { NOT = { has_variable = szse_v12_sec_buy_month } var:szse_v12_sec_buy_month < szse_fin_month_key }
+							szse_v12_ai_secondary_cap >= scope:v12_chk_lot.szse_v12_sec_ask_dirty
+							szse_v12_ai_min_return <= scope:v12_chk_lot.szse_v12_sec_ask_ytm_tol
+							OR = {
+								scope:v12_chk_lot = { szse_v12_sec_ask_ytm_tol >= szse_v12_lot_natural_yield }
+								AND = {
+									szse_v13_has_telegraph = 0
+									scope:v12_chk_seller = { szse_v13_has_telegraph = 1 }
+									scope:v12_chk_lot = { szse_v12_sec_ask_ytm_tol >= szse_v13_lot_eff_lag_yield }
+								}
+							}
+						}
+						any_in_global_list = {
+							variable = szse_bond_issuers
+							exists = this
+							is_ai = yes
+							szse_bond_country_live = yes
+							is_country_type = recognized
+							NOT = { this = scope:v12_chk_seller }
+							NOT = { this = scope:v12_chk_lot.var:szse_bond_issuer }
+							NOT = { has_war_with = scope:v12_chk_seller }
+							NOT = { has_war_with = scope:v12_chk_lot.var:szse_bond_issuer }
+							NOT = { has_diplomatic_pact = { who = scope:v12_chk_seller type = rivalry } }
+							NOT = { has_diplomatic_pact = { who = scope:v12_chk_seller type = szse_financial_sanction } }
+							szse_bond_arrears = 0
+							szse_ext_capital_controls_active = 0
+							OR = { NOT = { has_variable = szse_v12_sec_buy_month } var:szse_v12_sec_buy_month < szse_fin_month_key }
+							szse_v12_ai_secondary_cap >= scope:v12_chk_lot.szse_v12_sec_ask_dirty
+							szse_v12_ai_min_return <= scope:v12_chk_lot.szse_v12_sec_ask_ytm_tol
+							OR = {
+								scope:v12_chk_lot = { szse_v12_sec_ask_ytm_tol >= szse_v12_lot_natural_yield }
+								AND = {
+									szse_v13_has_telegraph = 0
+									scope:v12_chk_seller = { szse_v13_has_telegraph = 1 }
+									scope:v12_chk_lot = { szse_v12_sec_ask_ytm_tol >= szse_v13_lot_eff_lag_yield }
+								}
+							}
+						}
+					}
+				}
+				value = 1
+			}
+		}
+	}
+	min = 0
+	max = 1
+}
+
+# ------------------------------------------------------------------------------
+# Part 2: Central Bank Yield Curve Control (YCC - 10Y Benchmark Peg)
+# ------------------------------------------------------------------------------
+
+# YCC Stance (Country scope):
+# 0 = Off (Market-determined 10Y yield)
+# 1 = Moderate Peg (10Y target = max(floor + 1.0%, 3.5%))
+# 2 = Aggressive Peg (10Y target = hard floor max(2.5%, policy_rate - 1.0%))
+szse_v12_ycc_mode = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_ycc_mode } value = var:szse_v12_ycc_mode }
+}
+
+# Hard YCC target floor: strictly >= max(2.5%, policy_rate - 1.0%)
+szse_v12_ycc_floor = {
+	value = 3.0
+	if = { limit = { has_variable = szse_banking_policy_rate } value = szse_banking_policy_rate }
+	subtract = 1.0
+	min = 2.5
+	max = 12.0
+}
+
+# Effective 10Y target yield under current YCC mode
+szse_v12_ycc_target = {
+	value = szse_v12_ycc_floor
+	if = {
+		limit = { szse_v12_ycc_mode = 1 }
+		add = 1.0
+		min = 3.5
+		max = 12.0
+	}
+	else = {
+		min = 2.5
+		max = 12.0
+	}
+}
+
+# Active gate: requires YCC mode >= 1, QE allowed (non-Gold Standard), and not in peg collapse!
+szse_v12_ycc_active = {
+	value = 0
+	if = {
+		limit = {
+			szse_v12_ycc_mode >= 1
+			szse_cb_qe_allowed = 1
+			NOT = { has_modifier = szse_ext_v12_ycc_collapse }
+		}
+		value = 1
+	}
+}
+
+# GUI-safe boolean flag for YCC collapse warning banner (V3 GUI has no Country.HasModifier!)
+szse_v12_ycc_collapsed = {
+	value = 0
+	if = {
+		limit = { has_modifier = szse_ext_v12_ycc_collapse }
+		value = 1
+	}
+}
+
+# Realized YCC bond-buying fulfillment ratio (0.00 .. 1.00) recorded monthly from real Step A bond purchases!
+# If no real bonds were bought, achieved_ratio = 0 -> ZERO yield suppression!
+szse_v12_ycc_achieved_ratio = {
+	value = 0
+	if = {
+		limit = { szse_v12_ycc_active = 1 has_variable = szse_v12_ycc_achieved_ratio }
+		value = var:szse_v12_ycc_achieved_ratio
+	}
+	min = 0
+	max = 1
+}
+
+szse_v12_ycc_achieved_pct = {
+	value = szse_v12_ycc_achieved_ratio
+	multiply = 100
+	min = 0
+	max = 100
+}
+
+# Raw yield pressure before YCC suppression: max(0, natural_10y - target)
+szse_v12_ycc_raw_gap = {
+	value = 0
+	if = {
+		limit = { szse_v12_ycc_active = 1 }
+		value = szse_ext_bond_rate_10y_natural
+		subtract = szse_v12_ycc_target
+		min = 0
+	}
+}
+
+# Actual realized 10Y yield cut: raw_gap * achieved_ratio (0 if no real bonds purchased!)
+szse_v12_ycc_effective_cut = {
+	value = szse_v12_ycc_raw_gap
+	multiply = szse_v12_ycc_achieved_ratio
+	min = 0
+}
+
+# Residual UNSUPPRESSED 10Y yield gap after actual purchases (used for UI & collapse threshold >= 3.0 pp!)
+szse_v12_ycc_gap = {
+	value = 0
+	if = {
+		limit = { szse_v12_ycc_active = 1 }
+		value = szse_ext_bond_rate_10y
+		subtract = szse_v12_ycc_target
+		min = 0
+	}
+}
+
+# Monthly planned bond-buying target (bounded by UPPER ceilings 1% GDP & 2% outstanding debt, floor £10k)
+szse_v12_ycc_plan_need = {
+	value = 0
+	if = {
+		limit = { szse_v12_ycc_active = 1 szse_v12_ycc_raw_gap > 0.05 }
+		value = szse_v12_ycc_raw_gap
+		multiply = 20000
+		max = { value = gdp multiply = 0.01 min = 10000 }
+		max = { value = szse_bond_outstanding multiply = 0.02 min = 10000 }
+		min = 10000
+		floor = yes
+	}
+}
+
+# Monthly executable bond-buying budget = min(plan_need, szse_cb_qe_room) (NEVER exceeds remaining QE room!)
+szse_v12_ycc_monthly_need = {
+	value = szse_v12_ycc_plan_need
+	max = szse_cb_qe_room
+	floor = yes
+	min = 0
+}
+
+# Cooldown days before YCC stance can be switched again (prevents same-day toggle exploits)
+szse_v12_ycc_cd_days = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_v12_ycc_cd_date var:szse_v12_ycc_cd_date > game_date }
+		value = var:szse_v12_ycc_cd_date
+		subtract = game_date
+		min = 0
+	}
+}
+
+szse_v12_ycc_last_buy = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_ycc_last_buy } value = var:szse_v12_ycc_last_buy }
+}
+
+szse_v12_ycc_total_buy = {
+	value = 0
+	if = { limit = { has_variable = szse_v12_ycc_total_buy } value = var:szse_v12_ycc_total_buy }
+}

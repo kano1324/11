@@ -1,0 +1,425 @@
+﻿# Design v0.2 sections 6-8. ISOLATED STAGING; engine runtime NOT verified.
+# Read-only adapter variables szse_val_* in the current container scope.
+# UI and settlement must both call szse_calc_reference_price with published snapshots.
+# V3 min = lower bound, max = upper bound. No cash effects, randoms or iterators.
+
+szse_calc_liquidity_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_state_cash has_variable = szse_val_state_reserve has_variable = szse_val_corporate_cash has_variable = szse_val_corporate_reserve has_variable = szse_val_household_cash has_variable = szse_val_household_reserve has_variable = szse_val_demand_0 has_variable = szse_val_demand_floor }
+if = { limit = { var:szse_val_state_cash >= 0 var:szse_val_state_reserve >= 0 var:szse_val_corporate_cash >= 0 var:szse_val_corporate_reserve >= 0 var:szse_val_household_cash >= 0 var:szse_val_household_reserve >= 0 var:szse_val_demand_0 >= 0 var:szse_val_demand_floor > 0 } value = 1 }
+}
+}
+
+szse_calc_available_capital = {
+value = 0
+if = { limit = { szse_calc_liquidity_ready = 1 }
+add = { value = var:szse_val_state_cash subtract = var:szse_val_state_reserve min = 0 }
+add = { value = var:szse_val_corporate_cash subtract = var:szse_val_corporate_reserve min = 0 }
+add = { value = var:szse_val_household_cash subtract = var:szse_val_household_reserve min = 0 }
+}
+}
+
+szse_calc_demand_0_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_demand_0 }
+if = { limit = { var:szse_val_demand_0 >= 0 } value = 1 }
+}
+}
+
+szse_calc_demand_1_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_demand_1 }
+if = { limit = { var:szse_val_demand_1 >= 0 } value = 1 }
+}
+}
+
+szse_calc_demand_2_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_demand_2 }
+if = { limit = { var:szse_val_demand_2 >= 0 } value = 1 }
+}
+}
+
+szse_calc_demand_3_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_demand_3 }
+if = { limit = { var:szse_val_demand_3 >= 0 } value = 1 }
+}
+}
+
+szse_calc_demand_samples = {
+add = szse_calc_demand_0_ready
+add = szse_calc_demand_1_ready
+add = szse_calc_demand_2_ready
+add = szse_calc_demand_3_ready
+}
+
+szse_calc_demand_mean = {
+value = 0
+if = { limit = { szse_calc_demand_samples > 0 }
+if = { limit = { szse_calc_demand_0_ready = 1 } add = var:szse_val_demand_0 }
+if = { limit = { szse_calc_demand_1_ready = 1 } add = var:szse_val_demand_1 }
+if = { limit = { szse_calc_demand_2_ready = 1 } add = var:szse_val_demand_2 }
+if = { limit = { szse_calc_demand_3_ready = 1 } add = var:szse_val_demand_3 }
+divide = szse_calc_demand_samples
+}
+}
+
+szse_calc_liquidity = {
+value = 50
+if = { limit = { szse_calc_liquidity_ready = 1 }
+value = szse_calc_available_capital
+multiply = 100
+divide = { value = szse_calc_demand_mean min = var:szse_val_demand_floor add = szse_calc_available_capital }
+}
+}
+
+szse_calc_growth_data_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_growth_rate }
+value = 1
+}
+}
+
+szse_calc_growth_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_growth_history_months }
+if = { limit = { var:szse_val_growth_history_months >= 12 } value = 1 }
+}
+}
+
+szse_calc_growth = {
+value = 50
+if = { limit = { szse_calc_growth_data_ready = 1 szse_calc_growth_history_ready = 1 } value = var:szse_val_growth_rate add = 0.10 divide = 0.20 multiply = 100 min = 0 max = 100 }
+}
+
+szse_calc_household_level_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_household_sol }
+value = 1
+}
+}
+
+szse_calc_household_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_household_delta has_variable = szse_val_household_history_months }
+if = { limit = { var:szse_val_household_history_months >= 12 } value = 1 }
+}
+}
+
+szse_calc_household_level = {
+value = 50
+if = { limit = { szse_calc_household_level_ready = 1 }
+value = var:szse_val_household_sol subtract = 10 divide = 15 multiply = 100 min = 0 max = 100
+}
+}
+
+szse_calc_household_trend = {
+value = 50
+if = { limit = { szse_calc_household_history_ready = 1 }
+value = var:szse_val_household_delta add = 2 divide = 4 multiply = 100 min = 0 max = 100
+}
+}
+
+szse_calc_household = {
+value = szse_calc_household_level multiply = 0.75 add = { value = szse_calc_household_trend multiply = 0.25 }
+}
+
+szse_calc_confidence_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_confidence }
+value = 1
+}
+}
+
+szse_calc_confidence = {
+value = 50
+if = { limit = { has_variable = szse_val_confidence } value = var:szse_val_confidence }
+min = 0 max = 100
+}
+
+szse_calc_ease_target = {
+add = { value = szse_calc_liquidity multiply = 0.35 }
+add = { value = szse_calc_growth multiply = 0.3 }
+add = { value = szse_calc_household multiply = 0.2 }
+add = { value = szse_calc_confidence multiply = 0.15 }
+}
+
+szse_calc_ease_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_ease_previous }
+value = 1
+}
+}
+
+szse_calc_ease_previous = {
+value = 50
+if = { limit = { has_variable = szse_val_ease_previous } value = var:szse_val_ease_previous }
+
+}
+
+szse_calc_ease = {
+value = szse_calc_ease_target subtract = szse_calc_ease_previous multiply = 0.25 add = szse_calc_ease_previous min = 0 max = 100
+}
+
+szse_calc_market_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_market_previous }
+value = 1
+}
+}
+
+szse_calc_market_previous = {
+value = 1
+if = { limit = { has_variable = szse_val_market_previous } value = var:szse_val_market_previous }
+
+}
+
+szse_calc_market_next = {
+value = szse_calc_ease multiply = 0.006 add = 0.70 subtract = szse_calc_market_previous multiply = 0.20 add = szse_calc_market_previous min = 0.70 max = 1.30
+}
+
+szse_calc_sector_score_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_sector_score }
+value = 1
+}
+}
+
+szse_calc_sector_score = {
+value = 50
+if = { limit = { has_variable = szse_val_sector_score } value = var:szse_val_sector_score }
+min = 0 max = 100
+}
+
+szse_calc_sector_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_sector_previous }
+value = 1
+}
+}
+
+szse_calc_sector_previous = {
+value = 1
+if = { limit = { has_variable = szse_val_sector_previous } value = var:szse_val_sector_previous }
+
+}
+
+szse_calc_sector_next = {
+value = szse_calc_sector_score multiply = 0.004 add = 0.80 subtract = szse_calc_sector_previous multiply = 0.25 add = szse_calc_sector_previous min = 0.80 max = 1.20
+}
+
+szse_calc_profit_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_operating_profit }
+value = 1
+}
+}
+
+szse_calc_profit_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_profit_previous }
+value = 1
+}
+}
+
+szse_calc_profit_ema = {
+value = 0
+if = { limit = { szse_calc_profit_ready = 1 }
+value = var:szse_val_operating_profit
+if = { limit = { szse_calc_profit_history_ready = 1 } multiply = 0.25 add = { value = var:szse_val_profit_previous multiply = 0.75 } }
+}
+}
+
+szse_calc_annual_profit = {
+value = szse_calc_profit_ema multiply = 12
+}
+
+szse_calc_equity_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_real_assets has_variable = szse_val_cash has_variable = szse_val_financial_assets has_variable = szse_val_debt has_variable = szse_val_distress }
+if = {
+limit = { var:szse_val_real_assets >= 0 var:szse_val_cash >= 0 var:szse_val_financial_assets >= 0 var:szse_val_debt >= 0 OR = { var:szse_val_distress = 0 var:szse_val_distress = 1 } }
+if = { limit = { var:szse_val_distress = 1 has_variable = szse_val_distress_discount } if = { limit = { var:szse_val_distress_discount >= 0.30 var:szse_val_distress_discount <= 1 } value = 1 } }
+if = { limit = { var:szse_val_distress = 0 szse_calc_profit_ready = 1 szse_calc_profit_ema >= 0 has_variable = szse_val_earnings_multiple } if = { limit = { var:szse_val_earnings_multiple >= 0 } value = 1 } }
+}
+}
+}
+
+szse_calc_net_assets = {
+value = 0
+if = { limit = { szse_calc_equity_ready = 1 }
+value = var:szse_val_real_assets add = var:szse_val_cash add = var:szse_val_financial_assets subtract = var:szse_val_debt
+}
+}
+
+szse_calc_fundamental_equity = {
+value = 0
+if = { limit = { szse_calc_equity_ready = 1 }
+if = { limit = { var:szse_val_distress = 1 } value = szse_calc_net_assets min = 0 multiply = var:szse_val_distress_discount }
+else = { value = szse_calc_net_assets multiply = 0.60 add = { value = szse_calc_annual_profit multiply = var:szse_val_earnings_multiple add = var:szse_val_cash add = var:szse_val_financial_assets subtract = var:szse_val_debt multiply = 0.40 } min = 0 }
+}
+}
+
+szse_calc_base_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_shares }
+if = { limit = { szse_calc_equity_ready = 1 var:szse_val_shares > 0 } value = 1 }
+}
+}
+
+szse_calc_base_target = {
+value = 0
+if = { limit = { szse_calc_base_ready = 1 }
+value = szse_calc_fundamental_equity divide = var:szse_val_shares
+}
+}
+
+szse_calc_base_history_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_base_previous }
+value = 1
+}
+}
+
+szse_calc_base_previous = {
+value = szse_calc_base_target
+if = { limit = { has_variable = szse_val_base_previous } value = var:szse_val_base_previous }
+min = 0
+}
+
+szse_calc_base_next = {
+value = 0
+if = { limit = { szse_calc_base_ready = 1 }
+value = szse_calc_base_target multiply = 0.50 add = { value = szse_calc_base_previous multiply = 0.50 }
+}
+}
+
+szse_calc_price_inputs_ready = {
+value = 0
+if = {
+limit = { has_variable = szse_val_base has_variable = szse_val_market has_variable = szse_val_market_anchor has_variable = szse_val_sector has_variable = szse_val_sector_anchor has_variable = szse_val_beta has_variable = szse_val_gamma has_variable = szse_val_event has_variable = szse_val_shares }
+if = { limit = { var:szse_val_base >= 0 var:szse_val_shares > 0 var:szse_val_market >= 0.7 var:szse_val_market <= 1.3 var:szse_val_market_anchor >= 0.7 var:szse_val_market_anchor <= 1.3 var:szse_val_sector >= 0.8 var:szse_val_sector <= 1.2 var:szse_val_sector_anchor >= 0.8 var:szse_val_sector_anchor <= 1.2 OR = { var:szse_val_beta = 0.5 var:szse_val_beta = 1 var:szse_val_beta = 1.5 } OR = { var:szse_val_gamma = 0.5 var:szse_val_gamma = 1 } } value = 1 }
+}
+}
+
+szse_calc_sqrt_coefficient = {
+value = 35 divide = 128
+}
+
+szse_calc_market_ratio = {
+value = 1
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+value = var:szse_val_market divide = var:szse_val_market_anchor
+}
+}
+
+szse_calc_market_z = {
+value = szse_calc_market_ratio subtract = 1 divide = { value = szse_calc_market_ratio add = 1 }
+}
+
+szse_calc_market_z2 = {
+value = szse_calc_market_z multiply = szse_calc_market_z
+}
+
+szse_calc_market_sqrt = {
+value = szse_calc_sqrt_coefficient multiply = szse_calc_market_z2 add = 0.3125 multiply = szse_calc_market_z2 add = 0.375 multiply = szse_calc_market_z2 add = 0.5 multiply = szse_calc_market_z2 add = 1 multiply = { value = 1 add = szse_calc_market_z }
+}
+
+szse_calc_sector_ratio = {
+value = 1
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+value = var:szse_val_sector divide = var:szse_val_sector_anchor
+}
+}
+
+szse_calc_sector_z = {
+value = szse_calc_sector_ratio subtract = 1 divide = { value = szse_calc_sector_ratio add = 1 }
+}
+
+szse_calc_sector_z2 = {
+value = szse_calc_sector_z multiply = szse_calc_sector_z
+}
+
+szse_calc_sector_sqrt = {
+value = szse_calc_sqrt_coefficient multiply = szse_calc_sector_z2 add = 0.3125 multiply = szse_calc_sector_z2 add = 0.375 multiply = szse_calc_sector_z2 add = 0.5 multiply = szse_calc_sector_z2 add = 1 multiply = { value = 1 add = szse_calc_sector_z }
+}
+
+szse_calc_market_multiplier = {
+value = 1
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+if = { limit = { var:szse_val_beta = 1 } value = szse_calc_market_ratio }
+else = { value = szse_calc_market_sqrt if = { limit = { var:szse_val_beta = 1.5 } multiply = szse_calc_market_ratio } }
+}
+}
+
+szse_calc_sector_multiplier = {
+value = 1
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+if = { limit = { var:szse_val_gamma = 1 } value = szse_calc_sector_ratio }
+else = { value = szse_calc_sector_sqrt }
+}
+}
+
+szse_calc_event = {
+value = 0
+if = { limit = { has_variable = szse_val_event } value = var:szse_val_event }
+min = -0.50 max = 0.30
+}
+
+szse_calc_event_multiplier = {
+value = 1 divide = 720 multiply = szse_calc_event add = { value = 1 divide = 120 } multiply = szse_calc_event add = { value = 1 divide = 24 } multiply = szse_calc_event add = { value = 1 divide = 6 } multiply = szse_calc_event add = 0.5 multiply = szse_calc_event add = 1 multiply = szse_calc_event add = 1
+}
+
+szse_calc_combined_multiplier = {
+value = 0
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+value = szse_calc_market_multiplier multiply = szse_calc_sector_multiplier multiply = szse_calc_event_multiplier
+}
+}
+
+szse_calc_raw_price_candidate = {
+value = 0
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+value = var:szse_val_base multiply = szse_calc_combined_multiplier
+}
+}
+
+szse_calc_price_precision_ready = {
+value = 0
+if = { limit = { szse_calc_price_inputs_ready = 1 }
+if = { limit = { var:szse_val_base = 0 } value = 1 }
+else_if = { limit = { szse_calc_raw_price_candidate >= 0.01 } value = 1 }
+}
+}
+
+szse_calc_price_ready = {
+value = 0
+if = { limit = { szse_calc_price_inputs_ready = 1 szse_calc_price_precision_ready = 1 } value = 1 }
+}
+
+szse_calc_reference_price = {
+value = 0
+if = { limit = { szse_calc_price_ready = 1 }
+value = szse_calc_raw_price_candidate
+}
+}

@@ -1,0 +1,7 @@
+﻿szse_offer_prepare = {
+    scope = country saved_scopes = { szse_offer_target }
+    is_valid = { is_ai = no exists = scope:szse_offer_target scope:szse_offer_target = { owner = root szse_offer_can_prepare = 1 } }
+    effect = { szse_offer_prepare_effect = yes }
+}
+szse_offer_lab_funded = { scope = country is_valid = { is_ai = no szse_offer_lab_can_bind = 1 } effect = { szse_offer_lab_funded_effect = yes } }
+szse_offer_lab_shortfall = { scope = country is_valid = { is_ai = no szse_offer_lab_can_bind = 1 } effect = { szse_offer_lab_shortfall_effect = yes } }

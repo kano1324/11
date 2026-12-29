@@ -1,0 +1,8 @@
+﻿l_english:
+ SZSE_REG_REGISTER:0 "Create security record"
+ SZSE_REG_TITLE:0 "Issuance preparation"
+ SZSE_REG_ID:0 "Domestic security ID: [Company.MakeScope.ScriptValue('szse_reg_serial_display')|0]   Issued: [Company.MakeScope.ScriptValue('szse_reg_shares_display')|0] shares"
+ SZSE_REG_PREPARING:0 "Company registration valid. Financial verification and paid subscriptions are required before issuance and index inclusion."
+ SZSE_REG_SUSPENDED:0 "Registration suspended: company ownership or record mismatch requires review."
+ SZSE_REG_HOLDINGS:0 "Founders [Company.MakeScope.ScriptValue('szse_reg_founder_display')|0]   State [Company.MakeScope.ScriptValue('szse_reg_state_display')|0]\nCorporate [Company.MakeScope.ScriptValue('szse_reg_company_shares_display')|0]   Household [Company.MakeScope.ScriptValue('szse_reg_household_display')|0]\nIssuer securities cash: @money![Company.MakeScope.ScriptValue('szse_reg_issuer_cash_display')|2]"
+ SZSE_REG_VERIFY:0 "Verify security record"

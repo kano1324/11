@@ -1,0 +1,95 @@
+﻿# Registry context. Valuation is explicitly an asset proxy.
+# New IPOs freeze a higher unit valuation. Legacy records retain the old unit,
+# so updating the mod cannot reprice securities already listed in a save.
+szse_cap_asset_unit = { value = 10000
+ if = { limit = { has_variable = szse_cap_asset_unit } value = var:szse_cap_asset_unit } }
+szse_cap_assets = { value = var:szse_reg_company.var:szse_fin_owned multiply = szse_cap_asset_unit min = 0 max = 1000000000 }
+szse_cap_profit_factor = { value = 1 if = { limit = { szse_cap_assets > 0 var:szse_reg_company = { has_variable = szse_fin_ema } }
+    value = var:szse_reg_company.var:szse_fin_ema multiply = 6 divide = szse_cap_assets add = 1 min = 0.7 max = 1.3 } }
+# Debt proceeds are an asset and a liability; borrowing cannot mint stock equity.
+szse_cap_equity_proxy = { value = szse_cap_assets add = var:szse_reg_issuer_cash
+ subtract = szse_banking_principal subtract = szse_cb_principal
+ subtract = szse_banking_arrears subtract = szse_cb_arrears min = 0 }
+szse_cap_price_raw_base = { value = szse_cap_equity_proxy multiply = 0.001 divide = { value = var:szse_reg_shares multiply = 0.001 min = 0.001 } multiply = szse_cap_profit_factor multiply = var:szse_reg_issuer.szse_macro_market_display }
+# Corporate actions rebase the price without rewriting the week publication.
+# A missing factor on older saves is exactly neutral.
+szse_cap_basis_display = { value = 1 if = { limit = { has_variable = szse_cap_basis } value = var:szse_cap_basis } }
+szse_cap_price_raw = { value = szse_cap_price_raw_base multiply = szse_cap_basis_display
+ if = { limit = { var:szse_reg_listed = 1 } value = szse_mkt_price_candidate } }
+szse_cap_offer_price_raw = { value = 100 subtract = var:szse_reg_company.var:szse_ipo_discount divide = 100 multiply = var:szse_cap_price }
+szse_cap_today = { value = game_date }
+szse_cap_new_due = { value = game_date add = 7 }
+szse_cap_days = { value = 0 if = { limit = { var:szse_cap_status = 2 } value = var:szse_cap_due subtract = game_date min = 0 } }
+szse_cap_queued_count = { value = 0 every_company = { limit = { exists = var:szse_registry_entry var:szse_registry_entry = { has_variable = szse_cap_schema var:szse_cap_status = 1 } } add = 1 } }
+szse_cap_active_count = { value = 0 every_company = { limit = { exists = var:szse_registry_entry var:szse_registry_entry = { has_variable = szse_cap_schema var:szse_cap_status = 2 } } add = 1 } }
+szse_cap_price_next = { value = { value = szse_cap_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cap_price_raw subtract = { value = szse_cap_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_offer_price_next = { value = { value = szse_cap_offer_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cap_offer_price_raw subtract = { value = szse_cap_offer_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_integer_founder = { value = { value = var:szse_reg_founder divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_reg_founder subtract = { value = var:szse_reg_founder divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_cap_integer_state = { value = { value = var:szse_reg_state divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_reg_state subtract = { value = var:szse_reg_state divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_cap_integer_company = { value = { value = var:szse_reg_company_shares divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_reg_company_shares subtract = { value = var:szse_reg_company_shares divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_cap_integer_household = { value = { value = var:szse_reg_household divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_reg_household subtract = { value = var:szse_reg_household divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_cap_schema_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_schema } } } }
+szse_cap_status_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_status } } } }
+szse_cap_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_price } } } }
+szse_cap_issue_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_issue_price } } } }
+szse_cap_maximum_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_maximum } } } }
+szse_cap_minimum_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_minimum } } } }
+szse_cap_proceeds_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_proceeds } } } }
+szse_cap_issued_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_issued } } } }
+szse_cap_days_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = szse_cap_days } } } }
+szse_cap_restricted_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_reg_restricted } } } }
+szse_cap_founder_cash_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_founder_cash } } } }
+szse_cap_asset_snapshot_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_asset_snapshot } } } }
+szse_cap_due_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = var:szse_cap_due } } } }
+szse_cap_quote_revision_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_revision } value = var:szse_cap_quote_revision } } } }
+szse_cap_quote_history_count_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = var:szse_cap_quote_history_count } } } }
+szse_cap_batch_result_display = { value = 0
+    if = { limit = { has_variable = szse_cap_batch_result } value = var:szse_cap_batch_result } }
+szse_cap_unit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = szse_cap_asset_unit } } } }
+szse_cap_required_pounds_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_minimum } value = { value = var:szse_cap_minimum divide = 100 } } } } }
+szse_cap_strategic_pounds = { value = var:szse_cap_minimum divide = 100 }
+szse_cap_strategy_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_strategy } value = var:szse_cap_strategy } } } }
+szse_cap_preview_ready_display = { value = -1
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_preview_ready } value = var:szse_cap_preview_ready } } } }
+# Display-only mapping: 0 = not checked, 1 = unmet, 2 = ready.
+szse_cap_preview_state_code = { value = szse_cap_preview_ready_display add = 1 }
+szse_cap_preview_shares_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_preview_shares } value = var:szse_cap_preview_shares } } } }
+szse_cap_preview_proceeds_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_preview_proceeds } value = var:szse_cap_preview_proceeds } } } }
+szse_cap_public_required_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cap_public_share } value = var:szse_cap_public_share } } } }
+# Read the same planner output used by the public-allotment guard. Old saves
+# without a preflight remain unknown instead of claiming a zero allocation.
+szse_cap_preview_public_display = { value = -1
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cp_household_fill has_variable = szse_cp_shares } value = szse_cap_public_actual } } } }
+szse_cap_preview_retail_display = { value = 0
+    if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+        if = { limit = { has_variable = szse_cp_household_fill } value = var:szse_cp_household_fill } } } }
+szse_cap_state_cent = { value = { value = var:szse_cap_state_amount divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cap_state_amount subtract = { value = var:szse_cap_state_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_company_cent = { value = { value = var:szse_cap_company_amount divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cap_company_amount subtract = { value = var:szse_cap_company_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_household_cent = { value = { value = var:szse_cap_household_amount divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cap_household_amount subtract = { value = var:szse_cap_household_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_issue_request = { value = 800000000
+ if = { limit = { var:szse_cap_issue_price > 0 var:szse_cap_maximum < { value = 8000000 divide = { value = var:szse_cap_issue_price min = 0.01 } } }
+  value = var:szse_cap_maximum multiply = var:szse_cap_issue_price max = 8000000 multiply = 100 } }
+szse_cap_issue_minimum = { value = var:szse_cap_issue_price multiply = 10000 }
+szse_cap_public_actual = { value = 0 if = { limit = { var:szse_cp_shares > 0 } value = var:szse_cp_household_fill multiply = 0.001 divide = { value = var:szse_cp_shares multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_cap_pay_pounds = { value = var:szse_cp_proceeds multiply = 0.005 add = { value = var:szse_cp_proceeds multiply = 0.005 } }
+szse_cap_restrict_pounds = { value = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } subtract = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cap_state_usable_x10 = { value = szse_budget_state_usable max = 900000000 add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } }
+szse_cap_state_usable_cents = { value = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 }
+szse_cap_company_usable_x10 = { value = szse_auto_company_buy_budget max = 900000000 add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } }
+szse_cap_company_usable_cents = { value = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 add = szse_cap_company_usable_x10 }
+szse_cap_household_usable_x10 = { value = szse_auto_household_buy_budget max = 900000000 add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } add = { value = szse_auto_household_buy_budget max = 900000000 } }
+szse_cap_household_usable_cents = { value = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 add = szse_cap_household_usable_x10 }
+szse_ipo_generation_display = { value = 0 if = { limit = { has_variable = szse_ipo_generation } value = var:szse_ipo_generation } }

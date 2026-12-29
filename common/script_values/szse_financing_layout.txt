@@ -1,0 +1,52 @@
+﻿# Read-only financing display values; no samples or ledger writes.
+szse_fl_schema = { value = 0 if = { limit = { has_variable = szse_sc_schema } value = 1 } }
+szse_fl_household_bank = { value = 0 if = { limit = { has_variable = szse_sc_household_bank } value = var:szse_sc_household_bank } }
+szse_fl_household_liquidate = { value = 0 if = { limit = { has_variable = szse_sc_household_liquidate } value = var:szse_sc_household_liquidate } }
+szse_fl_household_weight = { value = 0 if = { limit = { has_variable = szse_sc_household_weight } value = var:szse_sc_household_weight } }
+szse_fl_company_bank = { value = 0 if = { limit = { has_variable = szse_sc_company_bank } value = var:szse_sc_company_bank } }
+szse_fl_company_liquidate = { value = 0 if = { limit = { has_variable = szse_sc_company_liquidate } value = var:szse_sc_company_liquidate } }
+szse_fl_company_weight = { value = 0 if = { limit = { has_variable = szse_sc_company_weight } value = var:szse_sc_company_weight } }
+szse_fl_state_bank = { value = 0 if = { limit = { has_variable = szse_sc_state_bank } value = var:szse_sc_state_bank } }
+szse_fl_state_liquidate = { value = 0 if = { limit = { has_variable = szse_sc_state_liquidate } value = var:szse_sc_state_liquidate } }
+szse_fl_state_weight = { value = 0 if = { limit = { has_variable = szse_sc_state_weight } value = var:szse_sc_state_weight } }
+szse_fl_total_principal = { value = 0 add = szse_sc_household_principal_display add = szse_sc_company_principal_display add = szse_sc_state_principal_display }
+szse_fl_total_collateral = { value = 0 add = szse_sc_household_collateral_display add = szse_sc_company_collateral_display add = szse_sc_state_collateral_display }
+szse_fl_total_buffer = { value = 0 add = szse_sc_household_buffer_display add = szse_sc_company_buffer_display add = szse_sc_state_buffer_display }
+szse_fl_household_maintenance_limit = { value = szse_sc_household_collateral_display max = 5000000000 multiply = 0.1125 add = { value = szse_sc_household_collateral_display max = 5000000000 multiply = 0.1125 } add = { value = szse_sc_household_collateral_display max = 5000000000 multiply = 0.1125 } add = { value = szse_sc_household_collateral_display max = 5000000000 multiply = 0.1125 } }
+szse_fl_household_maintenance_percent = { value = 0 if = { limit = { szse_sc_household_collateral_display > 0 } value = szse_sc_household_principal_display multiply = 0.001 divide = { value = szse_fl_household_maintenance_limit multiply = 0.001 min = 0.00001 } max = 999 multiply = 100 } }
+szse_fl_household_maintenance_bar = { value = szse_fl_household_maintenance_percent divide = 100 if = { limit = { szse_sc_household_collateral_display = 0 } if = { limit = { szse_sc_household_principal_display > 0 } value = 1 } } min = 0 max = 1 }
+szse_fl_household_maintenance_risk = { value = 0 if = { limit = { szse_sc_household_principal_display > szse_fl_household_maintenance_limit } value = 1 } }
+szse_fl_household_maintenance_threshold = { value = 0.45 multiply = 100 }
+szse_fl_household_quote = { value = 0 if = { limit = { szse_fl_household_bank > 0 } value = szse_sc_household_quote_display } }
+szse_fl_household_actual_rate = { value = 0 if = { limit = { szse_sc_household_principal_display > 0 } value = szse_sc_household_carry_rate } }
+szse_fl_household_expected_magnitude = { value = szse_fr_household_expected if = { limit = { szse_fr_household_expected < 0 } multiply = -1 } }
+szse_fl_household_rate_scale = { value = 1 min = szse_fl_household_expected_magnitude min = szse_fl_household_actual_rate }
+szse_fl_household_expected_bar = { value = szse_fl_household_expected_magnitude divide = szse_fl_household_rate_scale min = 0 max = 1 }
+szse_fl_household_actual_bar = { value = szse_fl_household_actual_rate divide = szse_fl_household_rate_scale min = 0 max = 1 }
+szse_fl_household_status = { value = 1 if = { limit = { szse_sc_household_pause_display = 0 } value = 0 } if = { limit = { szse_sc_household_pause_display = 2 } value = 2 } if = { limit = { szse_sc_household_margin_day_display > 0 } value = 3 } if = { limit = { szse_fl_household_liquidate = 1 } value = 4 } if = { limit = { szse_fl_schema = 0 } value = 5 } }
+szse_fl_company_maintenance_limit = { value = szse_sc_company_collateral_display max = 5000000000 multiply = 0.1375 add = { value = szse_sc_company_collateral_display max = 5000000000 multiply = 0.1375 } add = { value = szse_sc_company_collateral_display max = 5000000000 multiply = 0.1375 } add = { value = szse_sc_company_collateral_display max = 5000000000 multiply = 0.1375 } }
+szse_fl_company_maintenance_percent = { value = 0 if = { limit = { szse_sc_company_collateral_display > 0 } value = szse_sc_company_principal_display multiply = 0.001 divide = { value = szse_fl_company_maintenance_limit multiply = 0.001 min = 0.00001 } max = 999 multiply = 100 } }
+szse_fl_company_maintenance_bar = { value = szse_fl_company_maintenance_percent divide = 100 if = { limit = { szse_sc_company_collateral_display = 0 } if = { limit = { szse_sc_company_principal_display > 0 } value = 1 } } min = 0 max = 1 }
+szse_fl_company_maintenance_risk = { value = 0 if = { limit = { szse_sc_company_principal_display > szse_fl_company_maintenance_limit } value = 1 } }
+szse_fl_company_maintenance_threshold = { value = 0.55 multiply = 100 }
+szse_fl_company_quote = { value = 0 if = { limit = { szse_fl_company_bank > 0 } value = szse_sc_company_quote_display } }
+szse_fl_company_actual_rate = { value = 0 if = { limit = { szse_sc_company_principal_display > 0 } value = szse_sc_company_carry_rate } }
+szse_fl_company_expected_magnitude = { value = szse_fr_company_expected if = { limit = { szse_fr_company_expected < 0 } multiply = -1 } }
+szse_fl_company_rate_scale = { value = 1 min = szse_fl_company_expected_magnitude min = szse_fl_company_actual_rate }
+szse_fl_company_expected_bar = { value = szse_fl_company_expected_magnitude divide = szse_fl_company_rate_scale min = 0 max = 1 }
+szse_fl_company_actual_bar = { value = szse_fl_company_actual_rate divide = szse_fl_company_rate_scale min = 0 max = 1 }
+szse_fl_company_status = { value = 1 if = { limit = { szse_sc_company_pause_display = 0 } value = 0 } if = { limit = { szse_sc_company_pause_display = 2 } value = 2 } if = { limit = { szse_sc_company_margin_day_display > 0 } value = 3 } if = { limit = { szse_fl_company_liquidate = 1 } value = 4 } if = { limit = { szse_fl_schema = 0 } value = 5 } }
+szse_fl_state_maintenance_limit = { value = szse_sc_state_collateral_display max = 5000000000 multiply = 0.15 add = { value = szse_sc_state_collateral_display max = 5000000000 multiply = 0.15 } }
+szse_fl_state_maintenance_percent = { value = 0 if = { limit = { szse_sc_state_collateral_display > 0 } value = szse_sc_state_principal_display multiply = 0.001 divide = { value = szse_fl_state_maintenance_limit multiply = 0.001 min = 0.00001 } max = 999 multiply = 100 } }
+szse_fl_state_maintenance_bar = { value = szse_fl_state_maintenance_percent divide = 100 if = { limit = { szse_sc_state_collateral_display = 0 } if = { limit = { szse_sc_state_principal_display > 0 } value = 1 } } min = 0 max = 1 }
+szse_fl_state_maintenance_risk = { value = 0 if = { limit = { szse_sc_state_principal_display > szse_fl_state_maintenance_limit } value = 1 } }
+szse_fl_state_maintenance_threshold = { value = 0.3 multiply = 100 }
+szse_fl_state_quote = { value = 0 if = { limit = { szse_fl_state_bank > 0 } value = szse_sc_state_quote_display } }
+szse_fl_state_actual_rate = { value = 0 if = { limit = { szse_sc_state_principal_display > 0 } value = szse_sc_state_carry_rate } }
+szse_fl_state_expected_magnitude = { value = szse_fr_state_expected if = { limit = { szse_fr_state_expected < 0 } multiply = -1 } }
+szse_fl_state_rate_scale = { value = 1 min = szse_fl_state_expected_magnitude min = szse_fl_state_actual_rate }
+szse_fl_state_expected_bar = { value = szse_fl_state_expected_magnitude divide = szse_fl_state_rate_scale min = 0 max = 1 }
+szse_fl_state_actual_bar = { value = szse_fl_state_actual_rate divide = szse_fl_state_rate_scale min = 0 max = 1 }
+szse_fl_state_status = { value = 1 if = { limit = { szse_sc_state_pause_display = 0 } value = 0 } if = { limit = { szse_sc_state_pause_display = 2 } value = 2 } if = { limit = { szse_sc_state_margin_day_display > 0 } value = 3 } if = { limit = { szse_fl_state_liquidate = 1 } value = 4 } if = { limit = { szse_fl_schema = 0 } value = 5 } }
+
+# Observed finance readings adapter v3

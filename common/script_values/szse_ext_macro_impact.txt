@@ -1,0 +1,60 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 1: Macro Impact & Decree Counters (Values)
+# ==============================================================================
+
+szse_ext_free_zone_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_free_zone_count } value = var:szse_ext_free_zone_count }
+}
+
+szse_ext_audit_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_audit_count } value = var:szse_ext_audit_count }
+}
+
+szse_ext_bond_drive_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_bond_drive_count } value = var:szse_ext_bond_drive_count }
+}
+
+szse_ext_ringfence_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_ringfence_count } value = var:szse_ext_ringfence_count }
+}
+
+szse_ext_charter_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_charter_count } value = var:szse_ext_charter_count }
+}
+
+szse_ext_discount_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_discount_count } value = var:szse_ext_discount_count }
+}
+
+szse_ext_infra_guarantee_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_infra_guarantee_count } value = var:szse_ext_infra_guarantee_count }
+}
+
+szse_ext_macro_regime_display = {
+	# 0 = neutral, 1 = boom_t1, 2 = boom_t2, -1 = crunch_t1, -2 = crunch_t2
+	value = 0
+	if = { limit = { has_variable = szse_ext_macro_regime } value = var:szse_ext_macro_regime }
+}
+
+# Household Securities Wealth Effect telemetry (O(1) scalars)
+szse_ext_hh_wealth_tier = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_hh_wealth_tier } value = var:szse_ext_hh_wealth_tier }
+}
+
+szse_ext_hh_last_payout = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_hh_last_payout } value = var:szse_ext_hh_last_payout }
+}
+
+szse_ext_hh_month_return = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_hh_month_return } value = var:szse_ext_hh_month_return }
+}

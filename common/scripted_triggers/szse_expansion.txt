@@ -1,0 +1,900 @@
+﻿szse_xp_primary_industry = { OR = {
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_a_markwald_and_company } OR = {
+  is_building_type = building_port
+  is_building_type = building_rice_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_aker_mek } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_allatini_mills } OR = {
+  is_building_type = building_rye_farm
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_altos_hornos_de_vizcaya } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_anglo_persian_oil } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_anglo_sicilian_sulphur_company } OR = {
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ansaldo } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_steel_mill
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ap_moller } OR = {
+  is_building_type = building_port
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_argentinian_wine } OR = {
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_armstrong_whitworth } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_munition_plant
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_assam_company } OR = {
+  is_building_type = building_tea_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_b_grimm } OR = {
+  is_building_type = building_rice_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bacardi } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basf } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_synthetics_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_agriculture_1 } OR = {
+  is_building_type = building_rye_farm
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_agriculture_2 } OR = {
+  is_building_type = building_maize_farm
+  is_building_type = building_millet_farm
+  is_building_type = building_rice_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_chemicals } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_synthetics_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_colonial_plantations_1 } OR = {
+  is_building_type = building_opium_plantation
+  is_building_type = building_tea_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_colonial_plantations_2 } OR = {
+  is_building_type = building_coffee_plantation
+  is_building_type = building_sugar_plantation
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_electrics } OR = {
+  is_building_type = building_electrics_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_fabrics } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_livestock_ranch
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_fishing } OR = {
+  is_building_type = building_fishing_wharf
+  is_building_type = building_whaling_station
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_food } OR = {
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_forestry } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_rubber_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_gold_mining } OR = {
+  is_building_type = building_gold_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_home_goods } OR = {
+  is_building_type = building_furniture_manufactory
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_metal_mining } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_lead_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_metalworks } OR = {
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_mineral_mining } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_motors } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_motor_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_munitions } OR = {
+  is_building_type = building_explosives_factory
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_oil } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_paper } OR = {
+  is_building_type = building_paper_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_shipyards } OR = {
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_silk_and_dye } OR = {
+  is_building_type = building_dye_plantation
+  is_building_type = building_silk_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_steel } OR = {
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_textiles } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_weapons } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basic_wine_and_fruit } OR = {
+  is_building_type = building_banana_plantation
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_basileiades } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bengal_coal_company } OR = {
+  is_building_type = building_coal_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bolckow_vaughan } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bombay_burmah_trading_corporation } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_rubber_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bombay_dyeing_company } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_branobel } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_broken_hill_proprietary_company } OR = {
+  is_building_type = building_gold_mine
+  is_building_type = building_lead_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_bunge_born } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_maize_farm
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_calcutta_electric } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_caribbean_petroleum } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ccci } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_logging_camp
+  is_building_type = building_rubber_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_cfr } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_cgv } OR = {
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_chr_hansens } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_colt_firearms } OR = {
+  is_building_type = building_arms_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_livestock_ranch
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_construction_power_bloc } OR = {
+  is_building_type = building_glassworks
+  is_building_type = building_steel_mill
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_cordoba_railway } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_csfa } OR = {
+  is_building_type = building_railway
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_da_afghan_nassaji_sherkat } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_david_sassoon } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_opium_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_de_beers } OR = {
+  is_building_type = building_gold_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_dmc } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_douro_wine_company } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_duro_y_compania } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_east_india_company } OR = {
+  is_building_type = building_opium_plantation
+  is_building_type = building_tea_plantation
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_eea } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_egyptian_rail } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_el_aguila } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_electricidad_de_caracas } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_elso_budapesti_gozmalom } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ericsson } OR = {
+  is_building_type = building_electrics_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_erste_brunner } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_espana_industrial } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_estaleiro_maua } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_estanifera_llallagua } OR = {
+  is_building_type = building_lead_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_famae } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_fcm } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ferranti_ltd } OR = {
+  is_building_type = building_electrics_industry
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_fiat } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_motor_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_foochow_arsenal } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ford_motor } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_motor_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_franco_belge } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_fundicao_ipanema } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_fundidora_monterrey } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_galician_carpathian_oil } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_gebruder_thonet } OR = {
+  is_building_type = building_furniture_manufactory
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_general_electric } OR = {
+  is_building_type = building_electrics_industry
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_getzner_mutter } OR = {
+  is_building_type = building_power_plant
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_gotaverken } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_gran_azucarera } OR = {
+  is_building_type = building_livestock_ranch
+  is_building_type = building_logging_camp
+  is_building_type = building_sugar_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_great_indian_railway } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_guinness } OR = {
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_guthrie } OR = {
+  is_building_type = building_coffee_plantation
+  is_building_type = building_tea_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_gwr } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_hanseong_jeongi_hoesa } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_hanyang_arsenal } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_hbc } OR = {
+  is_building_type = building_fishing_wharf
+  is_building_type = building_logging_camp
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_hispano_suiza } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_motor_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ilva } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_imperial_arsenal } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_imperial_ethiopian_railways } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_imperial_tobacco } OR = {
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ingolstadt_electrical_company } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_iranian_state_railway } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_izhevsk_arms_plant } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_j_p_coats } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_jakub_klein } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_paper_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_jiangnan_weaving_bureaus } OR = {
+  is_building_type = building_silk_plantation
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_jingdezhen } OR = {
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_john_brown } OR = {
+  is_building_type = building_shipyard
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_john_cockerill } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_steel_mill
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_john_holt } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_port
+  is_building_type = building_rubber_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_john_hughes } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_kablin } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_paper_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_kaiping_mining } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_kinkozan_sobei } OR = {
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_kirgizian_mining_company } OR = {
+  is_building_type = building_coal_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_klanicko_drustvo } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_livestock_ranch
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_konigliche_porzellan_manufaktur_meissen } OR = {
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_kouppas } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_krupp } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_la_rosada } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_lanfang_kongsi } OR = {
+  is_building_type = building_gold_mine
+  is_building_type = building_port
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_lee_wilson } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_logging_camp
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_lilpop } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_lkab } OR = {
+  is_building_type = building_iron_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ludwig_moser_and_sons } OR = {
+  is_building_type = building_glassworks
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_madura_mills } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_maison_worth } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_manfred_weiss } OR = {
+  is_building_type = building_automotive_industry
+  is_building_type = building_munition_plant
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mantero_seta } OR = {
+  is_building_type = building_silk_plantation
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mantetsu } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_glassworks
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_maple_and_co } OR = {
+  is_building_type = building_furniture_manufactory
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_maschinenfabrik_oerlikon } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_massey_harris } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mate_gavrilovic } OR = {
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mav } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mines_anzin } OR = {
+  is_building_type = building_coal_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_misr } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mitsubishi } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_paper_mill
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mitsui } OR = {
+  is_building_type = building_dye_plantation
+  is_building_type = building_silk_plantation
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_moscow_irrigation_company } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_rice_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_mozambique_company } OR = {
+  is_building_type = building_cotton_plantation
+  is_building_type = building_millet_farm
+  is_building_type = building_tea_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_nam_dinh } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_national_iranian_oil } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_nederlandse_petroleum } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_nhm } OR = {
+  is_building_type = building_coffee_plantation
+  is_building_type = building_dye_plantation
+  is_building_type = building_sugar_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_nicolas_portalis } OR = {
+  is_building_type = building_silk_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_noda_shoyu } OR = {
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_nokia } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_paper_mill
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_norsk_hydro } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_oesterreichisch_alpine_montangesellschaft } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_oevg } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_office_cherifien_des_phosphates } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ong_lung_sheng_tea_company } OR = {
+  is_building_type = building_tea_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_opium_export_monopoly } OR = {
+  is_building_type = building_opium_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_orient_express } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_oriental_consolidated_mining } OR = {
+  is_building_type = building_gold_mine
+  is_building_type = building_logging_camp
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_oriental_development_company } OR = {
+  is_building_type = building_millet_farm
+  is_building_type = building_rice_farm
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ottoman_tobacco_regie } OR = {
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_panama_company } OR = {
+  is_building_type = building_port
+  is_building_type = building_trade_center
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_paradox } OR = {
+  is_building_type = building_art_academy
+  is_building_type = building_electrics_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_pedro_domecq } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_pernambuco_textiles } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_perskhlopok } OR = {
+  is_building_type = building_cotton_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_persshelk } OR = {
+  is_building_type = building_silk_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_peruvian_amazon } OR = {
+  is_building_type = building_rubber_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_philips } OR = {
+  is_building_type = building_electrics_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_prussian_state_railways } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_putilov_company } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ralli_brothers } OR = {
+  is_building_type = building_rice_farm
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ramirez } OR = {
+  is_building_type = building_fishing_wharf
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_rheinmetall } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_explosives_factory
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ricordi } OR = {
+  is_building_type = building_art_academy
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_rodriguez_arguelles_y_cia } OR = {
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_romanian_star } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_rossi } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_russian_american_company } OR = {
+  is_building_type = building_logging_camp
+  is_building_type = building_port
+  is_building_type = building_whaling_station
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_saint_etienne } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+  is_building_type = building_munition_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_san_miguel } OR = {
+  is_building_type = building_food_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sao_paulo_railway } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_savva_morozov } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_schichau } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_schneider_creusot } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_motor_industry
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_secn } OR = {
+  is_building_type = building_shipyard
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sherkat_shemali } OR = {
+  is_building_type = building_cotton_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sherkate_eslamiya } OR = {
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_siam_electrical_company_limited } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_siemens_and_halske } OR = {
+  is_building_type = building_electrics_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_skoda } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_motor_industry
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_societe_francaise_charbonnages_du_tonkin } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_logging_camp
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_societe_mokta_el_hadid } OR = {
+  is_building_type = building_iron_mine
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_stabilimento_tecnico_di_fiume } OR = {
+  is_building_type = building_explosives_factory
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_standard_oil } OR = {
+  is_building_type = building_oil_rig
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_steel_brothers } OR = {
+  is_building_type = building_oil_rig
+  is_building_type = building_rice_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_stt } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sudamericana_de_vapores } OR = {
+  is_building_type = building_port
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_suez_company } OR = {
+  is_building_type = building_port
+  is_building_type = building_trade_center
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sumitomo } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_lead_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_sunhwaguk } OR = {
+  is_building_type = building_rice_farm
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_tashkent_railroad } OR = {
+  is_building_type = building_railway
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_tata } OR = {
+  is_building_type = building_steel_mill
+  is_building_type = building_textile_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_tokyo_electric_light_company } OR = {
+  is_building_type = building_power_plant
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_trubia } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_artillery_foundry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_turkish_petroleum } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_uniao_fabril } OR = {
+  is_building_type = building_chemical_plant
+  is_building_type = building_tobacco_plantation
+  is_building_type = building_wheat_farm
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_united_fruit } OR = {
+  is_building_type = building_banana_plantation
+  is_building_type = building_sugar_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_united_tobacco_factories } OR = {
+  is_building_type = building_tobacco_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ursus } OR = {
+  is_building_type = building_motor_industry
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_us_steel } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_iron_mine
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_van_vlissingen_en_dudok_van_heel } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+  is_building_type = building_tooling_workshop
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_vodka_monopoly } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_vineyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_wadia_shipbuilders } OR = {
+  is_building_type = building_artillery_foundry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_west_ural_petroleum } OR = {
+  is_building_type = building_oil_rig
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_white_star_line } OR = {
+  is_building_type = building_port
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_william_cramp } OR = {
+  is_building_type = building_motor_industry
+  is_building_type = building_shipyard
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_william_sandford } OR = {
+  is_building_type = building_steel_mill
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_witkowitzer_bergbau_und_huttengewerkschaft } OR = {
+  is_building_type = building_coal_mine
+  is_building_type = building_iron_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_yasuda } OR = {
+  is_building_type = building_port
+  is_building_type = building_railway
+  is_building_type = building_sulfur_mine
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_ynchausti_y_compania } OR = {
+  is_building_type = building_food_industry
+  is_building_type = building_port
+  is_building_type = building_sugar_plantation
+ } }
+ AND = { scope:szse_eval_company = { is_company_type = company_type:company_zastava } OR = {
+  is_building_type = building_arms_industry
+  is_building_type = building_munition_plant
+ } }
+} }
+szse_xp_can_expand_here = { OR = {
+ AND = { is_building_type = building_arms_industry state = { can_construct_building = building_arms_industry } }
+ AND = { is_building_type = building_art_academy state = { can_construct_building = building_art_academy } }
+ AND = { is_building_type = building_artillery_foundry state = { can_construct_building = building_artillery_foundry } }
+ AND = { is_building_type = building_automotive_industry state = { can_construct_building = building_automotive_industry } }
+ AND = { is_building_type = building_banana_plantation state = { can_construct_building = building_banana_plantation } }
+ AND = { is_building_type = building_chemical_plant state = { can_construct_building = building_chemical_plant } }
+ AND = { is_building_type = building_coal_mine state = { can_construct_building = building_coal_mine } }
+ AND = { is_building_type = building_coffee_plantation state = { can_construct_building = building_coffee_plantation } }
+ AND = { is_building_type = building_cotton_plantation state = { can_construct_building = building_cotton_plantation } }
+ AND = { is_building_type = building_dye_plantation state = { can_construct_building = building_dye_plantation } }
+ AND = { is_building_type = building_electrics_industry state = { can_construct_building = building_electrics_industry } }
+ AND = { is_building_type = building_explosives_factory state = { can_construct_building = building_explosives_factory } }
+ AND = { is_building_type = building_fishing_wharf state = { can_construct_building = building_fishing_wharf } }
+ AND = { is_building_type = building_food_industry state = { can_construct_building = building_food_industry } }
+ AND = { is_building_type = building_furniture_manufactory state = { can_construct_building = building_furniture_manufactory } }
+ AND = { is_building_type = building_glassworks state = { can_construct_building = building_glassworks } }
+ AND = { is_building_type = building_gold_mine state = { can_construct_building = building_gold_mine } }
+ AND = { is_building_type = building_iron_mine state = { can_construct_building = building_iron_mine } }
+ AND = { is_building_type = building_lead_mine state = { can_construct_building = building_lead_mine } }
+ AND = { is_building_type = building_livestock_ranch state = { can_construct_building = building_livestock_ranch } }
+ AND = { is_building_type = building_logging_camp state = { can_construct_building = building_logging_camp } }
+ AND = { is_building_type = building_maize_farm state = { can_construct_building = building_maize_farm } }
+ AND = { is_building_type = building_millet_farm state = { can_construct_building = building_millet_farm } }
+ AND = { is_building_type = building_motor_industry state = { can_construct_building = building_motor_industry } }
+ AND = { is_building_type = building_munition_plant state = { can_construct_building = building_munition_plant } }
+ AND = { is_building_type = building_oil_rig state = { can_construct_building = building_oil_rig } }
+ AND = { is_building_type = building_opium_plantation state = { can_construct_building = building_opium_plantation } }
+ AND = { is_building_type = building_paper_mill state = { can_construct_building = building_paper_mill } }
+ AND = { is_building_type = building_port state = { can_construct_building = building_port } }
+ AND = { is_building_type = building_power_plant state = { can_construct_building = building_power_plant } }
+ AND = { is_building_type = building_railway state = { can_construct_building = building_railway } }
+ AND = { is_building_type = building_rice_farm state = { can_construct_building = building_rice_farm } }
+ AND = { is_building_type = building_rubber_plantation state = { can_construct_building = building_rubber_plantation } }
+ AND = { is_building_type = building_rye_farm state = { can_construct_building = building_rye_farm } }
+ AND = { is_building_type = building_shipyard state = { can_construct_building = building_shipyard } }
+ AND = { is_building_type = building_silk_plantation state = { can_construct_building = building_silk_plantation } }
+ AND = { is_building_type = building_steel_mill state = { can_construct_building = building_steel_mill } }
+ AND = { is_building_type = building_sugar_plantation state = { can_construct_building = building_sugar_plantation } }
+ AND = { is_building_type = building_sulfur_mine state = { can_construct_building = building_sulfur_mine } }
+ AND = { is_building_type = building_synthetics_plant state = { can_construct_building = building_synthetics_plant } }
+ AND = { is_building_type = building_tea_plantation state = { can_construct_building = building_tea_plantation } }
+ AND = { is_building_type = building_textile_mill state = { can_construct_building = building_textile_mill } }
+ AND = { is_building_type = building_tobacco_plantation state = { can_construct_building = building_tobacco_plantation } }
+ AND = { is_building_type = building_tooling_workshop state = { can_construct_building = building_tooling_workshop } }
+ AND = { is_building_type = building_trade_center state = { can_construct_building = building_trade_center } }
+ AND = { is_building_type = building_vineyard state = { can_construct_building = building_vineyard } }
+ AND = { is_building_type = building_whaling_station state = { can_construct_building = building_whaling_station } }
+ AND = { is_building_type = building_wheat_farm state = { can_construct_building = building_wheat_farm } }
+} }
+szse_xp_physical_candidate = {
+ szse_xp_primary_industry = yes level > 0 level < 256 weekly_profit > 0 occupancy >= 0.85
+ is_under_construction = no szse_xp_can_expand_here = yes
+ state = { owner = scope:szse_eval_country infrastructure_delta >= 0 }
+}
+szse_xp_candidate = {
+ szse_xp_primary_industry = yes level > 0 level < 256 weekly_profit > 0 occupancy >= 0.85
+ is_under_construction = no szse_xp_can_expand_here = yes
+ state = { owner = scope:szse_eval_country infrastructure_delta >= 0 }
+ szse_fp_profit_viable = yes
+}

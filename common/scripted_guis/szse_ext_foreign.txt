@@ -1,0 +1,393 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Module 8 (0.5b): Foreign Bonds & International Board GUIs
+# ==============================================================================
+
+# Manual refresh button to populate Top-8 AI markets immediately on live saves (Strictly ONCE per month!)
+szse_ext_refresh_global_markets = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		OR = {
+			NOT = { has_variable = szse_fex_sync_month }
+			var:szse_fex_sync_month < szse_fin_month_key
+		}
+	}
+	effect = {
+		if = {
+			limit = {
+				is_ai = no
+				OR = {
+					NOT = { has_variable = szse_fex_sync_month }
+					var:szse_fex_sync_month < szse_fin_month_key
+				}
+			}
+			szse_ext_global_markets_month_effect = yes
+			szse_ext_sync_all_recognized_ratings_effect = yes
+		}
+	}
+}
+
+# Visibility check for a Foreign Sovereign Bond Offer (always visible while live, even if player cash < 1k)
+szse_ext_foreign_bond_visible = {
+	scope = country
+	saved_scopes = { szse_bond_target }
+	is_valid = {
+		is_ai = no
+		exists = scope:szse_bond_target
+		NOT = { this = scope:szse_bond_target }
+		scope:szse_bond_target = { szse_bond_offer_live = yes }
+	}
+	effect = {}
+}
+
+# Large-tier Foreign Sovereign Bond Subscription (£100,000)
+szse_bond_buy_foreign_100k = {
+	scope = country
+	saved_scopes = { szse_bond_target }
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		szse_ext_capital_controls_active = 0
+		szse_state_cash_display >= 100000
+		exists = scope:szse_bond_target
+		NOT = { this = scope:szse_bond_target }
+		NOT = { has_war_with = scope:szse_bond_target }
+		scope:szse_bond_target = { szse_bond_offer_live = yes szse_bond_offer_remaining >= 100000 szse_bond_capacity >= 100000 }
+	}
+	effect = {
+		if = {
+			limit = { szse_bond_country_live = yes szse_ext_capital_controls_active = 0 exists = scope:szse_bond_target }
+			szse_bond_reconcile_effect = yes
+			save_scope_as = szse_bond_buyer
+			scope:szse_bond_target = {
+				set_variable = { name = szse_bond_pool value = 4 }
+				set_variable = { name = szse_bond_request value = 100000 }
+				szse_bond_subscribe_effect = yes
+			}
+		}
+	}
+}
+
+# Large-tier Foreign Sovereign Bond Subscription (£1,000,000)
+szse_bond_buy_foreign_1m = {
+	scope = country
+	saved_scopes = { szse_bond_target }
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		szse_ext_capital_controls_active = 0
+		szse_state_cash_display >= 1000000
+		exists = scope:szse_bond_target
+		NOT = { this = scope:szse_bond_target }
+		NOT = { has_war_with = scope:szse_bond_target }
+		scope:szse_bond_target = { szse_bond_offer_live = yes szse_bond_offer_remaining >= 1000000 szse_bond_capacity >= 1000000 }
+	}
+	effect = {
+		if = {
+			limit = { szse_bond_country_live = yes szse_ext_capital_controls_active = 0 exists = scope:szse_bond_target }
+			szse_bond_reconcile_effect = yes
+			save_scope_as = szse_bond_buyer
+			scope:szse_bond_target = {
+				set_variable = { name = szse_bond_pool value = 4 }
+				set_variable = { name = szse_bond_request value = 1000000 }
+				szse_bond_subscribe_effect = yes
+			}
+		}
+	}
+}
+
+# Visibility check for a Foreign Exchange row on the International Board
+szse_fex_row_visible = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		scope:szse_fex_target = { szse_bond_country_live = yes is_ai = yes szse_fex_active = 1 }
+	}
+	effect = {}
+}
+
+# Buy 1,000 foreign shares
+szse_fex_buy_1k = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		NOT = { has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction } }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			szse_bond_country_live = yes
+			is_ai = yes
+			szse_fex_active = 1
+			szse_fex_bilateral_cap_pct > 0
+			szse_fex_room_shares >= 1000
+			scope:szse_fex_buyer.var:szse_state_cash >= szse_fex_cost_1k
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no exists = scope:szse_fex_target }
+			save_temporary_scope_value_as = { name = fex_qty value = 1000 }
+			szse_fex_buy_shares_effect = yes
+		}
+	}
+}
+
+# Buy 10,000 foreign shares
+szse_fex_buy_10k = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		NOT = { has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction } }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			szse_bond_country_live = yes
+			is_ai = yes
+			szse_fex_active = 1
+			szse_fex_bilateral_cap_pct > 0
+			szse_fex_room_shares >= 10000
+			scope:szse_fex_buyer.var:szse_state_cash >= szse_fex_cost_10k
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no exists = scope:szse_fex_target }
+			save_temporary_scope_value_as = { name = fex_qty value = 10000 }
+			szse_fex_buy_shares_effect = yes
+		}
+	}
+}
+
+# Bilateral Financial Sanction badge check for International Board row (MP-isolated!)
+szse_fex_row_sanctioned = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction }
+	}
+	effect = {}
+}
+
+# Sell 1,000 foreign shares
+szse_fex_sell_1k = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		NOT = { has_war_with = scope:szse_fex_target }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			szse_bond_country_live = yes
+			is_ai = yes
+			szse_fex_active = 1
+			szse_fex_actor_shares >= 1000
+			investment_pool >= szse_fex_cost_1k
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no exists = scope:szse_fex_target }
+			save_temporary_scope_value_as = { name = fex_qty value = 1000 }
+			szse_fex_sell_shares_effect = yes
+		}
+	}
+}
+
+# Sell 10,000 foreign shares
+szse_fex_sell_10k = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		NOT = { has_war_with = scope:szse_fex_target }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			szse_bond_country_live = yes
+			is_ai = yes
+			szse_fex_active = 1
+			szse_fex_actor_shares >= 10000
+			investment_pool >= szse_fex_cost_10k
+		}
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no exists = scope:szse_fex_target }
+			save_temporary_scope_value_as = { name = fex_qty value = 10000 }
+			szse_fex_sell_shares_effect = yes
+		}
+	}
+}
+
+# Approve Foreign ADR Cross-Border Listing on Player's Exchange (collects 2% underwriting fee on inflows)
+szse_fex_adr_approve = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		szse_ext_capital_controls_active = 0
+		NOT = { has_law = law_type:law_isolationism }
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		NOT = { has_war_with = scope:szse_fex_target }
+		NOT = { has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction } }
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = {
+			szse_bond_country_live = yes
+			is_ai = yes
+			szse_fex_active = 1
+			szse_fex_actor_adr_status < 2
+			NOT = { has_variable = szse_fex_strike_cd_t }
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_target } szse_fex_adr_approve_effect = yes }
+	}
+}
+
+# Delist Foreign ADR from Player's Exchange
+szse_fex_adr_delist = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		is_ai = no
+		exists = scope:szse_fex_target
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_target = { szse_fex_actor_adr_status = 2 }
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_target } szse_fex_adr_delist_effect = yes }
+	}
+}
+
+# Select a Subject Company into the unified Fullscreen Quote / Trading right panes
+szse_ext_sub_select = {
+	scope = country
+	saved_scopes = { szse_sub_company }
+	is_valid = {
+		is_ai = no
+		exists = scope:szse_sub_company
+		scope:szse_sub_company = { has_variable = szse_sub_listed }
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no exists = scope:szse_sub_company }
+			save_temporary_scope_as = szse_fex_buyer
+			clear_variable_list = szse_pg_selection
+			clear_variable_list = szse_ext_sub_selection
+			add_to_variable_list = { name = szse_ext_sub_selection target = scope:szse_sub_company }
+			set_variable = { name = szse_ext_sel_sub_co_shares value = scope:szse_sub_company.szse_fex_actor_co_shares }
+		}
+	}
+}
+
+# Buy 1,000 shares of a specific Foreign/Subject Company
+szse_fex_co_buy_1k = {
+	scope = country
+	saved_scopes = { szse_fex_co }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_co
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			exists = owner
+			owner = { is_ai = yes szse_bond_country_live = yes NOT = { scope:szse_fex_buyer = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } szse_fex_bilateral_cap_pct > 0 }
+			szse_fex_actor_co_shares <= 499000
+			scope:szse_fex_buyer.var:szse_state_cash >= szse_fex_co_cost_1k
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_co } szse_fex_co_buy_1k_effect = yes }
+	}
+}
+
+# Buy 10,000 shares of a specific Foreign/Subject Company
+szse_fex_co_buy_10k = {
+	scope = country
+	saved_scopes = { szse_fex_co }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_co
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			exists = owner
+			owner = { is_ai = yes szse_bond_country_live = yes NOT = { scope:szse_fex_buyer = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } szse_fex_bilateral_cap_pct > 0 }
+			szse_fex_actor_co_shares <= 490000
+			scope:szse_fex_buyer.var:szse_state_cash >= szse_fex_co_cost_10k
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_co } szse_fex_co_buy_10k_effect = yes }
+	}
+}
+
+# Sell 1,000 shares of a specific Foreign/Subject Company
+szse_fex_co_sell_1k = {
+	scope = country
+	saved_scopes = { szse_fex_co }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_co
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			exists = owner
+			szse_fex_actor_co_shares >= 1000
+			owner = { is_ai = yes szse_bond_country_live = yes NOT = { has_war_with = scope:szse_fex_buyer } investment_pool >= prev.szse_fex_co_cost_1k }
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_co } szse_fex_co_sell_1k_effect = yes }
+	}
+}
+
+# Sell 10,000 shares of a specific Foreign/Subject Company
+szse_fex_co_sell_10k = {
+	scope = country
+	saved_scopes = { szse_fex_co }
+	is_valid = {
+		is_ai = no
+		has_variable = szse_state_cash
+		exists = scope:szse_fex_co
+		save_temporary_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			exists = owner
+			szse_fex_actor_co_shares >= 10000
+			owner = { is_ai = yes szse_bond_country_live = yes NOT = { has_war_with = scope:szse_fex_buyer } investment_pool >= prev.szse_fex_co_cost_10k }
+		}
+	}
+	effect = {
+		if = { limit = { is_ai = no exists = scope:szse_fex_co } szse_fex_co_sell_10k_effect = yes }
+	}
+}
+
+# Visibility check for a Subject country row in Overlord's exchange (O(1), zero any_company scan!)
+szse_fex_subject_row_visible = {
+	scope = country
+	saved_scopes = { szse_fex_target }
+	is_valid = {
+		exists = scope:szse_fex_target
+		NOT = { this = scope:szse_fex_target }
+		scope:szse_fex_target = { szse_bond_country_live = yes is_ai = yes szse_fex_active = 1 }
+	}
+	effect = {}
+}

@@ -1,0 +1,33 @@
+﻿# Capacity only. Does not freeze/spend/credit any production or lab cash.
+szse_budget_refresh_effect = {
+    if = { limit = {
+        has_variable = szse_schema_version var:szse_schema_version = 1
+        var:szse_exchange_open = 1 has_variable = szse_macro_next
+        var:szse_macro_next > szse_fin_today
+        OR = { NOT = { has_variable = szse_budget_schema } var:szse_budget_schema = 1 }
+        OR = { NOT = { has_variable = szse_budget_next } szse_fin_today >= var:szse_budget_next }
+    }
+        if = { limit = { NOT = { has_variable = szse_budget_schema } }
+            set_variable = { name = szse_budget_schema value = 1 }
+            set_variable = { name = szse_budget_revision value = 0 }
+        }
+        set_variable = { name = szse_budget_day value = game_date }
+        set_variable = { name = szse_budget_next value = var:szse_macro_next }
+        set_variable = { name = szse_budget_year value = year }
+        set_variable = { name = szse_budget_month value = szse_fin_month_number }
+        set_variable = { name = szse_budget_dom value = szse_fin_day_in_month }
+        set_variable = { name = szse_budget_ease value = szse_macro_ease_display }
+        set_variable = { name = szse_budget_participation value = szse_budget_participation }
+        set_variable = { name = szse_budget_state_cash value = szse_state_cash_display }
+        set_variable = { name = szse_budget_state_reserve value = szse_budget_state_reserve }
+        set_variable = { name = szse_budget_state_limit value = szse_budget_state_candidate }
+        set_variable = { name = szse_budget_company_cash value = szse_company_cash_display }
+        set_variable = { name = szse_budget_company_reserve value = szse_budget_company_reserve }
+        set_variable = { name = szse_budget_company_limit value = szse_budget_company_candidate }
+        set_variable = { name = szse_budget_household_cash value = szse_household_cash_display }
+        set_variable = { name = szse_budget_household_reserve value = szse_budget_household_reserve }
+        set_variable = { name = szse_budget_household_limit value = szse_budget_household_candidate }
+        change_variable = { name = szse_budget_revision add = 1 }
+        szse_commit_rollover_effect = yes
+    }
+}

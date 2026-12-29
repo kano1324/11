@@ -1,0 +1,205 @@
+﻿# Generated finance scan helpers. Indexes never delete retained history.
+# A synchronous country batch owns this cache; identity prevents cross-country reuse.
+szse_scan_pj_count_begin_effect = {
+ clear_saved_scope = szse_scan_pj_count_country
+ save_scope_as = szse_scan_pj_count_country
+ save_temporary_scope_value_as = { name = szse_scan_pj_count_value value = 0 }
+ every_in_list = { variable = szse_reg_entries
+  if = { limit = { has_variable = szse_pj_parallel_schema }
+   every_in_list = { variable = szse_pj_projects
+    if = { limit = { szse_pj_item_active = yes }
+     save_temporary_scope_value_as = { name = szse_scan_pj_count_value value = { value = scope:szse_scan_pj_count_value add = 1 } }
+    }
+   }
+  }
+  else_if = { limit = { szse_pj_item_active = yes }
+   save_temporary_scope_value_as = { name = szse_scan_pj_count_value value = { value = scope:szse_scan_pj_count_value add = 1 } }
+  }
+ }
+}
+szse_scan_pj_count_end_effect = { clear_saved_scope = szse_scan_pj_count_country }
+szse_scan_pj_count_add_effect = {
+ if = { limit = { exists = scope:szse_scan_pj_count_country }
+  if = { limit = { scope:szse_scan_pj_count_country = this }
+  save_temporary_scope_value_as = { name = szse_scan_pj_count_value value = { value = scope:szse_scan_pj_count_value add = 1 } }
+  }
+ }
+}
+szse_scan_pj_count_remove_effect = {
+ if = { limit = { exists = scope:szse_scan_pj_count_country }
+  if = { limit = { scope:szse_scan_pj_count_country = this }
+  save_temporary_scope_value_as = { name = szse_scan_pj_count_value value = { value = scope:szse_scan_pj_count_value subtract = 1 } }
+  }
+ }
+}
+# Survey ownership is separate from the outer country batch. Nested surveys never clear it.
+szse_scan_pj_survey_begin_effect = {
+ save_temporary_scope_value_as = { name = szse_scan_pj_survey_owned value = 0 }
+ if = { limit = { NOT = { exists = scope:szse_scan_pj_count_country } }
+  szse_scan_pj_count_begin_effect = yes
+  save_temporary_scope_value_as = { name = szse_scan_pj_survey_owned value = 1 }
+ }
+}
+szse_scan_pj_survey_end_effect = {
+ if = { limit = { scope:szse_scan_pj_survey_owned = 1 } szse_scan_pj_count_end_effect = yes }
+}
+# One migration reads history once. Never infer settlement from a maturity date.
+szse_scan_cb_ensure_effect = {
+ if = { limit = { has_variable = szse_cb_schema NOT = { has_variable = szse_scan_cb_schema } }
+  clear_variable_list = szse_scan_cb_active
+  save_scope_as = szse_scan_cb_migration_country
+  every_in_list = { variable = szse_cb_contracts
+   if = { limit = { exists = this has_variable = szse_cb_status has_variable = szse_cb_funded }
+    if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 }
+     scope:szse_scan_cb_migration_country = { add_to_variable_list = { name = szse_scan_cb_active target = prev } }
+    }
+   }
+  }
+  set_variable = { name = szse_scan_cb_schema value = 1 }
+  clear_saved_scope = szse_scan_cb_migration_country
+ }
+}
+szse_scan_cb_register_effect = {
+ if = { limit = { has_variable = szse_scan_cb_schema }
+  add_to_variable_list = { name = szse_scan_cb_active target = scope:szse_cb_new_contract }
+ }
+ else = { szse_scan_cb_ensure_effect = yes }
+}
+szse_scan_cb_begin_effect = {
+ szse_scan_cb_ensure_effect = yes
+ save_scope_as = szse_scan_cb_batch_country
+ clear_variable_list = szse_scan_cb_closed
+}
+szse_scan_cb_close_effect = {
+ save_temporary_scope_as = szse_scan_cb_closing
+ if = { limit = { exists = scope:szse_scan_cb_batch_country }
+  scope:szse_scan_cb_batch_country = {
+   if = { limit = { NOT = { any_in_list = { variable = szse_scan_cb_closed this = scope:szse_scan_cb_closing } } }
+    add_to_variable_list = { name = szse_scan_cb_closed target = scope:szse_scan_cb_closing }
+   }
+  }
+ }
+ else = { szse_scan_cb_detach_effect = yes }
+}
+szse_scan_cb_detach_effect = {
+ save_temporary_scope_as = szse_scan_cb_closing
+ if = { limit = { exists = var:szse_cb_owner }
+  var:szse_cb_owner = { if = { limit = { has_variable_list = szse_scan_cb_active }
+   remove_list_variable = { name = szse_scan_cb_active target = scope:szse_scan_cb_closing }
+  } }
+ }
+}
+szse_scan_cb_flush_effect = {
+ if = { limit = { exists = scope:szse_scan_cb_batch_country }
+  if = { limit = { scope:szse_scan_cb_batch_country = this }
+  every_in_list = { variable = szse_scan_cb_closed szse_scan_cb_detach_effect = yes }
+  clear_variable_list = szse_scan_cb_closed
+  clear_saved_scope = szse_scan_cb_batch_country
+  }
+ }
+}
+# Issuer and holder indexes refer to the same retained instrument container.
+szse_scan_sv_ensure_effect = {
+ if = { limit = { has_variable = szse_bond_schema NOT = { has_variable = szse_scan_sv_schema } }
+  clear_variable_list = szse_scan_sv_lots
+  clear_variable_list = szse_scan_sv_holdings
+  save_scope_as = szse_scan_sv_migration_country
+  every_in_list = { variable = szse_bond_lots
+   if = { limit = { exists = this has_variable = szse_bond_status }
+    if = { limit = { var:szse_bond_status < 3 }
+     scope:szse_scan_sv_migration_country = { add_to_variable_list = { name = szse_scan_sv_lots target = prev } }
+    }
+   }
+  }
+  every_in_list = { variable = szse_bond_holdings
+   if = { limit = { exists = this has_variable = szse_bond_status }
+    if = { limit = { var:szse_bond_status < 3 }
+     scope:szse_scan_sv_migration_country = { add_to_variable_list = { name = szse_scan_sv_holdings target = prev } }
+    }
+   }
+  }
+  set_variable = { name = szse_scan_sv_schema value = 1 }
+  clear_saved_scope = szse_scan_sv_migration_country
+ }
+}
+szse_scan_sv_register_lot_effect = {
+ if = { limit = { has_variable = szse_scan_sv_schema }
+  add_to_variable_list = { name = szse_scan_sv_lots target = scope:szse_bond_new }
+ }
+ else = { szse_scan_sv_ensure_effect = yes }
+}
+szse_scan_sv_register_holding_effect = {
+ if = { limit = { has_variable = szse_scan_sv_schema }
+  add_to_variable_list = { name = szse_scan_sv_holdings target = scope:szse_bond_new }
+ }
+ else = { szse_scan_sv_ensure_effect = yes }
+}
+szse_scan_sv_begin_effect = {
+ szse_scan_sv_ensure_effect = yes
+ save_scope_as = szse_scan_sv_batch_owner
+ clear_variable_list = szse_scan_sv_dirty_countries
+ clear_variable_list = szse_scan_sv_closed
+}
+# Country context. Standalone voids still immediately rebuild issuer debt.
+szse_scan_sv_mark_debt_dirty_effect = {
+ if = { limit = { exists = scope:szse_scan_sv_batch_owner }
+  save_temporary_scope_as = szse_scan_sv_dirty_country
+  scope:szse_scan_sv_batch_owner = {
+   if = { limit = { NOT = { any_in_list = { variable = szse_scan_sv_dirty_countries this = scope:szse_scan_sv_dirty_country } } }
+    add_to_variable_list = { name = szse_scan_sv_dirty_countries target = scope:szse_scan_sv_dirty_country }
+   }
+  }
+ }
+ else = { szse_bond_recount_debt_effect = yes }
+}
+szse_scan_sv_close_effect = {
+ save_temporary_scope_as = szse_scan_sv_closing
+ if = { limit = { exists = scope:szse_scan_sv_batch_owner }
+  scope:szse_scan_sv_batch_owner = {
+   if = { limit = { NOT = { any_in_list = { variable = szse_scan_sv_closed this = scope:szse_scan_sv_closing } } }
+    add_to_variable_list = { name = szse_scan_sv_closed target = scope:szse_scan_sv_closing }
+   }
+  }
+ }
+ else = { szse_scan_sv_detach_effect = yes }
+}
+szse_scan_sv_detach_effect = {
+ save_temporary_scope_as = szse_scan_sv_closing
+ if = { limit = { exists = var:szse_bond_issuer }
+  var:szse_bond_issuer = {
+   if = { limit = { has_variable_list = szse_scan_sv_lots }
+    remove_list_variable = { name = szse_scan_sv_lots target = scope:szse_scan_sv_closing }
+   }
+   # Memory optimization: prune repaid/void bond lots from UI datamodel list too!
+   if = { limit = { has_variable_list = szse_bond_lots }
+    remove_list_variable = { name = szse_bond_lots target = scope:szse_scan_sv_closing }
+   }
+  }
+ }
+ if = { limit = { exists = var:szse_bond_buyer }
+  var:szse_bond_buyer = {
+   if = { limit = { has_variable_list = szse_scan_sv_holdings }
+    remove_list_variable = { name = szse_scan_sv_holdings target = scope:szse_scan_sv_closing }
+   }
+   # Memory optimization: prune repaid/void bond holdings from UI datamodel list too!
+   if = { limit = { has_variable_list = szse_bond_holdings }
+    remove_list_variable = { name = szse_bond_holdings target = scope:szse_scan_sv_closing }
+   }
+  }
+ }
+ # Destroy settled/voided sovereign bond container so RAM & save never accumulate dead bond lots
+ if = { limit = { has_variable = szse_bond_status var:szse_bond_status >= 3 }
+  destroy_container = yes
+ }
+}
+szse_scan_sv_flush_effect = {
+ if = { limit = { exists = scope:szse_scan_sv_batch_owner }
+  if = { limit = { scope:szse_scan_sv_batch_owner = this }
+  every_in_list = { variable = szse_scan_sv_dirty_countries szse_bond_recount_debt_effect = yes }
+  every_in_list = { variable = szse_scan_sv_closed szse_scan_sv_detach_effect = yes }
+  clear_variable_list = szse_scan_sv_dirty_countries
+  clear_variable_list = szse_scan_sv_closed
+  clear_saved_scope = szse_scan_sv_batch_owner
+  }
+ }
+}

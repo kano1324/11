@@ -1,0 +1,61 @@
+﻿# Registry scope. Missing reports are neutral; queries never mutate.
+szse_gr_score = { value = 50 if = { limit = { has_variable = szse_gr_score } value = var:szse_gr_score } }
+szse_gr_lag_score = { value = 50 if = { limit = { has_variable = szse_gr_lag_score } value = var:szse_gr_lag_score } }
+szse_gr_deployed = { value = 0 if = { limit = { has_variable = szse_ca_expansion_deployed } value = var:szse_ca_expansion_deployed } add = szse_pj_expense_total add = szse_ni_contributed }
+szse_gr_factor = { value = szse_gr_score subtract = 50 multiply = 0.004 add = 1 min = 0.8 max = 1.2 }
+szse_gr_company_mood = { value = var:szse_reg_issuer.var:szse_auto_company_mood multiply = 0.60 add = { value = szse_gr_score multiply = 0.40 } min = 0 max = 100 }
+szse_gr_household_mood = { value = var:szse_reg_issuer.var:szse_auto_household_mood multiply = 0.80 add = { value = szse_gr_lag_score multiply = 0.20 } min = 0 max = 100 }
+# Normalize calendar duration: a 31-day month alone is not earnings growth.
+szse_gr_profit_now = { value = var:szse_reg_company.var:szse_fin_h_0_profit divide = var:szse_reg_company.var:szse_fin_h_0_days multiply = 7 }
+szse_gr_profit_before = { value = var:szse_reg_company.var:szse_fin_h_1_profit divide = var:szse_reg_company.var:szse_fin_h_1_days multiply = 7 }
+szse_gr_profit_denominator = { value = szse_gr_profit_before if = { limit = { szse_gr_profit_before < 0 } multiply = -1 } min = 100 }
+szse_gr_profit_change = { value = szse_gr_profit_now subtract = szse_gr_profit_before divide = szse_gr_profit_denominator min = -0.5 max = 0.5 }
+szse_gr_scale_now = { value = var:szse_reg_company.var:szse_fin_h_0_owned multiply = var:szse_reg_company.var:szse_fin_h_0_productivity min = 0 }
+szse_gr_scale_before = { value = var:szse_reg_company.var:szse_fin_h_1_owned multiply = var:szse_reg_company.var:szse_fin_h_1_productivity min = 0 }
+szse_gr_scale_change = { value = szse_gr_scale_now subtract = szse_gr_scale_before divide = { value = szse_gr_scale_before min = 100 } min = -0.5 max = 0.5 }
+szse_gr_score_next = { value = 50 add = { value = var:szse_gr_profit_growth multiply = 60 } add = { value = var:szse_gr_scale_growth multiply = 40 }
+ subtract = { value = var:szse_gr_stagnant max = 6 multiply = 2 }
+ subtract = { value = var:szse_gr_idle subtract = 3 min = 0 max = 6 multiply = 2 }
+ if = { limit = { szse_gr_profit_now < 0 } subtract = 20 } min = 0 max = 100 }
+# A stable high-water base avoids repeatedly halving the surviving buffer.
+# Strong, profitable growth can use 70% of that base; otherwise retain 50%.
+szse_gr_cash_base = { value = var:szse_reg_issuer_cash
+ if = { limit = { has_variable = szse_gr_cash_anchor } value = var:szse_gr_cash_anchor } }
+szse_gr_reserve_ratio = { value = 0.50
+ if = { limit = { szse_gr_reports_valid = yes }
+  if = { limit = { szse_gr_score >= 65 szse_gr_profit_now > 0 szse_gr_profit_change > 0 } value = 0.30 } }
+ if = { limit = { szse_dn_wait >= 3 } value = 0.30 } }
+# New earmarks preserve actual outstanding debt service after bank funds unlock.
+# A liquidity target is a restriction on new allocations, never new issuer cash.
+szse_gr_reserve = { value = szse_gr_cash_base multiply = szse_gr_reserve_ratio min = 500
+ min = szse_banking_existing_service }
+szse_gr_allocate = { value = { value = var:szse_reg_issuer_cash subtract = szse_cr_service_cash min = 0 } subtract = var:szse_reg_restricted subtract = szse_gr_reserve min = 0 floor = yes }
+szse_gr_spend = { value = { value = var:szse_reg_issuer_cash subtract = szse_cr_service_cash min = 0 } subtract = szse_gr_reserve min = 0 max = var:szse_reg_restricted max = 1000000 floor = yes }
+szse_gr_chance_next = { value = 100 }
+szse_gr_ready_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_ready } value = var:szse_gr_ready } } } }
+szse_gr_score_display = { value = 50 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_score } value = var:szse_gr_score } } } }
+szse_gr_lag_score_display = { value = 50 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_lag_score } value = var:szse_gr_lag_score } } } }
+szse_gr_profit_growth_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_profit_growth } value = var:szse_gr_profit_growth multiply = 100 } } } }
+szse_gr_scale_growth_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_scale_growth } value = var:szse_gr_scale_growth multiply = 100 } } } }
+szse_gr_stagnant_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_stagnant } value = var:szse_gr_stagnant } } } }
+szse_gr_idle_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_idle } value = var:szse_gr_idle } } } }
+szse_gr_chance_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_chance } value = var:szse_gr_chance } } } }
+szse_gr_last_spend_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_last_spend } value = var:szse_gr_last_spend } } } }
+szse_gr_status_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_status } value = var:szse_gr_status } } } }
+szse_gr_allocated_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_allocated } value = var:szse_gr_allocated } } } }
+szse_gr_reserve_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_month } value = szse_gr_reserve } } } }
+szse_gr_reserve_ratio_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_gr_month } value = { value = szse_gr_reserve_ratio multiply = 100 } } } } }
+# Credit recovery adapter v1

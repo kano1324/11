@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ SZSE_BUDGET_TITLE:0 "本周投资额度"
+ SZSE_BUDGET_NOTICE:0 "国家手动投资按现有可用现金下单，不受周比例限额。企业与居民自动投资仍按周控制规模；其周内新入金计入下期。"
+ SZSE_BUDGET_START:0 "启用周预算记录"
+ SZSE_BUDGET_DATE:0 "本期采样：[GetPlayer.MakeScope.ScriptValue('szse_budget_year_display')|0]-[GetPlayer.MakeScope.ScriptValue('szse_budget_month_display')|0]-[GetPlayer.MakeScope.ScriptValue('szse_budget_dom_display')|0] · 第 [GetPlayer.MakeScope.ScriptValue('szse_budget_revision_display')|0] 期\n宽松度 [GetPlayer.MakeScope.ScriptValue('szse_budget_ease_display')|1] · 参与比例 [GetPlayer.MakeScope.ScriptValue('szse_budget_participation_display')|1%]\n距下次更新 [GetPlayer.MakeScope.ScriptValue('szse_budget_remaining_days')|0] 天"
+ SZSE_BUDGET_PENDING:0 "#warning 等待预算更新；当前可动用额度为零。#!"
+ SZSE_BUDGET_FORMULA:0 "国家手动认购与买单只受当前可用证券现金和保留额约束，没有百分比周限额。企业、居民的本期额度＝max(0, 采样可用现金－保留额) × 80%／70% × (10%＋70% × 宽松度/100)，向下取整至分。冻结资金不可重复使用；额度不是收益或新增现金。"
+ SZSE_BUDGET_STATE:0 "国家手动投资无周限额 · 当前可下单 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_usable')|2]\n已冻结 @money![GetPlayer.MakeScope.ScriptValue('szse_state_frozen_display')|2] · 保留现金 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_reserve')|2]"
+ SZSE_BUDGET_COMPANY:0 "本期额度 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_company_limit_display')|2] · 当前可动用上限 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_company_usable')|2]\n已承诺 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_company_committed_display')|2] · 保留现金 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_company_reserve')|2]"
+ SZSE_BUDGET_HOUSEHOLD:0 "本期额度 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_household_limit_display')|2] · 当前可动用上限 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_household_usable')|2]\n已承诺 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_household_committed_display')|2] · 保留现金 @money![GetPlayer.MakeScope.ScriptValue('szse_budget_household_reserve')|2]"

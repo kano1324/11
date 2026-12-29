@@ -1,0 +1,14 @@
+﻿namespace = szse_trading
+szse_trading.1 = { type = country_event hidden = yes
+immediate = {
+if = { limit = { has_variable = szse_tr_order_next szse_cap_today >= var:szse_tr_order_next }
+    set_variable = szse_tr_order_processing
+    # Natural-month finance precedes the weekly quote and the locked auction.
+    szse_fin_sample_country_effect = yes
+    szse_macro_ensure_effect = yes
+    szse_cap_quote_country_effect = yes
+    szse_tr_order_tick_effect = yes
+    remove_variable = szse_tr_order_scheduled
+    remove_variable = szse_tr_order_processing
+    szse_tr_order_schedule_effect = yes
+} } }

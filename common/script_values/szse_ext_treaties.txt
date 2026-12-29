@@ -1,0 +1,203 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 4: 8 Treaty Articles Translation,
+# Two-Layer Investment Access, 4-Tier Limits & 0.5a Cross-Border Exposure Ledger
+# ==============================================================================
+
+# --- Counts of Active Vanilla Treaty Articles (Refreshed Monthly) ---
+szse_ext_treaty_invest_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_invest_count } value = var:szse_ext_treaty_invest_count }
+}
+
+szse_ext_treaty_trade_priv_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_trade_priv_count } value = var:szse_ext_treaty_trade_priv_count }
+}
+
+szse_ext_treaty_no_tariffs_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_no_tariffs_count } value = var:szse_ext_treaty_no_tariffs_count }
+}
+
+szse_ext_treaty_no_subventions_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_no_subventions_count } value = var:szse_ext_treaty_no_subventions_count }
+}
+
+szse_ext_treaty_prohibit_global_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_prohibit_global_count } value = var:szse_ext_treaty_prohibit_global_count }
+}
+
+szse_ext_treaty_monopoly_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_monopoly_count } value = var:szse_ext_treaty_monopoly_count }
+}
+
+szse_ext_treaty_law_commitment_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_treaty_law_commitment_count } value = var:szse_ext_treaty_law_commitment_count }
+}
+
+szse_ext_power_bloc_invest_mandate = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_power_bloc_invest_mandate } value = var:szse_ext_power_bloc_invest_mandate }
+}
+
+# Total open-market treaties (for decree unlocks & UI)
+szse_ext_treaty_open_count = {
+	value = szse_ext_treaty_invest_count
+	add = szse_ext_treaty_trade_priv_count
+	add = szse_ext_treaty_no_tariffs_count
+	add = szse_ext_power_bloc_invest_mandate
+}
+
+# --- Two-Layer Investment Rights & Capital Controls Switches ---
+# Layer 1 (Vanilla): Real-asset FDI (foreign_investment_rights / power_bloc)
+# Layer 2 (Mod): Portfolio equity/corp-bond access toggle (independent of factory rights!)
+szse_ext_portfolio_open = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_portfolio_open } value = var:szse_ext_portfolio_open }
+}
+
+szse_ext_capital_controls_active = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_capital_controls_active } value = var:szse_ext_capital_controls_active }
+}
+
+# Permanent Risk Premium Penalty from Uncompensated Nationalization (percentage points)
+szse_ext_perm_expropriation_risk = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_perm_expropriation_risk } value = var:szse_ext_perm_expropriation_risk }
+}
+
+# --- 4-Tier Market Access Ladder ---
+# 0 = Sovereign Bonds Only
+# 1 = Portfolio Investment (10% cap; 5% strategic)
+# 2 = Direct Investment (35% cap; 17.5% strategic)
+# 3 = Control Rights (51% cap; 25.5% strategic)
+szse_ext_access_tier = {
+	value = 0
+	if = {
+		limit = { szse_ext_capital_controls_active = 0 NOT = { has_law = law_type:law_isolationism } }
+		if = {
+			limit = {
+				OR = {
+					szse_ext_treaty_monopoly_count > 0
+					is_subject = yes
+				}
+				szse_ext_portfolio_open = 1
+			}
+			value = 3
+		}
+		else_if = {
+			limit = {
+				OR = {
+					szse_ext_treaty_invest_count > 0
+					szse_ext_power_bloc_invest_mandate = 1
+				}
+				szse_ext_portfolio_open = 1
+			}
+			value = 2
+		}
+		else_if = {
+			limit = { szse_ext_portfolio_open = 1 }
+			value = 1
+		}
+	}
+}
+
+# Effective foreign single-issuer equity cap (%) and Strategic-sector halved cap (%)
+szse_ext_equity_cap_normal = {
+	value = 0
+	if = { limit = { szse_ext_access_tier = 1 } value = 10 }
+	else_if = { limit = { szse_ext_access_tier = 2 } value = 35 }
+	else_if = { limit = { szse_ext_access_tier = 3 } value = 51 }
+}
+
+szse_ext_equity_cap_strategic = {
+	value = szse_ext_equity_cap_normal
+	multiply = 0.5
+	if = { limit = { szse_ext_ringfence_count > 0 } multiply = 0.5 }
+}
+
+# --- Trade Privilege -> Company Profit & Valuation Transmission ---
+# Formula: TradeAdvantage (10%) * ExportExposure (40% proxy scaled by trade openness)
+#          * PartnerWeight (25% per active partner, capped) * PassThrough (50%) * OperatingMarginLeverage (12x)
+# Example: 1 active Trade Privilege partner -> ~+6% profit uplift -> ~+6% valuation uplift (within 5-8%).
+szse_ext_treaty_profit_uplift_pct = {
+	value = 0
+	if = {
+		limit = { NOT = { has_law = law_type:law_isolationism } }
+		# Trade Privilege contribution (~6% profit lift per strong partner, diminishing & capped)
+		add = { value = szse_ext_treaty_trade_priv_count multiply = 6.0 max = 14.0 }
+		# No Tariffs contribution (+2.5% per partner, capped)
+		add = { value = szse_ext_treaty_no_tariffs_count multiply = 2.5 max = 6.0 }
+		# Foreign Monopoly rent extraction reduces domestic peer profits slightly (-2% per grant)
+		subtract = { value = szse_ext_treaty_monopoly_count multiply = 2.0 max = 8.0 }
+		# Prohibit World Market Trade hurts export profit (-4% per prohibition)
+		subtract = { value = szse_ext_treaty_prohibit_global_count multiply = 4.0 max = 12.0 }
+	}
+	min = -12.0
+	max = 18.0
+}
+
+# Valuation multiplier delta feeding szse_ext_regime_quote_factor (e.g. +0.06 = +6% target valuation)
+szse_ext_treaty_valuation_uplift = {
+	value = szse_ext_treaty_profit_uplift_pct
+	divide = 100
+	# Slight discounting for treaty duration/revocation uncertainty (~0.90x)
+	multiply = 0.90
+	min = -0.10
+	max = 0.16
+}
+
+# --- 0.5a Cross-Border Exposure Ledger Aggregates (Read-Only Telemetry) ---
+# 5 Asset Classes: Sovereign Bond, Equity, Corporate Bond, FDI, Bank Claims
+szse_ext_exp_sov_bond_in = {
+	value = szse_bond_foreign
+}
+
+szse_ext_exp_sov_bond_out = {
+	value = szse_bond_foreign_assets
+}
+
+szse_ext_exp_equity = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_exp_equity } value = var:szse_ext_exp_equity }
+}
+
+szse_ext_exp_corp_bond = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_exp_corp_bond } value = var:szse_ext_exp_corp_bond }
+}
+
+szse_ext_exp_fdi = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_exp_fdi } value = var:szse_ext_exp_fdi }
+}
+
+szse_ext_exp_bank_claim = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_exp_bank_claim } value = var:szse_ext_exp_bank_claim }
+}
+
+szse_ext_total_foreign_exposure = {
+	value = szse_ext_exp_sov_bond_in
+	add = szse_ext_exp_sov_bond_out
+	add = szse_ext_exp_equity
+	add = szse_ext_exp_corp_bond
+	add = szse_ext_exp_fdi
+	add = szse_ext_exp_bank_claim
+}
+
+szse_ext_exposure_to_gdp_pct = {
+	value = 0
+	if = {
+		limit = { gdp > 0 }
+		value = szse_ext_total_foreign_exposure
+		multiply = 0.001
+		divide = { value = gdp multiply = 0.001 min = 0.001 }
+		multiply = 100
+	}
+}

@@ -1,0 +1,59 @@
+﻿types szse_order_controls_types {
+type szse_order_limit_editor = flowcontainer { direction = vertical spacing = 6
+ szse_text = { text = "SZSE_O_LIMIT_HELP" }
+ szse_text = { text = "SZSE_O_DRAFT" }
+ flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_0"
+ onclick = "[GetScriptedGui('szse_tr_key_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_1"
+ onclick = "[GetScriptedGui('szse_tr_key_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_2"
+ onclick = "[GetScriptedGui('szse_tr_key_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_3"
+ onclick = "[GetScriptedGui('szse_tr_key_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_4"
+ onclick = "[GetScriptedGui('szse_tr_key_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_5"
+ onclick = "[GetScriptedGui('szse_tr_key_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_6"
+ onclick = "[GetScriptedGui('szse_tr_key_6').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_7"
+ onclick = "[GetScriptedGui('szse_tr_key_7').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_8"
+ onclick = "[GetScriptedGui('szse_tr_key_8').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_9"
+ onclick = "[GetScriptedGui('szse_tr_key_9').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 30 32 } text = "SZSE_O_KEY_DOT"
+ onclick = "[GetScriptedGui('szse_tr_key_dot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 48 32 } text = "SZSE_O_BACK"
+ onclick = "[GetScriptedGui('szse_tr_key_back').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 48 32 } text = "SZSE_O_CLEAR"
+ onclick = "[GetScriptedGui('szse_tr_key_clear').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+} flowcontainer = { direction = horizontal spacing = 8
+ button = { using = default_button size = { 248 34 } text = "SZSE_O_APPLY"
+ enabled = "[GetScriptedGui('szse_tr_apply_limit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_input_price', MakeScopeValue(Company.MakeScope.ScriptValue('szse_tr_ui_draft'))).End)]"
+ onclick = "[GetScriptedGui('szse_tr_apply_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_input_price', MakeScopeValue(Company.MakeScope.ScriptValue('szse_tr_ui_draft'))).End)]"  fontsize = 18 }
+ button = { using = default_button size = { 248 34 } text = "SZSE_O_RESET"
+ onclick = "[GetScriptedGui('szse_tr_reset_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+ } szse_text = { text = "SZSE_O_LIMIT" }
+}
+type szse_order_feedback = flowcontainer { direction = vertical spacing = 5
+szse_text = { text = "SZSE_O_BUY_REASON_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_buy_reason'), '(CFixedPoint)1')]" }
+szse_text = { text = "SZSE_O_BUY_REASON_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_buy_reason'), '(CFixedPoint)2')]" }
+szse_text = { text = "SZSE_O_BUY_REASON_3" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_buy_reason'), '(CFixedPoint)3')]" }
+szse_text = { text = "SZSE_O_BUY_REASON_4" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_buy_reason'), '(CFixedPoint)4')]" }
+szse_text = { text = "SZSE_O_BUY_REASON_5" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_buy_reason'), '(CFixedPoint)5')]" }
+szse_text = { text = "SZSE_O_SELL_REASON_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_sell_reason'), '(CFixedPoint)1')]" }
+szse_text = { text = "SZSE_O_SELL_REASON_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_sell_reason'), '(CFixedPoint)2')]" }
+szse_text = { text = "SZSE_O_SELL_REASON_6" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_sell_reason'), '(CFixedPoint)6')]" }
+szse_text = { text = "SZSE_O_RESULT_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)1')]" }
+szse_text = { text = "SZSE_O_RESULT_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)2')]" }
+szse_text = { text = "SZSE_O_RESULT_3" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)3')]" }
+szse_text = { text = "SZSE_O_RESULT_4" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)4')]" }
+szse_text = { text = "SZSE_O_RESULT_5" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)5')]" }
+szse_text = { text = "SZSE_O_RESULT_6" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)6')]" }
+szse_text = { text = "SZSE_O_RECEIPT_BUY" visible = "[And(GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)0'), EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_receipt_side'), '(CFixedPoint)1'))]" }
+szse_text = { text = "SZSE_O_RECEIPT_SELL" visible = "[And(GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_result'), '(CFixedPoint)0'), EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_ui_receipt_side'), '(CFixedPoint)2'))]" }
+}
+}
+# Reserve safety and readable tables v1

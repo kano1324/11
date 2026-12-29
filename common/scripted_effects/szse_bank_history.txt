@@ -1,0 +1,87 @@
+﻿# Country scope. Read the permanent archive once; never reset its balances or counter.
+szse_bh_ensure_effect = {
+ if = { limit = { szse_banking_country_ready = yes NOT = { has_variable = szse_bh_schema } }
+ clear_variable_list = szse_bh_active
+ clear_variable_list = szse_bh_service
+ clear_variable_list = szse_bh_closed
+ save_scope_as = szse_bh_migration_country
+ every_in_list = { variable = szse_banking_contracts
+ szse_cr_contract_initialize_effect = yes
+ set_variable = { name = szse_bh_index_owner value = scope:szse_bh_migration_country }
+ set_variable = { name = szse_bh_active_member value = 0 }
+ set_variable = { name = szse_bh_service_member value = 0 }
+ remove_variable = szse_bh_drop_pending
+ if = { limit = { var:szse_banking_status = 1 }
+ scope:szse_bh_migration_country = { add_to_variable_list = { name = szse_bh_active target = prev } }
+ set_variable = { name = szse_bh_active_member value = 1 }
+ }
+ if = { limit = { szse_bh_needs_service = yes }
+ scope:szse_bh_migration_country = { add_to_variable_list = { name = szse_bh_service target = prev } }
+ set_variable = { name = szse_bh_service_member value = 1 }
+ }
+ }
+ set_variable = { name = szse_cr_schema value = 1 }
+ set_variable = { name = szse_bh_schema value = 1 }
+ clear_saved_scope = szse_bh_migration_country
+ } }
+# Country scope; the verified new contract has already joined the permanent archive.
+szse_bh_register_effect = {
+ scope:szse_banking_new_contract = {
+ set_variable = { name = szse_bh_index_owner value = var:szse_banking_owner }
+ szse_bh_sync_effect = yes
+ } }
+# Contract scope. Ordinary repayment removes only indexes, never the archived object.
+szse_bh_sync_effect = {
+ if = { limit = { exists = var:szse_bh_index_owner
+ var:szse_bh_index_owner = { has_variable = szse_bh_schema var:szse_bh_schema = 1 } }
+ save_temporary_scope_as = szse_bh_sync_contract
+ if = { limit = { var:szse_banking_status = 1 }
+ if = { limit = { OR = { NOT = { has_variable = szse_bh_active_member } var:szse_bh_active_member = 0 } }
+ var:szse_bh_index_owner = { add_to_variable_list = { name = szse_bh_active target = scope:szse_bh_sync_contract } }
+ set_variable = { name = szse_bh_active_member value = 1 }
+ } }
+ else_if = { limit = { has_variable = szse_bh_active_member var:szse_bh_active_member = 1 }
+ var:szse_bh_index_owner = { remove_list_variable = { name = szse_bh_active target = scope:szse_bh_sync_contract } }
+ set_variable = { name = szse_bh_active_member value = 0 }
+ }
+ if = { limit = { szse_bh_needs_service = yes }
+ if = { limit = { OR = { NOT = { has_variable = szse_bh_service_member } var:szse_bh_service_member = 0 } }
+ var:szse_bh_index_owner = { add_to_variable_list = { name = szse_bh_service target = scope:szse_bh_sync_contract } }
+ set_variable = { name = szse_bh_service_member value = 1 }
+ } }
+ else_if = { limit = { has_variable = szse_bh_service_member var:szse_bh_service_member = 1 }
+ if = { limit = { var:szse_bh_index_owner = { has_variable = szse_bh_batch var:szse_bh_batch = 1 } }
+ if = { limit = { NOT = { has_variable = szse_bh_drop_pending } }
+ var:szse_bh_index_owner = { add_to_variable_list = { name = szse_bh_closed target = scope:szse_bh_sync_contract } }
+ set_variable = { name = szse_bh_drop_pending value = 1 }
+ } }
+ else = { szse_bh_detach_effect = yes }
+ }
+ } }
+szse_bh_detach_effect = {
+ save_temporary_scope_as = szse_bh_detaching
+ var:szse_bh_index_owner = { remove_list_variable = { name = szse_bh_service target = scope:szse_bh_detaching } }
+ set_variable = { name = szse_bh_service_member value = 0 }
+ remove_variable = szse_bh_drop_pending
+}
+szse_bh_begin_effect = {
+ szse_bh_ensure_effect = yes
+ clear_variable_list = szse_bh_closed
+ set_variable = { name = szse_bh_batch value = 1 }
+}
+szse_bh_service_one_effect = {
+ if = { limit = { szse_bh_needs_service = yes }
+ szse_banking_contract_tick_effect = yes
+ if = { limit = { var:szse_banking_status = 3 } szse_cr_recover_written_off_effect = yes }
+ szse_cr_contract_history_effect = yes
+ if = { limit = { var:szse_banking_status = 1 } var:szse_banking_owner = {
+ change_variable = { name = szse_fe_bank_arrears add = prev.szse_banking_owed_cents }
+ } }
+ }
+ szse_bh_sync_effect = yes
+}
+szse_bh_flush_effect = {
+ every_in_list = { variable = szse_bh_closed szse_bh_detach_effect = yes }
+ clear_variable_list = szse_bh_closed
+ remove_variable = szse_bh_batch
+}

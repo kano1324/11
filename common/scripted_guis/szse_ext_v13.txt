@@ -1,0 +1,18 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.3.0 - Scripted GUIs
+# Distressed Bank Non-Performing Loan (NPL) 30% Buyout Desk
+# ==============================================================================
+
+szse_ext_v13_buy_npl = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_v13_can_buy_npl = 1
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no }
+			szse_ext_v13_buy_npl_effect = yes
+		}
+	}
+}

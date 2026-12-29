@@ -1,0 +1,39 @@
+﻿# No real cash-source adapter is verified; draft preparation cannot issue.
+szse_offer_cash_adapter_ready = { value = 0 }
+szse_sub_bound_display = { value = 0 if = { limit = { has_variable = szse_sub_bound } value = var:szse_sub_bound } }
+szse_offer_country_locked = { value = szse_primary_country_locked if = { limit = { szse_sub_bound_display = 1 szse_sub_status_display = 1 } value = 1 } }
+szse_offer_bound_usable = { value = 0 if = { limit = { szse_offer_bound_valid = yes } value = 1 } }
+szse_offer_can_prepare = {
+    value = 0
+    if = { limit = { szse_offer_company_ready = yes owner = { szse_offer_country_locked = 0 } }
+        value = 1
+        var:szse_registry_entry = {
+            if = { limit = { has_variable = szse_offer_schema NOT = { var:szse_offer_schema = 1 } } value = 0 }
+            if = { limit = { has_variable = szse_offer_schema
+                OR = { var:szse_offer_status = 2 AND = { szse_offer_matches = yes OR = { var:szse_offer_status = 1 var:szse_offer_status = 3 } } }
+            } value = 0 }
+        }
+    }
+}
+szse_offer_lab_can_bind = {
+    value = 0
+    if = { limit = {
+        szse_sub_schema_display = 1 NOT = { szse_sub_status_display = 1 }
+        szse_ipo_country_active = 0 exists = var:szse_ipo_company
+        var:szse_ipo_company = { szse_offer_company_ready = yes
+            OR = { szse_offer_can_prepare = 1 var:szse_registry_entry = { var:szse_offer_status = 1 szse_offer_matches = yes } }
+        }
+    } value = 1 }
+}
+szse_offer_serial_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_serial } value = var:szse_offer_serial } } } }
+szse_offer_status_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_status } value = var:szse_offer_status } } } }
+szse_offer_generation_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_generation } value = var:szse_offer_generation } } } }
+szse_offer_rolls_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_rolls } value = var:szse_offer_rolls } } } }
+szse_offer_domain_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_domain } value = var:szse_offer_domain } } } }
+szse_offer_public_share_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_public_share } value = var:szse_offer_public_share } } } }
+szse_offer_discount_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_discount } value = var:szse_offer_discount } } } }
+szse_offer_expansion_share_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_expansion_share } value = var:szse_offer_expansion_share } } } }
+szse_offer_guarantee_required_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_guarantee_required } value = var:szse_offer_guarantee_required } } } }
+szse_offer_redisclosure_required_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { has_variable = szse_offer_redisclosure_required } value = var:szse_offer_redisclosure_required } } } }
+szse_sub_bound_serial_display = { value = 0 if = { limit = { has_variable = szse_sub_bound_serial } value = var:szse_sub_bound_serial } }
+szse_sub_eligible_display = { value = 0 if = { limit = { has_variable = szse_sub_eligible } value = var:szse_sub_eligible } }

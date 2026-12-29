@@ -1,0 +1,41 @@
+namespace = szse_bank_run
+
+# Bank Run Crisis Event (Triggered on Severe Reserve Ratio Drop, 365-Day Cooldown)
+szse_bank_run.1 = {
+	type = country_event
+	duration = 1
+	title = SZSE_BR_1_T
+	desc = SZSE_BR_1_D
+	flavor = SZSE_BR_1_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_BR_1_A
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 25000 szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 }
+		custom_tooltip = SZSE_BR_1_A_TT
+		szse_ext_bank_run_inject_effect = yes
+	}
+
+	option = {
+		name = SZSE_BR_1_B
+		trigger = {
+			has_variable = szse_banking_schema
+			var:szse_banking_b1_reserves <= 999985000
+			OR = {
+				AND = { szse_banking_b2_valid = yes szse_banking_b2_reserves_display >= 20000 var:szse_banking_b2_equity >= 20000 szse_ext_b2_transferable_deposits >= 1000 }
+				AND = { szse_banking_b3_valid = yes szse_banking_b3_reserves_display >= 20000 var:szse_banking_b3_equity >= 20000 szse_ext_b3_transferable_deposits >= 1000 }
+			}
+		}
+		custom_tooltip = SZSE_BR_1_B_TT
+		szse_ext_bank_run_syndicate_effect = yes
+	}
+
+	option = {
+		name = SZSE_BR_1_C
+		default_option = yes
+		custom_tooltip = SZSE_BR_1_C_TT
+		szse_ext_bank_run_suspend_effect = yes
+	}
+}

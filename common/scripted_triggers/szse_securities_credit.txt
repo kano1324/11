@@ -1,0 +1,179 @@
+﻿szse_sc_household_b1_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_household_b1_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 }
+szse_sc_household_order_cost >= 1000 szse_sc_household_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_household_dirty = 0
+var:szse_sc_household_bank = 1 var:szse_sc_household_commit = 0 var:szse_sc_household_pause = 0
+szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_cap_today >= var:szse_sc_household_block_until
+szse_sc_household_overdue < 0.01 szse_sc_household_free >= prev.szse_sc_household_interest_hold
+szse_sc_household_collateral_room >= prev.szse_sc_household_order_cost
+var:szse_sc_household_bid_budget >= prev.szse_sc_household_order_cost
+szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = prev.szse_sc_household_order_cost }
+szse_sc_household_b1_concentration_room >= prev.szse_sc_household_order_cost
+szse_lterm_household_b1_draw_window = yes
+}
+}
+szse_sc_household_b2_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_household_b2_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 }
+szse_sc_household_order_cost >= 1000 szse_sc_household_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_household_dirty = 0
+var:szse_sc_household_bank = 2 var:szse_sc_household_commit = 0 var:szse_sc_household_pause = 0
+szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_cap_today >= var:szse_sc_household_block_until
+szse_sc_household_overdue < 0.01 szse_sc_household_free >= prev.szse_sc_household_interest_hold
+szse_sc_household_collateral_room >= prev.szse_sc_household_order_cost
+var:szse_sc_household_bid_budget >= prev.szse_sc_household_order_cost
+szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = prev.szse_sc_household_order_cost }
+szse_sc_household_b2_concentration_room >= prev.szse_sc_household_order_cost
+szse_lterm_household_b2_draw_window = yes
+}
+}
+szse_sc_household_b3_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_household_b3_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 }
+szse_sc_household_order_cost >= 1000 szse_sc_household_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_household_dirty = 0
+var:szse_sc_household_bank = 3 var:szse_sc_household_commit = 0 var:szse_sc_household_pause = 0
+szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_cap_today >= var:szse_sc_household_block_until
+szse_sc_household_overdue < 0.01 szse_sc_household_free >= prev.szse_sc_household_interest_hold
+szse_sc_household_collateral_room >= prev.szse_sc_household_order_cost
+var:szse_sc_household_bid_budget >= prev.szse_sc_household_order_cost
+szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = prev.szse_sc_household_order_cost }
+szse_sc_household_b3_concentration_room >= prev.szse_sc_household_order_cost
+szse_lterm_household_b3_draw_window = yes
+}
+}
+szse_sc_household_fill_ready = {
+OR = { szse_sc_household_credit = 0 AND = { szse_sc_household_credit > 0 var:szse_reg_issuer = { szse_fr_household_dirty = 0 } szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key OR = { AND = { szse_sc_household_order_bank_safe = 1 var:szse_reg_issuer = { szse_sc_b1_capacity >= var:szse_sc_b1_committed szse_sc_household_b1_concentration_room >= prev.szse_tr_household_expected_escrow szse_sc_household_return > szse_sc_household_b1_effective_rate prev.szse_ld_candidate_return > szse_sc_household_b1_effective_rate szse_lterm_household_b1_draw_window = yes szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_sc_household_overdue < 0.01 szse_sc_household_maint_k >= { value = szse_sc_household_prin_k add = { value = prev.szse_tr_household_expected_escrow multiply = 0.001 } } var:szse_sc_household_buffer >= { value = prev.szse_tr_household_expected_escrow divide = 365 multiply = szse_sc_household_b1_effective_rate divide = 100 multiply = 90 add = szse_sc_household_buffer_need } } } AND = { szse_sc_household_order_bank_safe = 2 var:szse_reg_issuer = { szse_sc_b2_capacity >= var:szse_sc_b2_committed szse_sc_household_b2_concentration_room >= prev.szse_tr_household_expected_escrow szse_sc_household_return > szse_sc_household_b2_effective_rate prev.szse_ld_candidate_return > szse_sc_household_b2_effective_rate szse_lterm_household_b2_draw_window = yes szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_sc_household_overdue < 0.01 szse_sc_household_maint_k >= { value = szse_sc_household_prin_k add = { value = prev.szse_tr_household_expected_escrow multiply = 0.001 } } var:szse_sc_household_buffer >= { value = prev.szse_tr_household_expected_escrow divide = 365 multiply = szse_sc_household_b2_effective_rate divide = 100 multiply = 90 add = szse_sc_household_buffer_need } } } AND = { szse_sc_household_order_bank_safe = 3 var:szse_reg_issuer = { szse_sc_b3_capacity >= var:szse_sc_b3_committed szse_sc_household_b3_concentration_room >= prev.szse_tr_household_expected_escrow szse_sc_household_return > szse_sc_household_b3_effective_rate prev.szse_ld_candidate_return > szse_sc_household_b3_effective_rate szse_lterm_household_b3_draw_window = yes szse_cap_today >= { value = var:szse_sc_household_last_draw add = 7 } szse_sc_household_overdue < 0.01 szse_sc_household_maint_k >= { value = szse_sc_household_prin_k add = { value = prev.szse_tr_household_expected_escrow multiply = 0.001 } } var:szse_sc_household_buffer >= { value = prev.szse_tr_household_expected_escrow divide = 365 multiply = szse_sc_household_b3_effective_rate divide = 100 multiply = 90 add = szse_sc_household_buffer_need } } } }
+} }
+}
+szse_sc_household_sell_ready = {
+OR = { NOT = { has_variable = szse_sc_household_liquidation } szse_sc_household_liquidation_safe = 0 AND = { var:szse_reg_issuer.szse_sc_household_principal > 0 var:szse_reg_issuer.var:szse_sc_household_liquidate = 1 } }
+}
+szse_sc_company_b1_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_company_b1_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 }
+szse_sc_company_order_cost >= 1000 szse_sc_company_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_company_dirty = 0
+var:szse_sc_company_bank = 1 var:szse_sc_company_commit = 0 var:szse_sc_company_pause = 0
+szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_cap_today >= var:szse_sc_company_block_until
+szse_sc_company_overdue < 0.01 szse_sc_company_free >= prev.szse_sc_company_interest_hold
+szse_sc_company_collateral_room >= prev.szse_sc_company_order_cost
+var:szse_sc_company_bid_budget >= prev.szse_sc_company_order_cost
+szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = prev.szse_sc_company_order_cost }
+szse_sc_company_b1_concentration_room >= prev.szse_sc_company_order_cost
+szse_lterm_company_b1_draw_window = yes
+}
+}
+szse_sc_company_b2_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_company_b2_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 }
+szse_sc_company_order_cost >= 1000 szse_sc_company_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_company_dirty = 0
+var:szse_sc_company_bank = 2 var:szse_sc_company_commit = 0 var:szse_sc_company_pause = 0
+szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_cap_today >= var:szse_sc_company_block_until
+szse_sc_company_overdue < 0.01 szse_sc_company_free >= prev.szse_sc_company_interest_hold
+szse_sc_company_collateral_room >= prev.szse_sc_company_order_cost
+var:szse_sc_company_bid_budget >= prev.szse_sc_company_order_cost
+szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = prev.szse_sc_company_order_cost }
+szse_sc_company_b2_concentration_room >= prev.szse_sc_company_order_cost
+szse_lterm_company_b2_draw_window = yes
+}
+}
+szse_sc_company_b3_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_company_b3_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 }
+szse_sc_company_order_cost >= 1000 szse_sc_company_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_company_dirty = 0
+var:szse_sc_company_bank = 3 var:szse_sc_company_commit = 0 var:szse_sc_company_pause = 0
+szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_cap_today >= var:szse_sc_company_block_until
+szse_sc_company_overdue < 0.01 szse_sc_company_free >= prev.szse_sc_company_interest_hold
+szse_sc_company_collateral_room >= prev.szse_sc_company_order_cost
+var:szse_sc_company_bid_budget >= prev.szse_sc_company_order_cost
+szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = prev.szse_sc_company_order_cost }
+szse_sc_company_b3_concentration_room >= prev.szse_sc_company_order_cost
+szse_lterm_company_b3_draw_window = yes
+}
+}
+szse_sc_company_fill_ready = {
+OR = { szse_sc_company_credit = 0 AND = { szse_sc_company_credit > 0 var:szse_reg_issuer = { szse_fr_company_dirty = 0 } szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key OR = { AND = { szse_sc_company_order_bank_safe = 1 var:szse_reg_issuer = { szse_sc_b1_capacity >= var:szse_sc_b1_committed szse_sc_company_b1_concentration_room >= prev.szse_tr_company_expected_escrow szse_sc_company_return > szse_sc_company_b1_effective_rate prev.szse_ld_candidate_return > szse_sc_company_b1_effective_rate szse_lterm_company_b1_draw_window = yes szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_sc_company_overdue < 0.01 szse_sc_company_maint_k >= { value = szse_sc_company_prin_k add = { value = prev.szse_tr_company_expected_escrow multiply = 0.001 } } var:szse_sc_company_buffer >= { value = prev.szse_tr_company_expected_escrow divide = 365 multiply = szse_sc_company_b1_effective_rate divide = 100 multiply = 90 add = szse_sc_company_buffer_need } } } AND = { szse_sc_company_order_bank_safe = 2 var:szse_reg_issuer = { szse_sc_b2_capacity >= var:szse_sc_b2_committed szse_sc_company_b2_concentration_room >= prev.szse_tr_company_expected_escrow szse_sc_company_return > szse_sc_company_b2_effective_rate prev.szse_ld_candidate_return > szse_sc_company_b2_effective_rate szse_lterm_company_b2_draw_window = yes szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_sc_company_overdue < 0.01 szse_sc_company_maint_k >= { value = szse_sc_company_prin_k add = { value = prev.szse_tr_company_expected_escrow multiply = 0.001 } } var:szse_sc_company_buffer >= { value = prev.szse_tr_company_expected_escrow divide = 365 multiply = szse_sc_company_b2_effective_rate divide = 100 multiply = 90 add = szse_sc_company_buffer_need } } } AND = { szse_sc_company_order_bank_safe = 3 var:szse_reg_issuer = { szse_sc_b3_capacity >= var:szse_sc_b3_committed szse_sc_company_b3_concentration_room >= prev.szse_tr_company_expected_escrow szse_sc_company_return > szse_sc_company_b3_effective_rate prev.szse_ld_candidate_return > szse_sc_company_b3_effective_rate szse_lterm_company_b3_draw_window = yes szse_cap_today >= { value = var:szse_sc_company_last_draw add = 7 } szse_sc_company_overdue < 0.01 szse_sc_company_maint_k >= { value = szse_sc_company_prin_k add = { value = prev.szse_tr_company_expected_escrow multiply = 0.001 } } var:szse_sc_company_buffer >= { value = prev.szse_tr_company_expected_escrow divide = 365 multiply = szse_sc_company_b3_effective_rate divide = 100 multiply = 90 add = szse_sc_company_buffer_need } } } }
+} }
+}
+szse_sc_company_sell_ready = {
+OR = { NOT = { has_variable = szse_sc_company_liquidation } szse_sc_company_liquidation_safe = 0 AND = { var:szse_reg_issuer.szse_sc_company_principal > 0 var:szse_reg_issuer.var:szse_sc_company_liquidate = 1 } }
+}
+szse_sc_state_b1_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_state_b1_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 }
+szse_sc_state_order_cost >= 1000 szse_sc_state_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 var:szse_sc_state_enabled = 1
+var:szse_sc_state_bank = 1 var:szse_sc_state_commit = 0 var:szse_sc_state_pause = 0
+szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_cap_today >= var:szse_sc_state_block_until
+szse_sc_state_overdue < 0.01 szse_sc_state_free >= prev.szse_sc_state_interest_hold
+szse_sc_state_collateral_room >= prev.szse_sc_state_order_cost
+var:szse_sc_state_bid_budget >= prev.szse_sc_state_order_cost
+szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = prev.szse_sc_state_order_cost }
+szse_sc_state_b1_concentration_room >= prev.szse_sc_state_order_cost
+szse_lterm_state_b1_draw_window = yes
+}
+}
+szse_sc_state_b2_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_state_b2_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 }
+szse_sc_state_order_cost >= 1000 szse_sc_state_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 var:szse_sc_state_enabled = 1
+var:szse_sc_state_bank = 2 var:szse_sc_state_commit = 0 var:szse_sc_state_pause = 0
+szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_cap_today >= var:szse_sc_state_block_until
+szse_sc_state_overdue < 0.01 szse_sc_state_free >= prev.szse_sc_state_interest_hold
+szse_sc_state_collateral_room >= prev.szse_sc_state_order_cost
+var:szse_sc_state_bid_budget >= prev.szse_sc_state_order_cost
+szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = prev.szse_sc_state_order_cost }
+szse_sc_state_b2_concentration_room >= prev.szse_sc_state_order_cost
+szse_lterm_state_b2_draw_window = yes
+}
+}
+szse_sc_state_b3_can_order = {
+szse_tr_can_open = yes szse_cap_live = yes var:szse_reg_listed = 1
+szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+szse_ld_candidate_return > var:szse_reg_issuer.szse_sc_state_b3_effective_rate
+OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 }
+szse_sc_state_order_cost >= 1000 szse_sc_state_order_cost <= 100000
+var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 var:szse_sc_state_enabled = 1
+var:szse_sc_state_bank = 3 var:szse_sc_state_commit = 0 var:szse_sc_state_pause = 0
+szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_cap_today >= var:szse_sc_state_block_until
+szse_sc_state_overdue < 0.01 szse_sc_state_free >= prev.szse_sc_state_interest_hold
+szse_sc_state_collateral_room >= prev.szse_sc_state_order_cost
+var:szse_sc_state_bid_budget >= prev.szse_sc_state_order_cost
+szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = prev.szse_sc_state_order_cost }
+szse_sc_state_b3_concentration_room >= prev.szse_sc_state_order_cost
+szse_lterm_state_b3_draw_window = yes
+}
+}
+szse_sc_state_fill_ready = {
+OR = { szse_sc_state_credit = 0 AND = { szse_sc_state_credit > 0 var:szse_reg_issuer = { szse_fr_state_dirty = 0 } szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key OR = { AND = { szse_sc_state_order_bank_safe = 1 var:szse_reg_issuer = { szse_sc_b1_capacity >= var:szse_sc_b1_committed szse_sc_state_b1_concentration_room >= prev.szse_tr_state_expected_escrow szse_sc_state_return > szse_sc_state_b1_effective_rate prev.szse_ld_candidate_return > szse_sc_state_b1_effective_rate szse_lterm_state_b1_draw_window = yes szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_sc_state_overdue < 0.01 szse_sc_state_maint_k >= { value = szse_sc_state_prin_k add = { value = prev.szse_tr_state_expected_escrow multiply = 0.001 } } var:szse_sc_state_buffer >= { value = prev.szse_tr_state_expected_escrow divide = 365 multiply = szse_sc_state_b1_effective_rate divide = 100 multiply = 90 add = szse_sc_state_buffer_need } } } AND = { szse_sc_state_order_bank_safe = 2 var:szse_reg_issuer = { szse_sc_b2_capacity >= var:szse_sc_b2_committed szse_sc_state_b2_concentration_room >= prev.szse_tr_state_expected_escrow szse_sc_state_return > szse_sc_state_b2_effective_rate prev.szse_ld_candidate_return > szse_sc_state_b2_effective_rate szse_lterm_state_b2_draw_window = yes szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_sc_state_overdue < 0.01 szse_sc_state_maint_k >= { value = szse_sc_state_prin_k add = { value = prev.szse_tr_state_expected_escrow multiply = 0.001 } } var:szse_sc_state_buffer >= { value = prev.szse_tr_state_expected_escrow divide = 365 multiply = szse_sc_state_b2_effective_rate divide = 100 multiply = 90 add = szse_sc_state_buffer_need } } } AND = { szse_sc_state_order_bank_safe = 3 var:szse_reg_issuer = { szse_sc_b3_capacity >= var:szse_sc_b3_committed szse_sc_state_b3_concentration_room >= prev.szse_tr_state_expected_escrow szse_sc_state_return > szse_sc_state_b3_effective_rate prev.szse_ld_candidate_return > szse_sc_state_b3_effective_rate szse_lterm_state_b3_draw_window = yes szse_cap_today >= { value = var:szse_sc_state_last_draw add = 7 } szse_sc_state_overdue < 0.01 szse_sc_state_maint_k >= { value = szse_sc_state_prin_k add = { value = prev.szse_tr_state_expected_escrow multiply = 0.001 } } var:szse_sc_state_buffer >= { value = prev.szse_tr_state_expected_escrow divide = 365 multiply = szse_sc_state_b3_effective_rate divide = 100 multiply = 90 add = szse_sc_state_buffer_need } } } }
+} }
+}
+szse_sc_state_sell_ready = {
+OR = { NOT = { has_variable = szse_sc_state_liquidation } szse_sc_state_liquidation_safe = 0 AND = { var:szse_reg_issuer.szse_sc_state_principal > 0 var:szse_reg_issuer.var:szse_sc_state_liquidate = 1 } }
+}
+
+# Loan demand adapter v1
+# Loan duration adapter v1
+
+# Observed finance readings adapter v3

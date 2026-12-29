@@ -1,0 +1,10 @@
+﻿# Registry scope. Ordinary returns remain unchanged; extremes approach
+# +/-40 continuously, instead of unrelated securities sticking at exactly 25.
+szse_rc_raw = { value = szse_ld_earnings_carry add = szse_ld_valuation_upside
+ add = szse_sc_trend subtract = szse_sc_volatility subtract = szse_sc_valuation_discount }
+szse_rc_expected = { value = szse_rc_raw
+ if = { limit = { szse_rc_raw > 20 }
+  value = 40 subtract = { value = 400 divide = szse_rc_raw } }
+ if = { limit = { szse_rc_raw < -20 }
+  value = -40 subtract = { value = 400 divide = szse_rc_raw } }
+}

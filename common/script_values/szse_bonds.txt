@@ -1,0 +1,294 @@
+﻿szse_bond_schema = { value = 0 if = { limit = { has_variable = szse_bond_schema } value = var:szse_bond_schema } }
+szse_bond_term = { value = 5 if = { limit = { has_variable = szse_bond_term } value = var:szse_bond_term } }
+szse_bond_outstanding = { value = 0 if = { limit = { has_variable = szse_bond_outstanding } value = var:szse_bond_outstanding } }
+szse_bond_interest_due = { value = 0 if = { limit = { has_variable = szse_bond_interest_due } value = var:szse_bond_interest_due } }
+szse_bond_issued = { value = 0 if = { limit = { has_variable = szse_bond_issued } value = var:szse_bond_issued } }
+szse_bond_redeemed = { value = 0 if = { limit = { has_variable = szse_bond_redeemed } value = var:szse_bond_redeemed } }
+szse_bond_interest_paid = { value = 0 if = { limit = { has_variable = szse_bond_interest_paid } value = var:szse_bond_interest_paid } }
+szse_bond_received = { value = 0 if = { limit = { has_variable = szse_bond_received } value = var:szse_bond_received } }
+szse_bond_loss = { value = 0 if = { limit = { has_variable = szse_bond_loss } value = var:szse_bond_loss } }
+szse_bond_serial = { value = 0 if = { limit = { has_variable = szse_bond_serial } value = var:szse_bond_serial } }
+szse_bond_offer_remaining = { value = 0 if = { limit = { has_variable = szse_bond_offer_remaining } value = var:szse_bond_offer_remaining } }
+szse_bond_offer_term = { value = 5 if = { limit = { has_variable = szse_bond_offer_term } value = var:szse_bond_offer_term } }
+szse_bond_offer_rate = { value = 0 if = { limit = { has_variable = szse_bond_offer_rate } value = var:szse_bond_offer_rate } }
+szse_bond_last_sales = { value = 0 if = { limit = { has_variable = szse_bond_last_sales } value = var:szse_bond_last_sales } }
+szse_bond_result = { value = 0 if = { limit = { has_variable = szse_bond_result } value = var:szse_bond_result } }
+szse_bond_foreign = { value = 0 if = { limit = { has_variable = szse_bond_foreign } value = var:szse_bond_foreign } }
+szse_bond_company_assets = { value = 0 if = { limit = { has_variable = szse_bond_company_assets } value = var:szse_bond_company_assets } }
+szse_bond_household_assets = { value = 0 if = { limit = { has_variable = szse_bond_household_assets } value = var:szse_bond_household_assets } }
+szse_bond_state_assets = { value = 0 if = { limit = { has_variable = szse_bond_state_assets } value = var:szse_bond_state_assets } }
+szse_bond_foreign_assets = { value = 0 if = { limit = { has_variable = szse_bond_foreign_assets } value = var:szse_bond_foreign_assets } }
+szse_bond_company_income = { value = 0 if = { limit = { has_variable = szse_bond_company_income } value = var:szse_bond_company_income } }
+szse_bond_household_income = { value = 0 if = { limit = { has_variable = szse_bond_household_income } value = var:szse_bond_household_income } }
+szse_bond_state_income = { value = 0 if = { limit = { has_variable = szse_bond_state_income } value = var:szse_bond_state_income } }
+szse_bond_foreign_income = { value = 0 if = { limit = { has_variable = szse_bond_foreign_income } value = var:szse_bond_foreign_income } }
+szse_bond_active_lots = { value = 0 if = { limit = { has_variable = szse_bond_active_lots } value = var:szse_bond_active_lots } }
+szse_bond_service_paid = { value = 0 if = { limit = { has_variable = szse_bond_service_paid } value = var:szse_bond_service_paid } }
+szse_bond_arrears = { value = 0 if = { limit = { has_variable = szse_bond_arrears } value = var:szse_bond_arrears } }
+szse_bond_reputation = { value = 0 if = { limit = { has_variable = szse_bond_reputation } value = var:szse_bond_reputation } }
+# Amount selection affects NEW offers only; paid lots and unsold ceilings remain fixed.
+szse_bond_amount = { value = 10000 if = { limit = { has_variable = szse_bond_amount
+ OR = { var:szse_bond_amount = 1000 var:szse_bond_amount = 10000
+        var:szse_bond_amount = 1000000 var:szse_bond_amount = 10000000 } }
+ value = var:szse_bond_amount } }
+# Six-month subscription window = 180 game days. Old unsold offers
+# use their ORIGINAL opening date (old deadline minus 30), never today's date.
+szse_bond_offer_until = { value = 0
+ if = { limit = { has_variable = szse_bond_offer_until var:szse_bond_offer_until > 0 }
+  value = var:szse_bond_offer_until
+  if = { limit = { NOT = { has_variable = szse_bond_offer_window_v2 } } add = 150 }
+ }
+}
+
+# principal is the exported COUNTRY VALUE TARGET for exact native loan principal.
+szse_bond_native_debt = { value = principal min = 0 }
+szse_bond_net_treasury = { value = gold_reserves subtract = szse_bond_native_debt }
+szse_bond_debt = { value = szse_bond_native_debt add = szse_bond_outstanding add = szse_bond_interest_due }
+szse_bond_ratio = { value = 0 if = { limit = { gdp > 0 } value = szse_bond_debt multiply = 0.001 divide = { value = gdp multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_bond_capacity = { value = gdp max = 500000000 multiply = 1.20 subtract = szse_bond_debt min = 0 }
+szse_bond_goods_score = { value = 50
+ market = {
+mg:grain = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:wood = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:iron = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:coal = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:tools = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:steel = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:fabric = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+mg:clothes = {
+ if = { limit = { market_goods_sell_orders > 0 }
+  add = { value = market_goods_cheaper multiply = 4 }
+  subtract = { value = market_goods_pricier multiply = 4 }
+  add = { value = market_goods_sell_orders subtract = market_goods_buy_orders divide = { value = market_goods_sell_orders add = market_goods_buy_orders min = 1 } multiply = 2 }
+  if = { limit = { market_goods_has_goods_shortage = yes } subtract = 4 }
+ } }
+ } min = 0 max = 100 }
+szse_bond_report_score = { value = 50
+ if = { limit = { has_variable = szse_reg_schema }
+  every_in_list = { variable = szse_reg_entries limit = { szse_cap_live = yes var:szse_reg_listed = 1 }
+   add = { value = szse_gr_score subtract = 50 divide = 5 } }
+ } min = 0 max = 100 }
+szse_bond_competitiveness = { value = szse_bond_goods_score multiply = 0.70 add = { value = szse_bond_report_score multiply = 0.30 } min = 0 max = 100 }
+szse_bond_rate = {
+ value = szse_ext_bond_rate_5y
+ if = { limit = { szse_bond_term = 1 } value = szse_ext_bond_rate_1y }
+ else_if = { limit = { szse_bond_term = 10 } value = szse_ext_bond_rate_10y }
+ else_if = { limit = { szse_bond_term = 30 } value = szse_ext_bond_rate_30y }
+ add = szse_ext_bond_mode_rate_adj
+ min = 1.5 max = 20 }
+szse_bond_demand = { value = 0.25 add = { value = szse_bond_competitiveness multiply = 0.008 }
+ add = { value = szse_bond_offer_rate subtract = 3 multiply = 0.025 }
+ subtract = { value = szse_bond_ratio multiply = 0.004 }
+ subtract = { value = szse_bond_reputation multiply = 0.04 }
+ subtract = { value = szse_ext_perm_expropriation_risk multiply = 0.05 }
+ if = { limit = { szse_ext_bond_mode_display = 1 } add = 0.15 }
+ if = { limit = { szse_ext_bond_mode_display = 4 } add = 0.25 }
+ if = { limit = { szse_ext_bond_drive_count > 0 } add = { value = szse_ext_bond_drive_count multiply = 0.04 max = 0.12 } }
+ if = { limit = { szse_ext_capital_controls_active = 1 } subtract = 0.10 }
+ min = 0 max = 0.95 }
+szse_bond_offer_days = { value = szse_bond_offer_until subtract = game_date min = 0 }
+szse_bond_lot_days = { value = var:szse_bond_due subtract = game_date min = 0 }
+szse_bond_lot_accrual_day = { value = game_date max = var:szse_bond_due }
+szse_bond_lot_accrual = { value = szse_bond_lot_accrual_day subtract = var:szse_bond_last_accrual min = 0
+ multiply = { value = var:szse_bond_principal divide = 365 multiply = var:szse_bond_coupon divide = 100 } }
+szse_bond_lot_pay_raw = { value = szse_bond_owed_cents
+ if = { limit = { szse_fin_today >= var:szse_bond_due } add = var:szse_bond_principal }
+ max = { value = var:szse_bond_issuer.szse_bond_payment_capacity min = 0 } min = 0 }
+szse_bond_lot_pay = { value = { value = { value = szse_bond_lot_pay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_bond_lot_pay_raw subtract = { value = szse_bond_lot_pay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+szse_bond_owed_cents = { value = { value = { value = var:szse_bond_owed divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_bond_owed subtract = { value = var:szse_bond_owed divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+szse_bond_coupon_pay = { value = { value = var:szse_bond_payment max = szse_bond_owed_cents } }
+szse_bond_bank_purchase = { value = { value = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } subtract = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+szse_bond_purchase = {
+ value = { value = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } subtract = { value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity min = 0 } divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+ if = {
+  limit = { is_ai = yes }
+  value = { value = var:szse_bond_request max = szse_bond_offer_remaining max = szse_bond_capacity min = 0 floor = yes }
+ }
+}
+# Country scope. Outstanding principal is already included in total assets (overflow-safe up to £900M+).
+szse_bond_company_request = { value = szse_mkt_company_assets max = 900000000
+ multiply = { value = szse_auto_company_bond_target multiply = 0.01 }
+ subtract = szse_bond_company_assets subtract = szse_cb_company_assets min = 0
+ max = szse_company_cash_display max = szse_budget_company_usable
+ max = { value = szse_company_cash_display subtract = { value = szse_mkt_company_assets max = 900000000 multiply = 0.05 } min = 0 }
+ multiply = szse_bond_demand }
+# Country scope. Outstanding principal is already included in total assets (overflow-safe up to £900M+).
+szse_bond_household_request = { value = szse_mkt_household_assets max = 900000000
+ multiply = { value = szse_auto_household_bond_target multiply = 0.01 }
+ subtract = szse_bond_household_assets subtract = szse_cb_household_assets min = 0
+ max = szse_household_cash_display max = szse_budget_household_usable
+ max = { value = szse_household_cash_display subtract = { value = szse_mkt_household_assets max = 900000000 multiply = 0.05 } min = 0 }
+ multiply = szse_bond_demand }
+# Issuer scope: bounded foreign source request, reduced for debt/market risk.
+szse_bond_foreign_request = { value = scope:szse_bond_buyer.investment_pool
+ multiply = 0.10 max = 1000000 multiply = szse_bond_demand min = 0 }
+# Canonical maturity-matched secondary discount yield (strictly decoupled from issuance UI term/mode!)
+szse_bond_lot_yield = {
+	value = var:szse_bond_coupon
+	if = {
+		limit = { exists = var:szse_bond_issuer }
+		if = {
+			limit = { has_variable = szse_bond_perpetual var:szse_bond_perpetual = 1 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_30y
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 1.5 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_1y
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 7 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_5y
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 20 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_10y
+		}
+		else = {
+			value = var:szse_bond_issuer.szse_ext_bond_rate_30y
+		}
+	}
+	min = 1.5
+	max = 20
+}
+szse_bond_lot_years = { value = szse_bond_lot_days divide = 365 }
+# Capped modified duration proxy: D = min(T * 0.75, 14)
+szse_bond_lot_duration = {
+	value = szse_bond_lot_years
+	multiply = 0.75
+	min = 0.25
+	max = 14
+}
+# Single canonical fair-value function (side-effect free, reused by buyback/sell/OMO/UI):
+#   - Perpetual Consols: PV = principal * clamp(coupon / yield, 0.30, 2.00)
+#   - Standard Bonds:    PV = principal * clamp(1 + (coupon - yield) * D / 100, 0.30, 2.00)
+#   - Arrears / Defaulted Issuer: capped at <= 0.40 * principal (prevents 35% vulture -> 93% flip!)
+szse_bond_lot_indicative = {
+	if = {
+		limit = { has_variable = szse_bond_perpetual var:szse_bond_perpetual = 1 }
+		value = var:szse_bond_coupon
+		divide = { value = szse_bond_lot_yield min = 1.5 }
+		min = 0.30
+		max = 2.00
+		if = {
+			limit = { exists = var:szse_bond_issuer var:szse_bond_issuer = { szse_bond_arrears > 0 } }
+			max = 0.40
+		}
+		multiply = var:szse_bond_principal
+		min = 1
+	}
+	else = {
+		value = var:szse_bond_coupon
+		subtract = szse_bond_lot_yield
+		multiply = szse_bond_lot_duration
+		divide = 100
+		add = 1
+		min = 0.30
+		max = 2.00
+		if = {
+			limit = { exists = var:szse_bond_issuer var:szse_bond_issuer = { szse_bond_arrears > 0 } }
+			max = 0.40
+		}
+		multiply = var:szse_bond_principal
+		min = 1
+	}
+}
+szse_bond_b1_purchase = { value = { value = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b1_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b1_bond_room min = 0 } subtract = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b1_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+# Country holdings, bounded by the existing local sovereign registry.
+szse_bond_b1_recorded = { value = 0
+ save_temporary_scope_as = szse_bond_bank_value_owner
+ if = { limit = { has_variable = szse_scan_sv_schema }
+ every_in_list = { variable = szse_scan_sv_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 5
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_bond_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 5
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ } }
+szse_bond_b2_purchase = { value = { value = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b2_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b2_bond_room min = 0 } subtract = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b2_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+# Country holdings, bounded by the existing local sovereign registry.
+szse_bond_b2_recorded = { value = 0
+ save_temporary_scope_as = szse_bond_bank_value_owner
+ if = { limit = { has_variable = szse_scan_sv_schema }
+ every_in_list = { variable = szse_scan_sv_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 6
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_bond_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 6
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ } }
+szse_bond_b3_purchase = { value = { value = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b3_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b3_bond_room min = 0 } subtract = { value = { value = 1000 max = szse_bond_offer_remaining max = szse_bond_capacity max = szse_state_withdraw_capacity max = szse_banking_b3_bond_room min = 0 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } }
+# Country holdings, bounded by the existing local sovereign registry.
+szse_bond_b3_recorded = { value = 0
+ save_temporary_scope_as = szse_bond_bank_value_owner
+ if = { limit = { has_variable = szse_scan_sv_schema }
+ every_in_list = { variable = szse_scan_sv_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 7
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_bond_holdings
+ limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3
+ szse_bond_parties_live = yes var:szse_bond_account = 7
+ var:szse_bond_buyer = scope:szse_bond_bank_value_owner }
+ add = var:szse_bond_principal }
+ } }
+# Finance scan adapter v2

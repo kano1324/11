@@ -1,0 +1,14 @@
+﻿szse_bond_issuer_name = {
+ type = container random_valid = no
+ text = { trigger = { exists = var:szse_bond_issuer
+  var:szse_bond_issuer = { szse_bond_country_live = yes } }
+  localization_key = SZSE_BOND_ISSUER_NAME }
+ text = { localization_key = SZSE_BOND_MISSING_PARTY }
+}
+szse_bond_buyer_name = {
+ type = container random_valid = no
+ text = { trigger = { exists = var:szse_bond_buyer
+  var:szse_bond_buyer = { szse_bond_country_live = yes } }
+  localization_key = SZSE_BOND_BUYER_NAME }
+ text = { localization_key = SZSE_BOND_MISSING_PARTY }
+}

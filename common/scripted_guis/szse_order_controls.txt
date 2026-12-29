@@ -1,0 +1,223 @@
+﻿szse_tr_apply_limit = { scope = country saved_scopes = { szse_cap_target szse_input_price }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } exists = scope:szse_input_price scope:szse_input_price >= 0.01 scope:szse_input_price <= 100000 }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } exists = scope:szse_input_price scope:szse_input_price >= 0.01 scope:szse_input_price <= 100000 }
+  scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_tr_custom_limit value = szse_tr_input_cents } } }
+ } } }
+szse_tr_reset_limit = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+  scope:szse_cap_target = { var:szse_registry_entry = { remove_variable = szse_tr_custom_limit } }
+ } } }
+szse_tr_key_clear = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 } } }
+ } } }
+szse_tr_key_dot = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} set_variable = { name = szse_tr_draft_decimal value = 1 } } }
+ } } }
+szse_tr_key_back = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_places = 2 }
+ set_variable = { name = szse_tr_draft value = { value = var:szse_tr_draft multiply = 10 floor = yes divide = 10 } }
+ set_variable = { name = szse_tr_draft_places value = 1 }
+} else_if = { limit = { var:szse_tr_draft_places = 1 }
+ set_variable = { name = szse_tr_draft value = { value = var:szse_tr_draft floor = yes } }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} else_if = { limit = { var:szse_tr_draft_decimal = 1 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+} else = { set_variable = { name = szse_tr_draft value = { value = var:szse_tr_draft divide = 10 floor = yes } } } } }
+ } } }
+szse_tr_key_0 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 0 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.00 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.00 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_1 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 1 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.10 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.01 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_2 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 2 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.20 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.02 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_3 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 3 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.30 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.03 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_4 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 4 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.40 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.04 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_5 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 5 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.50 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.05 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_6 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 6 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.60 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.06 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_7 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 7 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.70 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.07 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_8 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 8 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.80 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.08 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }
+szse_tr_key_9 = { scope = country saved_scopes = { szse_cap_target }
+ is_valid = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } } effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry var:szse_registry_entry = { szse_tr_can_open = yes } } }
+ scope:szse_cap_target = { var:szse_registry_entry = { if = { limit = { NOT = { has_variable = szse_tr_draft } }
+ set_variable = { name = szse_tr_draft value = 0 }
+ set_variable = { name = szse_tr_draft_decimal value = 0 }
+ set_variable = { name = szse_tr_draft_places value = 0 }
+} if = { limit = { var:szse_tr_draft_decimal = 0 }
+ set_variable = { name = szse_tr_draft_next value = { value = var:szse_tr_draft multiply = 10 add = 9 } }
+ if = { limit = { var:szse_tr_draft_next <= 100000 } set_variable = { name = szse_tr_draft value = var:szse_tr_draft_next } }
+} else_if = { limit = { var:szse_tr_draft_places < 2 var:szse_tr_draft < 100000 }
+ if = { limit = { var:szse_tr_draft_places = 0 } change_variable = { name = szse_tr_draft add = 0.90 } }
+ else = { change_variable = { name = szse_tr_draft add = 0.09 } }
+ change_variable = { name = szse_tr_draft_places add = 1 }
+} } }
+ } } }

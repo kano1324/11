@@ -1,0 +1,7 @@
+﻿l_simp_chinese:
+ SZSE_PD_TITLE:0 "联营利润分配"
+ SZSE_PD_PAY:0 "向登记股东支付股息"
+ SZSE_PD_PROPOSAL:0 "完整自然月总部利润信号 @money![Company.MakeScope.ScriptValue('szse_div_profit_display')|2]。\n扣除受限资金及债务保护、按市值10%封顶后，本次可分配联营利润现金 @money![Company.MakeScope.ScriptValue('szse_div_gross_display')|2]。\n拟分红 [Company.MakeScope.ScriptValue('szse_div_ratio_display')|0]%，每股实付 @money![Company.MakeScope.ScriptValue('szse_div_per_share_display')|2]。余款仍留公司经营和偿债；当天债务保护快照未更新时等待下次月度核验。"
+ SZSE_PD_PAID:0 "最近实付：登记每股 @money![Company.MakeScope.ScriptValue('szse_div_last_per_share_display')|2]，总额 @money![Company.MakeScope.ScriptValue('szse_div_last_total_display')|2]。\n该次付款后未分配可用现金 @money![Company.MakeScope.ScriptValue('szse_div_last_retained_display')|2]，已包含于公司账本；累计真实股息 @money![Company.MakeScope.ScriptValue('szse_div_cumulative_display')|2]。"
+ SZSE_PD_MODE:0 "从全国原生私人投资池实划所有者可投资利润，按公司完整自然月的已观察正总部利润分配权重，到账不超过各公司已观察正利润。划转减少原生私人建设资金；不代表逐公司总部利润提现。联营公司与证券资金池共享现有25%参与预算，默认其中一半归集到公司。"
+ SZSE_PD_RULE:0 "到账公司现金先付已应付与到期债务；本次分配资金最多为市值10%、分红比例最多50%，月度除息最多5%。再保护工程专款、偿债服务现金及全部合同90天内所需本息。只有已归集利润现金可支持股息；贷款、企业债本金和股东出资不增加可分利润。余款留在公司供后续经营和偿债，不重复增加留存现金，也不再向原生POP付款。"

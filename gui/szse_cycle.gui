@@ -1,0 +1,26 @@
+﻿types szse_cycle_types {
+type szse_cycle_national_panel = flowcontainer { direction = vertical
+ szse_rt_economy = {}
+}
+type szse_cycle_company_panel = flowcontainer { direction = vertical spacing = 6
+ szse_heading = { text = "SZSE_CYCLE_COMPANY_TITLE" }
+ szse_text = { text = "SZSE_CYCLE_TTM" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_ttm_ready_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_TTM_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_ttm_ready_display'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_PE" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_pe_ready_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_PE_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_pe_ready_display'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_DEBT" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_debt_ready_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_DEBT_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_debt_ready_display'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_LEVERAGE" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_leverage_ready_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_LEVERAGE_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_leverage_ready_display'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_RISK" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_risk_ready_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_RISK_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_company_risk_ready_display'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_VALUATION_MODEL" }
+ szse_text = { text = "SZSE_CYCLE_QUOTE" }
+ szse_text = { text = "SZSE_CYCLE_TRADE" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_trade_ready'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CYCLE_TRADE_NA" visible = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cycle_trade_ready'), '(CFixedPoint)1'))]" }
+ szse_text = { text = "SZSE_CYCLE_PROXY" }
+}
+}
+
+# Observed finance readings adapter v3
+# Reserve safety and readable tables v1

@@ -1,0 +1,17 @@
+﻿# Receipt kind: 1 subscription, 2 buy. Status: 0 draft, 1 frozen, 2 cancelled.
+szse_commit_ready = { value = 0 if = { limit = { szse_commit_schema_display = 1 szse_budget_valid = 1 has_variable = szse_commit_revision var:szse_commit_revision = var:szse_budget_revision } value = 1 } }
+szse_cr_amount_cent = { if = { limit = { var:szse_cr_amount <= 800000000 } value = { value = var:szse_cr_amount divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cr_amount subtract = { value = var:szse_cr_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = var:szse_cr_amount floor = yes } }
+szse_cr_amount_x5 = { value = var:szse_cr_amount add = var:szse_cr_amount add = var:szse_cr_amount add = var:szse_cr_amount add = var:szse_cr_amount }
+szse_cr_amount_x20 = { value = szse_cr_amount_x5 add = szse_cr_amount_x5 add = szse_cr_amount_x5 add = szse_cr_amount_x5 }
+szse_cr_amount_cents = { value = szse_cr_amount_x20 add = szse_cr_amount_x20 add = szse_cr_amount_x20 add = szse_cr_amount_x20 add = szse_cr_amount_x20 }
+szse_commit_schema_display = { value = 0 if = { limit = { has_variable = szse_commit_schema } value = var:szse_commit_schema } }
+szse_commit_revision_display = { value = 0 if = { limit = { has_variable = szse_commit_revision } value = var:szse_commit_revision } }
+szse_commit_accepted_display = { value = 0 if = { limit = { has_variable = szse_commit_accepted } value = var:szse_commit_accepted } }
+szse_commit_cancelled_display = { value = 0 if = { limit = { has_variable = szse_commit_cancelled } value = var:szse_commit_cancelled } }
+szse_commit_probe_schema_display = { value = 0 if = { limit = { has_variable = szse_commit_probe_schema } value = var:szse_commit_probe_schema } }
+szse_budget_state_committed_display = { value = 0 if = { limit = { has_variable = szse_budget_state_committed } value = var:szse_budget_state_committed } }
+szse_budget_company_committed_display = { value = 0 if = { limit = { has_variable = szse_budget_company_committed } value = var:szse_budget_company_committed } }
+szse_budget_household_committed_display = { value = 0 if = { limit = { has_variable = szse_budget_household_committed } value = var:szse_budget_household_committed } }
+szse_commit_probe_a_status = { value = 0 if = { limit = { exists = var:szse_commit_probe_a } var:szse_commit_probe_a = { value = var:szse_cr_status } } }
+szse_commit_probe_b_status = { value = 0 if = { limit = { exists = var:szse_commit_probe_b } var:szse_commit_probe_b = { value = var:szse_cr_status } } }
+szse_commit_probe_c_status = { value = 0 if = { limit = { exists = var:szse_commit_probe_c } var:szse_commit_probe_c = { value = var:szse_cr_status } } }

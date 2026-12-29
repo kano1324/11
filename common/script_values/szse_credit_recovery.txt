@@ -1,0 +1,101 @@
+﻿# Credit recovery v1. min is a lower bound; max is an upper bound.
+szse_cr_service_cash = { value = 0 if = { limit = { has_variable = szse_cr_service_cash } value = var:szse_cr_service_cash } }
+szse_cr_loss_period = { value = 0 if = { limit = { has_variable = szse_cr_loss_period } value = var:szse_cr_loss_period } }
+szse_cr_loss_total = { value = 0 if = { limit = { has_variable = szse_cr_loss_total } value = var:szse_cr_loss_total } }
+szse_cr_recovery_period = { value = 0 if = { limit = { has_variable = szse_cr_recovery_period } value = var:szse_cr_recovery_period } }
+szse_cr_recovery_total = { value = 0 if = { limit = { has_variable = szse_cr_recovery_total } value = var:szse_cr_recovery_total } }
+szse_cr_interest_received = { value = 0 if = { limit = { has_variable = szse_cr_interest_received } value = var:szse_cr_interest_received } }
+szse_cr_interest_total = { value = 0 if = { limit = { has_variable = szse_cr_interest_total } value = var:szse_cr_interest_total } }
+szse_cr_arrears = { value = 0 if = { limit = { has_variable = szse_cr_arrears } value = var:szse_cr_arrears } }
+szse_cr_cash_gap = { value = 0 if = { limit = { has_variable = szse_cr_cash_gap } value = var:szse_cr_cash_gap } }
+szse_cr_overdue_days = { value = 0 if = { limit = { has_variable = szse_cr_overdue_days } value = var:szse_cr_overdue_days } }
+szse_cr_risk_raw = { value = 0 if = { limit = { has_variable = szse_cr_risk_raw } value = var:szse_cr_risk_raw } }
+szse_cr_risk_exposure = { value = 0 if = { limit = { has_variable = szse_cr_risk_exposure } value = var:szse_cr_risk_exposure } }
+szse_cr_loss_recent = { value = 0 if = { limit = { has_variable = szse_cr_loss_recent } value = var:szse_cr_loss_recent } }
+szse_cr_principal_source_ready = { value = 0 if = { limit = { has_variable = szse_cr_principal_source_ready } value = var:szse_cr_principal_source_ready } }
+szse_cr_quarantine_count = { value = 0 if = { limit = { has_variable = szse_cr_quarantine_count } value = var:szse_cr_quarantine_count } }
+szse_cr_risk_weight = { value = 0 if = { limit = { has_variable = szse_cr_risk_weight } value = var:szse_cr_risk_weight } }
+szse_cr_bank_capital_shortfall = { value = 0 if = { limit = { has_variable = szse_cr_bank_capital_shortfall } value = var:szse_cr_bank_capital_shortfall } }
+szse_cr_recovered_after_loss = { value = 0 if = { limit = { has_variable = szse_cr_recovered_after_loss } value = var:szse_cr_recovered_after_loss } }
+szse_cr_b1_loss_period = { value = 0 if = { limit = { has_variable = szse_cr_b1_loss_period } value = var:szse_cr_b1_loss_period } }
+szse_cr_b1_recovery_period = { value = 0 if = { limit = { has_variable = szse_cr_b1_recovery_period } value = var:szse_cr_b1_recovery_period } }
+szse_cr_b1_recovery_total = { value = 0 if = { limit = { has_variable = szse_cr_b1_recovery_total } value = var:szse_cr_b1_recovery_total } }
+szse_cr_b1_interest_received = { value = 0 if = { limit = { has_variable = szse_cr_b1_interest_received } value = var:szse_cr_b1_interest_received } }
+szse_cr_b1_interest_total = { value = 0 if = { limit = { has_variable = szse_cr_b1_interest_total } value = var:szse_cr_b1_interest_total } }
+szse_cr_b1_arrears = { value = 0 if = { limit = { has_variable = szse_cr_b1_arrears } value = var:szse_cr_b1_arrears } }
+szse_cr_b2_loss_period = { value = 0 if = { limit = { has_variable = szse_cr_b2_loss_period } value = var:szse_cr_b2_loss_period } }
+szse_cr_b2_recovery_period = { value = 0 if = { limit = { has_variable = szse_cr_b2_recovery_period } value = var:szse_cr_b2_recovery_period } }
+szse_cr_b2_recovery_total = { value = 0 if = { limit = { has_variable = szse_cr_b2_recovery_total } value = var:szse_cr_b2_recovery_total } }
+szse_cr_b2_interest_received = { value = 0 if = { limit = { has_variable = szse_cr_b2_interest_received } value = var:szse_cr_b2_interest_received } }
+szse_cr_b2_interest_total = { value = 0 if = { limit = { has_variable = szse_cr_b2_interest_total } value = var:szse_cr_b2_interest_total } }
+szse_cr_b2_arrears = { value = 0 if = { limit = { has_variable = szse_cr_b2_arrears } value = var:szse_cr_b2_arrears } }
+szse_cr_b3_loss_period = { value = 0 if = { limit = { has_variable = szse_cr_b3_loss_period } value = var:szse_cr_b3_loss_period } }
+szse_cr_b3_recovery_period = { value = 0 if = { limit = { has_variable = szse_cr_b3_recovery_period } value = var:szse_cr_b3_recovery_period } }
+szse_cr_b3_recovery_total = { value = 0 if = { limit = { has_variable = szse_cr_b3_recovery_total } value = var:szse_cr_b3_recovery_total } }
+szse_cr_b3_interest_received = { value = 0 if = { limit = { has_variable = szse_cr_b3_interest_received } value = var:szse_cr_b3_interest_received } }
+szse_cr_b3_interest_total = { value = 0 if = { limit = { has_variable = szse_cr_b3_interest_total } value = var:szse_cr_b3_interest_total } }
+szse_cr_b3_arrears = { value = 0 if = { limit = { has_variable = szse_cr_b3_arrears } value = var:szse_cr_b3_arrears } }
+szse_cr_company_b1_stage = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_cr_stage } value = var:szse_cr_stage } } } } } }
+szse_cr_company_b1_service_cash = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_cr_service_cash } value = var:szse_cr_service_cash } } } } } }
+szse_cr_company_b1_quarantine = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_cr_quarantine } value = var:szse_cr_quarantine } } } } } }
+szse_cr_company_b2_stage = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_cr_stage } value = var:szse_cr_stage } } } } } }
+szse_cr_company_b2_service_cash = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_cr_service_cash } value = var:szse_cr_service_cash } } } } } }
+szse_cr_company_b2_quarantine = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_cr_quarantine } value = var:szse_cr_quarantine } } } } } }
+szse_cr_company_b3_stage = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_cr_stage } value = var:szse_cr_stage } } } } } }
+szse_cr_company_b3_service_cash = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_cr_service_cash } value = var:szse_cr_service_cash } } } } } }
+szse_cr_company_b3_quarantine = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_cr_quarantine } value = var:szse_cr_quarantine } } } } } }
+szse_cr_company_cash_gap = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_cr_cash_gap } } }
+szse_cr_company_overdue_days = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_cr_overdue_days } } }
+szse_cr_company_loss_recent = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_cr_loss_recent } } }
+szse_cr_company_principal_source_ready = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_cr_principal_source_ready } } }
+szse_cr_base_free = { value = var:szse_reg_issuer_cash subtract = szse_banking_protected min = 0 }
+szse_cr_new_service = { if = { limit = { szse_bl_new_service_raw <= 800000000 } value = { value = szse_bl_new_service_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_bl_new_service_raw subtract = { value = szse_bl_new_service_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 ceiling = yes divide = 100 } add = 0.01 } else = { value = szse_bl_new_service_raw ceiling = yes add = 0.01 } }
+szse_cr_contract_service_use = { value = szse_cr_service_cash max = szse_banking_owed_cents max = var:szse_banking_interest_payment min = 0 }
+szse_cr_contract_payment_cash = { value = var:szse_banking_record.szse_banking_issuer_free add = { value = szse_cr_service_cash max = szse_banking_owed_cents max = { value = var:szse_banking_record.var:szse_reg_issuer_cash subtract = var:szse_banking_record.szse_banking_protected min = 0 } } }
+szse_cr_days_late = { value = 0 if = { limit = { has_variable = szse_cr_first_unpaid } value = game_date subtract = var:szse_cr_first_unpaid min = 0 } }
+szse_cr_loss_weight = {
+ if = { limit = { var:szse_banking_loss <= 800000000 }
+  value = var:szse_banking_loss divide = 365 multiply = { value = 365 subtract = { value = game_date subtract = var:szse_banking_close_day min = 0 } min = 0 }
+ } else = {
+  value = { value = var:szse_banking_loss multiply = 0.5 divide = 365 multiply = { value = 365 subtract = { value = game_date subtract = var:szse_banking_close_day min = 0 } min = 0 } }
+  add = { value = var:szse_banking_loss multiply = 0.5 divide = 365 multiply = { value = 365 subtract = { value = game_date subtract = var:szse_banking_close_day min = 0 } min = 0 } }
+ } }
+szse_cr_arrear_ratio = { value = var:szse_cycle_arrears multiply = 0.001 divide = { value = var:szse_cycle_debt add = var:szse_cycle_arrears add = 1 multiply = 0.001 min = 0.00001 } }
+szse_cr_fragility_source = { value = var:szse_cycle_debt multiply = 0.001 divide = { value = var:szse_cycle_debt add = { value = var:szse_cycle_ttm min = 0 } add = 1 multiply = 0.001 min = 0.00001 } multiply = 0.3
+ add = { value = szse_cr_cash_gap multiply = 0.001 divide = { value = szse_cr_due90 add = 1 multiply = 0.001 min = 0.00001 } multiply = 0.4 }
+ add = { value = szse_cr_arrear_ratio multiply = 0.2 }
+ add = { value = szse_cr_days_late_record divide = 180 max = 1 multiply = szse_cr_arrear_ratio multiply = 0.1 }
+ add = { value = szse_cr_loss_recent multiply = 0.001 divide = { value = var:szse_cycle_debt add = szse_cr_loss_recent add = 1 multiply = 0.001 min = 0.00001 } multiply = 0.75 } min = 0 max = 1 }
+szse_cr_days_late_record = { value = 0
+if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 } min = szse_cr_days_late } } }
+if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 } min = szse_cr_days_late } } }
+if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 } min = szse_cr_days_late } } }
+}
+szse_cr_due90 = { value = 0
+if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 }
+ add = szse_banking_owed_cents add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10 multiply = 90 }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 }
+ add = szse_banking_owed_cents add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10 multiply = 90 }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 }
+ add = szse_banking_owed_cents add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10 multiply = 90 }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 }
+ add = var:szse_cb_owed add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10 multiply = 90 }
+ if = { limit = { var:szse_cb_due <= { value = game_date add = 90 } } add = var:szse_cb_principal } } } } }
+szse_cr_country_risk = { value = 0 if = { limit = { var:szse_cr_risk_weight > 0 } value = var:szse_cycle_fragility_sum divide = var:szse_cr_risk_weight } }
+szse_cr_recovery_bank_room = { value = 0
+if = { limit = { var:szse_banking_bank = 1 }
+ value = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b1_reserves min = 0 }
+ max = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b1_equity min = 0 } }
+if = { limit = { var:szse_banking_bank = 2 }
+ value = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b2_reserves min = 0 }
+ max = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b2_equity min = 0 } }
+if = { limit = { var:szse_banking_bank = 3 }
+ value = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b3_reserves min = 0 }
+ max = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b3_equity min = 0 } }
+}
+szse_cr_recovery_payable_raw = { value = var:szse_banking_loss subtract = var:szse_cr_recovered_after_loss max = var:szse_banking_record.szse_banking_issuer_free max = szse_cr_recovery_bank_room min = 0 }
+szse_cr_recovery_payable = { if = { limit = { szse_cr_recovery_payable_raw <= 800000000 } value = { value = szse_cr_recovery_payable_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cr_recovery_payable_raw subtract = { value = szse_cr_recovery_payable_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_cr_recovery_payable_raw floor = yes } }
+# Business lending adapter v2

@@ -1,0 +1,3 @@
+﻿szse_ni_contributed = { value = 0 if = { limit = { has_variable = szse_ni_contributed } value = var:szse_ni_contributed } }
+szse_ni_contributed_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_ni_contributed } } }
+szse_ni_legacy_active_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { if = { limit = { szse_pj_active = yes } value = 1 } } } }

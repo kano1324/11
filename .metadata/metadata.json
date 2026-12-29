@@ -1,0 +1,16 @@
+{
+  "name": "证券交易[stockExchange] - 扩展开发版",
+  "id": "szse_stock_exchange_dev",
+  "version": "1.3.0",
+  "supported_game_version": "1.15.*",
+  "short_description": "v1.3.0 商业银行破产闭环与电报信息时代版：银行资不抵债/连续低准备金三选处置（央行国有化注资/健康行与银团并购/清算释放三折不良资产包，含12个月老存档重整宽限守卫）、电报科技（electric_telegraph）驱动跨国价格发现延迟、信息优势、买卖价差收敛与五渠道危机传染提速。",
+  "tags": [
+    "Economy",
+    "Gameplay",
+    "Balance"
+  ],
+  "relationships": [],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

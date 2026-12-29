@@ -1,0 +1,4 @@
+﻿szse_bond_1y = { texture = "gfx/interface/icons/goods_icons/paper.dds" cost = 100 category = luxury traded_quantity = 1 prestige_factor = 0 obsession_chance = 0 }
+szse_bond_5y = { texture = "gfx/interface/icons/goods_icons/paper.dds" cost = 100 category = luxury traded_quantity = 1 prestige_factor = 0 obsession_chance = 0 }
+szse_bond_10y = { texture = "gfx/interface/icons/goods_icons/paper.dds" cost = 100 category = luxury traded_quantity = 1 prestige_factor = 0 obsession_chance = 0 }
+szse_bond_30y = { texture = "gfx/interface/icons/goods_icons/paper.dds" cost = 100 category = luxury traded_quantity = 1 prestige_factor = 0 obsession_chance = 0 }

@@ -1,0 +1,294 @@
+# ==============================================================================
+# Stock Exchange Expansion v0.8.0 - Native Diplomatic Action: Financial Sanctions
+# Unilateral hostile pact: cuts target ADR/bonds/dividends, penalizes target yields & trade,
+# while imposing real diplomatic & exposure blowback on the initiator.
+# ==============================================================================
+
+szse_financial_sanction = {
+	groups = {
+		general
+	}
+	texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds"
+	requires_approval = no
+	should_notify_third_parties = yes
+
+	selectable = {
+		NOT = { is_country_type = decentralized }
+		is_revolutionary = no
+	}
+
+	potential = {
+		scope:target_country = {
+			NOT = { is_country_type = decentralized }
+			is_revolutionary = no
+		}
+	}
+
+	possible = {
+		NOT = {
+			is_subject_of = scope:target_country
+			scope:target_country = { is_subject_of = root }
+		}
+		NOT = {
+			has_treaty_alliance_with = { TARGET = scope:target_country }
+		}
+		NOT = {
+			scope:target_country = {
+				has_treaty_foreign_investment_rights_with = { TARGET = root }
+			}
+		}
+	}
+
+	accept_effect = {
+		save_scope_as = szse_sanc_initiator
+		scope:target_country = {
+			set_variable = { name = szse_fex_sanctioned value = 1 }
+			change_relations = { country = scope:szse_sanc_initiator value = -15 }
+		}
+		if = {
+			limit = { is_ai = no has_variable = szse_schema_version }
+			# Delist ONLY this player's own ADR for target_country (MP-isolated!)
+			if = {
+				limit = { has_variable_list = szse_fex_mkt_lots }
+				every_in_list = {
+					variable = szse_fex_mkt_lots
+					limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:target_country var:szse_fex_lot_adr_status > 0 }
+					set_variable = { name = szse_fex_lot_adr_status value = 0 }
+				}
+			}
+			save_temporary_scope_value_as = { name = adr_c value = 0 }
+			if = {
+				limit = { has_variable_list = szse_fex_mkt_lots }
+				every_in_list = {
+					variable = szse_fex_mkt_lots
+					limit = { exists = this var:szse_fex_lot_adr_status = 2 }
+					save_temporary_scope_value_as = { name = adr_c value = { value = scope:adr_c add = 1 } }
+				}
+			}
+			set_variable = { name = szse_fex_adr_listed_count value = scope:adr_c }
+			szse_ext_sync_sanction_blowback_effect = yes
+		}
+	}
+
+	pact = {
+		cost = 50
+		forced_duration = 12
+
+		is_hostile = yes
+		is_two_sided_pact = no
+		show_in_outliner = yes
+
+		relations_progress_per_day = -0.5
+
+		# Base financial hinterland blowback on sanctioning country (+ extra exposure blowback for large holdings)
+		first_modifier = {
+			building_trade_center_throughput_add = -0.02
+		}
+
+		# Financial sanction squeeze on target country (applies to ANY country on the map!)
+		second_modifier = {
+			country_loan_interest_rate_add = 0.03
+			building_trade_center_throughput_add = -0.12
+			country_influence_mult = -0.10
+		}
+
+		requirement_to_maintain = {
+			trigger = {
+				has_diplomatic_relevance = scope:target_country
+			}
+		}
+
+		requirement_to_maintain = {
+			trigger = {
+				custom_tooltip = {
+					text = "DIPLOMATIC_PACT_REQUIREMENT_NOT_DECENTRALIZED"
+					NOT = { is_country_type = decentralized }
+					scope:target_country = {
+						NOT = { is_country_type = decentralized }
+					}
+				}
+			}
+		}
+
+		requirement_to_maintain = {
+			trigger = {
+				custom_tooltip = {
+					text = "DIPLOMATIC_PACT_REQUIREMENT_NO_SUBJECT_RELATION"
+					NOT = {
+						is_subject_of = scope:target_country
+						scope:target_country = { is_subject_of = root }
+					}
+				}
+			}
+		}
+
+		manual_break_effect = {
+			save_scope_as = szse_sanc_ender
+			scope:target_country = {
+				if = {
+					limit = {
+						NOT = {
+							any_country = {
+								exists = this
+								NOT = { this = scope:szse_sanc_ender }
+								has_diplomatic_pact = { who = prev type = szse_financial_sanction is_initiator = yes }
+							}
+						}
+					}
+					set_variable = { name = szse_fex_sanctioned value = 0 }
+				}
+			}
+			# Symmetric escrow dividend release: covers BOTH Player->AI and AI->Player sanction lifts only when NO reverse sanction remains (0 black hole, MP-isolated!)
+			if = {
+				limit = {
+					is_ai = no has_variable = szse_state_cash has_variable_list = szse_fex_mkt_lots
+					NOT = { scope:target_country = { has_diplomatic_pact = { who = scope:szse_sanc_ender type = szse_financial_sanction is_initiator = yes } } }
+				}
+				every_in_list = {
+					variable = szse_fex_mkt_lots
+					limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:target_country var:szse_fex_lot_frozen_div >= 1 }
+					save_temporary_scope_value_as = { name = rel_div value = var:szse_fex_lot_frozen_div }
+					set_variable = { name = szse_fex_lot_frozen_div value = 0 }
+					scope:szse_sanc_ender = { change_variable = { name = szse_state_cash add = scope:rel_div } }
+				}
+			}
+			else_if = {
+				limit = {
+					is_ai = yes
+					scope:target_country = {
+						is_ai = no has_variable = szse_state_cash has_variable_list = szse_fex_mkt_lots
+						NOT = { has_diplomatic_pact = { who = scope:szse_sanc_ender type = szse_financial_sanction is_initiator = yes } }
+					}
+				}
+				scope:target_country = {
+					every_in_list = {
+						variable = szse_fex_mkt_lots
+						limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_sanc_ender var:szse_fex_lot_frozen_div >= 1 }
+						save_temporary_scope_value_as = { name = rel_div value = var:szse_fex_lot_frozen_div }
+						set_variable = { name = szse_fex_lot_frozen_div value = 0 }
+						scope:target_country = { change_variable = { name = szse_state_cash add = scope:rel_div } }
+					}
+				}
+			}
+			if = {
+				limit = { is_ai = no has_variable = szse_schema_version }
+				scope:target_country = { save_temporary_scope_as = szse_sanc_breaking_target }
+				szse_ext_sync_sanction_blowback_effect = yes
+			}
+		}
+
+		auto_break_effect = {
+			save_scope_as = szse_sanc_ender
+			scope:target_country = {
+				if = {
+					limit = {
+						NOT = {
+							any_country = {
+								exists = this
+								NOT = { this = scope:szse_sanc_ender }
+								has_diplomatic_pact = { who = prev type = szse_financial_sanction is_initiator = yes }
+							}
+						}
+					}
+					set_variable = { name = szse_fex_sanctioned value = 0 }
+				}
+			}
+			# Symmetric escrow dividend release: covers BOTH Player->AI and AI->Player sanction lifts only when NO reverse sanction remains (0 black hole, MP-isolated!)
+			if = {
+				limit = {
+					is_ai = no has_variable = szse_state_cash has_variable_list = szse_fex_mkt_lots
+					NOT = { scope:target_country = { has_diplomatic_pact = { who = scope:szse_sanc_ender type = szse_financial_sanction is_initiator = yes } } }
+				}
+				every_in_list = {
+					variable = szse_fex_mkt_lots
+					limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:target_country var:szse_fex_lot_frozen_div >= 1 }
+					save_temporary_scope_value_as = { name = rel_div value = var:szse_fex_lot_frozen_div }
+					set_variable = { name = szse_fex_lot_frozen_div value = 0 }
+					scope:szse_sanc_ender = { change_variable = { name = szse_state_cash add = scope:rel_div } }
+				}
+			}
+			else_if = {
+				limit = {
+					is_ai = yes
+					scope:target_country = {
+						is_ai = no has_variable = szse_state_cash has_variable_list = szse_fex_mkt_lots
+						NOT = { has_diplomatic_pact = { who = scope:szse_sanc_ender type = szse_financial_sanction is_initiator = yes } }
+					}
+				}
+				scope:target_country = {
+					every_in_list = {
+						variable = szse_fex_mkt_lots
+						limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_sanc_ender var:szse_fex_lot_frozen_div >= 1 }
+						save_temporary_scope_value_as = { name = rel_div value = var:szse_fex_lot_frozen_div }
+						set_variable = { name = szse_fex_lot_frozen_div value = 0 }
+						scope:target_country = { change_variable = { name = szse_state_cash add = scope:rel_div } }
+					}
+				}
+			}
+			if = {
+				limit = { is_ai = no has_variable = szse_schema_version }
+				scope:target_country = { save_temporary_scope_as = szse_sanc_breaking_target }
+				szse_ext_sync_sanction_blowback_effect = yes
+			}
+		}
+	}
+
+	ai = {
+		check_acceptance_for_will_break = no
+		max_influence_spending_fraction = 0.15
+
+		evaluation_chance = {
+			value = 0
+			if = {
+				limit = { country_rank >= rank_value:major_power }
+				add = 0.02
+			}
+			if = {
+				limit = { country_rank >= rank_value:great_power }
+				add = 0.03
+			}
+		}
+
+		propose_score = {
+			value = 10
+			if = {
+				limit = {
+					has_diplomatic_pact = {
+						who = scope:target_country
+						type = rivalry
+					}
+				}
+				multiply = 2
+			}
+		}
+
+		will_propose = {
+			country_rank >= rank_value:major_power
+			NOT = {
+				has_attitude = {
+					who = scope:target_country
+					attitude = conciliatory
+				}
+			}
+			OR = {
+				scope:target_country.relations:root <= relations_threshold:hostile
+				scope:target_country.infamy >= infamy_threshold:pariah
+				has_war_with = scope:target_country
+			}
+		}
+
+		will_break = {
+			OR = {
+				has_attitude = {
+					who = scope:target_country
+					attitude = conciliatory
+				}
+				NOR = {
+					scope:target_country.relations:root <= relations_threshold:poor
+					scope:target_country.infamy >= infamy_threshold:pariah
+					has_war_with = scope:target_country
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,2 @@
+﻿l_simp_chinese:
+ SZSE_INCOME_TREASURY_LINE:0 "\n#bold 证券分红（月度记录，不加入上方周收入）#!\n  本月分得 @money![GetPlayer.MakeScope.ScriptValue('szse_income_received_month_display')|2] · 实际入库 #P @money![GetPlayer.MakeScope.ScriptValue('szse_income_treasury_month_display')|2]#!\n  旧版未核实差额 @money![GetPlayer.MakeScope.ScriptValue('szse_income_loss_month_display')|2] · 留在证券账户 @money![GetPlayer.MakeScope.ScriptValue('szse_income_pending_display')|2]"

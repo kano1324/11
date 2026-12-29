@@ -1,0 +1,105 @@
+﻿szse_mp_key_0 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_0_effect = yes } } }
+}
+szse_mp_key_1 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_1_effect = yes } } }
+}
+szse_mp_key_2 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_2_effect = yes } } }
+}
+szse_mp_key_3 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_3_effect = yes } } }
+}
+szse_mp_key_4 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_4_effect = yes } } }
+}
+szse_mp_key_5 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_5_effect = yes } } }
+}
+szse_mp_key_6 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_6_effect = yes } } }
+}
+szse_mp_key_7 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_7_effect = yes } } }
+}
+szse_mp_key_8 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_8_effect = yes } } }
+}
+szse_mp_key_9 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_9_effect = yes } } }
+}
+szse_mp_key_dot = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_dot_effect = yes } } }
+}
+szse_mp_key_back = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_back_effect = yes } } }
+}
+szse_mp_key_clear = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_clear_effect = yes } } }
+}
+szse_mp_key_restore = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } szse_mp_restore_effect = yes } } }
+}
+szse_mp_key_apply = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } szse_mp_input_valid = yes }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes szse_mp_input_valid = yes } szse_mp_apply_effect = yes } } }
+}

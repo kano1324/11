@@ -1,0 +1,467 @@
+﻿szse_tr_state_source = { value = szse_state_cash_display add = szse_state_frozen_display }
+szse_tr_company_source = { value = szse_company_cash_display add = szse_company_frozen_display }
+szse_tr_household_source = { value = szse_household_cash_display add = szse_household_frozen_display }
+szse_tr_previous_month = { value = szse_fin_month_key subtract = 1 }
+szse_tr_company_return = { value = var:szse_security_reference_price divide = var:szse_tr_last_price }
+szse_tr_index_next = { value = var:szse_tr_index_return_sum divide = var:szse_tr_index_members multiply = var:szse_tr_index_level }
+szse_tr_count_display = { value = 0 if = { limit = { has_variable = szse_tr_count } value = var:szse_tr_count } }
+szse_tr_state_max = { value = 1
+if = { limit = { has_variable = szse_tr_h_0_state } min = var:szse_tr_h_0_state }
+if = { limit = { has_variable = szse_tr_h_1_state } min = var:szse_tr_h_1_state }
+if = { limit = { has_variable = szse_tr_h_2_state } min = var:szse_tr_h_2_state }
+if = { limit = { has_variable = szse_tr_h_3_state } min = var:szse_tr_h_3_state }
+if = { limit = { has_variable = szse_tr_h_4_state } min = var:szse_tr_h_4_state }
+if = { limit = { has_variable = szse_tr_h_5_state } min = var:szse_tr_h_5_state }
+if = { limit = { has_variable = szse_tr_h_6_state } min = var:szse_tr_h_6_state }
+if = { limit = { has_variable = szse_tr_h_7_state } min = var:szse_tr_h_7_state }
+if = { limit = { has_variable = szse_tr_h_8_state } min = var:szse_tr_h_8_state }
+if = { limit = { has_variable = szse_tr_h_9_state } min = var:szse_tr_h_9_state }
+if = { limit = { has_variable = szse_tr_h_10_state } min = var:szse_tr_h_10_state }
+if = { limit = { has_variable = szse_tr_h_11_state } min = var:szse_tr_h_11_state }
+}
+szse_tr_state_0_value = { value = 0 if = { limit = { has_variable = szse_tr_h_0_state } value = var:szse_tr_h_0_state } }
+szse_tr_state_0_y = { value = { value = szse_tr_state_0_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_0_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_0_state } value = 1 } }
+szse_tr_state_1_value = { value = 0 if = { limit = { has_variable = szse_tr_h_1_state } value = var:szse_tr_h_1_state } }
+szse_tr_state_1_y = { value = { value = szse_tr_state_1_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_1_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_1_state } value = 1 } }
+szse_tr_state_2_value = { value = 0 if = { limit = { has_variable = szse_tr_h_2_state } value = var:szse_tr_h_2_state } }
+szse_tr_state_2_y = { value = { value = szse_tr_state_2_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_2_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_2_state } value = 1 } }
+szse_tr_state_3_value = { value = 0 if = { limit = { has_variable = szse_tr_h_3_state } value = var:szse_tr_h_3_state } }
+szse_tr_state_3_y = { value = { value = szse_tr_state_3_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_3_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_3_state } value = 1 } }
+szse_tr_state_4_value = { value = 0 if = { limit = { has_variable = szse_tr_h_4_state } value = var:szse_tr_h_4_state } }
+szse_tr_state_4_y = { value = { value = szse_tr_state_4_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_4_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_4_state } value = 1 } }
+szse_tr_state_5_value = { value = 0 if = { limit = { has_variable = szse_tr_h_5_state } value = var:szse_tr_h_5_state } }
+szse_tr_state_5_y = { value = { value = szse_tr_state_5_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_5_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_5_state } value = 1 } }
+szse_tr_state_6_value = { value = 0 if = { limit = { has_variable = szse_tr_h_6_state } value = var:szse_tr_h_6_state } }
+szse_tr_state_6_y = { value = { value = szse_tr_state_6_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_6_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_6_state } value = 1 } }
+szse_tr_state_7_value = { value = 0 if = { limit = { has_variable = szse_tr_h_7_state } value = var:szse_tr_h_7_state } }
+szse_tr_state_7_y = { value = { value = szse_tr_state_7_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_7_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_7_state } value = 1 } }
+szse_tr_state_8_value = { value = 0 if = { limit = { has_variable = szse_tr_h_8_state } value = var:szse_tr_h_8_state } }
+szse_tr_state_8_y = { value = { value = szse_tr_state_8_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_8_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_8_state } value = 1 } }
+szse_tr_state_9_value = { value = 0 if = { limit = { has_variable = szse_tr_h_9_state } value = var:szse_tr_h_9_state } }
+szse_tr_state_9_y = { value = { value = szse_tr_state_9_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_9_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_9_state } value = 1 } }
+szse_tr_state_10_value = { value = 0 if = { limit = { has_variable = szse_tr_h_10_state } value = var:szse_tr_h_10_state } }
+szse_tr_state_10_y = { value = { value = szse_tr_state_10_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_10_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_10_state } value = 1 } }
+szse_tr_state_11_value = { value = 0 if = { limit = { has_variable = szse_tr_h_11_state } value = var:szse_tr_h_11_state } }
+szse_tr_state_11_y = { value = { value = szse_tr_state_11_value multiply = 0.001 } divide = { value = szse_tr_state_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_state_11_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_11_state } value = 1 } }
+szse_tr_state_has_data = { value = 0
+if = { limit = { szse_tr_state_0_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_1_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_2_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_3_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_4_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_5_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_6_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_7_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_8_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_9_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_10_valid = 1 } value = 1 }
+if = { limit = { szse_tr_state_11_valid = 1 } value = 1 }
+}
+szse_tr_state_0_bin = { value = szse_tr_state_0_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_1_bin = { value = szse_tr_state_1_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_2_bin = { value = szse_tr_state_2_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_3_bin = { value = szse_tr_state_3_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_4_bin = { value = szse_tr_state_4_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_5_bin = { value = szse_tr_state_5_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_6_bin = { value = szse_tr_state_6_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_7_bin = { value = szse_tr_state_7_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_8_bin = { value = szse_tr_state_8_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_9_bin = { value = szse_tr_state_9_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_10_bin = { value = szse_tr_state_10_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_11_bin = { value = szse_tr_state_11_y subtract = 8 divide = 4 round = yes }
+szse_tr_state_edge_0_valid = { value = 0 if = { limit = { szse_tr_state_11_valid = 1 szse_tr_state_10_valid = 1 var:szse_tr_h_11_month = szse_tr_state_edge_0_month } value = 1 } }
+szse_tr_state_edge_0_month = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month subtract = 1 } }
+szse_tr_state_edge_0_tile = { value = szse_tr_state_11_bin multiply = 30 add = szse_tr_state_10_bin add = 1 }
+szse_tr_state_edge_1_valid = { value = 0 if = { limit = { szse_tr_state_10_valid = 1 szse_tr_state_9_valid = 1 var:szse_tr_h_10_month = szse_tr_state_edge_1_month } value = 1 } }
+szse_tr_state_edge_1_month = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month subtract = 1 } }
+szse_tr_state_edge_1_tile = { value = szse_tr_state_10_bin multiply = 30 add = szse_tr_state_9_bin add = 1 }
+szse_tr_state_edge_2_valid = { value = 0 if = { limit = { szse_tr_state_9_valid = 1 szse_tr_state_8_valid = 1 var:szse_tr_h_9_month = szse_tr_state_edge_2_month } value = 1 } }
+szse_tr_state_edge_2_month = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month subtract = 1 } }
+szse_tr_state_edge_2_tile = { value = szse_tr_state_9_bin multiply = 30 add = szse_tr_state_8_bin add = 1 }
+szse_tr_state_edge_3_valid = { value = 0 if = { limit = { szse_tr_state_8_valid = 1 szse_tr_state_7_valid = 1 var:szse_tr_h_8_month = szse_tr_state_edge_3_month } value = 1 } }
+szse_tr_state_edge_3_month = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month subtract = 1 } }
+szse_tr_state_edge_3_tile = { value = szse_tr_state_8_bin multiply = 30 add = szse_tr_state_7_bin add = 1 }
+szse_tr_state_edge_4_valid = { value = 0 if = { limit = { szse_tr_state_7_valid = 1 szse_tr_state_6_valid = 1 var:szse_tr_h_7_month = szse_tr_state_edge_4_month } value = 1 } }
+szse_tr_state_edge_4_month = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month subtract = 1 } }
+szse_tr_state_edge_4_tile = { value = szse_tr_state_7_bin multiply = 30 add = szse_tr_state_6_bin add = 1 }
+szse_tr_state_edge_5_valid = { value = 0 if = { limit = { szse_tr_state_6_valid = 1 szse_tr_state_5_valid = 1 var:szse_tr_h_6_month = szse_tr_state_edge_5_month } value = 1 } }
+szse_tr_state_edge_5_month = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month subtract = 1 } }
+szse_tr_state_edge_5_tile = { value = szse_tr_state_6_bin multiply = 30 add = szse_tr_state_5_bin add = 1 }
+szse_tr_state_edge_6_valid = { value = 0 if = { limit = { szse_tr_state_5_valid = 1 szse_tr_state_4_valid = 1 var:szse_tr_h_5_month = szse_tr_state_edge_6_month } value = 1 } }
+szse_tr_state_edge_6_month = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month subtract = 1 } }
+szse_tr_state_edge_6_tile = { value = szse_tr_state_5_bin multiply = 30 add = szse_tr_state_4_bin add = 1 }
+szse_tr_state_edge_7_valid = { value = 0 if = { limit = { szse_tr_state_4_valid = 1 szse_tr_state_3_valid = 1 var:szse_tr_h_4_month = szse_tr_state_edge_7_month } value = 1 } }
+szse_tr_state_edge_7_month = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month subtract = 1 } }
+szse_tr_state_edge_7_tile = { value = szse_tr_state_4_bin multiply = 30 add = szse_tr_state_3_bin add = 1 }
+szse_tr_state_edge_8_valid = { value = 0 if = { limit = { szse_tr_state_3_valid = 1 szse_tr_state_2_valid = 1 var:szse_tr_h_3_month = szse_tr_state_edge_8_month } value = 1 } }
+szse_tr_state_edge_8_month = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month subtract = 1 } }
+szse_tr_state_edge_8_tile = { value = szse_tr_state_3_bin multiply = 30 add = szse_tr_state_2_bin add = 1 }
+szse_tr_state_edge_9_valid = { value = 0 if = { limit = { szse_tr_state_2_valid = 1 szse_tr_state_1_valid = 1 var:szse_tr_h_2_month = szse_tr_state_edge_9_month } value = 1 } }
+szse_tr_state_edge_9_month = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month subtract = 1 } }
+szse_tr_state_edge_9_tile = { value = szse_tr_state_2_bin multiply = 30 add = szse_tr_state_1_bin add = 1 }
+szse_tr_state_edge_10_valid = { value = 0 if = { limit = { szse_tr_state_1_valid = 1 szse_tr_state_0_valid = 1 var:szse_tr_h_1_month = szse_tr_state_edge_10_month } value = 1 } }
+szse_tr_state_edge_10_month = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month subtract = 1 } }
+szse_tr_state_edge_10_tile = { value = szse_tr_state_1_bin multiply = 30 add = szse_tr_state_0_bin add = 1 }
+szse_tr_company_max = { value = 1
+if = { limit = { has_variable = szse_tr_h_0_company } min = var:szse_tr_h_0_company }
+if = { limit = { has_variable = szse_tr_h_1_company } min = var:szse_tr_h_1_company }
+if = { limit = { has_variable = szse_tr_h_2_company } min = var:szse_tr_h_2_company }
+if = { limit = { has_variable = szse_tr_h_3_company } min = var:szse_tr_h_3_company }
+if = { limit = { has_variable = szse_tr_h_4_company } min = var:szse_tr_h_4_company }
+if = { limit = { has_variable = szse_tr_h_5_company } min = var:szse_tr_h_5_company }
+if = { limit = { has_variable = szse_tr_h_6_company } min = var:szse_tr_h_6_company }
+if = { limit = { has_variable = szse_tr_h_7_company } min = var:szse_tr_h_7_company }
+if = { limit = { has_variable = szse_tr_h_8_company } min = var:szse_tr_h_8_company }
+if = { limit = { has_variable = szse_tr_h_9_company } min = var:szse_tr_h_9_company }
+if = { limit = { has_variable = szse_tr_h_10_company } min = var:szse_tr_h_10_company }
+if = { limit = { has_variable = szse_tr_h_11_company } min = var:szse_tr_h_11_company }
+}
+szse_tr_company_0_value = { value = 0 if = { limit = { has_variable = szse_tr_h_0_company } value = var:szse_tr_h_0_company } }
+szse_tr_company_0_y = { value = { value = szse_tr_company_0_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_0_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_0_company } value = 1 } }
+szse_tr_company_1_value = { value = 0 if = { limit = { has_variable = szse_tr_h_1_company } value = var:szse_tr_h_1_company } }
+szse_tr_company_1_y = { value = { value = szse_tr_company_1_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_1_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_1_company } value = 1 } }
+szse_tr_company_2_value = { value = 0 if = { limit = { has_variable = szse_tr_h_2_company } value = var:szse_tr_h_2_company } }
+szse_tr_company_2_y = { value = { value = szse_tr_company_2_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_2_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_2_company } value = 1 } }
+szse_tr_company_3_value = { value = 0 if = { limit = { has_variable = szse_tr_h_3_company } value = var:szse_tr_h_3_company } }
+szse_tr_company_3_y = { value = { value = szse_tr_company_3_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_3_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_3_company } value = 1 } }
+szse_tr_company_4_value = { value = 0 if = { limit = { has_variable = szse_tr_h_4_company } value = var:szse_tr_h_4_company } }
+szse_tr_company_4_y = { value = { value = szse_tr_company_4_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_4_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_4_company } value = 1 } }
+szse_tr_company_5_value = { value = 0 if = { limit = { has_variable = szse_tr_h_5_company } value = var:szse_tr_h_5_company } }
+szse_tr_company_5_y = { value = { value = szse_tr_company_5_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_5_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_5_company } value = 1 } }
+szse_tr_company_6_value = { value = 0 if = { limit = { has_variable = szse_tr_h_6_company } value = var:szse_tr_h_6_company } }
+szse_tr_company_6_y = { value = { value = szse_tr_company_6_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_6_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_6_company } value = 1 } }
+szse_tr_company_7_value = { value = 0 if = { limit = { has_variable = szse_tr_h_7_company } value = var:szse_tr_h_7_company } }
+szse_tr_company_7_y = { value = { value = szse_tr_company_7_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_7_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_7_company } value = 1 } }
+szse_tr_company_8_value = { value = 0 if = { limit = { has_variable = szse_tr_h_8_company } value = var:szse_tr_h_8_company } }
+szse_tr_company_8_y = { value = { value = szse_tr_company_8_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_8_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_8_company } value = 1 } }
+szse_tr_company_9_value = { value = 0 if = { limit = { has_variable = szse_tr_h_9_company } value = var:szse_tr_h_9_company } }
+szse_tr_company_9_y = { value = { value = szse_tr_company_9_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_9_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_9_company } value = 1 } }
+szse_tr_company_10_value = { value = 0 if = { limit = { has_variable = szse_tr_h_10_company } value = var:szse_tr_h_10_company } }
+szse_tr_company_10_y = { value = { value = szse_tr_company_10_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_10_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_10_company } value = 1 } }
+szse_tr_company_11_value = { value = 0 if = { limit = { has_variable = szse_tr_h_11_company } value = var:szse_tr_h_11_company } }
+szse_tr_company_11_y = { value = { value = szse_tr_company_11_value multiply = 0.001 } divide = { value = szse_tr_company_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_company_11_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_11_company } value = 1 } }
+szse_tr_company_has_data = { value = 0
+if = { limit = { szse_tr_company_0_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_1_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_2_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_3_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_4_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_5_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_6_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_7_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_8_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_9_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_10_valid = 1 } value = 1 }
+if = { limit = { szse_tr_company_11_valid = 1 } value = 1 }
+}
+szse_tr_company_0_bin = { value = szse_tr_company_0_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_1_bin = { value = szse_tr_company_1_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_2_bin = { value = szse_tr_company_2_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_3_bin = { value = szse_tr_company_3_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_4_bin = { value = szse_tr_company_4_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_5_bin = { value = szse_tr_company_5_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_6_bin = { value = szse_tr_company_6_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_7_bin = { value = szse_tr_company_7_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_8_bin = { value = szse_tr_company_8_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_9_bin = { value = szse_tr_company_9_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_10_bin = { value = szse_tr_company_10_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_11_bin = { value = szse_tr_company_11_y subtract = 8 divide = 4 round = yes }
+szse_tr_company_edge_0_valid = { value = 0 if = { limit = { szse_tr_company_11_valid = 1 szse_tr_company_10_valid = 1 var:szse_tr_h_11_month = szse_tr_company_edge_0_month } value = 1 } }
+szse_tr_company_edge_0_month = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month subtract = 1 } }
+szse_tr_company_edge_0_tile = { value = szse_tr_company_11_bin multiply = 30 add = szse_tr_company_10_bin add = 1 }
+szse_tr_company_edge_1_valid = { value = 0 if = { limit = { szse_tr_company_10_valid = 1 szse_tr_company_9_valid = 1 var:szse_tr_h_10_month = szse_tr_company_edge_1_month } value = 1 } }
+szse_tr_company_edge_1_month = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month subtract = 1 } }
+szse_tr_company_edge_1_tile = { value = szse_tr_company_10_bin multiply = 30 add = szse_tr_company_9_bin add = 1 }
+szse_tr_company_edge_2_valid = { value = 0 if = { limit = { szse_tr_company_9_valid = 1 szse_tr_company_8_valid = 1 var:szse_tr_h_9_month = szse_tr_company_edge_2_month } value = 1 } }
+szse_tr_company_edge_2_month = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month subtract = 1 } }
+szse_tr_company_edge_2_tile = { value = szse_tr_company_9_bin multiply = 30 add = szse_tr_company_8_bin add = 1 }
+szse_tr_company_edge_3_valid = { value = 0 if = { limit = { szse_tr_company_8_valid = 1 szse_tr_company_7_valid = 1 var:szse_tr_h_8_month = szse_tr_company_edge_3_month } value = 1 } }
+szse_tr_company_edge_3_month = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month subtract = 1 } }
+szse_tr_company_edge_3_tile = { value = szse_tr_company_8_bin multiply = 30 add = szse_tr_company_7_bin add = 1 }
+szse_tr_company_edge_4_valid = { value = 0 if = { limit = { szse_tr_company_7_valid = 1 szse_tr_company_6_valid = 1 var:szse_tr_h_7_month = szse_tr_company_edge_4_month } value = 1 } }
+szse_tr_company_edge_4_month = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month subtract = 1 } }
+szse_tr_company_edge_4_tile = { value = szse_tr_company_7_bin multiply = 30 add = szse_tr_company_6_bin add = 1 }
+szse_tr_company_edge_5_valid = { value = 0 if = { limit = { szse_tr_company_6_valid = 1 szse_tr_company_5_valid = 1 var:szse_tr_h_6_month = szse_tr_company_edge_5_month } value = 1 } }
+szse_tr_company_edge_5_month = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month subtract = 1 } }
+szse_tr_company_edge_5_tile = { value = szse_tr_company_6_bin multiply = 30 add = szse_tr_company_5_bin add = 1 }
+szse_tr_company_edge_6_valid = { value = 0 if = { limit = { szse_tr_company_5_valid = 1 szse_tr_company_4_valid = 1 var:szse_tr_h_5_month = szse_tr_company_edge_6_month } value = 1 } }
+szse_tr_company_edge_6_month = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month subtract = 1 } }
+szse_tr_company_edge_6_tile = { value = szse_tr_company_5_bin multiply = 30 add = szse_tr_company_4_bin add = 1 }
+szse_tr_company_edge_7_valid = { value = 0 if = { limit = { szse_tr_company_4_valid = 1 szse_tr_company_3_valid = 1 var:szse_tr_h_4_month = szse_tr_company_edge_7_month } value = 1 } }
+szse_tr_company_edge_7_month = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month subtract = 1 } }
+szse_tr_company_edge_7_tile = { value = szse_tr_company_4_bin multiply = 30 add = szse_tr_company_3_bin add = 1 }
+szse_tr_company_edge_8_valid = { value = 0 if = { limit = { szse_tr_company_3_valid = 1 szse_tr_company_2_valid = 1 var:szse_tr_h_3_month = szse_tr_company_edge_8_month } value = 1 } }
+szse_tr_company_edge_8_month = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month subtract = 1 } }
+szse_tr_company_edge_8_tile = { value = szse_tr_company_3_bin multiply = 30 add = szse_tr_company_2_bin add = 1 }
+szse_tr_company_edge_9_valid = { value = 0 if = { limit = { szse_tr_company_2_valid = 1 szse_tr_company_1_valid = 1 var:szse_tr_h_2_month = szse_tr_company_edge_9_month } value = 1 } }
+szse_tr_company_edge_9_month = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month subtract = 1 } }
+szse_tr_company_edge_9_tile = { value = szse_tr_company_2_bin multiply = 30 add = szse_tr_company_1_bin add = 1 }
+szse_tr_company_edge_10_valid = { value = 0 if = { limit = { szse_tr_company_1_valid = 1 szse_tr_company_0_valid = 1 var:szse_tr_h_1_month = szse_tr_company_edge_10_month } value = 1 } }
+szse_tr_company_edge_10_month = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month subtract = 1 } }
+szse_tr_company_edge_10_tile = { value = szse_tr_company_1_bin multiply = 30 add = szse_tr_company_0_bin add = 1 }
+szse_tr_household_max = { value = 1
+if = { limit = { has_variable = szse_tr_h_0_household } min = var:szse_tr_h_0_household }
+if = { limit = { has_variable = szse_tr_h_1_household } min = var:szse_tr_h_1_household }
+if = { limit = { has_variable = szse_tr_h_2_household } min = var:szse_tr_h_2_household }
+if = { limit = { has_variable = szse_tr_h_3_household } min = var:szse_tr_h_3_household }
+if = { limit = { has_variable = szse_tr_h_4_household } min = var:szse_tr_h_4_household }
+if = { limit = { has_variable = szse_tr_h_5_household } min = var:szse_tr_h_5_household }
+if = { limit = { has_variable = szse_tr_h_6_household } min = var:szse_tr_h_6_household }
+if = { limit = { has_variable = szse_tr_h_7_household } min = var:szse_tr_h_7_household }
+if = { limit = { has_variable = szse_tr_h_8_household } min = var:szse_tr_h_8_household }
+if = { limit = { has_variable = szse_tr_h_9_household } min = var:szse_tr_h_9_household }
+if = { limit = { has_variable = szse_tr_h_10_household } min = var:szse_tr_h_10_household }
+if = { limit = { has_variable = szse_tr_h_11_household } min = var:szse_tr_h_11_household }
+}
+szse_tr_household_0_value = { value = 0 if = { limit = { has_variable = szse_tr_h_0_household } value = var:szse_tr_h_0_household } }
+szse_tr_household_0_y = { value = { value = szse_tr_household_0_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_0_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_0_household } value = 1 } }
+szse_tr_household_1_value = { value = 0 if = { limit = { has_variable = szse_tr_h_1_household } value = var:szse_tr_h_1_household } }
+szse_tr_household_1_y = { value = { value = szse_tr_household_1_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_1_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_1_household } value = 1 } }
+szse_tr_household_2_value = { value = 0 if = { limit = { has_variable = szse_tr_h_2_household } value = var:szse_tr_h_2_household } }
+szse_tr_household_2_y = { value = { value = szse_tr_household_2_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_2_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_2_household } value = 1 } }
+szse_tr_household_3_value = { value = 0 if = { limit = { has_variable = szse_tr_h_3_household } value = var:szse_tr_h_3_household } }
+szse_tr_household_3_y = { value = { value = szse_tr_household_3_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_3_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_3_household } value = 1 } }
+szse_tr_household_4_value = { value = 0 if = { limit = { has_variable = szse_tr_h_4_household } value = var:szse_tr_h_4_household } }
+szse_tr_household_4_y = { value = { value = szse_tr_household_4_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_4_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_4_household } value = 1 } }
+szse_tr_household_5_value = { value = 0 if = { limit = { has_variable = szse_tr_h_5_household } value = var:szse_tr_h_5_household } }
+szse_tr_household_5_y = { value = { value = szse_tr_household_5_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_5_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_5_household } value = 1 } }
+szse_tr_household_6_value = { value = 0 if = { limit = { has_variable = szse_tr_h_6_household } value = var:szse_tr_h_6_household } }
+szse_tr_household_6_y = { value = { value = szse_tr_household_6_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_6_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_6_household } value = 1 } }
+szse_tr_household_7_value = { value = 0 if = { limit = { has_variable = szse_tr_h_7_household } value = var:szse_tr_h_7_household } }
+szse_tr_household_7_y = { value = { value = szse_tr_household_7_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_7_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_7_household } value = 1 } }
+szse_tr_household_8_value = { value = 0 if = { limit = { has_variable = szse_tr_h_8_household } value = var:szse_tr_h_8_household } }
+szse_tr_household_8_y = { value = { value = szse_tr_household_8_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_8_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_8_household } value = 1 } }
+szse_tr_household_9_value = { value = 0 if = { limit = { has_variable = szse_tr_h_9_household } value = var:szse_tr_h_9_household } }
+szse_tr_household_9_y = { value = { value = szse_tr_household_9_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_9_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_9_household } value = 1 } }
+szse_tr_household_10_value = { value = 0 if = { limit = { has_variable = szse_tr_h_10_household } value = var:szse_tr_h_10_household } }
+szse_tr_household_10_y = { value = { value = szse_tr_household_10_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_10_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_10_household } value = 1 } }
+szse_tr_household_11_value = { value = 0 if = { limit = { has_variable = szse_tr_h_11_household } value = var:szse_tr_h_11_household } }
+szse_tr_household_11_y = { value = { value = szse_tr_household_11_value multiply = 0.001 } divide = { value = szse_tr_household_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_household_11_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_11_household } value = 1 } }
+szse_tr_household_has_data = { value = 0
+if = { limit = { szse_tr_household_0_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_1_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_2_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_3_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_4_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_5_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_6_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_7_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_8_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_9_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_10_valid = 1 } value = 1 }
+if = { limit = { szse_tr_household_11_valid = 1 } value = 1 }
+}
+szse_tr_household_0_bin = { value = szse_tr_household_0_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_1_bin = { value = szse_tr_household_1_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_2_bin = { value = szse_tr_household_2_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_3_bin = { value = szse_tr_household_3_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_4_bin = { value = szse_tr_household_4_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_5_bin = { value = szse_tr_household_5_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_6_bin = { value = szse_tr_household_6_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_7_bin = { value = szse_tr_household_7_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_8_bin = { value = szse_tr_household_8_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_9_bin = { value = szse_tr_household_9_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_10_bin = { value = szse_tr_household_10_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_11_bin = { value = szse_tr_household_11_y subtract = 8 divide = 4 round = yes }
+szse_tr_household_edge_0_valid = { value = 0 if = { limit = { szse_tr_household_11_valid = 1 szse_tr_household_10_valid = 1 var:szse_tr_h_11_month = szse_tr_household_edge_0_month } value = 1 } }
+szse_tr_household_edge_0_month = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month subtract = 1 } }
+szse_tr_household_edge_0_tile = { value = szse_tr_household_11_bin multiply = 30 add = szse_tr_household_10_bin add = 1 }
+szse_tr_household_edge_1_valid = { value = 0 if = { limit = { szse_tr_household_10_valid = 1 szse_tr_household_9_valid = 1 var:szse_tr_h_10_month = szse_tr_household_edge_1_month } value = 1 } }
+szse_tr_household_edge_1_month = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month subtract = 1 } }
+szse_tr_household_edge_1_tile = { value = szse_tr_household_10_bin multiply = 30 add = szse_tr_household_9_bin add = 1 }
+szse_tr_household_edge_2_valid = { value = 0 if = { limit = { szse_tr_household_9_valid = 1 szse_tr_household_8_valid = 1 var:szse_tr_h_9_month = szse_tr_household_edge_2_month } value = 1 } }
+szse_tr_household_edge_2_month = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month subtract = 1 } }
+szse_tr_household_edge_2_tile = { value = szse_tr_household_9_bin multiply = 30 add = szse_tr_household_8_bin add = 1 }
+szse_tr_household_edge_3_valid = { value = 0 if = { limit = { szse_tr_household_8_valid = 1 szse_tr_household_7_valid = 1 var:szse_tr_h_8_month = szse_tr_household_edge_3_month } value = 1 } }
+szse_tr_household_edge_3_month = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month subtract = 1 } }
+szse_tr_household_edge_3_tile = { value = szse_tr_household_8_bin multiply = 30 add = szse_tr_household_7_bin add = 1 }
+szse_tr_household_edge_4_valid = { value = 0 if = { limit = { szse_tr_household_7_valid = 1 szse_tr_household_6_valid = 1 var:szse_tr_h_7_month = szse_tr_household_edge_4_month } value = 1 } }
+szse_tr_household_edge_4_month = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month subtract = 1 } }
+szse_tr_household_edge_4_tile = { value = szse_tr_household_7_bin multiply = 30 add = szse_tr_household_6_bin add = 1 }
+szse_tr_household_edge_5_valid = { value = 0 if = { limit = { szse_tr_household_6_valid = 1 szse_tr_household_5_valid = 1 var:szse_tr_h_6_month = szse_tr_household_edge_5_month } value = 1 } }
+szse_tr_household_edge_5_month = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month subtract = 1 } }
+szse_tr_household_edge_5_tile = { value = szse_tr_household_6_bin multiply = 30 add = szse_tr_household_5_bin add = 1 }
+szse_tr_household_edge_6_valid = { value = 0 if = { limit = { szse_tr_household_5_valid = 1 szse_tr_household_4_valid = 1 var:szse_tr_h_5_month = szse_tr_household_edge_6_month } value = 1 } }
+szse_tr_household_edge_6_month = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month subtract = 1 } }
+szse_tr_household_edge_6_tile = { value = szse_tr_household_5_bin multiply = 30 add = szse_tr_household_4_bin add = 1 }
+szse_tr_household_edge_7_valid = { value = 0 if = { limit = { szse_tr_household_4_valid = 1 szse_tr_household_3_valid = 1 var:szse_tr_h_4_month = szse_tr_household_edge_7_month } value = 1 } }
+szse_tr_household_edge_7_month = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month subtract = 1 } }
+szse_tr_household_edge_7_tile = { value = szse_tr_household_4_bin multiply = 30 add = szse_tr_household_3_bin add = 1 }
+szse_tr_household_edge_8_valid = { value = 0 if = { limit = { szse_tr_household_3_valid = 1 szse_tr_household_2_valid = 1 var:szse_tr_h_3_month = szse_tr_household_edge_8_month } value = 1 } }
+szse_tr_household_edge_8_month = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month subtract = 1 } }
+szse_tr_household_edge_8_tile = { value = szse_tr_household_3_bin multiply = 30 add = szse_tr_household_2_bin add = 1 }
+szse_tr_household_edge_9_valid = { value = 0 if = { limit = { szse_tr_household_2_valid = 1 szse_tr_household_1_valid = 1 var:szse_tr_h_2_month = szse_tr_household_edge_9_month } value = 1 } }
+szse_tr_household_edge_9_month = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month subtract = 1 } }
+szse_tr_household_edge_9_tile = { value = szse_tr_household_2_bin multiply = 30 add = szse_tr_household_1_bin add = 1 }
+szse_tr_household_edge_10_valid = { value = 0 if = { limit = { szse_tr_household_1_valid = 1 szse_tr_household_0_valid = 1 var:szse_tr_h_1_month = szse_tr_household_edge_10_month } value = 1 } }
+szse_tr_household_edge_10_month = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month subtract = 1 } }
+szse_tr_household_edge_10_tile = { value = szse_tr_household_1_bin multiply = 30 add = szse_tr_household_0_bin add = 1 }
+szse_tr_index_max = { value = 1
+if = { limit = { has_variable = szse_tr_h_0_index } min = var:szse_tr_h_0_index }
+if = { limit = { has_variable = szse_tr_h_1_index } min = var:szse_tr_h_1_index }
+if = { limit = { has_variable = szse_tr_h_2_index } min = var:szse_tr_h_2_index }
+if = { limit = { has_variable = szse_tr_h_3_index } min = var:szse_tr_h_3_index }
+if = { limit = { has_variable = szse_tr_h_4_index } min = var:szse_tr_h_4_index }
+if = { limit = { has_variable = szse_tr_h_5_index } min = var:szse_tr_h_5_index }
+if = { limit = { has_variable = szse_tr_h_6_index } min = var:szse_tr_h_6_index }
+if = { limit = { has_variable = szse_tr_h_7_index } min = var:szse_tr_h_7_index }
+if = { limit = { has_variable = szse_tr_h_8_index } min = var:szse_tr_h_8_index }
+if = { limit = { has_variable = szse_tr_h_9_index } min = var:szse_tr_h_9_index }
+if = { limit = { has_variable = szse_tr_h_10_index } min = var:szse_tr_h_10_index }
+if = { limit = { has_variable = szse_tr_h_11_index } min = var:szse_tr_h_11_index }
+}
+szse_tr_index_0_value = { value = 0 if = { limit = { has_variable = szse_tr_h_0_index } value = var:szse_tr_h_0_index } }
+szse_tr_index_0_y = { value = { value = szse_tr_index_0_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_0_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_0_index var:szse_tr_h_0_index_valid = 1 } value = 1 } }
+szse_tr_index_1_value = { value = 0 if = { limit = { has_variable = szse_tr_h_1_index } value = var:szse_tr_h_1_index } }
+szse_tr_index_1_y = { value = { value = szse_tr_index_1_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_1_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_1_index var:szse_tr_h_1_index_valid = 1 } value = 1 } }
+szse_tr_index_2_value = { value = 0 if = { limit = { has_variable = szse_tr_h_2_index } value = var:szse_tr_h_2_index } }
+szse_tr_index_2_y = { value = { value = szse_tr_index_2_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_2_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_2_index var:szse_tr_h_2_index_valid = 1 } value = 1 } }
+szse_tr_index_3_value = { value = 0 if = { limit = { has_variable = szse_tr_h_3_index } value = var:szse_tr_h_3_index } }
+szse_tr_index_3_y = { value = { value = szse_tr_index_3_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_3_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_3_index var:szse_tr_h_3_index_valid = 1 } value = 1 } }
+szse_tr_index_4_value = { value = 0 if = { limit = { has_variable = szse_tr_h_4_index } value = var:szse_tr_h_4_index } }
+szse_tr_index_4_y = { value = { value = szse_tr_index_4_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_4_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_4_index var:szse_tr_h_4_index_valid = 1 } value = 1 } }
+szse_tr_index_5_value = { value = 0 if = { limit = { has_variable = szse_tr_h_5_index } value = var:szse_tr_h_5_index } }
+szse_tr_index_5_y = { value = { value = szse_tr_index_5_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_5_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_5_index var:szse_tr_h_5_index_valid = 1 } value = 1 } }
+szse_tr_index_6_value = { value = 0 if = { limit = { has_variable = szse_tr_h_6_index } value = var:szse_tr_h_6_index } }
+szse_tr_index_6_y = { value = { value = szse_tr_index_6_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_6_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_6_index var:szse_tr_h_6_index_valid = 1 } value = 1 } }
+szse_tr_index_7_value = { value = 0 if = { limit = { has_variable = szse_tr_h_7_index } value = var:szse_tr_h_7_index } }
+szse_tr_index_7_y = { value = { value = szse_tr_index_7_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_7_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_7_index var:szse_tr_h_7_index_valid = 1 } value = 1 } }
+szse_tr_index_8_value = { value = 0 if = { limit = { has_variable = szse_tr_h_8_index } value = var:szse_tr_h_8_index } }
+szse_tr_index_8_y = { value = { value = szse_tr_index_8_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_8_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_8_index var:szse_tr_h_8_index_valid = 1 } value = 1 } }
+szse_tr_index_9_value = { value = 0 if = { limit = { has_variable = szse_tr_h_9_index } value = var:szse_tr_h_9_index } }
+szse_tr_index_9_y = { value = { value = szse_tr_index_9_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_9_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_9_index var:szse_tr_h_9_index_valid = 1 } value = 1 } }
+szse_tr_index_10_value = { value = 0 if = { limit = { has_variable = szse_tr_h_10_index } value = var:szse_tr_h_10_index } }
+szse_tr_index_10_y = { value = { value = szse_tr_index_10_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_10_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_10_index var:szse_tr_h_10_index_valid = 1 } value = 1 } }
+szse_tr_index_11_value = { value = 0 if = { limit = { has_variable = szse_tr_h_11_index } value = var:szse_tr_h_11_index } }
+szse_tr_index_11_y = { value = { value = szse_tr_index_11_value multiply = 0.001 } divide = { value = szse_tr_index_max multiply = 0.001 min = 0.00001 } multiply = -116 add = 124 }
+szse_tr_index_11_valid = { value = 0 if = { limit = { has_variable = szse_tr_h_11_index var:szse_tr_h_11_index_valid = 1 } value = 1 } }
+szse_tr_index_has_data = { value = 0
+if = { limit = { szse_tr_index_0_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_1_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_2_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_3_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_4_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_5_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_6_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_7_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_8_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_9_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_10_valid = 1 } value = 1 }
+if = { limit = { szse_tr_index_11_valid = 1 } value = 1 }
+}
+szse_tr_index_0_bin = { value = szse_tr_index_0_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_1_bin = { value = szse_tr_index_1_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_2_bin = { value = szse_tr_index_2_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_3_bin = { value = szse_tr_index_3_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_4_bin = { value = szse_tr_index_4_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_5_bin = { value = szse_tr_index_5_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_6_bin = { value = szse_tr_index_6_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_7_bin = { value = szse_tr_index_7_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_8_bin = { value = szse_tr_index_8_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_9_bin = { value = szse_tr_index_9_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_10_bin = { value = szse_tr_index_10_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_11_bin = { value = szse_tr_index_11_y subtract = 8 divide = 4 round = yes }
+szse_tr_index_edge_0_valid = { value = 0 if = { limit = { szse_tr_index_11_valid = 1 szse_tr_index_10_valid = 1 var:szse_tr_h_11_month = szse_tr_index_edge_0_month } value = 1 } }
+szse_tr_index_edge_0_month = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month subtract = 1 } }
+szse_tr_index_edge_0_tile = { value = szse_tr_index_11_bin multiply = 30 add = szse_tr_index_10_bin add = 1 }
+szse_tr_index_edge_1_valid = { value = 0 if = { limit = { szse_tr_index_10_valid = 1 szse_tr_index_9_valid = 1 var:szse_tr_h_10_month = szse_tr_index_edge_1_month } value = 1 } }
+szse_tr_index_edge_1_month = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month subtract = 1 } }
+szse_tr_index_edge_1_tile = { value = szse_tr_index_10_bin multiply = 30 add = szse_tr_index_9_bin add = 1 }
+szse_tr_index_edge_2_valid = { value = 0 if = { limit = { szse_tr_index_9_valid = 1 szse_tr_index_8_valid = 1 var:szse_tr_h_9_month = szse_tr_index_edge_2_month } value = 1 } }
+szse_tr_index_edge_2_month = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month subtract = 1 } }
+szse_tr_index_edge_2_tile = { value = szse_tr_index_9_bin multiply = 30 add = szse_tr_index_8_bin add = 1 }
+szse_tr_index_edge_3_valid = { value = 0 if = { limit = { szse_tr_index_8_valid = 1 szse_tr_index_7_valid = 1 var:szse_tr_h_8_month = szse_tr_index_edge_3_month } value = 1 } }
+szse_tr_index_edge_3_month = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month subtract = 1 } }
+szse_tr_index_edge_3_tile = { value = szse_tr_index_8_bin multiply = 30 add = szse_tr_index_7_bin add = 1 }
+szse_tr_index_edge_4_valid = { value = 0 if = { limit = { szse_tr_index_7_valid = 1 szse_tr_index_6_valid = 1 var:szse_tr_h_7_month = szse_tr_index_edge_4_month } value = 1 } }
+szse_tr_index_edge_4_month = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month subtract = 1 } }
+szse_tr_index_edge_4_tile = { value = szse_tr_index_7_bin multiply = 30 add = szse_tr_index_6_bin add = 1 }
+szse_tr_index_edge_5_valid = { value = 0 if = { limit = { szse_tr_index_6_valid = 1 szse_tr_index_5_valid = 1 var:szse_tr_h_6_month = szse_tr_index_edge_5_month } value = 1 } }
+szse_tr_index_edge_5_month = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month subtract = 1 } }
+szse_tr_index_edge_5_tile = { value = szse_tr_index_6_bin multiply = 30 add = szse_tr_index_5_bin add = 1 }
+szse_tr_index_edge_6_valid = { value = 0 if = { limit = { szse_tr_index_5_valid = 1 szse_tr_index_4_valid = 1 var:szse_tr_h_5_month = szse_tr_index_edge_6_month } value = 1 } }
+szse_tr_index_edge_6_month = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month subtract = 1 } }
+szse_tr_index_edge_6_tile = { value = szse_tr_index_5_bin multiply = 30 add = szse_tr_index_4_bin add = 1 }
+szse_tr_index_edge_7_valid = { value = 0 if = { limit = { szse_tr_index_4_valid = 1 szse_tr_index_3_valid = 1 var:szse_tr_h_4_month = szse_tr_index_edge_7_month } value = 1 } }
+szse_tr_index_edge_7_month = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month subtract = 1 } }
+szse_tr_index_edge_7_tile = { value = szse_tr_index_4_bin multiply = 30 add = szse_tr_index_3_bin add = 1 }
+szse_tr_index_edge_8_valid = { value = 0 if = { limit = { szse_tr_index_3_valid = 1 szse_tr_index_2_valid = 1 var:szse_tr_h_3_month = szse_tr_index_edge_8_month } value = 1 } }
+szse_tr_index_edge_8_month = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month subtract = 1 } }
+szse_tr_index_edge_8_tile = { value = szse_tr_index_3_bin multiply = 30 add = szse_tr_index_2_bin add = 1 }
+szse_tr_index_edge_9_valid = { value = 0 if = { limit = { szse_tr_index_2_valid = 1 szse_tr_index_1_valid = 1 var:szse_tr_h_2_month = szse_tr_index_edge_9_month } value = 1 } }
+szse_tr_index_edge_9_month = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month subtract = 1 } }
+szse_tr_index_edge_9_tile = { value = szse_tr_index_2_bin multiply = 30 add = szse_tr_index_1_bin add = 1 }
+szse_tr_index_edge_10_valid = { value = 0 if = { limit = { szse_tr_index_1_valid = 1 szse_tr_index_0_valid = 1 var:szse_tr_h_1_month = szse_tr_index_edge_10_month } value = 1 } }
+szse_tr_index_edge_10_month = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month subtract = 1 } }
+szse_tr_index_edge_10_tile = { value = szse_tr_index_1_bin multiply = 30 add = szse_tr_index_0_bin add = 1 }
+szse_tr_0_year = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month divide = 12 floor = yes } }
+szse_tr_0_month = { value = 0 if = { limit = { has_variable = szse_tr_h_0_month } value = var:szse_tr_h_0_month modulo = 12 add = 1 } }
+szse_tr_1_year = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month divide = 12 floor = yes } }
+szse_tr_1_month = { value = 0 if = { limit = { has_variable = szse_tr_h_1_month } value = var:szse_tr_h_1_month modulo = 12 add = 1 } }
+szse_tr_2_year = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month divide = 12 floor = yes } }
+szse_tr_2_month = { value = 0 if = { limit = { has_variable = szse_tr_h_2_month } value = var:szse_tr_h_2_month modulo = 12 add = 1 } }
+szse_tr_3_year = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month divide = 12 floor = yes } }
+szse_tr_3_month = { value = 0 if = { limit = { has_variable = szse_tr_h_3_month } value = var:szse_tr_h_3_month modulo = 12 add = 1 } }
+szse_tr_4_year = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month divide = 12 floor = yes } }
+szse_tr_4_month = { value = 0 if = { limit = { has_variable = szse_tr_h_4_month } value = var:szse_tr_h_4_month modulo = 12 add = 1 } }
+szse_tr_5_year = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month divide = 12 floor = yes } }
+szse_tr_5_month = { value = 0 if = { limit = { has_variable = szse_tr_h_5_month } value = var:szse_tr_h_5_month modulo = 12 add = 1 } }
+szse_tr_6_year = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month divide = 12 floor = yes } }
+szse_tr_6_month = { value = 0 if = { limit = { has_variable = szse_tr_h_6_month } value = var:szse_tr_h_6_month modulo = 12 add = 1 } }
+szse_tr_7_year = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month divide = 12 floor = yes } }
+szse_tr_7_month = { value = 0 if = { limit = { has_variable = szse_tr_h_7_month } value = var:szse_tr_h_7_month modulo = 12 add = 1 } }
+szse_tr_8_year = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month divide = 12 floor = yes } }
+szse_tr_8_month = { value = 0 if = { limit = { has_variable = szse_tr_h_8_month } value = var:szse_tr_h_8_month modulo = 12 add = 1 } }
+szse_tr_9_year = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month divide = 12 floor = yes } }
+szse_tr_9_month = { value = 0 if = { limit = { has_variable = szse_tr_h_9_month } value = var:szse_tr_h_9_month modulo = 12 add = 1 } }
+szse_tr_10_year = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month divide = 12 floor = yes } }
+szse_tr_10_month = { value = 0 if = { limit = { has_variable = szse_tr_h_10_month } value = var:szse_tr_h_10_month modulo = 12 add = 1 } }
+szse_tr_11_year = { value = 0 if = { limit = { has_variable = szse_tr_h_11_month } value = var:szse_tr_h_11_month divide = 12 floor = yes } }
+szse_tr_11_month = { value = 0 if = { limit = { has_variable = szse_tr_h_11_month } value = var:szse_tr_h_11_month modulo = 12 add = 1 } }

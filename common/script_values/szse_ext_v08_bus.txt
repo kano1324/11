@@ -1,0 +1,208 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.8.0 - 5-Variable National Financial Bus (r/s/W/C/D)
+# & Credit Rating / War Finance / Financial Sanctions / Pre-War Warning Values
+# All hot UI reads are O(1) cached scalars!
+# ==============================================================================
+
+# --- 1. The 5 Canonical National Bus Variables (Cached Monthly) ---
+# r: Weighted national financing rate (%)
+szse_bus_r = {
+	value = 4.5
+	if = { limit = { has_variable = szse_bus_r } value = var:szse_bus_r }
+}
+
+# s: Sovereign credit spread vs global major-power benchmark (percentage points)
+szse_bus_s = {
+	value = 0
+	if = { limit = { has_variable = szse_bus_s } value = var:szse_bus_s }
+}
+
+# W (depth): Domestic listed market capitalization as % of GDP (scale-invariant!)
+szse_bus_w_ratio = {
+	value = 0
+	if = { limit = { has_variable = szse_bus_w_ratio } value = var:szse_bus_w_ratio }
+}
+
+# W (momentum): 12-month equity market wealth change (%)
+szse_bus_w_yoy = {
+	value = 0
+	if = { limit = { has_variable = szse_bus_w_yoy } value = var:szse_bus_w_yoy }
+}
+
+# C: Bank credit supply & lending willingness index (0..100)
+szse_bus_c = {
+	value = 60
+	if = { limit = { has_variable = szse_bus_c } value = var:szse_bus_c }
+}
+
+# D: Annual sovereign bond interest service as % of regular fiscal revenue (fixed_income * 52)
+szse_bus_d = {
+	value = 0
+	if = { limit = { has_variable = szse_bus_d } value = var:szse_bus_d }
+}
+
+# Tooltip helper: Projected D (%) if country issues another £10,000,000 sovereign debt at current 10Y rate!
+# Overflow-safe divide-first formula for 1.9B+ GDP mega-empires.
+szse_bus_d_plus_10m = {
+	value = szse_bus_d
+	add = {
+		value = 10000000
+		divide = { value = fixed_income min = 1000 }
+		multiply = szse_ext_bond_rate_10y
+		divide = 52
+	}
+	min = 0
+	max = 250
+}
+
+# --- 2. Sovereign Credit Rating (5 Tiers: 5=卓越, 4=稳固, 3=中性, 2=承压, 1=投机) ---
+szse_ext_credit_rating = {
+	value = 3
+	if = { limit = { has_variable = szse_ext_credit_rating } value = var:szse_ext_credit_rating }
+}
+
+# Live calculator used for ALL countries (Player + AI, real-time on country_panel.gui!)
+szse_ext_calc_credit_rating = {
+	value = 64
+	# International standing & recognition credibility
+	if = { limit = { is_country_type = unrecognized } subtract = 14 }
+	else_if = { limit = { country_rank >= rank_value:great_power } add = 10 }
+	else_if = { limit = { country_rank >= rank_value:major_power } add = 5 }
+	# Debt burden D penalty (Mod sovereign bond book)
+	if = { limit = { szse_bus_d >= 50 } subtract = 40 }
+	else_if = { limit = { szse_bus_d >= 35 } subtract = 26 }
+	else_if = { limit = { szse_bus_d >= 20 } subtract = 14 }
+	else_if = { limit = { szse_bus_d >= 10 } subtract = 5 }
+	else = { add = 4 }
+	# Vanilla debt ratio & default status (works for every AI country on the map!)
+	if = { limit = { in_default = yes } subtract = 35 }
+	if = { limit = { scaled_debt >= 0.70 } subtract = 24 }
+	else_if = { limit = { scaled_debt >= 0.40 } subtract = 12 }
+	else_if = { limit = { scaled_debt >= 0.15 } subtract = 5 }
+	# Mod default, arrears & expropriation history
+	if = { limit = { szse_bond_arrears > 0 } subtract = 30 }
+	subtract = { value = szse_bond_reputation multiply = 8 max = 32 }
+	if = { limit = { has_modifier = szse_ext_haircut_stigma } subtract = 18 }
+	if = { limit = { has_modifier = szse_ext_moratorium_credit_hit } subtract = 12 }
+	if = { limit = { has_modifier = szse_ext_v09_orderly_restruct_mod } subtract = 14 }
+	if = { limit = { has_modifier = szse_ext_v09_forced_haircut_mod } subtract = 25 }
+	if = { limit = { has_modifier = szse_ext_v09_repudiation_pariah } subtract = 45 }
+	if = { limit = { szse_ext_perm_expropriation_risk > 0 } subtract = 12 }
+	# Institutional credibility & monetary anchor
+	if = { limit = { szse_ext_monetary_std = 1 } add = 8 }
+	else_if = { limit = { szse_ext_monetary_std = 2 } add = 6 }
+	if = { limit = { szse_ext_reg_law = 2 } add = 5 }
+	if = { limit = { szse_ext_treaty_law_commitment_count > 0 } add = 4 }
+	if = { limit = { szse_ext_capital_controls_active = 1 } subtract = 12 }
+	# Gold reserves & war stress
+	if = { limit = { scaled_gold_reserves >= 0.25 } add = 8 }
+	if = { limit = { is_at_war = yes } subtract = 4 }
+	if = { limit = { is_at_war = yes szse_ext_war_fin_mode = 2 } subtract = 10 }
+	if = { limit = { has_modifier = szse_ext_v10_infl_t3 } subtract = 28 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t2 } subtract = 14 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t1 } subtract = 5 }
+	# v1.1 Deep Coupling: Global Hegemon, Monetary Union, Central Banker, FX & Capital Strike
+	if = { limit = { has_modifier = szse_ext_v11_reserve_hegemon } add = 10 }
+	if = { limit = { has_modifier = szse_ext_v11_monetary_union_leader } add = 6 }
+	else_if = { limit = { has_modifier = szse_ext_v11_monetary_union_member } add = 4 }
+	if = { limit = { szse_v11_has_central_banker = 1 } add = 6 }
+	if = { limit = { szse_v11_fx_policy = 2 } add = 4 }
+	else_if = { limit = { szse_v11_fx_policy = 1 } subtract = 6 }
+	if = { limit = { has_modifier = szse_ext_v11_capital_strike } subtract = 12 }
+	if = { limit = { has_modifier = szse_ext_v11_union_contagion } subtract = 10 }
+	# Optional zero-error compatibility bridge for Realistic Economy Overhaul (REO)
+	# Uses variable presence checks only so setups without REO produce zero error.log entries.
+	if = {
+		limit = { has_variable = reo_credit_tier }
+		if = { limit = { var:reo_credit_tier <= 0 } subtract = 40 }
+		else_if = { limit = { var:reo_credit_tier <= 1 } subtract = 22 }
+	}
+	if = {
+		limit = { has_variable = reo_inflation_index }
+		if = { limit = { var:reo_inflation_index > 35 } subtract = 22 }
+		else_if = { limit = { var:reo_inflation_index > 20 } subtract = 10 }
+	}
+	min = 0
+	max = 100
+}
+
+# --- 3. Ownership Structure Snapshot (% of Domestic Listed Equity, Cached Monthly) ---
+szse_ext_own_state_pct = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_own_state_pct } value = var:szse_ext_own_state_pct }
+}
+
+szse_ext_own_household_pct = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_own_household_pct } value = var:szse_ext_own_household_pct }
+}
+
+szse_ext_own_private_pct = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_own_private_pct } value = var:szse_ext_own_private_pct }
+}
+
+# --- 4. War Financing 3-Way Stance & War-Distress Yield Premium ---
+# 0 = Wartime Tax Hike, 1 = War Bonds, 2 = Deficit & Inflation Financing
+szse_ext_war_fin_mode = {
+	value = 1
+	if = { limit = { has_variable = szse_ext_war_fin_mode } value = var:szse_ext_war_fin_mode }
+}
+
+# Dynamic War-Distress Yield Surcharge: losing/exhausted/indebted war pushes sovereign yields sharply upward!
+szse_ext_war_yield_penalty = {
+	value = 0
+	if = {
+		limit = { is_at_war = yes }
+		add = 0.6
+		if = { limit = { scaled_debt >= 0.35 } add = 1.2 }
+		if = { limit = { scaled_debt >= 0.65 } add = 2.0 }
+		if = { limit = { szse_bus_d >= 25 } add = 1.0 }
+		if = { limit = { szse_ext_war_fin_mode = 2 } add = 1.4 }
+		else_if = { limit = { szse_ext_war_fin_mode = 0 } subtract = 0.4 }
+		if = { limit = { has_modifier = szse_ext_v08_warbond_highyield_mod } add = 1.5 }
+	}
+	min = 0
+	max = 8.0
+}
+
+# --- 5. Financial Sanctions, Creditor Leverage & Pre-War Exposure Warnings ---
+szse_fex_sanctioned = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_sanctioned } value = var:szse_fex_sanctioned }
+}
+
+szse_fex_frozen_dividends = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_frozen_dividends } value = var:szse_fex_frozen_dividends }
+}
+
+szse_ext_sanction_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_sanction_count } value = var:szse_ext_sanction_count }
+}
+
+szse_ext_sanction_exposure_frozen = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_sanction_exposure_frozen } value = var:szse_ext_sanction_exposure_frozen }
+}
+
+szse_ext_creditor_foreign_bonds = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_creditor_foreign_bonds } value = var:szse_ext_creditor_foreign_bonds }
+}
+
+szse_fex_prewar_warn = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_prewar_warn } value = var:szse_fex_prewar_warn }
+}
+
+szse_ext_prewar_risk_count = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_prewar_risk_count } value = var:szse_ext_prewar_risk_count }
+}
+
+szse_ext_prewar_risk_value = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_prewar_risk_value } value = var:szse_ext_prewar_risk_value }
+}

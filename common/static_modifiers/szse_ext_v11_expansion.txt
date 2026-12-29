@@ -1,0 +1,201 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Static Modifiers
+# Modules:
+#   A. Currency Exchange Rate Policy, 1873 Silver Crisis, Gold Rush & Monetary Union
+#   B. Financial Dynasties, Morgan Syndicate Pact, Campaign Finance & Capital Strike
+#   C. Global Financial Hegemony Race & International Reserve Currency Seigniorage
+#   D. Difficulty Presets (Casual / Standard / Hardcore)
+# All modifier keys verified against Victoria 3 1.15.3 modifier_type_definitions.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Module A: Currency Exchange Rate Policy & Global Monetary Shocks
+# ------------------------------------------------------------------------------
+szse_ext_v11_fx_deval = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_export_advantage_mult = 0.20
+	state_import_advantage_mult = -0.15
+	building_group_bg_manufacturing_throughput_add = 0.04
+	state_radicals_from_political_movements_mult = 0.12
+	country_loan_interest_rate_add = 0.015
+}
+
+szse_ext_v11_fx_strong = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_import_advantage_mult = 0.18
+	state_export_advantage_mult = -0.12
+	building_group_bg_light_industry_throughput_add = -0.04
+	country_loan_interest_rate_add = -0.015
+	country_prestige_mult = 0.05
+}
+
+szse_ext_v11_silver_crisis_shock = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_add = 0.025
+	state_import_advantage_mult = -0.10
+	state_radicals_from_political_movements_mult = 0.18
+}
+
+szse_ext_v11_silver_agrarian_shield = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_export_advantage_mult = 0.12
+	state_loyalists_from_political_movements_mult = 0.10
+	country_loan_interest_rate_add = 0.015
+}
+
+szse_ext_v11_gold_rush_boom = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = 0.20
+	state_capitalists_investment_pool_efficiency_mult = 0.12
+	state_shopkeepers_investment_pool_efficiency_mult = 0.10
+}
+
+szse_ext_v11_gold_rush_vault = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.02
+	country_prestige_mult = 0.06
+}
+
+# Power Bloc Monetary Union (months = 2 auto-expiry; cleanly evaporates if leaving bloc!)
+szse_ext_v11_monetary_union_member = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.015
+	state_trade_advantage_mult = 0.10
+	state_capitalists_investment_pool_efficiency_mult = 0.08
+}
+
+szse_ext_v11_monetary_union_leader = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.02
+	country_minting_mult = 0.08
+	country_influence_mult = 0.08
+	state_trade_advantage_mult = 0.12
+}
+
+szse_ext_v11_union_contagion = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.03
+	state_capitalists_investment_pool_efficiency_mult = -0.15
+	state_radicals_from_political_movements_mult = 0.15
+}
+
+# ------------------------------------------------------------------------------
+# Module B: Financial Dynasties, Syndicate Rescue, Campaign Finance & Capital Strike
+# ------------------------------------------------------------------------------
+szse_ext_v11_syndicate_pact = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_pol_str_mult = 0.25
+	interest_group_ig_industrialists_approval_add = 4
+	interest_group_ig_trade_unions_approval_add = -3
+	country_minting_mult = -0.10
+	country_loan_interest_rate_add = -0.01
+}
+
+szse_ext_v11_campaign_finance = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_legitimacy_base_add = 12
+	country_law_enactment_success_add = 0.08
+	interest_group_ig_industrialists_pol_str_mult = 0.12
+	interest_group_ig_industrialists_approval_add = 3
+	interest_group_ig_petty_bourgeoisie_approval_add = 2
+}
+
+szse_ext_v11_capital_strike = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	state_capitalists_investment_pool_efficiency_mult = -0.25
+	country_company_construction_efficiency_bonus_add = -0.15
+	interest_group_ig_industrialists_approval_add = -6
+	country_legitimacy_base_add = -10
+}
+
+szse_ext_v11_scandal_coverup = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_legitimacy_base_add = -8
+	state_radicals_from_political_movements_mult = 0.20
+	interest_group_ig_industrialists_approval_add = 3
+}
+
+szse_ext_v11_scandal_crackdown = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	state_loyalists_from_political_movements_mult = 0.15
+	interest_group_ig_industrialists_approval_add = -4
+	interest_group_ig_petty_bourgeoisie_approval_add = 3
+}
+
+# ------------------------------------------------------------------------------
+# Module C: World Financial Hegemony & Reserve Currency Seigniorage
+# ------------------------------------------------------------------------------
+# Auto-refreshed with months = 2 so losing #1 or defaulting cleanly strips it!
+szse_ext_v11_reserve_hegemon = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = 0.15
+	country_loan_interest_rate_add = -0.025
+	country_prestige_mult = 0.10
+	country_influence_mult = 0.10
+}
+
+szse_ext_v11_hegemon_ascendant = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_prestige_mult = 0.12
+	state_capitalists_investment_pool_efficiency_mult = 0.10
+}
+
+szse_ext_v11_hegemon_dethroned = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_prestige_mult = -0.08
+	country_loan_interest_rate_add = 0.015
+}
+
+# ------------------------------------------------------------------------------
+# Module D: Difficulty Preset Modifiers (0 = Casual, 1 = Standard, 2 = Hardcore)
+# ------------------------------------------------------------------------------
+szse_ext_v11_diff_casual = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.01
+	state_radicals_from_political_movements_mult = -0.10
+}
+
+szse_ext_v11_diff_hardcore = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	country_loan_interest_rate_add = 0.01
+	country_prestige_mult = 0.05
+}
+
+# ------------------------------------------------------------------------------
+# Module E: Deep Vanilla Coupling (Trade Laws, Elections, State Clearing Hub, JE)
+# ------------------------------------------------------------------------------
+szse_ext_v11_fx_mercantile_synergy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_export_advantage_mult = 0.10
+	building_group_bg_manufacturing_throughput_add = 0.03
+}
+
+szse_ext_v11_fx_freetrade_synergy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_import_advantage_mult = 0.10
+	building_trade_center_throughput_add = 0.08
+}
+
+szse_ext_v11_election_warchest = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_legitimacy_govt_total_votes_add = 15
+	country_law_enactment_success_add = 0.06
+}
+
+# State-level clearing hub bonus applied to states with building_szse_stock_exchange (months = 2!)
+szse_ext_v11_state_clearing_hub = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_trade_advantage_mult = 0.15
+	building_group_bg_service_throughput_add = 0.08
+	state_migration_pull_mult = 0.15
+}
+
+# Journal Entry Milestone Reward: World Financial Hegemony
+szse_ext_v11_financial_empire_reward = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = 0.10
+	country_loan_interest_rate_add = -0.02
+	country_prestige_mult = 0.15
+	country_influence_mult = 0.15
+	state_trade_advantage_mult = 0.10
+}

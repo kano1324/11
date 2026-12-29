@@ -1,0 +1,64 @@
+﻿szse_ca_issue = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_ca_can_issue = yes } } }
+    effect = { if = { limit = { exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry } }
+        scope:szse_cap_target = { var:szse_registry_entry = { szse_ca_issue_effect = yes } } } }
+}
+szse_ca_deploy = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_ca_can_deploy = yes } } }
+    effect = { if = { limit = { exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry } }
+        scope:szse_cap_target = { var:szse_registry_entry = { szse_ca_deploy_effect = yes } } } }
+}
+szse_ca_tender = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_ca_can_tender = yes } } }
+    effect = { if = { limit = { exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry } }
+        scope:szse_cap_target = { var:szse_registry_entry = { szse_ca_tender_effect = yes } } } }
+}
+szse_ca_lot_100 = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+    effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+        scope:szse_cap_target = { var:szse_registry_entry = {
+            set_variable = { name = szse_ca_selected_lot value = 100 } } } } }
+}
+szse_ca_lot_1000 = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+    effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+        scope:szse_cap_target = { var:szse_registry_entry = {
+            set_variable = { name = szse_ca_selected_lot value = 1000 } } } } }
+}
+szse_ca_lot_10000 = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+    effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+        scope:szse_cap_target = { var:szse_registry_entry = {
+            set_variable = { name = szse_ca_selected_lot value = 10000 } } } } }
+}
+szse_ca_lot_1000000 = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+    effect = { if = { limit = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_cap_live = yes var:szse_cap_status = 3 } } }
+        scope:szse_cap_target = { var:szse_registry_entry = {
+            set_variable = { name = szse_ca_selected_lot value = 1000000 } } } } }
+}

@@ -1,0 +1,724 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Sovereign Debt Diplomacy, 3-Tier Default,
+# Securitized War Reparations & Proactive AI Financial Behavior
+# Strictly double-entry balanced; reuses existing szse_bond_lot containers (zero new container types!).
+# ==============================================================================
+
+# Helper: Private-placement Diplomatic Bond Registration (NEVER mutates public offer_remaining/offer_rate/offer_term!)
+# Caller sets scope:szse_bond_issuer, scope:szse_bond_buyer, scope:mint_principal, scope:mint_rate, scope:mint_term
+szse_ext_v09_mint_diplomatic_bond_effect = {
+	scope:szse_bond_buyer = { szse_bond_initialize_effect = yes }
+	scope:szse_bond_issuer = {
+		szse_bond_initialize_effect = yes
+		set_variable = { name = szse_bond_pending_buyer value = scope:szse_bond_buyer }
+		set_variable = { name = szse_v09_priv_prin value = scope:mint_principal }
+		set_variable = { name = szse_v09_priv_rate value = scope:mint_rate }
+		set_variable = { name = szse_v09_priv_term value = scope:mint_term }
+		change_variable = { name = szse_bond_serial add = 1 }
+		create_container = {
+			parent = scope:szse_bond_issuer
+			save_scope_as = szse_bond_new
+			on_created = {
+				set_variable = { name = szse_bond_issuer value = parent }
+				set_variable = { name = szse_bond_buyer value = parent.var:szse_bond_pending_buyer }
+				set_variable = { name = szse_bond_id value = parent.var:szse_bond_serial }
+				set_variable = { name = szse_bond_account value = 4 }
+				set_variable = { name = szse_bond_term value = parent.var:szse_v09_priv_term }
+				set_variable = { name = szse_bond_coupon value = parent.var:szse_v09_priv_rate }
+				set_variable = { name = szse_bond_initial value = parent.var:szse_v09_priv_prin }
+				set_variable = { name = szse_bond_principal value = parent.var:szse_v09_priv_prin }
+				set_variable = { name = szse_bond_due value = { value = game_date add = { value = var:szse_bond_term multiply = 365 } } }
+				set_variable = { name = szse_bond_last_accrual value = game_date }
+				set_variable = { name = szse_bond_owed value = 0 }
+				set_variable = { name = szse_bond_interest_paid value = 0 }
+				set_variable = { name = szse_bond_redeemed value = 0 }
+				set_variable = { name = szse_bond_status value = 1 }
+			}
+		}
+		if = {
+			limit = { exists = scope:szse_bond_new }
+			add_to_variable_list = { name = szse_bond_lots target = scope:szse_bond_new }
+			szse_scan_sv_register_lot_effect = yes
+			scope:szse_bond_buyer = {
+				add_to_variable_list = { name = szse_bond_holdings target = scope:szse_bond_new }
+				szse_scan_sv_register_holding_effect = yes
+				change_variable = { name = szse_bond_state_assets add = scope:mint_principal }
+			}
+			change_variable = { name = szse_bond_outstanding add = scope:mint_principal }
+			change_variable = { name = szse_bond_issued add = scope:mint_principal }
+			change_variable = { name = szse_bond_active_lots add = 1 }
+			change_variable = { name = szse_bond_received add = scope:mint_principal }
+			if = { limit = { NOT = { scope:szse_bond_buyer = this } } change_variable = { name = szse_bond_foreign add = scope:mint_principal } }
+			if = { limit = { scope:mint_term = 1 } trigger_event = { id = szse_bonds.1 days = 365 } }
+			else_if = { limit = { scope:mint_term = 5 } trigger_event = { id = szse_bonds.1 days = 1825 } }
+			else_if = { limit = { scope:mint_term = 10 } trigger_event = { id = szse_bonds.1 days = 3650 } }
+			else = { trigger_event = { id = szse_bonds.1 days = 10950 } }
+		}
+		remove_variable = szse_bond_pending_buyer
+		remove_variable = szse_v09_priv_prin
+		remove_variable = szse_v09_priv_rate
+		remove_variable = szse_v09_priv_term
+		szse_bond_reconcile_effect = yes
+	}
+	scope:szse_bond_buyer = { szse_bond_reconcile_effect = yes }
+}
+
+# 4.2 Native Diplomatic Action Effect: Strategic Directed Loan (£50,000 real cash -> real 10Y sovereign bond)
+szse_ext_v09_directed_loan_effect = {
+	if = {
+		limit = {
+			exists = scope:target_country
+			scope:target_country = { exists = this szse_bond_country_live = yes }
+			has_variable = szse_state_cash
+			var:szse_state_cash >= 50000
+		}
+		save_scope_as = szse_bond_buyer
+		scope:target_country = { save_scope_as = szse_bond_issuer }
+		# Real cash debit from lender State Securities Cash -> borrower Treasury/Investment Pool
+		change_variable = { name = szse_state_cash subtract = 50000 }
+		if = { limit = { NOT = { has_variable = szse_ext_v09_loan_diplomacy_count } } set_variable = { name = szse_ext_v09_loan_diplomacy_count value = 0 } }
+		change_variable = { name = szse_ext_v09_loan_diplomacy_count add = 1 }
+
+		scope:target_country = {
+			if = { limit = { szse_state_withdraw_capacity >= 50000 } add_treasury = 50000 }
+			else = { add_investment_pool = 50000 }
+			change_relations = { country = scope:szse_bond_buyer value = 20 }
+			if = {
+				limit = { scope:szse_bond_buyer = { OR = { has_modifier = szse_ext_v11_reserve_hegemon szse_v11_has_banking_dynasty = 1 } } }
+				change_relations = { country = scope:szse_bond_buyer value = 10 }
+			}
+			add_modifier = { name = szse_ext_v09_directed_loan_bond years = 5 }
+			set_variable = { name = szse_v09_loan_cd value = 1 days = 365 }
+		}
+
+		save_temporary_scope_value_as = { name = mint_principal value = 50000 }
+		save_temporary_scope_value_as = { name = mint_rate value = { value = scope:target_country.szse_ext_bond_rate_10y min = 3.5 max = 14.0 } }
+		save_temporary_scope_value_as = { name = mint_term value = 10 }
+		szse_ext_v09_mint_diplomatic_bond_effect = yes
+	}
+}
+
+# 4.3 Native Diplomatic Action Effect: Financial Bailout Shield (£50,000 rescue -> -35% leverage resistance)
+szse_ext_v09_bailout_shield_effect = {
+	if = {
+		limit = {
+			exists = scope:target_country
+			scope:target_country = { exists = this }
+			has_variable = szse_state_cash
+			var:szse_state_cash >= 50000
+		}
+		save_scope_as = szse_shield_patron
+		change_variable = { name = szse_state_cash subtract = 50000 }
+		if = { limit = { NOT = { has_variable = szse_ext_v09_loan_diplomacy_count } } set_variable = { name = szse_ext_v09_loan_diplomacy_count value = 0 } }
+		change_variable = { name = szse_ext_v09_loan_diplomacy_count add = 1 }
+
+		scope:target_country = {
+			if = { limit = { szse_state_withdraw_capacity >= 50000 } add_treasury = 50000 }
+			else = { add_investment_pool = 50000 }
+			# Helps relieve Mod bond arrears if present
+			if = { limit = { has_variable = szse_bond_arrears var:szse_bond_arrears > 0 } szse_bond_service_effect = yes }
+			change_relations = { country = scope:szse_shield_patron value = 35 }
+			if = {
+				limit = { scope:szse_shield_patron = { OR = { has_modifier = szse_ext_v11_reserve_hegemon szse_v11_has_banking_dynasty = 1 } } }
+				change_relations = { country = scope:szse_shield_patron value = 10 }
+			}
+			add_modifier = { name = szse_ext_v09_financial_shield years = 5 }
+			set_variable = { name = szse_v09_shield_cd value = 1 days = 730 }
+			szse_ext_apply_credit_rating_effect = yes
+		}
+	}
+}
+
+# 4.3 Debt Collection Option A: Gunboat Diplomacy (Real Diplomatic Play + Joint Creditor Signal!)
+szse_ext_v09_collect_gunboat_effect = {
+	if = {
+		limit = {
+			exists = scope:szse_debt_target
+			NOT = { is_country_type = decentralized }
+			aggressive_diplomatic_plays_permitted = yes
+			has_diplomatic_relevance = scope:szse_debt_target
+			has_interest_marker_in_region = scope:szse_debt_target.capital.region
+			NOT = { has_truce_with = scope:szse_debt_target }
+			NOT = { is_subject_of = scope:szse_debt_target }
+			NOT = { has_treaty_alliance_with = { TARGET = scope:szse_debt_target } }
+			scope:szse_debt_target = {
+				exists = this
+				NOT = { is_country_type = decentralized }
+				NOT = { is_subject_of = root }
+				NOT = { has_war_with = root }
+				NOT = { is_diplomatic_play_enemy_of = root }
+				relations:root < 55
+				trigger_if = {
+					limit = { is_subject = yes }
+					overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+				trigger_if = {
+					limit = { is_subject = yes NOT = { overlord = top_overlord } }
+					top_overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+			}
+		}
+		save_scope_as = szse_gunboat_creditor
+		scope:szse_debt_target = {
+			change_relations = { country = scope:szse_gunboat_creditor value = -35 }
+			set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
+		}
+		# Launch genuine Victoria 3 Diplomatic Play matching vanilla 1.15.3 war goal valid/DLC guards!
+		if = {
+			limit = { scope:szse_debt_target.relations:root < relations_threshold:cordial }
+			if = {
+				limit = {
+					has_dlc_feature = foreign_investment
+					NOT = { has_law_or_variant = law_type:law_isolationism }
+					country_rank >= scope:szse_debt_target.country_rank
+					NOT = {
+						has_treaty_foreign_investment_rights_with = { TARGET = scope:szse_debt_target }
+					}
+				}
+				create_diplomatic_play = {
+					target_country = scope:szse_debt_target
+					type = dp_give_foreign_investment_rights
+				}
+			}
+			else_if = {
+				limit = {
+					NOT = { has_law_or_variant = law_type:law_isolationism }
+					scope:szse_debt_target = {
+						has_law_or_variant = law_type:law_isolationism
+						is_junior_in_customs_union = no
+					}
+				}
+				create_diplomatic_play = {
+					target_country = scope:szse_debt_target
+					type = dp_open_market
+				}
+			}
+			else = {
+				create_diplomatic_play = {
+					target_country = scope:szse_debt_target
+					type = dp_humiliation
+				}
+			}
+		}
+		# Joint Creditors Signal: improve relations with other Great Powers also exposed to the defaulter
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = {
+				exists = this
+				NOT = { this = scope:szse_gunboat_creditor }
+				NOT = { this = scope:szse_debt_target }
+				NOT = { has_war_with = scope:szse_gunboat_creditor }
+				country_rank >= rank_value:great_power
+			}
+			change_relations = { country = scope:szse_gunboat_creditor value = 10 }
+		}
+	}
+}
+
+# 4.3 Debt Collection Option B: Customs Receivership (5Y tariff pledge + immediate real garnishment)
+szse_ext_v09_collect_customs_effect = {
+	if = {
+		limit = { exists = scope:szse_debt_target scope:szse_debt_target = { exists = this } }
+		save_scope_as = szse_cust_creditor
+		scope:szse_debt_target = {
+			add_modifier = { name = szse_ext_v09_customs_receivership years = 5 }
+			change_relations = { country = scope:szse_cust_creditor value = -25 }
+			set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
+			# Immediate real garnishment from target investment_pool (up to £25,000, strictly conserved!)
+			if = {
+				limit = { investment_pool >= 1000 }
+				save_temporary_scope_value_as = { name = garn_pay value = { value = investment_pool multiply = 0.08 min = 1000 max = 25000 floor = yes } }
+				if = {
+					limit = { scope:garn_pay >= 1000 investment_pool >= scope:garn_pay }
+					add_investment_pool = { value = scope:garn_pay multiply = -1 }
+					scope:szse_cust_creditor = {
+						if = { limit = { has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:garn_pay } }
+						else = { add_treasury = scope:garn_pay }
+					}
+				}
+			}
+		}
+	}
+}
+
+# 4.3 Debt Collection Option C: Debt-to-Equity Swap (Pre-checks share room & exact paid-share write-down -> 0 orphaned principal write-downs!)
+szse_ext_v09_collect_debt_to_equity_effect = {
+	if = {
+		limit = {
+			exists = scope:szse_debt_target
+			scope:szse_debt_target = {
+				exists = this
+				OR = {
+					is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this }
+					root = { has_variable_list = szse_ext_subject_markets is_target_in_variable_list = { name = szse_ext_subject_markets target = scope:szse_debt_target } }
+				}
+			}
+		}
+		save_scope_as = szse_d2e_creditor
+		scope:szse_debt_target = {
+			save_temporary_scope_value_as = { name = p_px value = { value = szse_fex_price min = 5 max = 500 } }
+			if = { limit = { NOT = { has_variable = szse_fex_d2e_float_bonus } } set_variable = { name = szse_fex_d2e_float_bonus value = 0 } }
+			save_temporary_scope_value_as = { name = sh_rem value = { value = 10000000 subtract = var:szse_fex_d2e_float_bonus min = 0 max = 5000000 floor = yes } }
+		}
+		save_temporary_scope_value_as = { name = new_sh value = 0 }
+
+		# Write down ONLY the exact bond principal converted into minted shares (within remaining sh_rem & 40% cap per lot)
+		if = {
+			limit = { scope:sh_rem >= 1 has_variable_list = szse_scan_sv_holdings }
+			every_in_list = {
+				variable = szse_scan_sv_holdings
+				limit = {
+					exists = this
+					scope:sh_rem >= 1
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					has_variable = szse_bond_issuer
+					var:szse_bond_issuer = scope:szse_debt_target
+					var:szse_bond_account = 4
+					var:szse_bond_principal >= 1000
+				}
+				save_temporary_scope_value_as = { name = max_cut value = { value = var:szse_bond_principal multiply = 0.40 floor = yes max = 800000000 min = 0 } }
+				save_temporary_scope_value_as = { name = lot_sh value = { value = scope:max_cut divide = scope:p_px floor = yes max = scope:sh_rem min = 0 } }
+				if = {
+					limit = { scope:lot_sh >= 1 }
+					save_temporary_scope_value_as = { name = real_cut value = { value = scope:lot_sh multiply = 0.001 multiply = scope:p_px min = 0 max = 800000 multiply = 1000 floor = yes max = scope:max_cut } }
+					if = {
+						limit = { scope:real_cut >= 1 var:szse_bond_principal > scope:real_cut }
+						change_variable = { name = szse_bond_principal subtract = scope:real_cut }
+						save_temporary_scope_value_as = { name = new_sh value = { value = scope:new_sh add = scope:lot_sh } }
+						save_temporary_scope_value_as = { name = sh_rem value = { value = scope:sh_rem subtract = scope:lot_sh min = 0 } }
+					}
+				}
+			}
+			if = {
+				limit = { scope:new_sh >= 1 }
+				szse_bond_reconcile_effect = yes
+			}
+		}
+
+		if = {
+			limit = { scope:new_sh >= 1 }
+			scope:szse_debt_target = {
+				if = { limit = { NOT = { has_variable = szse_fex_float_shares } } set_variable = { name = szse_fex_float_shares value = 100000 } }
+				change_variable = { name = szse_fex_float_shares add = scope:new_sh }
+				change_variable = { name = szse_fex_d2e_float_bonus add = scope:new_sh }
+				save_scope_as = szse_fex_target
+				scope:szse_d2e_creditor = {
+					if = {
+						limit = { is_ai = no }
+						szse_fex_ensure_mkt_lot_effect = yes
+						scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_shares add = scope:new_sh } }
+					}
+				}
+				add_modifier = { name = szse_ext_v09_debt_equity_backlash years = 3 }
+				change_relations = { country = scope:szse_d2e_creditor value = -30 }
+				set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
+				ordered_scope_state = {
+					limit = { is_incorporated = yes is_capital = yes }
+					max = 1
+					add_radicals_in_state = { strata = middle value = 0.08 }
+					add_radicals_in_state = { strata = lower value = 0.06 }
+				}
+				if = { limit = { has_variable = szse_bond_schema } szse_bond_reconcile_effect = yes }
+			}
+			if = {
+				limit = { is_ai = no has_variable = szse_schema_version }
+				szse_ext_recount_foreign_equity_effect = yes
+			}
+		}
+	}
+}
+
+# 4.4 Sovereign Default Path 1: Orderly Restructuring (25% principal cut + 3Y extension + 5Y CD)
+szse_ext_v09_default_orderly_effect = {
+	if = {
+		limit = { has_variable = szse_bond_schema szse_bond_outstanding >= 1000 NOT = { has_variable = szse_v09_default_cd_t } NOT = { has_modifier = szse_ext_haircut_stigma } }
+		save_scope_as = szse_def_issuer
+		clear_variable_list = szse_v09_def_buyers
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3 szse_bond_parties_live = yes OR = { var:szse_bond_principal >= 1 var:szse_bond_owed > 0 } }
+			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.25 floor = yes min = 0 } }
+			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
+			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
+			set_variable = { name = szse_bond_status value = 1 }
+			set_variable = { name = szse_bond_last_accrual value = game_date }
+			if = { limit = { var:szse_bond_due < game_date } set_variable = { name = szse_bond_due value = { value = game_date add = 1095 } } }
+			else = { change_variable = { name = szse_bond_due add = 1095 } }
+			if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 5 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b1_bonds min = 0 } } change_variable = { name = szse_banking_b1_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b1_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b1_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 6 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b2_bonds min = 0 } } change_variable = { name = szse_banking_b2_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b2_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b2_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 7 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b3_bonds min = 0 } } change_variable = { name = szse_banking_b3_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b3_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b3_loss add = scope:b_cut } } }
+			if = {
+				limit = { has_variable = szse_bond_buyer exists = var:szse_bond_buyer NOT = { var:szse_bond_buyer = scope:szse_def_issuer } }
+				var:szse_bond_buyer = { save_temporary_scope_as = v09_def_b }
+				scope:szse_def_issuer = {
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b } } }
+						add_to_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b }
+					}
+				}
+			}
+		}
+		if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 1.0 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
+		add_modifier = { name = szse_ext_v09_orderly_restruct_mod years = 3 }
+		set_variable = { name = szse_v09_default_cd_t value = 1 days = 1825 }
+		set_variable = { name = szse_ext_v09_last_default_path value = 1 }
+		szse_bond_reconcile_effect = yes
+		if = {
+			limit = { has_variable_list = szse_v09_def_buyers }
+			every_in_list = {
+				variable = szse_v09_def_buyers
+				limit = { exists = this }
+				change_relations = { country = scope:szse_def_issuer value = -15 }
+				szse_bond_reconcile_effect = yes
+			}
+			clear_variable_list = szse_v09_def_buyers
+		}
+		save_temporary_scope_value_as = { name = weekly_inc_safe value = { value = fixed_income min = 1000 } }
+		set_variable = { name = szse_bus_d value = { value = szse_bond_outstanding multiply = 0.001 divide = { value = scope:weekly_inc_safe multiply = 0.001 min = 0.001 } multiply = szse_ext_bond_rate_10y divide = 52 min = 0 max = 200 } }
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# 4.4 Sovereign Default Path 2: Forced Haircut (50% principal cut + reset expired status + 5Y CD)
+szse_ext_v09_default_forced_effect = {
+	if = {
+		limit = { has_variable = szse_bond_schema szse_bond_outstanding >= 1000 NOT = { has_variable = szse_v09_default_cd_t } NOT = { has_modifier = szse_ext_haircut_stigma } }
+		save_scope_as = szse_def_issuer
+		clear_variable_list = szse_v09_def_buyers
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3 szse_bond_parties_live = yes OR = { var:szse_bond_principal >= 1 var:szse_bond_owed > 0 } }
+			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.50 floor = yes min = 0 } }
+			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
+			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
+			set_variable = { name = szse_bond_owed value = 0 }
+			set_variable = { name = szse_bond_status value = 1 }
+			set_variable = { name = szse_bond_last_accrual value = game_date }
+			if = { limit = { var:szse_bond_due < game_date } set_variable = { name = szse_bond_due value = { value = game_date add = 1825 } } }
+			else = { change_variable = { name = szse_bond_due add = 1095 } }
+			if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 5 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b1_bonds min = 0 } } change_variable = { name = szse_banking_b1_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b1_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b1_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 6 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b2_bonds min = 0 } } change_variable = { name = szse_banking_b2_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b2_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b2_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 7 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b3_bonds min = 0 } } change_variable = { name = szse_banking_b3_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b3_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b3_loss add = scope:b_cut } } }
+			if = {
+				limit = { has_variable = szse_bond_buyer exists = var:szse_bond_buyer NOT = { var:szse_bond_buyer = scope:szse_def_issuer } }
+				var:szse_bond_buyer = { save_temporary_scope_as = v09_def_b }
+				scope:szse_def_issuer = {
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b } } }
+						add_to_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b }
+					}
+				}
+			}
+		}
+		set_variable = { name = szse_bond_arrears value = 0 }
+		if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 2.5 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
+		add_modifier = { name = szse_ext_v09_forced_haircut_mod years = 5 }
+		add_modifier = { name = szse_ext_haircut_stigma years = 5 }
+		set_variable = { name = szse_v09_default_cd_t value = 1 days = 1825 }
+		set_variable = { name = szse_ext_v09_last_default_path value = 2 }
+		szse_bond_reconcile_effect = yes
+		if = {
+			limit = { has_variable_list = szse_v09_def_buyers }
+			every_in_list = {
+				variable = szse_v09_def_buyers
+				limit = { exists = this }
+				change_relations = { country = scope:szse_def_issuer value = -40 }
+				szse_bond_reconcile_effect = yes
+			}
+			clear_variable_list = szse_v09_def_buyers
+		}
+		save_temporary_scope_value_as = { name = weekly_inc_safe value = { value = fixed_income min = 1000 } }
+		set_variable = { name = szse_bus_d value = { value = szse_bond_outstanding multiply = 0.001 divide = { value = scope:weekly_inc_safe multiply = 0.001 min = 0.001 } multiply = szse_ext_bond_rate_10y divide = 52 min = 0 max = 200 } }
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# 4.4 Sovereign Default Path 3: Unilateral Repudiation (75% cut + reset expired status + 5Y pariah & CD!)
+szse_ext_v09_default_repudiate_effect = {
+	if = {
+		limit = { has_variable = szse_bond_schema szse_bond_outstanding >= 1000 NOT = { has_variable = szse_v09_default_cd_t } NOT = { has_modifier = szse_ext_haircut_stigma } }
+		save_scope_as = szse_def_issuer
+		clear_variable_list = szse_v09_def_buyers
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3 szse_bond_parties_live = yes OR = { var:szse_bond_principal >= 1 var:szse_bond_owed > 0 } }
+			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.75 floor = yes min = 0 } }
+			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
+			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
+			set_variable = { name = szse_bond_owed value = 0 }
+			set_variable = { name = szse_bond_status value = 1 }
+			set_variable = { name = szse_bond_last_accrual value = game_date }
+			if = { limit = { var:szse_bond_due < game_date } set_variable = { name = szse_bond_due value = { value = game_date add = 1825 } } }
+			else = { change_variable = { name = szse_bond_due add = 1825 } }
+			if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 5 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b1_bonds min = 0 } } change_variable = { name = szse_banking_b1_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b1_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b1_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 6 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b2_bonds min = 0 } } change_variable = { name = szse_banking_b2_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b2_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b2_loss add = scope:b_cut } } }
+			else_if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 7 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b3_bonds min = 0 } } change_variable = { name = szse_banking_b3_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b3_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b3_loss add = scope:b_cut } } }
+			if = {
+				limit = { has_variable = szse_bond_buyer exists = var:szse_bond_buyer NOT = { var:szse_bond_buyer = scope:szse_def_issuer } }
+				var:szse_bond_buyer = { save_temporary_scope_as = v09_def_b }
+				scope:szse_def_issuer = {
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b } } }
+						add_to_variable_list = { name = szse_v09_def_buyers target = scope:v09_def_b }
+					}
+				}
+			}
+		}
+		set_variable = { name = szse_bond_arrears value = 0 }
+		set_variable = { name = szse_bond_offer_remaining value = 0 }
+		if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 5.0 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
+		add_modifier = { name = szse_ext_v09_repudiation_pariah years = 5 }
+		add_modifier = { name = szse_ext_bank_run_panic years = 2 }
+		set_variable = { name = szse_v09_default_cd_t value = 1 days = 1825 }
+		set_variable = { name = szse_ext_v09_last_default_path value = 3 }
+		# Capital flight & crash radicals in financial centers
+		ordered_scope_state = {
+			limit = { is_incorporated = yes }
+			order_by = state_population
+			max = 3
+			add_radicals_in_state = { strata = upper value = 0.08 }
+			add_radicals_in_state = { strata = middle value = 0.05 }
+		}
+		szse_bond_reconcile_effect = yes
+		if = {
+			limit = { has_variable_list = szse_v09_def_buyers }
+			every_in_list = {
+				variable = szse_v09_def_buyers
+				limit = { exists = this }
+				change_relations = { country = scope:szse_def_issuer value = -60 }
+				szse_bond_reconcile_effect = yes
+			}
+			clear_variable_list = szse_v09_def_buyers
+		}
+		save_temporary_scope_value_as = { name = weekly_inc_safe value = { value = fixed_income min = 1000 } }
+		set_variable = { name = szse_bus_d value = { value = szse_bond_outstanding multiply = 0.001 divide = { value = scope:weekly_inc_safe multiply = 0.001 min = 0.001 } multiply = szse_ext_bond_rate_10y divide = 52 min = 0 max = 200 } }
+		szse_ext_apply_credit_rating_effect = yes
+	}
+}
+
+# 4.6 Securitize Active 1.15.3 Money-Transfer / War-Reparations Treaties into a Real Tradeable 10Y Sovereign Bond Lot!
+szse_ext_v09_securitize_reparations_effect = {
+	if = {
+		limit = { szse_ext_v09_has_reparations_candidate = 1 }
+		save_scope_as = szse_bond_buyer
+		random_country = {
+			limit = {
+				exists = this
+				NOT = { this = scope:szse_bond_buyer }
+				NOT = { has_variable = szse_v09_rep_securitized }
+				save_temporary_scope_as = v09_rep_payer
+				OR = {
+					scope:szse_bond_buyer = {
+						has_diplomatic_pact = {
+							who = scope:v09_rep_payer
+							type = war_reparations
+							is_initiator = yes
+						}
+					}
+					scope:szse_bond_buyer = {
+						any_scope_treaty = {
+							binds = scope:v09_rep_payer
+							any_scope_article = {
+								has_type = money_transfer
+								source_country = scope:v09_rep_payer
+								target_country = scope:szse_bond_buyer
+							}
+						}
+					}
+				}
+			}
+			save_scope_as = szse_bond_issuer
+			set_variable = { name = szse_v09_rep_securitized value = 1 days = 3650 }
+			add_modifier = { name = szse_ext_v09_reparations_burden years = 5 }
+			save_temporary_scope_value_as = {
+				name = mint_principal
+				value = { value = gdp multiply = 0.05 min = 50000 max = 5000000 divide = 1000 floor = yes multiply = 1000 }
+			}
+		}
+		if = {
+			limit = { exists = scope:szse_bond_issuer }
+			# Remove legacy war_reparations pact if present (1.15.3 money_transfer treaty kept intact to avoid vanilla infamy penalty on break, gated by 10Y unique cooldown!)
+			if = {
+				limit = {
+					has_diplomatic_pact = {
+						who = scope:szse_bond_issuer
+						type = war_reparations
+						is_initiator = yes
+					}
+				}
+				remove_diplomatic_pact = {
+					country = scope:szse_bond_issuer
+					type = war_reparations
+				}
+			}
+			save_temporary_scope_value_as = { name = mint_rate value = 5.5 }
+			save_temporary_scope_value_as = { name = mint_term value = 10 }
+			szse_ext_v09_mint_diplomatic_bond_effect = yes
+			if = { limit = { NOT = { has_variable = szse_ext_v09_reparations_minted_total } } set_variable = { name = szse_ext_v09_reparations_minted_total value = 0 } }
+			change_variable = { name = szse_ext_v09_reparations_minted_total add = scope:mint_principal }
+		}
+	}
+}
+
+# ==============================================================================
+# Monthly v0.9.0 Orchestrator: Receivership Garnishment, Proactive AI & Remaining 3 Events
+# ==============================================================================
+szse_ext_v09_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version is_ai = no }
+		save_scope_as = szse_v09_player
+
+		# 1. Proactive AI Financial Behavior across Top-8 AI Markets (Global monthly dedup for MP!)
+		if = {
+			limit = { OR = { NOT = { has_global_variable = szse_v09_ai_sync_month } global_var:szse_v09_ai_sync_month < szse_fin_month_key } }
+			set_global_variable = { name = szse_v09_ai_sync_month value = szse_fin_month_key }
+			every_in_global_list = {
+				variable = szse_ext_ai_markets
+				limit = { exists = this is_ai = yes }
+
+				# 1A. Indebted AI proactively enacts fiscal austerity (instead of passively spiraling)
+				if = {
+					limit = {
+						OR = { scaled_debt >= 0.55 szse_bond_arrears > 0 }
+						NOT = { has_modifier = szse_ext_v09_ai_austerity }
+						NOT = { has_variable = szse_v09_ai_aust_cd }
+					}
+					add_modifier = { name = szse_ext_v09_ai_austerity years = 2 }
+					set_variable = { name = szse_v09_ai_aust_cd value = 1 days = 1095 }
+				}
+
+				# 1B. Cash-rich Great Power AI proactively conducts Loan Diplomacy with friendly minor powers
+				if = {
+					limit = {
+						country_rank >= rank_value:great_power
+						is_at_war = no
+						scaled_gold_reserves >= 0.30
+						investment_pool >= 100000
+						NOT = { has_variable = szse_v09_ai_loan_cd }
+					}
+					save_scope_as = szse_ai_lender
+					random_country = {
+						limit = {
+							exists = this
+							is_ai = yes
+							is_country_type = recognized
+							country_rank < rank_value:great_power
+							NOT = { this = scope:szse_ai_lender }
+							NOT = { has_war_with = scope:szse_ai_lender }
+							NOT = { has_modifier = szse_ext_v09_directed_loan_bond }
+							"relations(scope:szse_ai_lender)" >= 0
+							scaled_debt >= 0.15
+						}
+						scope:szse_ai_lender = {
+							add_investment_pool = -25000
+							set_variable = { name = szse_v09_ai_loan_cd value = 1 days = 540 }
+						}
+						add_investment_pool = 25000
+						add_modifier = { name = szse_ext_v09_directed_loan_bond years = 5 }
+						change_relations = { country = scope:szse_ai_lender value = 15 }
+					}
+				}
+			}
+		}
+
+		# 2. Remaining 3 Dual-Ledger Crisis Events (Events 4, 5, 6 of Chapter 5; 730-day cooldowns!)
+		if = {
+			limit = { is_ai = no }
+
+			# Event 4: Foreign Control of Strategic Industry
+			if = {
+				limit = {
+					OR = {
+						szse_ext_treaty_invest_count >= 1
+						szse_ext_treaty_monopoly_count >= 1
+					}
+					szse_ext_capital_controls_active = 0
+					NOT = { has_variable = szse_v09_ev20_cd }
+				}
+				set_variable = { name = szse_v09_ev20_cd value = 1 days = 1095 }
+				trigger_event = { id = szse_v09_events.20 }
+			}
+			# Event 5: Foreign Debtor Defaults on Our Sovereign Bond Holdings
+			else_if = {
+				limit = {
+					has_variable_list = szse_scan_sv_holdings
+					NOT = { has_variable = szse_v09_ev21_cd }
+					any_in_list = {
+						variable = szse_scan_sv_holdings
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						has_variable = szse_bond_issuer
+						exists = var:szse_bond_issuer
+						NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+						var:szse_bond_principal >= 10000
+						var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+					}
+				}
+				random_in_list = {
+					variable = szse_scan_sv_holdings
+					limit = {
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						has_variable = szse_bond_issuer
+						exists = var:szse_bond_issuer
+						NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+						var:szse_bond_principal >= 10000
+						var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+					}
+					var:szse_bond_issuer = { save_scope_as = szse_debt_target }
+				}
+				set_variable = { name = szse_v09_ev21_cd value = 1 days = 730 }
+				trigger_event = { id = szse_v09_events.21 }
+			}
+			# Event 6: Debtor Country Revolution — Honor or Repudiate Old Sovereign Debt?
+			else_if = {
+				limit = {
+					has_variable_list = szse_scan_sv_holdings
+					NOT = { has_variable = szse_v09_ev22_cd }
+					any_in_list = {
+						variable = szse_scan_sv_holdings
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						has_variable = szse_bond_issuer
+						exists = var:szse_bond_issuer
+						NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+						var:szse_bond_principal >= 10000
+						var:szse_bond_issuer = { OR = { is_revolutionary = yes scaled_debt >= 0.60 } }
+					}
+				}
+				random_in_list = {
+					variable = szse_scan_sv_holdings
+					limit = {
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						has_variable = szse_bond_issuer
+						exists = var:szse_bond_issuer
+						NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+						var:szse_bond_principal >= 10000
+						var:szse_bond_issuer = { OR = { is_revolutionary = yes scaled_debt >= 0.60 } }
+					}
+					var:szse_bond_issuer = { save_scope_as = szse_debt_target }
+				}
+				set_variable = { name = szse_v09_ev22_cd value = 1 days = 1095 }
+				trigger_event = { id = szse_v09_events.22 }
+			}
+		}
+	}
+}

@@ -1,0 +1,64 @@
+﻿szse_cycle_ttm_complete = {
+    var:szse_fin_schema = 2 var:szse_fin_history_count = 12
+    var:szse_fin_month = szse_fin_month_key
+    has_variable = szse_fin_h_0_profit
+    var:szse_fin_h_0_valid = 1
+    var:szse_fin_h_0_end_month = szse_cycle_history_end_0
+    var:szse_fin_h_0_month = szse_cycle_history_start_0
+    has_variable = szse_fin_h_1_profit
+    var:szse_fin_h_1_valid = 1
+    var:szse_fin_h_1_end_month = szse_cycle_history_end_1
+    var:szse_fin_h_1_month = szse_cycle_history_start_1
+    has_variable = szse_fin_h_2_profit
+    var:szse_fin_h_2_valid = 1
+    var:szse_fin_h_2_end_month = szse_cycle_history_end_2
+    var:szse_fin_h_2_month = szse_cycle_history_start_2
+    has_variable = szse_fin_h_3_profit
+    var:szse_fin_h_3_valid = 1
+    var:szse_fin_h_3_end_month = szse_cycle_history_end_3
+    var:szse_fin_h_3_month = szse_cycle_history_start_3
+    has_variable = szse_fin_h_4_profit
+    var:szse_fin_h_4_valid = 1
+    var:szse_fin_h_4_end_month = szse_cycle_history_end_4
+    var:szse_fin_h_4_month = szse_cycle_history_start_4
+    has_variable = szse_fin_h_5_profit
+    var:szse_fin_h_5_valid = 1
+    var:szse_fin_h_5_end_month = szse_cycle_history_end_5
+    var:szse_fin_h_5_month = szse_cycle_history_start_5
+    has_variable = szse_fin_h_6_profit
+    var:szse_fin_h_6_valid = 1
+    var:szse_fin_h_6_end_month = szse_cycle_history_end_6
+    var:szse_fin_h_6_month = szse_cycle_history_start_6
+    has_variable = szse_fin_h_7_profit
+    var:szse_fin_h_7_valid = 1
+    var:szse_fin_h_7_end_month = szse_cycle_history_end_7
+    var:szse_fin_h_7_month = szse_cycle_history_start_7
+    has_variable = szse_fin_h_8_profit
+    var:szse_fin_h_8_valid = 1
+    var:szse_fin_h_8_end_month = szse_cycle_history_end_8
+    var:szse_fin_h_8_month = szse_cycle_history_start_8
+    has_variable = szse_fin_h_9_profit
+    var:szse_fin_h_9_valid = 1
+    var:szse_fin_h_9_end_month = szse_cycle_history_end_9
+    var:szse_fin_h_9_month = szse_cycle_history_start_9
+    has_variable = szse_fin_h_10_profit
+    var:szse_fin_h_10_valid = 1
+    var:szse_fin_h_10_end_month = szse_cycle_history_end_10
+    var:szse_fin_h_10_month = szse_cycle_history_start_10
+    has_variable = szse_fin_h_11_profit
+    var:szse_fin_h_11_valid = 1
+    var:szse_fin_h_11_end_month = szse_cycle_history_end_11
+    var:szse_fin_h_11_month = szse_cycle_history_start_11
+}
+# Prevent a first-of-month weekly callback from locking stale company caches.
+# An incomplete but CURRENT sample is allowed: history quality stays explicit.
+szse_cycle_country_sources_ready = {
+    has_variable = szse_macro_month var:szse_macro_month = szse_fin_month_key
+    OR = {
+        NOT = { has_variable = szse_reg_schema }
+        NOT = { any_in_list = { variable = szse_reg_entries
+            has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1
+            NOT = { var:szse_reg_company = { has_variable = szse_fin_month var:szse_fin_month = szse_fin_month_key } }
+        } }
+    }
+}

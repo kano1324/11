@@ -1,0 +1,101 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Sovereign Debt Diplomacy, Default Paths & Reparations
+# Every modifier key verified against Victoria 3 1.15.3 (Ivan-Chai) modifier_type_definitions.
+# ==============================================================================
+
+# 4.2 & 4.3 Loan Diplomacy & Financial Shield
+szse_ext_v09_directed_loan_bond = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_company_construction_efficiency_bonus_add = 0.05
+	country_leverage_resistance_mult = -0.20
+}
+
+szse_ext_v09_financial_shield = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.02
+	country_leverage_resistance_mult = -0.35
+	country_influence_mult = 0.05
+}
+
+# 4.3 Debt Collection: Customs Receivership & Debt-to-Equity Backlash
+szse_ext_v09_customs_receivership = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	state_tariff_import_add = 0.15
+	country_prestige_mult = -0.10
+	country_leverage_resistance_mult = -0.25
+	state_radicals_from_political_movements_mult = 0.25
+}
+
+szse_ext_v09_debt_equity_backlash = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	state_radicals_from_political_movements_mult = 0.25
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+	interest_group_ig_trade_unions_approval_add = -3
+}
+
+# 4.4 Three-Tier Sovereign Default & Restructuring Paths
+szse_ext_v09_orderly_restruct_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_loan_interest_rate_add = 0.025
+	building_construction_sector_throughput_add = -0.06
+}
+
+szse_ext_v09_forced_haircut_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.045
+	building_construction_sector_throughput_add = -0.12
+	state_radicals_from_political_movements_mult = 0.25
+	country_influence_mult = -0.15
+}
+
+szse_ext_v09_repudiation_pariah = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.08
+	building_trade_center_throughput_add = -0.25
+	country_prestige_mult = -0.20
+	country_influence_mult = -0.30
+	state_capitalists_investment_pool_efficiency_mult = -0.25
+	state_migration_pull_mult = -0.15
+}
+
+# 4.6 Securitized War Reparations Burden
+szse_ext_v09_reparations_burden = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = 0.12
+	country_prestige_mult = -0.06
+}
+
+# Chapter 5 Remaining 3 Dual-Ledger Crisis Event Modifiers
+szse_ext_v09_foreign_ctrl_tax = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = 0.06
+	building_trade_center_throughput_add = -0.08
+	country_loan_interest_rate_add = 0.015
+}
+
+szse_ext_v09_foreign_ctrl_accept = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.05
+	state_radicals_from_political_movements_mult = 0.20
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+}
+
+szse_ext_v09_rev_renewed_debt = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_loan_interest_rate_add = -0.01
+	interest_group_ig_intelligentsia_approval_add = 2
+}
+
+szse_ext_v09_rev_hardline = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_influence_mult = 0.08
+	building_trade_center_throughput_add = -0.05
+}
+
+# Chapter 6 AI Proactive Fiscal Austerity
+szse_ext_v09_ai_austerity = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = -0.10
+	building_construction_sector_throughput_add = -0.08
+	state_radicals_from_political_movements_mult = 0.12
+}

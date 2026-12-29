@@ -1,0 +1,10 @@
+﻿*.bak
+.langou-workshop-installed
+.langou-version.bak
+Thumbs.db
+*.log
+__pycache__/
+build/
+dist/
+node_modules/
+.venv/

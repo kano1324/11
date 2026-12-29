@@ -1,0 +1,4 @@
+﻿szse_ni_company_investor = {
+ scope = company saved_scopes = { szse_ni_investor }
+ is_shown = { exists = scope:szse_ni_investor scope:szse_ni_investor = root }
+}

@@ -1,0 +1,304 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.8.0 - 5-Variable Bus, Domestic Welfare & Credit Diplomacy
+# Every modifier key verified against Victoria 3 1.15.3 (Ivan-Chai) modifier_type_definitions.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Public Sovereign Credit Rating (Visible in Vanilla Diplomacy Modifier Panel!)
+# ------------------------------------------------------------------------------
+szse_ext_rating_tier_5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.02
+	country_influence_mult = 0.10
+}
+
+szse_ext_rating_tier_4 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.01
+	country_influence_mult = 0.05
+}
+
+szse_ext_rating_tier_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+}
+
+szse_ext_rating_tier_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_add = 0.02
+	country_influence_mult = -0.08
+}
+
+szse_ext_rating_tier_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.05
+	country_influence_mult = -0.18
+	country_prestige_mult = -0.08
+}
+
+# ------------------------------------------------------------------------------
+# 2. Pipeline A: Fiscal Crowding-Out (Debt Burden D -> Real Institution Cost Squeeze!)
+# ------------------------------------------------------------------------------
+szse_ext_debt_crowd_t1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = 0.08
+	country_institution_cost_institution_schools_mult = 0.06
+	country_institution_cost_institution_health_system_mult = 0.06
+}
+
+szse_ext_debt_crowd_t2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = 0.18
+	country_institution_cost_institution_schools_mult = 0.15
+	country_institution_cost_institution_health_system_mult = 0.15
+	country_institution_cost_institution_social_security_mult = 0.15
+	state_radicals_and_loyalists_from_sol_change_mult = 0.08
+}
+
+szse_ext_debt_crowd_t3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = 0.30
+	country_institution_cost_institution_schools_mult = 0.28
+	country_institution_cost_institution_health_system_mult = 0.28
+	country_institution_cost_institution_social_security_mult = 0.28
+	country_bureaucracy_mult = -0.08
+	state_migration_pull_mult = -0.10
+	state_radicals_and_loyalists_from_sol_change_mult = 0.15
+}
+
+szse_ext_debt_crowd_t4 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_bureaucracy_investment_cost_factor_mult = 0.45
+	country_institution_cost_institution_schools_mult = 0.45
+	country_institution_cost_institution_health_system_mult = 0.45
+	country_institution_cost_institution_social_security_mult = 0.45
+	country_bureaucracy_mult = -0.15
+	country_military_goods_cost_mult = 0.10
+	state_migration_pull_mult = -0.18
+	state_radicals_and_loyalists_from_sol_change_mult = 0.25
+}
+
+# ------------------------------------------------------------------------------
+# 3. Pipeline A: Real-Economy Interest Rate & Credit Conduit (r / C -> Construction & Investment)
+# ------------------------------------------------------------------------------
+szse_ext_credit_ease_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_construction_sector_throughput_add = 0.05
+	state_capitalists_investment_pool_efficiency_mult = 0.08
+	state_shopkeepers_investment_pool_efficiency_mult = 0.06
+	state_migration_pull_mult = 0.06
+}
+
+szse_ext_credit_tight_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	building_construction_sector_throughput_add = -0.08
+	state_capitalists_investment_pool_efficiency_mult = -0.10
+	state_shopkeepers_investment_pool_efficiency_mult = -0.08
+	state_migration_pull_mult = -0.05
+}
+
+szse_ext_credit_freeze_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	building_construction_sector_throughput_add = -0.18
+	building_group_bg_heavy_industry_throughput_add = -0.08
+	state_capitalists_investment_pool_efficiency_mult = -0.20
+	state_shopkeepers_investment_pool_efficiency_mult = -0.15
+	state_migration_pull_mult = -0.12
+}
+
+# ------------------------------------------------------------------------------
+# 4. Pipeline A: Ownership Structure -> HQ Dividends & IG Political Ecology
+# ------------------------------------------------------------------------------
+# Applied to Company HQ building when State holds >= 51% shares (auto-expires in 2 months!)
+szse_ext_hq_state_controlled = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_company_government_dividends_add = 0.08
+	building_throughput_add = 0.03
+}
+
+# National market ownership balance (non-farmable, clearly felt +-15~20% pol_str + IG approval)
+szse_ext_own_state_heavy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_pol_str_mult = 0.15
+	interest_group_ig_armed_forces_pol_str_mult = 0.10
+	interest_group_ig_industrialists_pol_str_mult = -0.15
+	interest_group_ig_industrialists_approval_add = -2
+	interest_group_ig_trade_unions_approval_add = 1
+}
+
+szse_ext_own_private_heavy = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_pol_str_mult = 0.18
+	interest_group_ig_industrialists_approval_add = 2
+	interest_group_ig_trade_unions_approval_add = -2
+	building_group_bg_light_industry_throughput_add = 0.04
+}
+
+szse_ext_own_broad_retail = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_petty_bourgeoisie_pol_str_mult = 0.18
+	interest_group_ig_petty_bourgeoisie_approval_add = 3
+	interest_group_ig_intelligentsia_approval_add = 1
+	building_group_bg_service_throughput_add = 0.04
+}
+
+# Persistent Institutional Regime -> IG Approval (Zero toggle-farming!)
+szse_ext_ig_reg_0 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_approval_add = 3
+	interest_group_ig_trade_unions_approval_add = -3
+}
+
+szse_ext_ig_reg_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = 2
+	interest_group_ig_intelligentsia_approval_add = 2
+	interest_group_ig_industrialists_approval_add = -1
+}
+
+szse_ext_ig_reg_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_approval_add = -4
+	interest_group_ig_petty_bourgeoisie_approval_add = -2
+	interest_group_ig_trade_unions_approval_add = 2
+}
+
+szse_ext_ig_mon_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_approval_add = 2
+	interest_group_ig_landowners_approval_add = 1
+	interest_group_ig_rural_folk_approval_add = -1
+}
+
+szse_ext_ig_mon_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_approval_add = 2
+	interest_group_ig_petty_bourgeoisie_approval_add = 1
+}
+
+szse_ext_ig_stamp_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	interest_group_ig_industrialists_approval_add = -3
+	interest_group_ig_petty_bourgeoisie_approval_add = -2
+	interest_group_ig_trade_unions_approval_add = 2
+}
+
+# ------------------------------------------------------------------------------
+# 5. Pipeline B: War Financing 3-Way Stance (Active ONLY while is_at_war = yes)
+# ------------------------------------------------------------------------------
+szse_ext_war_fin_tax = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = 0.12
+	state_radicals_and_loyalists_from_sol_change_mult = 0.25
+	interest_group_ig_trade_unions_approval_add = -3
+	interest_group_ig_rural_folk_approval_add = -2
+}
+
+szse_ext_war_fin_bond = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_military_goods_cost_mult = -0.10
+	country_loan_interest_rate_add = -0.015
+	interest_group_ig_industrialists_approval_add = 2
+	interest_group_ig_armed_forces_approval_add = 2
+}
+
+szse_ext_war_fin_deficit = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_minting_mult = 0.20
+	country_loan_interest_rate_add = 0.025
+	state_expected_sol_mult = 0.08
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+}
+
+# ------------------------------------------------------------------------------
+# 6. Pipeline B: Financial Sanctions & Bilateral Blowback
+# ------------------------------------------------------------------------------
+szse_ext_sanction_target_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.03
+	building_trade_center_throughput_add = -0.12
+	country_influence_mult = -0.10
+}
+
+szse_ext_sanction_blowback_t1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_trade_center_throughput_add = -0.05
+	interest_group_ig_industrialists_approval_add = -1
+}
+
+szse_ext_sanction_blowback_t2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	building_trade_center_throughput_add = -0.12
+	country_influence_mult = -0.06
+	interest_group_ig_industrialists_approval_add = -3
+	interest_group_ig_petty_bourgeoisie_approval_add = -2
+}
+
+# ------------------------------------------------------------------------------
+# 7. Dual-Ledger Crisis Event Outcome Modifiers (Events 1-3)
+# ------------------------------------------------------------------------------
+szse_ext_v08_bank_rescue_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_add = 0.02
+	country_bureaucracy_investment_cost_factor_mult = 0.12
+	interest_group_ig_industrialists_approval_add = 2
+	interest_group_ig_trade_unions_approval_add = -2
+}
+
+szse_ext_v08_bank_liquidate_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	building_construction_sector_throughput_add = -0.15
+	building_group_bg_manufacturing_throughput_add = -0.08
+	interest_group_ig_industrialists_approval_add = -4
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+}
+
+szse_ext_v08_bank_partial_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	building_construction_sector_throughput_add = -0.06
+	country_loan_interest_rate_add = 0.01
+}
+
+szse_ext_v08_austerity_welfare_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_institution_cost_institution_schools_mult = -0.15
+	country_institution_cost_institution_health_system_mult = -0.15
+	interest_group_ig_trade_unions_approval_add = -5
+	interest_group_ig_intelligentsia_approval_add = -3
+	state_radicals_from_political_movements_mult = 0.20
+}
+
+szse_ext_v08_austerity_military_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_military_goods_cost_mult = -0.12
+	unit_morale_loss_mult = 0.15
+	country_influence_mult = -0.12
+	interest_group_ig_armed_forces_approval_add = -5
+}
+
+szse_ext_v08_austerity_tax_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = 0.10
+	interest_group_ig_petty_bourgeoisie_approval_add = -4
+	interest_group_ig_industrialists_approval_add = -3
+	state_radicals_and_loyalists_from_sol_change_mult = 0.20
+}
+
+szse_ext_v08_warbond_coerced_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	interest_group_ig_trade_unions_approval_add = -4
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+	state_radicals_from_political_movements_mult = 0.20
+}
+
+szse_ext_v08_warbond_highyield_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_add = 0.03
+	country_prestige_mult = -0.06
+}
+
+szse_ext_v08_warbond_peace_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_military_goods_cost_mult = -0.08
+	interest_group_ig_armed_forces_approval_add = -3
+	interest_group_ig_intelligentsia_approval_add = 2
+}

@@ -1,0 +1,27 @@
+﻿szse_ld_initialize_effect = { if = { limit = { NOT = { has_variable = szse_ld_schema } }
+set_variable = { name = szse_ld_b1_income_period value = 0 }
+set_variable = { name = szse_ld_b1_recovery_period value = 0 }
+set_variable = { name = szse_ld_b1_loss_period value = 0 }
+set_variable = { name = szse_ld_b2_income_period value = 0 }
+set_variable = { name = szse_ld_b2_recovery_period value = 0 }
+set_variable = { name = szse_ld_b2_loss_period value = 0 }
+set_variable = { name = szse_ld_b3_income_period value = 0 }
+set_variable = { name = szse_ld_b3_recovery_period value = 0 }
+set_variable = { name = szse_ld_b3_loss_period value = 0 }
+set_variable = { name = szse_ld_period_day value = -1 }
+set_variable = { name = szse_ld_schema value = 1 }
+} }
+szse_ld_period_begin_effect = {
+szse_ld_initialize_effect = yes
+if = { limit = { var:szse_ld_period_day != game_date }
+set_variable = { name = szse_ld_b1_income_period value = 0 }
+set_variable = { name = szse_ld_b1_recovery_period value = 0 }
+set_variable = { name = szse_ld_b1_loss_period value = 0 }
+set_variable = { name = szse_ld_b2_income_period value = 0 }
+set_variable = { name = szse_ld_b2_recovery_period value = 0 }
+set_variable = { name = szse_ld_b2_loss_period value = 0 }
+set_variable = { name = szse_ld_b3_income_period value = 0 }
+set_variable = { name = szse_ld_b3_recovery_period value = 0 }
+set_variable = { name = szse_ld_b3_loss_period value = 0 }
+set_variable = { name = szse_ld_period_day value = game_date }
+} }

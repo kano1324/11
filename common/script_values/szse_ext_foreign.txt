@@ -1,0 +1,697 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Module 8 (0.5b): AI Foreign Bonds & Foreign Exchanges
+# Ultra-low-memory architecture:
+# - Strictly capped at Top 8 AI financial powers (szse_ext_ai_markets global list).
+# - ZERO new script_containers; 5-7 compact scalars on each of the 8 AI countries.
+# - Real-cash conservation: player buy/sell & dividends settle against AI investment_pool.
+# ==============================================================================
+
+# AI Country scope: live foreign exchange telemetry
+szse_fex_active = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_active } value = var:szse_fex_active }
+}
+
+szse_fex_listed_count = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_listed_count } value = var:szse_fex_listed_count }
+}
+
+szse_fex_price = {
+	value = 10
+	if = { limit = { has_variable = szse_fex_price } value = var:szse_fex_price }
+	min = 0.5
+	max = 10000
+}
+
+szse_fex_prev_price = {
+	value = szse_fex_price
+	if = { limit = { has_variable = szse_fex_prev_price var:szse_fex_prev_price > 0 } value = var:szse_fex_prev_price }
+}
+
+# Monthly price change (%)
+szse_fex_change_pct = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_fex_prev_price var:szse_fex_prev_price > 0 }
+		value = szse_fex_price
+		subtract = var:szse_fex_prev_price
+		divide = var:szse_fex_prev_price
+		multiply = 100
+	}
+}
+
+szse_fex_float_shares = {
+	value = 100000
+	if = { limit = { has_variable = szse_fex_float_shares } value = var:szse_fex_float_shares }
+	min = 10000
+}
+
+szse_fex_player_shares = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_player_shares } value = var:szse_fex_player_shares }
+}
+
+szse_fex_player_val_k = { value = szse_fex_player_shares multiply = 0.001 multiply = szse_fex_price }
+szse_fex_player_value = {
+	if = {
+		limit = { szse_fex_player_val_k <= 800000 }
+		value = szse_fex_player_shares
+		multiply = szse_fex_price
+	}
+	else = {
+		value = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
+	}
+}
+
+szse_fex_player_pct = {
+	value = 0
+	if = {
+		limit = { szse_fex_float_shares > 0 }
+		value = szse_fex_player_shares
+		divide = szse_fex_float_shares
+		multiply = 100
+	}
+}
+
+# AI Country scope: target fundamental share price driven by real GDP, SoL, listed companies, war & arrears
+szse_fex_fundamental_price = {
+	value = 10
+	# Base scale from log-bounded GDP proxy + average SoL + company count
+	add = { value = average_sol subtract = 8 multiply = 1.4 min = -4 max = 35 }
+	add = { value = szse_fex_listed_count multiply = 2.5 max = 25 }
+	if = { limit = { gdp >= 10000000 } add = 8 }
+	if = { limit = { gdp >= 50000000 } add = 12 }
+	if = { limit = { gdp >= 200000000 } add = 15 }
+	# Macro regime shocks (war / arrears / boom)
+	if = { limit = { is_at_war = yes } multiply = 0.88 }
+	if = { limit = { szse_bond_arrears > 0 } multiply = 0.65 }
+	if = { limit = { has_law = law_type:law_laissez_faire } multiply = 1.08 }
+	if = { limit = { has_law = law_type:law_free_trade } multiply = 1.05 }
+	if = { limit = { has_law = law_type:law_isolationism } multiply = 0.70 }
+	min = 2.0
+	max = 250.0
+}
+
+# Cost for 1,000 and 10,000 foreign shares (evaluated in target AI country scope)
+szse_fex_cost_1k = {
+	value = szse_fex_price
+	multiply = 1000
+}
+
+szse_fex_cost_10k = {
+	value = szse_fex_price
+	multiply = 10000
+}
+
+# Live treaty/bloc/subject evaluation (called ONCE/month + on policy toggle; NEVER per GUI frame!)
+szse_fex_bilateral_cap_live = {
+	value = 0
+	if = {
+		limit = {
+			exists = scope:szse_fex_buyer
+			NOT = { has_war_with = scope:szse_fex_buyer }
+			NOT = { has_law = law_type:law_isolationism }
+			scope:szse_fex_buyer = { szse_ext_capital_controls_active = 0 NOT = { has_law = law_type:law_isolationism } }
+		}
+		if = {
+			limit = {
+				OR = {
+					is_subject_of = scope:szse_fex_buyer
+					any_scope_treaty = {
+						binds = scope:szse_fex_buyer
+						any_scope_article = { has_type = acquire_monopoly_for_company }
+					}
+				}
+			}
+			value = 51
+		}
+		else_if = {
+			limit = {
+				OR = {
+					any_scope_treaty = {
+						binds = scope:szse_fex_buyer
+						any_scope_article = { has_type = foreign_investment_rights }
+					}
+					AND = {
+						is_in_power_bloc = yes
+						scope:szse_fex_buyer = { is_in_power_bloc = yes }
+						power_bloc = scope:szse_fex_buyer.power_bloc
+						power_bloc ?= { has_principle_group = principle_group:principle_group_foreign_investment }
+					}
+				}
+			}
+			value = 35
+		}
+		else_if = {
+			limit = {
+				OR = {
+					scope:szse_fex_buyer = { szse_ext_portfolio_open = 1 }
+					any_scope_treaty = {
+						binds = scope:szse_fex_buyer
+						any_scope_article = { has_type = trade_privilege }
+					}
+				}
+			}
+			value = 10
+		}
+	}
+}
+
+# Per-Player Container Readers (AI Country scope; caller sets scope:szse_fex_buyer to the acting human country)
+szse_fex_actor_shares = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_shares }
+				add = var:szse_fex_lot_shares
+			}
+		}
+	}
+}
+
+szse_fex_actor_adr_sh = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_adr_sh }
+				add = var:szse_fex_lot_adr_sh
+			}
+		}
+	}
+}
+
+szse_fex_actor_hh_sh = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_hh_sh }
+				add = var:szse_fex_lot_hh_sh
+			}
+		}
+	}
+}
+
+szse_fex_actor_adr_status = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_adr_status }
+				add = var:szse_fex_lot_adr_status
+			}
+		}
+	}
+}
+
+szse_fex_actor_frozen_div = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_frozen_div }
+				add = var:szse_fex_lot_frozen_div
+			}
+		}
+	}
+}
+
+szse_fex_actor_cap_pct = {
+	value = -1
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_tgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_tgt has_variable = szse_fex_lot_cap_pct }
+				value = var:szse_fex_lot_cap_pct
+			}
+		}
+	}
+}
+
+# Total market value of scope:szse_fex_buyer's own overseas holdings in THIS AI country (State + Private + Co Lots; overflow-safe up to £9.22B!)
+szse_fex_actor_total_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_mkt_lots } }
+		save_temporary_scope_as = szse_fex_q_mtgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_q_mtgt }
+				add = szse_fex_lot_state_val
+				add = szse_fex_lot_adr_val
+				add = szse_fex_lot_hh_val
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_co_lots } }
+		save_temporary_scope_as = szse_fex_q_ctgt
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = { exists = this exists = var:szse_fex_lot_co var:szse_fex_lot_co = { exists = owner owner = scope:szse_fex_q_ctgt } var:szse_fex_lot_co_shares > 0 }
+				add = szse_fex_lot_co_val
+			}
+		}
+	}
+}
+
+# Per-Player Company Lot Reader (Company scope; caller sets scope:szse_fex_buyer)
+szse_fex_actor_co_shares = {
+	value = 0
+	if = {
+		limit = { exists = scope:szse_fex_buyer scope:szse_fex_buyer = { has_variable_list = szse_fex_co_lots } }
+		save_temporary_scope_as = szse_fex_q_co
+		scope:szse_fex_buyer = {
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = { exists = this has_variable = szse_fex_lot_co var:szse_fex_lot_co = scope:szse_fex_q_co has_variable = szse_fex_lot_co_shares }
+				add = var:szse_fex_lot_co_shares
+			}
+		}
+	}
+}
+
+# Container scope (szse_fex_mkt_lots item): MP-isolated display values for International Board UI
+szse_fex_lot_shares_display = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_lot_shares } value = var:szse_fex_lot_shares }
+}
+
+szse_fex_lot_pct_display = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_fex_lot_shares exists = var:szse_fex_lot_target var:szse_fex_lot_target = { szse_fex_float_shares > 0 } }
+		value = var:szse_fex_lot_shares
+		multiply = 0.001
+		divide = { value = var:szse_fex_lot_target.szse_fex_float_shares multiply = 0.001 min = 0.001 }
+		multiply = 100
+	}
+}
+
+szse_fex_lot_adr_status_display = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_lot_adr_status } value = var:szse_fex_lot_adr_status }
+}
+
+# Container scope (szse_fex_mkt_lots / szse_fex_co_lots): overflow-safe valuation readers (up to £9.22B per market!)
+szse_fex_lot_state_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_shares } value = var:szse_fex_lot_shares multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
+szse_fex_lot_state_val = {
+	value = 0
+	if = {
+		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_shares var:szse_fex_lot_shares > 0 }
+		if = {
+			limit = { szse_fex_lot_state_val_k <= 800000 }
+			value = var:szse_fex_lot_shares
+			multiply = var:szse_fex_lot_target.szse_fex_price
+		}
+		else = {
+			value = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+		}
+	}
+}
+
+szse_fex_lot_adr_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_adr_sh } value = var:szse_fex_lot_adr_sh multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
+szse_fex_lot_adr_val = {
+	value = 0
+	if = {
+		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_adr_sh var:szse_fex_lot_adr_sh > 0 }
+		if = {
+			limit = { szse_fex_lot_adr_val_k <= 800000 }
+			value = var:szse_fex_lot_adr_sh
+			multiply = var:szse_fex_lot_target.szse_fex_price
+		}
+		else = {
+			value = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+		}
+	}
+}
+
+szse_fex_lot_hh_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_hh_sh } value = var:szse_fex_lot_hh_sh multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
+szse_fex_lot_hh_val = {
+	value = 0
+	if = {
+		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_hh_sh var:szse_fex_lot_hh_sh > 0 }
+		if = {
+			limit = { szse_fex_lot_hh_val_k <= 800000 }
+			value = var:szse_fex_lot_hh_sh
+			multiply = var:szse_fex_lot_target.szse_fex_price
+		}
+		else = {
+			value = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
+		}
+	}
+}
+
+szse_fex_lot_co_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_co has_variable = szse_fex_lot_co_shares } value = var:szse_fex_lot_co_shares multiply = 0.001 multiply = var:szse_fex_lot_co.szse_fex_co_price } }
+szse_fex_lot_co_val = {
+	value = 0
+	if = {
+		limit = { exists = var:szse_fex_lot_co has_variable = szse_fex_lot_co_shares var:szse_fex_lot_co_shares > 0 }
+		if = {
+			limit = { szse_fex_lot_co_val_k <= 800000 }
+			value = var:szse_fex_lot_co_shares
+			multiply = var:szse_fex_lot_co.szse_fex_co_price
+		}
+		else = {
+			value = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
+		}
+	}
+}
+
+szse_fex_lot_private_val_display = {
+	value = szse_fex_lot_adr_val
+	add = szse_fex_lot_hh_val
+}
+
+szse_fex_lot_frozen_div_display = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_lot_frozen_div } value = var:szse_fex_lot_frozen_div }
+}
+
+szse_fex_lot_prewar_display = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_lot_prewar } value = var:szse_fex_lot_prewar }
+}
+
+# Player country scope: selected subject company's personal shares & value
+szse_ext_sel_sub_co_shares = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_sel_sub_co_shares } value = var:szse_ext_sel_sub_co_shares }
+}
+
+szse_ext_sel_sub_co_value = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_ext_sel_sub_co_shares has_variable_list = szse_ext_sub_selection }
+		every_in_list = {
+			variable = szse_ext_sub_selection
+			limit = { exists = this }
+			add = { value = prev.var:szse_ext_sel_sub_co_shares multiply = szse_fex_co_price }
+		}
+	}
+}
+
+# O(1) cached Bilateral Access Cap (%) for GUI buttons & trading (MP-isolated via per-player container!)
+szse_fex_bilateral_cap_pct = {
+	value = 0
+	if = {
+		limit = {
+			exists = scope:szse_fex_buyer
+			NOT = { has_war_with = scope:szse_fex_buyer }
+			NOT = { has_law = law_type:law_isolationism }
+			scope:szse_fex_buyer = { szse_ext_capital_controls_active = 0 NOT = { has_law = law_type:law_isolationism } }
+		}
+		if = { limit = { is_subject_of = scope:szse_fex_buyer } value = 51 }
+		else_if = { limit = { szse_fex_actor_cap_pct >= 0 } value = szse_fex_actor_cap_pct }
+		else_if = { limit = { scope:szse_fex_buyer = { szse_ext_portfolio_open = 1 } } value = 10 }
+	}
+}
+
+# Max player shares allowed under bilateral cap & remaining room
+szse_fex_max_player_shares = {
+	value = szse_fex_float_shares
+	multiply = szse_fex_bilateral_cap_pct
+	divide = 100
+	floor = yes
+}
+
+szse_fex_room_shares = {
+	value = szse_fex_max_player_shares
+	subtract = szse_fex_actor_shares
+	min = 0
+}
+
+# Player scope: total count of active AI foreign exchanges & monthly foreign dividend received
+szse_fex_market_count = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_market_count } value = var:szse_fex_market_count }
+}
+
+szse_fex_last_dividend_total = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_last_dividend_total } value = var:szse_fex_last_dividend_total }
+}
+
+# --- Foreign ADR Cross-Border Listing on Player's Exchange (Zero New Containers!) ---
+# AI Country scope: 0 = not applied, 1 = pending application, 2 = listed as ADR on player exchange
+szse_fex_adr_status = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_adr_status } value = var:szse_fex_adr_status }
+}
+
+# Domestic private pools' held overseas shares in this foreign issuer (Company + Household, zero containers)
+szse_fex_adr_private_shares = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_adr_private_shares } value = var:szse_fex_adr_private_shares }
+}
+
+szse_fex_adr_priv_val_k = { value = szse_fex_adr_private_shares multiply = 0.001 multiply = szse_fex_price }
+szse_fex_adr_private_value = {
+	if = {
+		limit = { szse_fex_adr_priv_val_k <= 800000 }
+		value = szse_fex_adr_private_shares
+		multiply = szse_fex_price
+	}
+	else = {
+		value = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
+	}
+}
+
+szse_fex_hh_private_shares = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_hh_private_shares } value = var:szse_fex_hh_private_shares }
+}
+
+szse_fex_hh_priv_val_k = { value = szse_fex_hh_private_shares multiply = 0.001 multiply = szse_fex_price }
+szse_fex_hh_private_value = {
+	if = {
+		limit = { szse_fex_hh_priv_val_k <= 800000 }
+		value = szse_fex_hh_private_shares
+		multiply = szse_fex_price
+	}
+	else = {
+		value = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
+	}
+}
+
+szse_fex_private_total_value = {
+	value = szse_fex_adr_private_value
+	add = szse_fex_hh_private_value
+}
+
+# Player scope: cached live market value of Enterprise & Household overseas equity portfolios (feeds Pie Chart & NAV!)
+szse_ext_company_foreign_equity_display = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_company_foreign_equity } value = var:szse_ext_company_foreign_equity }
+}
+
+szse_ext_household_foreign_equity_display = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_household_foreign_equity } value = var:szse_ext_household_foreign_equity }
+}
+
+szse_ext_private_overseas_equity = {
+	value = szse_ext_company_foreign_equity_display
+	add = szse_ext_household_foreign_equity_display
+}
+
+# Player scope: total count of foreign issuers listed on player's exchange & cumulative underwriting fees earned
+szse_fex_adr_listed_count = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_adr_listed_count } value = var:szse_fex_adr_listed_count }
+}
+
+szse_fex_adr_fees_total = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_adr_fees_total } value = var:szse_fex_adr_fees_total }
+}
+
+# Player scope: total count of subject companies auto-listed on overlord's exchange
+szse_fex_subject_co_count = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_subject_co_count } value = var:szse_fex_subject_co_count }
+}
+
+# AI Country scope: foreign bond offer display helper (for large-tier buttons)
+szse_ext_foreign_bond_can_100k = {
+	value = 0
+	if = { limit = { szse_bond_offer_live = yes szse_bond_offer_remaining >= 100000 } value = 1 }
+}
+
+szse_ext_foreign_bond_can_1m = {
+	value = 0
+	if = { limit = { szse_bond_offer_live = yes szse_bond_offer_remaining >= 1000000 } value = 1 }
+}
+
+# --- Individual Foreign & Subject Company Stock Values (Company Scope, Zero Containers!) ---
+# Pure fundamental target formula on native Company scope
+szse_fex_co_fundamental_price = {
+	value = 5
+	add = { value = company_prosperity min = 0 max = 100 multiply = 0.35 }
+	add = { value = company_owned_levels min = 0 max = 500 multiply = 0.25 }
+	if = { limit = { exists = owner }
+		if = { limit = { owner = { is_at_war = yes } } multiply = 0.88 }
+		if = { limit = { owner = { szse_bond_arrears > 0 } } multiply = 0.65 }
+	}
+	min = 1.0
+	max = 300.0
+}
+
+# Live trading quote: uses weekly tracked market quote for subject-listed companies, fundamental otherwise
+szse_fex_co_price = {
+	value = szse_fex_co_fundamental_price
+	if = {
+		limit = { has_variable = szse_sub_listed has_variable = szse_cap_price var:szse_cap_price > 0 }
+		value = var:szse_cap_price
+	}
+}
+
+szse_sub_change_pct = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_cap_price has_variable = szse_mkt_previous_price var:szse_mkt_previous_price > 0 }
+		value = var:szse_cap_price
+		divide = var:szse_mkt_previous_price
+		subtract = 1
+		multiply = 100
+	}
+}
+
+# Index weight for BOTH domestic and subject listed companies (proportional to owned building levels, 1..25)
+szse_ext_company_index_weight = {
+	value = 1
+	add = { value = company_owned_levels min = 0 max = 240 divide = 10 }
+	min = 1
+	max = 25
+}
+
+# Company scope: this company's percentage share of Overlord/Player Market Index weight
+szse_sub_index_weight_pct = {
+	value = 0
+	if = {
+		limit = { exists = owner owner = { exists = overlord overlord = { has_variable = szse_tr_index_total_weight var:szse_tr_index_total_weight > 0 } } }
+		value = szse_ext_company_index_weight
+		divide = owner.overlord.var:szse_tr_index_total_weight
+		multiply = 100
+	}
+	else_if = {
+		limit = { exists = owner owner = { has_variable = szse_tr_index_total_weight var:szse_tr_index_total_weight > 0 } }
+		value = szse_ext_company_index_weight
+		divide = owner.var:szse_tr_index_total_weight
+		multiply = 100
+	}
+}
+
+szse_fex_co_shares = {
+	value = 0
+	if = { limit = { has_variable = szse_fex_co_shares } value = var:szse_fex_co_shares }
+}
+
+szse_fex_co_value = {
+	value = szse_fex_co_shares
+	multiply = szse_fex_co_price
+}
+
+szse_fex_co_cost_1k = {
+	value = szse_fex_co_price
+	multiply = 1000
+}
+
+szse_fex_co_cost_10k = {
+	value = szse_fex_co_price
+	multiply = 10000
+}
+
+szse_fex_co_levels_display = {
+	value = company_owned_levels
+}
+
+szse_fex_co_prosperity_display = {
+	value = company_prosperity
+}

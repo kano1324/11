@@ -1,0 +1,19 @@
+﻿# Automatic orders only; existing manual sovereign requests are unchanged.
+szse_ba_b1_purchase = { value = 0
+ if = { limit = { szse_banking_country_ready = yes var:szse_banking_b1_equity > 0 }
+ value = szse_banking_b1_loan_room multiply = 0.10 max = 100000
+ max = szse_banking_b1_bond_room max = szse_banking_b1_bond_preference_room
+ max = szse_bond_offer_remaining max = szse_bond_capacity min = 0
+ multiply = 100 floor = yes divide = 100 } }
+szse_ba_b2_purchase = { value = 0
+ if = { limit = { szse_banking_country_ready = yes var:szse_banking_b2_equity > 0 }
+ value = szse_banking_b2_loan_room multiply = 0.10 max = 100000
+ max = szse_banking_b2_bond_room max = szse_banking_b2_bond_preference_room
+ max = szse_bond_offer_remaining max = szse_bond_capacity min = 0
+ multiply = 100 floor = yes divide = 100 } }
+szse_ba_b3_purchase = { value = 0
+ if = { limit = { szse_banking_country_ready = yes var:szse_banking_b3_equity > 0 }
+ value = szse_banking_b3_loan_room multiply = 0.10 max = 100000
+ max = szse_banking_b3_bond_room max = szse_banking_b3_bond_preference_room
+ max = szse_bond_offer_remaining max = szse_bond_capacity min = 0
+ multiply = 100 floor = yes divide = 100 } }

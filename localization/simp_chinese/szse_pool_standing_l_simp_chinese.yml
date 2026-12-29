@@ -1,0 +1,11 @@
+﻿l_simp_chinese:
+ SZSE_PS_COMPANY_STATUS:0 "企业池月度划入：#high [GetPlayer.GetCustom('szse_enum_ps_company_on')]#! · 最近结果：[SelectLocalization(LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_company_standing_result_display'), '(CFixedPoint)0'), 'SZSE_ENUM_PS_RES_WAIT', SelectLocalization(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_company_standing_result_display'), '(CFixedPoint)2'), 'SZSE_ENUM_PS_RES_PAID', SelectLocalization(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_company_standing_result_display'), '(CFixedPoint)3'), 'SZSE_ENUM_PS_RES_REV', 'SZSE_ENUM_PS_RES_LOW')))]。"
+ SZSE_PS_HOUSEHOLD_STATUS:0 "居民池国库试点月度拨入：#high [GetPlayer.GetCustom('szse_enum_ps_household_on')]#! · 最近结果：[SelectLocalization(LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_household_standing_result_display'), '(CFixedPoint)0'), 'SZSE_ENUM_PS_RES_WAIT', SelectLocalization(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_household_standing_result_display'), '(CFixedPoint)2'), 'SZSE_ENUM_PS_RES_PAID', SelectLocalization(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_pool_household_standing_result_display'), '(CFixedPoint)3'), 'SZSE_ENUM_PS_RES_REV', 'SZSE_ENUM_PS_RES_LOW')))]。"
+ SZSE_PS_COMPANY_ENABLE:0 "开启每月 £5,000 划入"
+ SZSE_PS_COMPANY_ENABLE_TT:0 "从下一个自然月开始，每月最多一次尝试从原版全国私人投资池实际扣 £5,000，核对等额扣款后转入企业证券池。余额不足则本月跳过，不补扣。此项由玩家主动开启；不是上市公司利润。"
+ SZSE_PS_COMPANY_DISABLE:0 "暂停企业池月度划入"
+ SZSE_PS_COMPANY_DISABLE_TT:0 "停止后续自动划入，现有证券现金与已冻结委托不变。"
+ SZSE_PS_HOUSEHOLD_ENABLE:0 "开启每月 £1,000 国库试点"
+ SZSE_PS_HOUSEHOLD_ENABLE_TT:0 "从下一个自然月开始，每月最多一次尝试从国库实际扣 £1,000，核对等额扣款后转入居民证券池。国库不足则本月跳过，不补扣。这是财政资助试点，不是 POP 储蓄或居民收入。"
+ SZSE_PS_HOUSEHOLD_DISABLE:0 "暂停居民池国库试点"
+ SZSE_PS_HOUSEHOLD_DISABLE_TT:0 "停止后续自动拨入。试点本金仍按现有规则原路返还；已投资资产不会自动出售。"

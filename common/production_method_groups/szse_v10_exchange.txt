@@ -1,0 +1,12 @@
+# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Exchange Trading Floor PM Group
+# ==============================================================================
+
+pmg_szse_exchange_floor = {
+	texture = "gfx/interface/icons/generic_icons/mixed_icon_base.dds"
+	production_methods = {
+		pm_szse_exchange_curb
+		pm_szse_exchange_ticker
+		pm_szse_exchange_clearing
+	}
+}

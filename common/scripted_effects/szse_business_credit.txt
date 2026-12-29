@@ -1,0 +1,46 @@
+﻿# Registry scope. Preparation is once per weekly issuer attempt.
+szse_credit_prepare_effect = {
+ var:szse_reg_issuer = { change_variable = { name = szse_credit_attempts add = 1 }
+ set_variable = { name = szse_credit_purpose value = 1 } }
+ set_variable = { name = szse_credit_reason value = 1 }
+ set_variable = { name = szse_credit_request value = 0 }
+ set_variable = { name = szse_bl_self_payment value = 0 }
+ remove_variable = szse_bl_new_contract
+ clear_saved_scope = szse_bl_attempt_record
+ set_variable = { name = szse_bl_debt_snapshot value = szse_bl_debt_live }
+ set_variable = { name = szse_bl_due90_snapshot value = szse_bl_due90_live }
+ save_temporary_scope_as = szse_bl_attempt_record
+ szse_banking_prepare_project_effect = yes
+ # A viable project has priority over a liquidity-buffer request.
+ if = { limit = { szse_pj_credit_budget > 0 szse_credit_project_gap >= 1000 }
+ set_variable = { name = szse_credit_reason value = 2 } }
+ else = { var:szse_reg_issuer = { set_variable = { name = szse_credit_purpose value = 2 } } }
+}
+szse_credit_finish_effect = {
+ if = { limit = { var:szse_reg_issuer.var:szse_banking_issue_success = 1 }
+ set_variable = { name = szse_credit_reason value = 3 }
+ if = { limit = { var:szse_reg_issuer = { szse_credit_purpose = 2 } }
+ set_variable = { name = szse_credit_working_day value = game_date } }
+ else = {
+ if = { limit = { exists = var:szse_fp_credit_target }
+ remove_variable = szse_credit_saved_candidate
+ if = { limit = { exists = var:szse_pj_candidate } set_variable = { name = szse_credit_saved_candidate value = var:szse_pj_candidate } }
+ set_variable = { name = szse_pj_candidate value = var:szse_fp_credit_target }
+ set_variable = { name = szse_credit_reserved_before value = szse_pj_reserved_total }
+ szse_pj_start_one_effect = yes
+ if = { limit = { szse_pj_reserved_total <= var:szse_credit_reserved_before } szse_bl_rollback_effect = yes }
+ remove_variable = szse_pj_candidate
+ if = { limit = { exists = var:szse_credit_saved_candidate } set_variable = { name = szse_pj_candidate value = var:szse_credit_saved_candidate } }
+ remove_variable = szse_credit_saved_candidate
+ }
+ else = { szse_bl_rollback_effect = yes }
+ }
+ if = { limit = { var:szse_credit_reason = 3 } var:szse_reg_issuer = {
+ change_variable = { name = szse_credit_funded add = 1 }
+ change_variable = { name = szse_banking_auto_issued add = 1 } } }
+ }
+ clear_saved_scope = szse_bl_attempt_record
+ remove_variable = szse_bl_new_contract
+ remove_variable = szse_bl_self_payment
+}
+# Business lending adapter v2

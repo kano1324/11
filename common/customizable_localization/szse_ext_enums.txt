@@ -1,0 +1,235 @@
+# ==============================================================================
+# Stock Exchange Expansion - Semantic Status Enums (Replaces raw 0/1/2 dumps)
+# ==============================================================================
+
+szse_enum_banking_auto = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_banking_auto_display = 1 } localization_key = SZSE_ENUM_ON }
+	text = { localization_key = SZSE_ENUM_OFF }
+}
+
+szse_enum_banking_draft_auto = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_banking_draft_auto_display = 1 } localization_key = SZSE_ENUM_ON }
+	text = { localization_key = SZSE_ENUM_OFF }
+}
+
+szse_enum_access_tier = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_access_tier = 3 } localization_key = SZSE_ENUM_ACCESS_3 }
+	text = { trigger = { szse_ext_access_tier = 2 } localization_key = SZSE_ENUM_ACCESS_2 }
+	text = { trigger = { szse_ext_access_tier = 1 } localization_key = SZSE_ENUM_ACCESS_1 }
+	text = { localization_key = SZSE_ENUM_ACCESS_0 }
+}
+
+szse_enum_portfolio_open = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_portfolio_open = 1 } localization_key = SZSE_ENUM_OPEN }
+	text = { localization_key = SZSE_ENUM_CLOSED }
+}
+
+szse_enum_cap_controls = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_capital_controls_active = 1 } localization_key = SZSE_ENUM_ACTIVE }
+	text = { localization_key = SZSE_ENUM_INACTIVE }
+}
+
+szse_enum_bond_mode = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_bond_mode_display = 4 } localization_key = SZSE_EXT_BMODE_4 }
+	text = { trigger = { szse_ext_bond_mode_display = 3 } localization_key = SZSE_EXT_BMODE_3 }
+	text = { trigger = { szse_ext_bond_mode_display = 2 } localization_key = SZSE_EXT_BMODE_2 }
+	text = { trigger = { szse_ext_bond_mode_display = 1 } localization_key = SZSE_EXT_BMODE_1 }
+	text = { localization_key = SZSE_EXT_BMODE_0 }
+}
+
+szse_enum_adr_status = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_fex_adr_status = 2 } localization_key = SZSE_ENUM_ADR_2 }
+	text = { trigger = { szse_fex_adr_status = 1 } localization_key = SZSE_ENUM_ADR_1 }
+	text = { localization_key = SZSE_ENUM_ADR_0 }
+}
+
+szse_enum_swf_stance = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_swf_stance = 4 } localization_key = SZSE_V11_SWF_4 }
+	text = { trigger = { szse_ext_swf_stance = 3 } localization_key = SZSE_EXT_SWF_3 }
+	text = { trigger = { szse_ext_swf_stance = 2 } localization_key = SZSE_EXT_SWF_2 }
+	text = { trigger = { szse_ext_swf_stance = 1 } localization_key = SZSE_EXT_SWF_1 }
+	text = { localization_key = SZSE_EXT_SWF_0 }
+}
+
+szse_enum_v11_fx_policy = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v11_fx_policy = 2 } localization_key = SZSE_V11_FX_2 }
+	text = { trigger = { szse_v11_fx_policy = 1 } localization_key = SZSE_V11_FX_1 }
+	text = { localization_key = SZSE_V11_FX_0 }
+}
+
+szse_enum_v11_union_status = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v11_monetary_union_status = 2 } localization_key = SZSE_V11_UNION_LEADER }
+	text = { trigger = { szse_v11_monetary_union_status = 1 } localization_key = SZSE_V11_UNION_MEMBER }
+	text = { localization_key = SZSE_V11_UNION_NONE }
+}
+
+szse_enum_v11_difficulty = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v11_difficulty = 2 } localization_key = SZSE_V11_DIFF_2 }
+	text = { trigger = { szse_v11_difficulty = 0 } localization_key = SZSE_V11_DIFF_0 }
+	text = { localization_key = SZSE_V11_DIFF_1 }
+}
+
+szse_enum_v11_heg_rank = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v11_hegemony_rank_disp = 1 } localization_key = SZSE_V11_HEG_RANK_1 }
+	text = { trigger = { szse_v11_hegemony_rank_disp = 2 } localization_key = SZSE_V11_HEG_RANK_2 }
+	text = { trigger = { szse_v11_hegemony_rank_disp = 3 } localization_key = SZSE_V11_HEG_RANK_3 }
+	text = { trigger = { szse_v11_hegemony_rank_disp = 4 } localization_key = SZSE_V11_HEG_RANK_4 }
+	text = { trigger = { szse_v11_hegemony_rank_disp = 5 } localization_key = SZSE_V11_HEG_RANK_5 }
+	text = { localization_key = SZSE_V11_HEG_RANK_0 }
+}
+
+szse_enum_reg_law = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_reg_law = 3 } localization_key = SZSE_EXT_REG_3 }
+	text = { trigger = { szse_ext_reg_law = 2 } localization_key = SZSE_EXT_REG_2 }
+	text = { trigger = { szse_ext_reg_law = 1 } localization_key = SZSE_EXT_REG_1 }
+	text = { localization_key = SZSE_EXT_REG_0 }
+}
+
+szse_enum_monetary_std = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_monetary_std = 3 } localization_key = SZSE_EXT_MON_3 }
+	text = { trigger = { szse_ext_monetary_std = 2 } localization_key = SZSE_EXT_MON_2 }
+	text = { trigger = { szse_ext_monetary_std = 1 } localization_key = SZSE_EXT_MON_1 }
+	text = { localization_key = SZSE_EXT_MON_0 }
+}
+
+szse_enum_stamp_tax = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_stamp_tax = 2 } localization_key = SZSE_EXT_STAMP_2 }
+	text = { trigger = { szse_ext_stamp_tax = 1 } localization_key = SZSE_EXT_STAMP_1 }
+	text = { localization_key = SZSE_EXT_STAMP_0 }
+}
+
+szse_enum_short_pos = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_short_active = 1 } localization_key = SZSE_ENUM_SHORT_1 }
+	text = { localization_key = SZSE_ENUM_SHORT_0 }
+}
+
+szse_enum_cap_batch_result = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_cap_batch_result_display = 3 } localization_key = SZSE_ENUM_BATCH_3 }
+	text = { trigger = { szse_cap_batch_result_display = 2 } localization_key = SZSE_ENUM_BATCH_2 }
+	text = { trigger = { szse_cap_batch_result_display = 1 } localization_key = SZSE_ENUM_BATCH_1 }
+	text = { localization_key = SZSE_ENUM_BATCH_0 }
+}
+
+szse_enum_ps_company_on = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_pool_company_standing_display = 1 } localization_key = SZSE_ENUM_ON }
+	text = { localization_key = SZSE_ENUM_PAUSED }
+}
+
+szse_enum_ps_household_on = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_pool_household_standing_display = 1 } localization_key = SZSE_ENUM_ON }
+	text = { localization_key = SZSE_ENUM_PAUSED }
+}
+
+szse_enum_sc_state_on = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_sc_state_enabled = 1 } localization_key = SZSE_ENUM_ON }
+	text = { localization_key = SZSE_ENUM_OFF }
+}
+
+szse_enum_swf_action = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_swf_last_action = 4 } localization_key = SZSE_ENUM_SWF_ACT_4 }
+	text = { trigger = { szse_ext_swf_last_action = 3 } localization_key = SZSE_ENUM_SWF_ACT_3 }
+	text = { trigger = { szse_ext_swf_last_action = 2 } localization_key = SZSE_ENUM_SWF_ACT_2 }
+	text = { trigger = { szse_ext_swf_last_action = 1 } localization_key = SZSE_ENUM_SWF_ACT_1 }
+	text = { localization_key = SZSE_ENUM_SWF_ACT_0 }
+}
+
+szse_enum_credit_rating = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_credit_rating = 5 } localization_key = SZSE_V08_RATING_5 }
+	text = { trigger = { szse_ext_credit_rating = 4 } localization_key = SZSE_V08_RATING_4 }
+	text = { trigger = { szse_ext_credit_rating = 3 } localization_key = SZSE_V08_RATING_3 }
+	text = { trigger = { szse_ext_credit_rating = 2 } localization_key = SZSE_V08_RATING_2 }
+	text = { localization_key = SZSE_V08_RATING_1 }
+}
+
+szse_enum_credit_rating_live = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_calc_credit_rating >= 78 } localization_key = SZSE_V08_RATING_5 }
+	text = { trigger = { szse_ext_calc_credit_rating >= 62 } localization_key = SZSE_V08_RATING_4 }
+	text = { trigger = { szse_ext_calc_credit_rating >= 45 } localization_key = SZSE_V08_RATING_3 }
+	text = { trigger = { szse_ext_calc_credit_rating >= 28 } localization_key = SZSE_V08_RATING_2 }
+	text = { localization_key = SZSE_V08_RATING_1 }
+}
+
+szse_enum_war_fin_mode = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_ext_war_fin_mode = 2 } localization_key = SZSE_V08_WARFIN_2 }
+	text = { trigger = { szse_ext_war_fin_mode = 1 } localization_key = SZSE_V08_WARFIN_1 }
+	text = { localization_key = SZSE_V08_WARFIN_0 }
+}
+
+szse_enum_v12_sec_ask = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v12_sec_ask_mode = 2 } localization_key = SZSE_V12_SEC_ASK_2 }
+	text = { trigger = { szse_v12_sec_ask_mode = 1 } localization_key = SZSE_V12_SEC_ASK_1 }
+	text = { localization_key = SZSE_V12_SEC_ASK_0 }
+}
+
+szse_enum_v12_ycc_mode = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v12_ycc_mode = 2 } localization_key = SZSE_V12_YCC_MODE_2 }
+	text = { trigger = { szse_v12_ycc_mode = 1 } localization_key = SZSE_V12_YCC_MODE_1 }
+	text = { localization_key = SZSE_V12_YCC_MODE_0 }
+}
+
+szse_enum_v13_insolvent_bank = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v13_insolvent_bank = 3 } localization_key = SZSE_V13_BANK_NAME_3 }
+	text = { trigger = { szse_v13_insolvent_bank = 2 } localization_key = SZSE_V13_BANK_NAME_2 }
+	text = { localization_key = SZSE_V13_BANK_NAME_1 }
+}
+
+szse_enum_v13_telegraph = {
+	type = country
+	random_valid = no
+	text = { trigger = { szse_v13_has_telegraph = 1 } localization_key = SZSE_V13_TELEGRAPH_ON }
+	text = { localization_key = SZSE_V13_TELEGRAPH_OFF }
+}

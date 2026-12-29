@@ -1,0 +1,12 @@
+﻿# No persisted flags: a saved scope and temporary value belong to this event.
+# Banking settlement never mutates native facilities, PMs or employment.
+szse_bank_facility_begin_effect = {
+ save_scope_as = szse_bank_facility_batch_country
+ save_temporary_scope_value_as = { name = szse_bank_facility_batch_ready value = 0 }
+ if = { limit = { szse_bank_facility_live = yes }
+  save_temporary_scope_value_as = { name = szse_bank_facility_batch_ready value = 1 }
+ }
+}
+szse_bank_facility_end_effect = {
+ clear_saved_scope = szse_bank_facility_batch_country
+}

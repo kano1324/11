@@ -1,0 +1,109 @@
+﻿types szse_company_queue_types {
+ type szse_company_queue_input_observer = widget {
+  size = { 1 1 } alwaystransparent = yes
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]"
+  flowcontainer = { direction = vertical datamodel = "[AccessPlayer.GetCompanies]"
+   item = { widget = { size = { 1 1 } alwaystransparent = yes
+    widget = { size = { 1 1 }
+     visible = "[GetScriptedGui('szse_nq_pulse').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"
+     state = { name = _show on_start = "[GetScriptedGui('szse_nq_pulse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]" }
+    }
+    widget = { size = { 1 1 }
+     visible = "[GetScriptedGui('szse_nq_send').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"
+     state = { name = _show
+      on_start = "[GetScriptedGui('szse_nq_send').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"
+     }
+    }
+   } }
+  }
+  flowcontainer = { direction = vertical datamodel = "[AccessPlayer.AccessPrivateConstructionQueue]"
+   item = { widget = { size = { 1 1 } alwaystransparent = yes
+    visible = "[ConstructionQueueElement.GetInvestorBuilding.IsValid]"
+    widget = { size = { 1 1 } alwaystransparent = yes
+     visible = "[GetScriptedGui('szse_nq_accept').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]"
+     state = { name = _show on_start = "[GetScriptedGui('szse_nq_accept').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]" }
+    }
+   } }
+  }
+ }
+ # Input only: never execute native console mutations from _show/_finish.
+ type szse_company_queue_dispatch = button { using = default_button size = { 508 30 }
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]" text = "SZSE_NQ_DISPATCH"
+  enabled = "[And(IsGamePaused, GetScriptedGui('szse_nq_dispatch').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End))]"
+  onclick = "[GetScriptedGui('szse_nq_dispatch').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"
+  onclick = "[ExecuteConsoleCommand(Select_CString(And(IsGamePaused, Not(Company.MakeScope.Var('szse_registry_entry').Var('szse_nq_target').GetBuilding.HasPrivateConstructionQueued)), Concatenate8('queue_company_owned_building ', ToString_int32(Company.GetCountry.GetID), ' ', Company.GetCompanyType.GetKey, ' ', ToString_int32(Company.MakeScope.Var('szse_registry_entry').Var('szse_nq_target').GetBuilding.GetState.GetID), ' ', Company.MakeScope.Var('szse_registry_entry').Var('szse_nq_target').GetBuilding.GetBuildingType.GetKey), ''))]"
+ }
+ # Visible diagnostic fallback for a real queue row. This executes only the
+ # scripted cash receipt, never a native queue command; grey means that the
+ # queue identity/ticket guard did not match.
+ type szse_company_queue_receipt = button { using = default_button size = { 508 28 }
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]" text = "SZSE_NQ_RECEIPT" tooltip = "SZSE_NQ_RECEIPT_TT"
+  enabled = "[GetScriptedGui('szse_nq_accept').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]"
+  onclick = "[GetScriptedGui('szse_nq_accept').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]"
+ }
+ type szse_company_queue_diagnose = button { using = default_button size = { 508 28 }
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]" text = "SZSE_NQ_DIAGNOSE" tooltip = "SZSE_NQ_DIAGNOSE_TT"
+  enabled = "[GetScriptedGui('szse_nq_diagnose').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]"
+  onclick = "[GetScriptedGui('szse_nq_diagnose').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_nq_country', GetPlayer.MakeScope).AddScope('szse_nq_building', ConstructionQueueElement.GetBuilding.MakeScope).AddScope('szse_nq_investor', ConstructionQueueElement.GetInvestorBuilding.MakeScope).End)]"
+ }
+ type szse_company_queue_enable = button { using = default_button size = { 508 30 }
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]" text = "SZSE_NQ_ENABLE" tooltip = "SZSE_NQ_ENABLE_TT"
+  enabled = "[And(IsGamePaused, GetScriptedGui('szse_nq_enable').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End))]"
+  onclick = "[GetScriptedGui('szse_nq_enable').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"
+ }
+ type szse_company_queue_controls = flowcontainer { direction = vertical spacing = 5
+  visible = "[And(InDebugMode, Not(GameIsMultiplayer))]"
+  szse_text = { text = "SZSE_NQ_INPUT_NOTE" }
+  flowcontainer = { direction = vertical spacing = 5
+   visible = "[Not(GetScriptedGui('szse_nq_enabled').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+   szse_company_queue_enable = {}
+  }
+  flowcontainer = { direction = vertical spacing = 5
+   visible = "[GetScriptedGui('szse_nq_prepared').IsShown(GuiScope.SetRoot(Company.MakeScope).End)]"
+   textbox = { size = { 508 45 } fontsize = 18 multiline = yes
+    raw_text = "[Localize('SZSE_NQ_SITE')] [Company.MakeScope.Var('szse_registry_entry').Var('szse_nq_target').GetBuilding.GetState.GetName] · [Company.MakeScope.Var('szse_registry_entry').Var('szse_nq_target').GetBuilding.GetName]" }
+   szse_text = { text = "SZSE_NQ_BUDGET" }
+   szse_company_queue_dispatch = {}
+   button = { using = default_button size = { 508 30 } text = "SZSE_NQ_RECOVER"
+    enabled = "[And(IsGamePaused, GetScriptedGui('szse_nq_recover').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End))]"
+    onclick = "[GetScriptedGui('szse_nq_recover').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"  fontsize = 18 }
+  }
+  flowcontainer = { direction = vertical spacing = 5
+   visible = "[GetScriptedGui('szse_nq_quarantined').IsShown(GuiScope.SetRoot(Company.MakeScope).End)]"
+   szse_text = { text = "SZSE_NQ_QUARANTINED" }
+   button = { using = default_button size = { 508 30 } text = "SZSE_NQ_CLEAR_STALE"
+    enabled = "[And(IsGamePaused, GetScriptedGui('szse_nq_clear_stale').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End))]"
+    onclick = "[GetScriptedGui('szse_nq_clear_stale').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).AddScope('szse_nq_hq', Company.GetBuilding.MakeScope).End)]"  fontsize = 18 }
+  }
+ }
+}
+types szse_company_queue_diagnostic_types {
+ type szse_company_queue_diagnostics = flowcontainer {
+  direction = vertical spacing = 5 visible = "[InDebugMode]"
+  button = { using = default_button size = { 508 30 } text = "SZSE_NQ_PROBE_SHOW"
+   onclick = "[GetVariableSystem.Toggle('szse_ui_nq_probe')]"  fontsize = 18 }
+  flowcontainer = { direction = vertical spacing = 5
+   visible = "[GetVariableSystem.Exists('szse_ui_nq_probe')]"
+   szse_text = { text = "SZSE_NQ_PROBE_NOTE" }
+   flowcontainer = { direction = vertical spacing = 3
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_1_display'), '(CFixedPoint)1')]"
+    szse_text = { text = "SZSE_XP_RANK_1" }
+    textbox = { size = { 508 65 } fontsize = 18 multiline = yes
+     alwaystransparent = no text_selectable = yes raw_text = "[Concatenate8('queue_company_owned_building ', ToString_int32(Company.GetCountry.GetID), ' ', Company.GetCompanyType.GetKey, ' ', ToString_int32(Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_1').GetBuilding.GetState.GetID), ' ', Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_1').GetBuilding.GetBuildingType.GetKey)]" }
+   }
+   flowcontainer = { direction = vertical spacing = 3
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_2_display'), '(CFixedPoint)1')]"
+    szse_text = { text = "SZSE_XP_RANK_2" }
+    textbox = { size = { 508 65 } fontsize = 18 multiline = yes
+     alwaystransparent = no text_selectable = yes raw_text = "[Concatenate8('queue_company_owned_building ', ToString_int32(Company.GetCountry.GetID), ' ', Company.GetCompanyType.GetKey, ' ', ToString_int32(Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_2').GetBuilding.GetState.GetID), ' ', Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_2').GetBuilding.GetBuildingType.GetKey)]" }
+   }
+   flowcontainer = { direction = vertical spacing = 3
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_3_display'), '(CFixedPoint)1')]"
+    szse_text = { text = "SZSE_XP_RANK_3" }
+    textbox = { size = { 508 65 } fontsize = 18 multiline = yes
+     alwaystransparent = no text_selectable = yes raw_text = "[Concatenate8('queue_company_owned_building ', ToString_int32(Company.GetCountry.GetID), ' ', Company.GetCompanyType.GetKey, ' ', ToString_int32(Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_3').GetBuilding.GetState.GetID), ' ', Company.MakeScope.Var('szse_registry_entry').Var('szse_xp_target_3').GetBuilding.GetBuildingType.GetKey)]" }
+   }
+  }
+ }
+}
+# Reserve safety and readable tables v1

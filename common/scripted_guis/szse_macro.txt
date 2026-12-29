@@ -1,0 +1,5 @@
+﻿szse_macro_start = {
+    scope = country
+    is_valid = { is_ai = no has_variable = szse_schema_version NOT = { has_variable = szse_macro_schema } }
+    effect = { szse_macro_start_effect = yes }
+}

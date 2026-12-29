@@ -1,0 +1,107 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 3: Complete Bond Scripted GUIs
+# ==============================================================================
+
+szse_ext_bond_mode_0 = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes }
+	effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_ext_bond_mode value = 0 } } }
+}
+
+szse_ext_bond_mode_1 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		OR = { is_at_war = yes is_diplomatic_play_committed_participant = yes szse_ext_bond_drive_count > 0 }
+	}
+	effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_ext_bond_mode value = 1 } } }
+}
+
+szse_ext_bond_mode_2 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		country_rank >= rank_value:major_power
+		szse_bond_arrears = 0
+		szse_ext_perm_expropriation_risk = 0
+	}
+	effect = {
+		if = { limit = { szse_bond_country_live = yes }
+			szse_bond_initialize_effect = yes
+			set_variable = { name = szse_ext_bond_mode value = 2 }
+			set_variable = { name = szse_bond_term value = 30 }
+		}
+	}
+}
+
+szse_ext_bond_mode_3 = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes has_technology_researched = railways szse_bond_arrears = 0 }
+	effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_ext_bond_mode value = 3 } } }
+}
+
+szse_ext_bond_mode_4 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		NOT = { has_law = law_type:law_isolationism }
+	}
+	effect = { if = { limit = { szse_bond_country_live = yes } szse_bond_initialize_effect = yes set_variable = { name = szse_ext_bond_mode value = 4 } } }
+}
+
+szse_ext_bond_buyback = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_has_buyback_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_bond_buyback_effect = yes } }
+}
+
+szse_ext_bond_sell = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_has_sell_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_bond_sell_effect = yes } }
+}
+
+szse_ext_omo_buy_bank_bond = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_has_omo_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_omo_buy_bank_bond_effect = yes } }
+}
+
+szse_ext_omo_sell_bank_bond = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_has_reverse_omo_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_omo_sell_bank_bond_effect = yes } }
+}
+
+szse_ext_bond_swap = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_has_swap_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_bond_swap_effect = yes } }
+}
+
+szse_ext_bond_haircut = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_can_haircut = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_bond_haircut_effect = yes } }
+}
+
+szse_ext_repo_open = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_repo_can_open = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_repo_open_effect = yes } }
+}
+
+szse_ext_repo_settle = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_repo_principal > 0 }
+	effect = { if = { limit = { is_ai = no } szse_ext_repo_settle_effect = yes } }
+}
+
+szse_ext_vulture_buy = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes szse_ext_capital_controls_active = 0 szse_ext_has_vulture_candidate = 1 }
+	effect = { if = { limit = { is_ai = no } szse_ext_vulture_buy_effect = yes } }
+}

@@ -1,0 +1,8 @@
+﻿l_simp_chinese:
+ SZSE_DN_TITLE:0 "扩张资金与选址"
+ SZSE_DN_SUMMARY:0 "投资评估 [Company.MakeScope.ScriptValue('szse_dn_wait_display')|0]/3 · 累计入队 [Company.MakeScope.ScriptValue('szse_dn_total_display')|0] 项"
+ SZSE_DN_RULE:0 "每月按每级周利润评估前三个厂址，预算足额时准备建设计划；提交后必须在原版私人队列确认公司总部为投资者，才向私人池贡献预算。通常保留证券现金高位50%，第三次月度评估可降至30%，并至少保留£500；同时跟踪最多3项。单项预算按建造点×£50估算，至少£1,000，并非项目实际建材账单。"
+ SZSE_DN_BOUNDARY:0 "已在独立存档核对：点击提交的原版私人工程投资者为公司总部，竣工新增产权归公司；匹配真实队列后的单次专款划转也已实付对账。原生自动入队尚无安全接口，待办仍须手动提交。预算是向私人池的贡献额，不是项目实际建材账单。"
+ SZSE_DN_OWNERSHIP:0 "新请求核对公司总部投资者后才登记支出；旧版其他业主工程不会变为公司资产。"
+ SZSE_DN_CANDIDATES:0 "选址候选与建设条件 · 展开／收起"
+ SZSE_DN_BINDING_BLOCKED:0 "选址自动评估；准备好的工程需点击提交。"

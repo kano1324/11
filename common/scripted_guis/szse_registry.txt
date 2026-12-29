@@ -1,0 +1,10 @@
+﻿szse_reg_register = {
+    scope = country saved_scopes = { szse_reg_target }
+    is_valid = { is_ai = no var:szse_exchange_open = 1 exists = scope:szse_reg_target scope:szse_reg_target = { owner = root szse_reg_company_is_current = yes has_variable = szse_fin_schema NOT = { has_variable = szse_registry_entry } } }
+    effect = { szse_reg_register_effect = yes }
+}
+szse_reg_verify = {
+    scope = country saved_scopes = { szse_reg_target }
+    is_valid = { is_ai = no exists = scope:szse_reg_target scope:szse_reg_target = { owner = root exists = var:szse_registry_entry } }
+    effect = { szse_reg_register_effect = yes }
+}

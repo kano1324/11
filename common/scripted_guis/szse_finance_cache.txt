@@ -1,0 +1,38 @@
+﻿szse_fin_enable = {
+    scope = country
+    is_valid = { is_ai = no }
+    effect = { set_variable = szse_fin_enabled szse_fin_sample_country_effect = yes szse_calendar_ensure_effect = yes }
+}
+szse_fin_bind = {
+    scope = country
+    saved_scopes = { szse_fin_target szse_fin_main_hq }
+    is_valid = {
+        is_ai = no exists = scope:szse_fin_target exists = scope:szse_fin_main_hq
+        scope:szse_fin_target = { owner = root }
+        scope:szse_fin_main_hq = { is_building_group = bg_company_headquarter owner = root }
+    }
+    effect = {
+        if = {
+            limit = {
+                is_ai = no exists = scope:szse_fin_target exists = scope:szse_fin_main_hq
+                scope:szse_fin_target = { owner = root }
+                scope:szse_fin_main_hq = { is_building_group = bg_company_headquarter owner = root }
+            }
+            set_variable = szse_fin_enabled
+            szse_calendar_ensure_effect = yes
+            scope:szse_fin_target = {
+                if = {
+                    limit = { NOT = { exists = var:szse_fin_hq } }
+                    set_variable = { name = szse_fin_hq value = scope:szse_fin_main_hq }
+                    # Existing metric-only sample is immutable; HQ sampling starts next month.
+                }
+                else_if = {
+                    limit = { NOT = { var:szse_fin_hq = scope:szse_fin_main_hq } }
+                    set_variable = { name = szse_fin_hq value = scope:szse_fin_main_hq }
+                    set_variable = { name = szse_fin_source_ready value = 0 }
+                }
+                szse_fin_sample_company_effect = yes
+            }
+        }
+    }
+}

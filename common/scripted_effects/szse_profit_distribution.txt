@@ -1,0 +1,141 @@
+﻿szse_pd_initialize_effect = {
+ if = { limit = { NOT = { has_variable = szse_pd_schema } }
+ set_variable = { name = szse_pd_schema value = 1 }
+ set_variable = { name = szse_pd_month value = szse_fin_month_key }
+ set_variable = { name = szse_pd_share value = 50 }
+ set_variable = { name = szse_pd_spent value = 0 }
+ set_variable = { name = szse_pd_weight_sum value = 0 }
+ set_variable = { name = szse_pd_escrow value = 0 } }
+}
+szse_pd_record_initialize_effect = {
+ if = { limit = { NOT = { has_variable = szse_pd_schema } }
+ set_variable = { name = szse_pd_schema value = 1 }
+ set_variable = { name = szse_pd_cash value = 0 }
+ set_variable = { name = szse_pd_received value = 0 }
+ set_variable = { name = szse_pd_received_total value = 0 }
+ set_variable = { name = szse_pd_cb_blocked value = 0 } }
+}
+szse_pd_weight_effect = {
+ szse_pd_record_initialize_effect = yes
+ set_variable = { name = szse_pd_weight value = 0 }
+ if = { limit = { szse_pd_weight_ready = yes }
+ set_variable = { name = szse_pd_weight value = var:szse_reg_company.var:szse_fin_h_0_profit }
+ var:szse_reg_issuer = { change_variable = { name = szse_pd_weight_sum add = prev.var:szse_pd_weight } } }
+}
+szse_pd_cash_spent_effect = {
+ if = { limit = { has_variable = szse_pd_cash has_variable = szse_pd_cash_before }
+ set_variable = { name = szse_pd_cash value = { value = var:szse_pd_cash
+ subtract = { value = var:szse_pd_cash_before subtract = var:szse_reg_issuer_cash min = 0 } min = 0
+ max = { value = var:szse_reg_issuer_cash min = 0 } } } }
+}
+szse_pd_cb_block_effect = {
+ if = { limit = { exists = var:szse_cb_record var:szse_cb_status = 1 var:szse_cb_funded = 1
+ OR = { szse_cb_owed_cents >= 0.01 AND = { szse_cap_today >= var:szse_cb_due var:szse_cb_principal > 0 } } }
+ var:szse_cb_record = { set_variable = { name = szse_pd_cb_blocked value = 1 } } }
+}
+szse_pd_bank_service_effect = {
+ if = { limit = { exists = var:szse_banking_loan_1 }
+ var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 }
+ szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = szse_banking_owed_cents }
+ if = { limit = { szse_cap_today >= var:szse_banking_due } change_variable = { name = szse_banking_request add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes
+ } } }
+ if = { limit = { exists = var:szse_banking_loan_2 }
+ var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 }
+ szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = szse_banking_owed_cents }
+ if = { limit = { szse_cap_today >= var:szse_banking_due } change_variable = { name = szse_banking_request add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes
+ } } }
+ if = { limit = { exists = var:szse_banking_loan_3 }
+ var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 }
+ szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = szse_banking_owed_cents }
+ if = { limit = { szse_cap_today >= var:szse_banking_due } change_variable = { name = szse_banking_request add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes
+ } } }
+}
+szse_pd_cb_service_effect = {
+ szse_cb_accrue_effect = yes
+ set_variable = { name = szse_cb_request value = szse_cb_owed_cents }
+ if = { limit = { szse_cap_today >= var:szse_cb_due } change_variable = { name = szse_cb_request add = var:szse_cb_principal } }
+ szse_cb_pay_effect = yes
+ szse_pd_cb_block_effect = yes
+ if = { limit = { exists = var:szse_cb_record }
+ set_variable = { name = szse_pd_contract_due90 value = szse_pd_cb_obligation }
+ var:szse_cb_record = { change_variable = { name = szse_pd_cb_due90 add = prev.var:szse_pd_contract_due90 } } }
+}
+szse_pd_authorize_effect = {
+ # One fixed-three-bank computation per synchronous payment; no corporate-bond scan.
+ set_variable = { name = szse_pd_bank_due90 value = szse_pd_bank_due90 }
+ set_variable = { name = szse_pd_bank_blocked value = 0 }
+ if = { limit = { szse_banking_arrears >= 0.01 } set_variable = { name = szse_pd_bank_blocked value = 1 } }
+ set_variable = { name = szse_pd_div_cash value = 0 }
+ if = { limit = { szse_pd_cb_fresh = 1 }
+ set_variable = { name = szse_pd_div_cash value = { value = var:szse_reg_issuer_cash
+ subtract = szse_banking_protected
+ subtract = { value = var:szse_pd_bank_due90 add = szse_pd_cb_due90 min = szse_cr_service_cash }
+ min = 0 max = szse_pd_cash min = 0 } } }
+}
+szse_pd_credit_effect = {
+ szse_pd_record_initialize_effect = yes
+ set_variable = { name = szse_pd_received value = 0 }
+ set_variable = { name = szse_pd_cb_blocked value = 0 }
+ set_variable = { name = szse_pd_cb_due90 value = 0 }
+ set_variable = { name = szse_pd_cb_month value = szse_fin_month_key }
+ set_variable = { name = szse_pd_cb_day value = game_date }
+ if = { limit = { szse_pd_weight_ready = yes var:szse_pd_weight > 0 }
+ set_variable = { name = szse_pd_received value = szse_pd_allocation }
+ if = { limit = { var:szse_pd_received >= 0.01 }
+ var:szse_reg_issuer = {
+ change_variable = { name = szse_pd_escrow subtract = prev.var:szse_pd_received }
+ change_variable = { name = szse_pd_spent add = prev.var:szse_pd_received } }
+ change_variable = { name = szse_reg_issuer_cash add = var:szse_pd_received }
+ change_variable = { name = szse_pd_cash add = var:szse_pd_received }
+ change_variable = { name = szse_pd_received_total add = var:szse_pd_received }
+ } }
+ szse_pd_bank_service_effect = yes
+}
+szse_pd_country_month_effect = {
+ szse_pd_initialize_effect = yes
+ if = { limit = { has_variable = szse_reg_schema var:szse_pd_month < szse_fin_month_key }
+ # Claim before any cash movement; first installation never replays old months.
+ set_variable = { name = szse_pd_month value = szse_fin_month_key }
+ set_variable = { name = szse_pd_spent value = 0 }
+ set_variable = { name = szse_pd_escrow value = 0 }
+ set_variable = { name = szse_pd_request value = 0 }
+ if = { limit = { var:szse_pd_weight_sum > 0 }
+ set_variable = { name = szse_pd_request value = szse_pd_request }
+ if = { limit = { var:szse_pd_request >= 0.01 investment_pool >= var:szse_pd_request }
+ set_variable = { name = szse_pd_source_before value = investment_pool }
+ set_variable = { name = szse_pd_negative value = { value = var:szse_pd_request multiply = -1 } }
+ add_investment_pool = var:szse_pd_negative
+ set_variable = { name = szse_pd_actual value = { value = var:szse_pd_source_before subtract = investment_pool } }
+ if = { limit = { var:szse_pd_actual = var:szse_pd_request }
+ set_variable = { name = szse_pd_escrow value = var:szse_pd_actual }
+ set_variable = { name = szse_pd_status value = 1 }
+ }
+ else = {
+ add_investment_pool = var:szse_pd_actual
+ set_variable = { name = szse_pd_request value = 0 }
+ set_variable = { name = szse_pd_status value = 2 }
+ } } }
+ # Original two registry passes: credit/service, then recorded shareholder payout.
+ every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema }
+ szse_pd_credit_effect = yes }
+ if = { limit = { has_variable_list = szse_cb_contracts }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 }
+ szse_pd_cb_service_effect = yes } }
+ else = { every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 }
+ szse_pd_cb_service_effect = yes } } }
+ every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema }
+ szse_div_pay_effect = yes }
+ if = { limit = { var:szse_pd_escrow > 0 }
+ # Same-effect unused source refund is a reversal, not a new native-income receipt.
+ add_investment_pool = var:szse_pd_escrow
+ set_variable = { name = szse_pd_escrow value = 0 } }
+ }
+}
+# Numeric saved-day comparisons v1

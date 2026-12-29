@@ -1,0 +1,8 @@
+﻿szse_pool_company_standing_display = { value = 0
+    if = { limit = { has_variable = szse_pool_company_standing } value = 1 } }
+szse_pool_household_standing_display = { value = 0
+    if = { limit = { has_variable = szse_pool_household_standing } value = 1 } }
+szse_pool_company_standing_result_display = { value = -1
+    if = { limit = { has_variable = szse_pool_company_standing_result } value = var:szse_pool_company_standing_result } }
+szse_pool_household_standing_result_display = { value = -1
+    if = { limit = { has_variable = szse_pool_household_standing_result } value = var:szse_pool_household_standing_result } }

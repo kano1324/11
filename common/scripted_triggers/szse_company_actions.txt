@@ -1,0 +1,51 @@
+﻿szse_ca_can_issue = {
+    var:szse_reg_issuer = { szse_halt_market_open = yes }
+    szse_cap_live = yes szse_cap_book_valid = yes
+    var:szse_reg_listed = 1 var:szse_cap_status = 3
+    var:szse_cap_price >= 0.02 var:szse_cap_price <= 100000
+    szse_ca_share_room >= szse_ca_lot
+    OR = { NOT = { has_variable = szse_ca_last_issue_month }
+        var:szse_ca_last_issue_month < szse_fin_month_key }
+    has_variable = szse_cap_expansion_share
+    var:szse_cap_expansion_share >= 0 var:szse_cap_expansion_share <= 100
+    szse_ca_issue_price >= 0.01 szse_ca_lot <= szse_ca_issue_max_safe_lot szse_ca_issue_cost >= 0.01 szse_ca_issue_cost <= 800000000
+    szse_cap_price_raw_base > 0
+    var:szse_reg_issuer = {
+        szse_commit_ready = 1
+        var:szse_state_cash >= prev.szse_ca_issue_cost
+        # Explicit strategic purchase uses existing free cash, like strategic IPO.
+    }
+    OR = {
+        NOT = { has_variable = szse_tr_order_schema }
+        AND = { has_variable = szse_tr_order_schema var:szse_tr_order_status != 1 }
+        szse_tr_funds_valid = yes
+    }
+}
+szse_ca_can_deploy = {
+    always = no # Replaced by issuer-directed projects; payment adapter pending.
+    szse_cap_live = yes szse_cap_book_valid = yes
+    var:szse_reg_listed = 1 var:szse_reg_restricted >= 1000
+    var:szse_reg_issuer_cash >= 1000
+    OR = { NOT = { has_variable = szse_ca_last_deploy_day }
+        var:szse_ca_last_deploy_day < game_date }
+}
+szse_ca_can_tender = {
+    var:szse_reg_issuer = { szse_halt_market_open = yes }
+    szse_cap_live = yes szse_cap_book_valid = yes
+    var:szse_reg_listed = 1 var:szse_cap_status = 3
+    var:szse_reg_founder >= szse_ca_lot
+    var:szse_cap_price >= 0.01 var:szse_cap_price <= 100000
+    OR = { NOT = { has_variable = szse_ca_tender_day }
+        var:szse_ca_tender_day < game_date }
+    szse_ca_tender_price >= 0.01 szse_ca_lot <= szse_ca_tender_max_safe_lot szse_ca_tender_cost >= 0.01 szse_ca_tender_cost <= 800000000
+    var:szse_reg_issuer = {
+        szse_commit_ready = 1
+        var:szse_state_cash >= prev.szse_ca_tender_cost
+        # Explicit strategic purchase is not constrained by routine weekly turnover.
+    }
+    OR = {
+        NOT = { has_variable = szse_tr_order_schema }
+        AND = { has_variable = szse_tr_order_schema var:szse_tr_order_status != 1 }
+        szse_tr_funds_valid = yes
+    }
+}

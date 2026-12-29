@@ -1,0 +1,449 @@
+﻿# Exact integer floor(B * R / D) for 0 <= B, R <= 1e11, D > 0, min(B, R) <= D.
+# Pure addition/subtraction 37-bit binary long division: 0 multiplications, 0 divisions, 0 CFixedPoint overflow!
+szse_ap_bit_step_effect = {
+    change_variable = { name = szse_ap_result add = var:szse_ap_result }
+    change_variable = { name = szse_ap_rem add = var:szse_ap_rem }
+    if = { limit = { var:szse_ap_rem >= var:szse_ap_den }
+        change_variable = { name = szse_ap_rem subtract = var:szse_ap_den }
+        change_variable = { name = szse_ap_result add = 1 }
+    }
+    if = { limit = { var:szse_ap_src >= var:szse_ap_bit }
+        change_variable = { name = szse_ap_src subtract = var:szse_ap_bit }
+        change_variable = { name = szse_ap_rem add = var:szse_ap_mul }
+        if = { limit = { var:szse_ap_rem >= var:szse_ap_den }
+            change_variable = { name = szse_ap_rem subtract = var:szse_ap_den }
+            change_variable = { name = szse_ap_result add = 1 }
+        }
+    }
+}
+szse_ap_divide_effect = {
+    set_variable = { name = szse_ap_result value = 0 }
+    if = { limit = { var:szse_ap_total > 0 var:szse_ap_budget > 0 var:szse_ap_request > 0 }
+        set_variable = { name = szse_ap_src value = { value = var:szse_ap_budget floor = yes min = 0 } }
+        set_variable = { name = szse_ap_mul value = { value = var:szse_ap_request floor = yes min = 0 } }
+        set_variable = { name = szse_ap_den value = var:szse_ap_total }
+        if = { limit = { var:szse_ap_mul > var:szse_ap_den var:szse_ap_src <= var:szse_ap_den }
+            set_variable = { name = szse_ap_bit value = var:szse_ap_src }
+            set_variable = { name = szse_ap_src value = var:szse_ap_mul }
+            set_variable = { name = szse_ap_mul value = var:szse_ap_bit }
+        }
+        set_variable = { name = szse_ap_rem value = 0 }
+        set_variable = { name = szse_ap_bit value = 68719476736 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 34359738368 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 17179869184 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8589934592 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4294967296 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2147483648 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1073741824 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 536870912 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 268435456 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 134217728 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 67108864 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 33554432 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16777216 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8388608 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4194304 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2097152 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1048576 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 524288 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 262144 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 131072 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 65536 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 32768 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16384 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8192 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4096 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2048 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1024 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 512 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 256 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 128 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 64 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 32 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1 } szse_ap_bit_step_effect = yes
+        remove_variable = szse_ap_src
+        remove_variable = szse_ap_mul
+        remove_variable = szse_ap_den
+        remove_variable = szse_ap_rem
+        remove_variable = szse_ap_bit
+    }
+}
+# Exact integer A * B for 0 <= A, B <= 1e11, A * B <= 9.22e13 (pure addition 37-bit Horner: 0 mul/div overflow!)
+szse_ap_mul_step_effect = {
+    change_variable = { name = szse_ap_result add = var:szse_ap_result }
+    if = { limit = { var:szse_ap_src >= var:szse_ap_bit }
+        change_variable = { name = szse_ap_src subtract = var:szse_ap_bit }
+        change_variable = { name = szse_ap_result add = var:szse_ap_mul }
+    }
+}
+szse_ap_multiply_effect = {
+    set_variable = { name = szse_ap_result value = 0 }
+    if = { limit = { var:szse_ap_budget > 0 var:szse_ap_request > 0 }
+        set_variable = { name = szse_ap_src value = { value = var:szse_ap_budget floor = yes min = 0 } }
+        set_variable = { name = szse_ap_mul value = { value = var:szse_ap_request floor = yes min = 0 } }
+        set_variable = { name = szse_ap_bit value = 68719476736 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 34359738368 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 17179869184 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8589934592 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4294967296 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2147483648 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1073741824 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 536870912 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 268435456 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 134217728 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 67108864 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 33554432 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16777216 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8388608 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4194304 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2097152 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1048576 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 524288 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 262144 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 131072 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 65536 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 32768 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16384 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8192 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4096 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2048 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1024 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 512 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 256 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 128 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 64 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 32 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 16 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2 } szse_ap_mul_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1 } szse_ap_mul_step_effect = yes
+        remove_variable = szse_ap_src
+        remove_variable = szse_ap_mul
+        remove_variable = szse_ap_bit
+    }
+}
+szse_allocation_admit_effect = {
+    if = { limit = { szse_commit_ready = 1 exists = scope:szse_allocation_batch
+        scope:szse_allocation_batch = { var:szse_ab_schema = 1 var:szse_ab_owner = root var:szse_ab_status = 0
+            var:szse_ab_count > 0 var:szse_ab_count <= 500
+            OR = { var:szse_ab_pool = 1 var:szse_ab_pool = 2 var:szse_ab_pool = 3 }
+        }
+    }
+        scope:szse_allocation_batch = {
+            set_variable = { name = szse_ab_ok value = 1 }
+            set_variable = { name = szse_ab_seen_count value = 0 }
+            set_variable = { name = szse_ab_request_total value = 0 }
+            set_variable = { name = szse_ab_planned value = 0 }
+            every_in_list = { variable = szse_ab_requests
+                set_variable = { name = szse_ar_seen value = 0 }
+            }
+            every_in_list = { variable = szse_ab_requests
+                if = { limit = { NOT = { AND = {
+                    var:szse_ar_seen = 0 var:szse_ar_batch = scope:szse_allocation_batch
+                    var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_status = 0 var:szse_cr_kind = 1
+                    var:szse_cr_pool = scope:szse_allocation_batch.var:szse_ab_pool
+                    var:szse_ar_request > 0 var:szse_ar_request <= 1000000000 var:szse_ar_request = szse_ar_request_cent
+                    var:szse_ar_minimum > 0 var:szse_ar_minimum <= var:szse_ar_request var:szse_ar_minimum = szse_ar_minimum_cent
+                    OR = { var:szse_ar_eligible = 0 var:szse_ar_eligible = 1 }
+                } } }
+                    scope:szse_allocation_batch = { set_variable = { name = szse_ab_ok value = 0 } }
+                }
+                set_variable = { name = szse_ar_seen value = 1 }
+                scope:szse_allocation_batch = { change_variable = { name = szse_ab_seen_count add = 1 } }
+                if = { limit = { var:szse_ar_eligible = 1 }
+                    scope:szse_allocation_batch = { change_variable = { name = szse_ab_request_total add = prev.var:szse_ar_request } }
+                }
+            }
+            if = { limit = { OR = { var:szse_ab_seen_count != var:szse_ab_count var:szse_ab_request_total > 1000000000 var:szse_ab_request_total < 0 } }
+                set_variable = { name = szse_ab_ok value = 0 }
+            }
+        }
+        if = { limit = { scope:szse_allocation_batch = { var:szse_ab_ok = 1 } }
+            scope:szse_allocation_batch = {
+                set_variable = { name = szse_ab_revision value = root.var:szse_budget_revision }
+                set_variable = { name = szse_ab_day value = game_date }
+                set_variable = { name = szse_ab_status value = 1 }
+                if = { limit = { var:szse_ab_pool = 1 }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_state_capacity_raw }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_capacity_floor }
+                }
+                if = { limit = { var:szse_ab_pool = 2 }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_company_capacity_raw }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_capacity_floor }
+                }
+                if = { limit = { var:szse_ab_pool = 3 }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_household_capacity_raw }
+                    set_variable = { name = szse_ab_capacity value = szse_ab_capacity_floor }
+                }
+                # Fix EVERY allocation before reserving or refunding ANY request.
+                every_in_list = { variable = szse_ab_requests
+                    set_variable = { name = szse_cr_amount value = 0 }
+                    if = { limit = { var:szse_ar_eligible = 1 scope:szse_allocation_batch = { var:szse_ab_request_total > 0 } }
+                        # Exact integer-cent binary division + split 0.005 conversion (0 overflow up to £1B).
+                        set_variable = { name = szse_ap_budget value = scope:szse_allocation_batch.szse_ab_capacity_cents }
+                        set_variable = { name = szse_ap_request value = szse_ar_request_cents }
+                        set_variable = { name = szse_ap_total value = scope:szse_allocation_batch.szse_ab_total_cents }
+                        szse_ap_divide_effect = yes
+                        set_variable = { name = szse_cr_amount value = { value = var:szse_ap_result multiply = 0.005 add = { value = var:szse_ap_result multiply = 0.005 } min = 0 max = var:szse_ar_request } }
+                    }
+                    scope:szse_allocation_batch = { change_variable = { name = szse_ab_planned add = prev.var:szse_cr_amount } }
+                }
+                every_in_list = { variable = szse_ab_requests limit = { var:szse_cr_amount > 0 }
+                    save_scope_as = szse_commit_receipt
+                    root = {
+                        if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 1 } } szse_commit_state_reserve_effect = yes }
+                        if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 2 } } szse_commit_company_reserve_effect = yes }
+                        if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 3 } } szse_commit_household_reserve_effect = yes }
+                    }
+                    if = { limit = { var:szse_cr_status != 1 }
+                        scope:szse_allocation_batch = { set_variable = { name = szse_ab_ok value = 0 } }
+                    }
+                }
+            }
+            if = { limit = { scope:szse_allocation_batch = { var:szse_ab_ok = 0 } }
+                # Unexpected admission failure: refund accepted receipts once.
+                szse_allocation_cancel_effect = yes
+                scope:szse_allocation_batch = { set_variable = { name = szse_ab_status value = 4 } }
+            }
+        }
+        else = { scope:szse_allocation_batch = { set_variable = { name = szse_ab_status value = 4 } } }
+    }
+}
+# This per-pool evaluator is for the single-pool fixture. A production adapter
+# MUST aggregate all three pools by issuer before judging an issuer's minimum.
+szse_allocation_evaluate_effect = {
+    if = { limit = { exists = scope:szse_allocation_batch scope:szse_allocation_batch = {
+        var:szse_ab_schema = 1 var:szse_ab_owner = root var:szse_ab_status = 1 var:szse_ab_ok = 1
+    } }
+        scope:szse_allocation_batch = {
+            set_variable = { name = szse_ab_status value = 2 }
+            change_variable = { name = szse_ab_evaluations add = 1 }
+            every_in_list = { variable = szse_ab_requests
+                set_variable = { name = szse_ar_result value = 3 }
+                if = { limit = { var:szse_ar_eligible = 1 }
+                    set_variable = { name = szse_ar_result value = 1 }
+                    if = { limit = { var:szse_cr_amount < var:szse_ar_minimum }
+                        set_variable = { name = szse_ar_result value = 2 }
+                        save_scope_as = szse_commit_receipt
+                        root = { szse_allocation_refund_receipt_effect = yes }
+                    }
+                }
+            }
+        }
+    }
+}
+szse_allocation_refund_receipt_effect = {
+    if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 1 } } szse_commit_state_cancel_effect = yes }
+    if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 2 } } szse_commit_company_cancel_effect = yes }
+    if = { limit = { scope:szse_allocation_batch = { var:szse_ab_pool = 3 } } szse_commit_household_cancel_effect = yes }
+}
+szse_allocation_cancel_effect = {
+    if = { limit = { exists = scope:szse_allocation_batch scope:szse_allocation_batch = {
+        var:szse_ab_schema = 1 var:szse_ab_owner = root OR = { var:szse_ab_status = 1 var:szse_ab_status = 2 }
+    } }
+        scope:szse_allocation_batch = {
+            set_variable = { name = szse_ab_status value = 3 }
+            every_in_list = { variable = szse_ab_requests
+                save_scope_as = szse_commit_receipt
+                root = { szse_allocation_refund_receipt_effect = yes }
+            }
+        }
+    }
+}
+szse_allocation_probe_start_0_effect = {
+    if = { limit = { is_ai = no szse_schema_version_display = 1 NOT = { has_variable = szse_allocation_probe }
+        var:szse_exchange_open = 1 var:szse_state_frozen = 0 var:szse_company_frozen = 0 var:szse_household_frozen = 0
+    }
+        szse_macro_start_effect = yes szse_macro_ensure_effect = yes szse_commit_initialize_effect = yes
+        if = { limit = { szse_commit_ready = 1 }
+            create_container = { parent = root save_scope_as = szse_allocation_batch on_created = {
+                set_variable = { name = szse_ab_schema value = 1 }
+                set_variable = { name = szse_ab_owner value = parent }
+                set_variable = { name = szse_ab_pool value = 1 }
+                set_variable = { name = szse_ab_status value = 0 }
+                set_variable = { name = szse_ab_count value = 3 }
+                set_variable = { name = szse_ab_evaluations value = 0 }
+                set_variable = { name = szse_ab_reverse value = 0 }
+            } }
+            set_variable = { name = szse_allocation_probe value = scope:szse_allocation_batch }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 180 }
+                set_variable = { name = szse_ar_minimum value = 80 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_a value = scope:szse_allocation_new }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 90 }
+                set_variable = { name = szse_ar_minimum value = 30 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_b value = scope:szse_allocation_new }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 30 }
+                set_variable = { name = szse_ar_minimum value = 10 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_c value = scope:szse_allocation_new }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_a } }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_b } }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_c } }
+            scope:szse_allocation_batch = {
+                set_variable = { name = szse_ap_budget value = 100000000000 }
+                set_variable = { name = szse_ap_request value = 99999999999 }
+                set_variable = { name = szse_ap_total value = 100000000000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_0 value = var:szse_ap_result }
+                set_variable = { name = szse_ap_budget value = 99999999999 }
+                set_variable = { name = szse_ap_request value = 50000000001 }
+                set_variable = { name = szse_ap_total value = 100000000000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_1 value = var:szse_ap_result }
+                set_variable = { name = szse_ap_budget value = 11999 }
+                set_variable = { name = szse_ap_request value = 18000 }
+                set_variable = { name = szse_ap_total value = 30000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_2 value = var:szse_ap_result }
+            }
+        }
+    }
+}
+szse_allocation_probe_start_1_effect = {
+    if = { limit = { is_ai = no szse_schema_version_display = 1 NOT = { has_variable = szse_allocation_probe }
+        var:szse_exchange_open = 1 var:szse_state_frozen = 0 var:szse_company_frozen = 0 var:szse_household_frozen = 0
+    }
+        szse_macro_start_effect = yes szse_macro_ensure_effect = yes szse_commit_initialize_effect = yes
+        if = { limit = { szse_commit_ready = 1 }
+            create_container = { parent = root save_scope_as = szse_allocation_batch on_created = {
+                set_variable = { name = szse_ab_schema value = 1 }
+                set_variable = { name = szse_ab_owner value = parent }
+                set_variable = { name = szse_ab_pool value = 1 }
+                set_variable = { name = szse_ab_status value = 0 }
+                set_variable = { name = szse_ab_count value = 3 }
+                set_variable = { name = szse_ab_evaluations value = 0 }
+                set_variable = { name = szse_ab_reverse value = 1 }
+            } }
+            set_variable = { name = szse_allocation_probe value = scope:szse_allocation_batch }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 180 }
+                set_variable = { name = szse_ar_minimum value = 80 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_a value = scope:szse_allocation_new }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 90 }
+                set_variable = { name = szse_ar_minimum value = 30 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_b value = scope:szse_allocation_new }
+            create_container = { parent = root save_scope_as = szse_allocation_new on_created = {
+                set_variable = { name = szse_cr_schema value = 1 }
+                set_variable = { name = szse_cr_owner value = parent }
+                set_variable = { name = szse_cr_pool value = 1 }
+                set_variable = { name = szse_cr_kind value = 1 }
+                set_variable = { name = szse_cr_status value = 0 }
+                set_variable = { name = szse_cr_amount value = 0 }
+                set_variable = { name = szse_cr_revision value = 0 }
+                set_variable = { name = szse_ar_request value = 30 }
+                set_variable = { name = szse_ar_minimum value = 10 }
+                set_variable = { name = szse_ar_eligible value = 1 }
+                set_variable = { name = szse_ar_result value = 0 }
+            } }
+            # on_created does not inherit the caller's saved scopes in 1.13.11.
+            scope:szse_allocation_new = { set_variable = { name = szse_ar_batch value = root.var:szse_allocation_probe } }
+            set_variable = { name = szse_allocation_probe_c value = scope:szse_allocation_new }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_c } }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_b } }
+            scope:szse_allocation_batch = { add_to_variable_list = { name = szse_ab_requests target = root.var:szse_allocation_probe_a } }
+            scope:szse_allocation_batch = {
+                set_variable = { name = szse_ap_budget value = 100000000000 }
+                set_variable = { name = szse_ap_request value = 99999999999 }
+                set_variable = { name = szse_ap_total value = 100000000000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_0 value = var:szse_ap_result }
+                set_variable = { name = szse_ap_budget value = 99999999999 }
+                set_variable = { name = szse_ap_request value = 50000000001 }
+                set_variable = { name = szse_ap_total value = 100000000000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_1 value = var:szse_ap_result }
+                set_variable = { name = szse_ap_budget value = 11999 }
+                set_variable = { name = szse_ap_request value = 18000 }
+                set_variable = { name = szse_ap_total value = 30000 }
+                szse_ap_divide_effect = yes
+                set_variable = { name = szse_ab_math_2 value = var:szse_ap_result }
+            }
+        }
+    }
+}
+szse_allocation_probe_admit_effect = {
+    if = { limit = { exists = var:szse_allocation_probe }
+        var:szse_allocation_probe = { save_scope_as = szse_allocation_batch }
+        szse_allocation_admit_effect = yes
+    }
+}
+szse_allocation_probe_evaluate_effect = {
+    if = { limit = { exists = var:szse_allocation_probe }
+        var:szse_allocation_probe = { save_scope_as = szse_allocation_batch }
+        szse_allocation_evaluate_effect = yes
+    }
+}
+szse_allocation_probe_cancel_effect = {
+    if = { limit = { exists = var:szse_allocation_probe }
+        var:szse_allocation_probe = { save_scope_as = szse_allocation_batch }
+        szse_allocation_cancel_effect = yes
+    }
+}

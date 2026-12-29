@@ -1,0 +1,25 @@
+﻿szse_halt_penalty_1 = {
+ icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+# Empty compatibility definition neutralizes legacy saves; native SoL follows
+# actual employment, wages and goods prices, never a suspension timer.
+}
+szse_halt_penalty_2 = {
+ icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+# Empty compatibility definition neutralizes legacy saves; native SoL follows
+# actual employment, wages and goods prices, never a suspension timer.
+}
+szse_halt_penalty_3 = {
+ icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+# Empty compatibility definition neutralizes legacy saves; native SoL follows
+# actual employment, wages and goods prices, never a suspension timer.
+}
+szse_halt_penalty_4 = {
+ icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+# Empty compatibility definition neutralizes legacy saves; native SoL follows
+# actual employment, wages and goods prices, never a suspension timer.
+}
+szse_halt_penalty_5 = {
+ icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+# Empty compatibility definition neutralizes legacy saves; native SoL follows
+# actual employment, wages and goods prices, never a suspension timer.
+}

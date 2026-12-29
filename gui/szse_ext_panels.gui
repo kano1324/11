@@ -1,0 +1,1582 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Redesigned Native Victoria 3 UI Component Library
+# Strict zero-clip maximumsize discipline + Country & Function Accordions!
+# ==============================================================================
+
+types szse_ext_panel_types {
+	# --- Anti-Clip Responsive Typography & Layout Primitives (2-Column Wide Workspace!) ---
+	type szse_ext_full_text = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 22 }
+		maximumsize = { 620 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 15
+	}
+
+	type szse_ext_full_muted = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 20 }
+		maximumsize = { 620 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 14
+		default_format = "#low"
+	}
+
+	# Key-value row primitives for ledger-style cards (native hbox for vbox parents ONLY).
+	type szse_kv_row = hbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = shrinking
+		minimumsize = { 280 24 }
+		spacing = 10
+	}
+
+	type szse_kv_label = textbox {
+		size = { 148 22 }
+		minimumsize = { 148 22 }
+		maximumsize = { 148 -1 }
+		layoutpolicy_horizontal = fixed
+		layoutpolicy_vertical = fixed
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 14
+		default_format = "#low"
+	}
+
+	type szse_kv_value = textbox {
+		size = { 0 22 }
+		minimumsize = { 160 22 }
+		maximumsize = { 460 -1 }
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 15
+	}
+
+	# Flowcontainer-safe key-value row primitives for sidebar cards (never put hbox/expanding inside flowcontainer!).
+	type szse_kv_row_flow = flowcontainer {
+		direction = horizontal
+		spacing = 10
+	}
+
+	type szse_kv_label_flow = textbox {
+		size = { 136 22 }
+		minimumsize = { 136 22 }
+		maximumsize = { 136 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 14
+		default_format = "#low"
+	}
+
+	type szse_kv_value_flow = textbox {
+		size = { 350 22 }
+		minimumsize = { 350 22 }
+		maximumsize = { 350 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 15
+	}
+
+	type szse_ext_section_label = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 22 }
+		maximumsize = { 620 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 16
+		default_format = "#bold"
+	}
+
+	type szse_ext_kpi_lbl = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 18 }
+		maximumsize = { 280 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 13
+		default_format = "#low"
+	}
+
+	type szse_ext_kpi_val = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 24 }
+		maximumsize = { 280 -1 }
+		autoresize = yes
+		multiline = yes
+		align = left|nobaseline
+		fontsize = 16
+	}
+
+	type szse_ext_kpi4_lbl = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 18 }
+		maximumsize = { 130 -1 }
+		autoresize = yes
+		align = hcenter|nobaseline
+		fontsize = 13
+		default_format = "#low"
+	}
+
+	type szse_ext_kpi4_val = textbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = fixed
+		size = { 0 22 }
+		maximumsize = { 130 -1 }
+		autoresize = yes
+		align = hcenter|nobaseline
+		fontsize = 15
+	}
+
+	type szse_ext_kpi_tile = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = shrinking
+		layoutstretchfactor_horizontal = 1
+		minimumsize = { 0 0 }
+		margin = { 8 6 }
+		spacing = 2
+		background = { using = dark_area_rounded }
+	}
+
+	type szse_ext_section_box = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = shrinking
+		minimumsize = { 0 0 }
+		margin = { 8 6 }
+		spacing = 6
+		background = { using = entry_bg_simple }
+	}
+
+	# ==========================================================================
+	# PART 1: FULLSCREEN RESPONSIVE CARDS (Zero-Clip + Accordions)
+	# ==========================================================================
+
+	# Fullscreen Overview Sub-Tab B (Left): Cross-Border Exposure & Collapsible Treaties
+	type szse_ext_full_exposure_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_EXPOSURE_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_ACCESS_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_CAP" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_CAP_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_EXPOSURE_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_EQ_EXP" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_EQ_EXP_VAL" }
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_TREATY_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_TRADE_LIFT" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_TRADE_LIFT_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_EXPOSURE_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_RISK_PREM" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_RISK_PREM_VAL" }
+			}
+		}
+
+		szse_ext_full_text = {
+			text = "SZSE_EXT_EARNINGS_ACTIVE"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_is_earnings_month'), '(CFixedPoint)1')]"
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button
+				size = { 0 34 }
+				minimumsize = { 0 0 }
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = fixed
+				layoutstretchfactor_horizontal = 1
+				text = "SZSE_UI_BTN_PORTFOLIO_SHORT"
+				tooltip = "SZSE_EXT_BTN_PORTFOLIO_TT"
+				enabled = "[GetScriptedGui('szse_ext_toggle_portfolio').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_toggle_portfolio').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_portfolio_open'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button
+				size = { 0 34 }
+				minimumsize = { 0 0 }
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = fixed
+				layoutstretchfactor_horizontal = 1
+				text = "SZSE_UI_BTN_CAPCTRL_SHORT"
+				tooltip = "SZSE_EXT_BTN_CAP_CONTROLS_TT"
+				enabled = "[GetScriptedGui('szse_ext_toggle_capital_controls').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_toggle_capital_controls').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_capital_controls_active'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+		}
+		button = {
+			using = default_button
+			size = { 0 32 }
+			minimumsize = { 0 0 }
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = fixed
+			text = "SZSE_EXT_BTN_EXPROPRIATE"
+			tooltip = "SZSE_EXT_BTN_EXPROPRIATE_TT"
+			enabled = "[GetScriptedGui('szse_ext_uncompensated_expropriate').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			onclick = "[GetScriptedGui('szse_ext_uncompensated_expropriate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			fontsize = 14
+		}
+
+		# Collapsible Accordion: 8 Treaty Details & Exposure Ledger
+		button = {
+			using = default_button
+			size = { 0 30 }
+			minimumsize = { 0 0 }
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = fixed
+			text = "SZSE_UI_ACC_TREATY_DETAIL"
+			onclick = "[GetVariableSystem.Toggle('szse_acc_treaty_detail')]"
+			fontsize = 14
+		}
+		szse_ext_section_box = {
+			visible = "[GetVariableSystem.Exists('szse_acc_treaty_detail')]"
+			szse_ext_full_text = { text = "SZSE_EXT_TREATY_SUMMARY" tooltip = "SZSE_EXT_TREATY_TT" }
+			divider_clean = { layoutpolicy_horizontal = expanding }
+			szse_ext_full_text = { text = "SZSE_EXT_EXPOSURE_LEDGER" tooltip = "SZSE_EXT_EXPOSURE_TT" }
+		}
+	}
+
+	# Fullscreen Overview Sub-Tab B (Middle Top): Sovereign Stabilization Fund (SWF)
+	type szse_ext_full_swf_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_SWF_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_UI_SWF_BRIEF" tooltip = "SZSE_EXT_SWF_TT" }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_SWF_0" tooltip = "SZSE_EXT_SWF_0_TT"
+				enabled = "[GetScriptedGui('szse_ext_swf_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_swf_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_SWF_1" tooltip = "SZSE_EXT_SWF_1_TT"
+				enabled = "[GetScriptedGui('szse_ext_swf_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_swf_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_SWF_2" tooltip = "SZSE_EXT_SWF_2_TT"
+				enabled = "[GetScriptedGui('szse_ext_swf_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_swf_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_SWF_3" tooltip = "SZSE_EXT_SWF_3_TT"
+				enabled = "[GetScriptedGui('szse_ext_swf_set_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_swf_set_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection }
+			}
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button_primary size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_SWF_4" tooltip = "SZSE_V11_SWF_4_TT"
+				enabled = "[GetScriptedGui('szse_ext_swf_set_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_swf_set_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)4')]" using = highlighted_selected_square_selection }
+			}
+		}
+
+		szse_ext_kpi_tile = {
+			szse_ext_full_muted = { text = "SZSE_UI_SWF_LAST_HDR" }
+			szse_ext_full_text = { text = "SZSE_UI_SWF_LAST_VAL" }
+		}
+	}
+
+	# Fullscreen Overview Sub-Tab C (Right Bottom): Standalone Financial Difficulty Preset Card
+	type szse_ext_full_difficulty_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V11_DIFF_HDR" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_V11_DIFF_TT" }
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_DIFF_0" tooltip = "SZSE_V11_DIFF_0_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_diff_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_diff_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_difficulty'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_DIFF_1" tooltip = "SZSE_V11_DIFF_1_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_diff_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_diff_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_difficulty'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_DIFF_2" tooltip = "SZSE_V11_DIFF_2_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_diff_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_diff_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_difficulty'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+			}
+		}
+	}
+
+	# Fullscreen Overview Sub-Tab B (Middle Bottom): Household Wealth Effect & Surplus Feedback
+	type szse_ext_full_hh_wealth_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_HH_WEALTH_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_UI_HH_WEALTH_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_HH_RET_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_UI_HH_RET_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_UI_HH_WEALTH_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_HH_PAYOUT_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_UI_HH_PAYOUT_VAL" }
+			}
+		}
+		szse_ext_full_text = { text = "SZSE_UI_HH_TIER_T2" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_hh_wealth_tier'), '(CFixedPoint)2')]" tooltip = "SZSE_UI_HH_WEALTH_TT" }
+		szse_ext_full_text = { text = "SZSE_UI_HH_TIER_T1" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_hh_wealth_tier'), '(CFixedPoint)1')]" tooltip = "SZSE_UI_HH_WEALTH_TT" }
+		szse_ext_full_muted = { text = "SZSE_UI_HH_TIER_0" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_hh_wealth_tier'), '(CFixedPoint)0')]" tooltip = "SZSE_UI_HH_WEALTH_TT" }
+		szse_ext_full_text = { text = "SZSE_UI_HH_TIER_BUST" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_hh_wealth_tier'), '(CFixedPoint)-1')]" tooltip = "SZSE_UI_HH_WEALTH_TT" }
+	}
+
+	# Fullscreen Overview Sub-Tab B (Right) & Banking Sub-Tab B: Global Capital Tides & WFC Score
+	type szse_ext_full_global_kpi_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_GLOBAL_PULSE_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_GL_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_GLOBAL_RATE" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_GLOBAL_RATE_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_GL_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_RATE_EDGE" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_RATE_EDGE_VAL" }
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_GL_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_CONTAGION" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_CONTAGION_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_GL_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_KPI_WFC" }
+				szse_ext_kpi_val = { text = "SZSE_UI_KPI_WFC_VAL" }
+			}
+		}
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			margin = { 8 6 }
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_wfc_throne'), '(CFixedPoint)1')]"
+			background = { using = entry_bg_fancy }
+			szse_ext_full_text = { text = "SZSE_EXT_WFC_THRONE_ACTIVE" }
+		}
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			margin = { 8 6 }
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_is_global_hegemon'), '(CFixedPoint)1')]"
+			background = { using = entry_bg_fancy }
+			szse_ext_full_text = { text = "SZSE_V11_HEG_CROWN_ACTIVE" tooltip = "SZSE_V11_HEG_TT" }
+		}
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_V11_HEG_BOARD_HDR" tooltip = "SZSE_V11_HEG_TT" }
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 4
+			datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_v11_hegemony_top5'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'exchange'), GetVariableSystem.HasValue('szse_ui_sub_ov', 'macro')))), '(int32)5', '(int32)0'))]"
+			item = {
+				hbox = {
+					datacontext = "[Scope.GetCountry]"
+					visible = "[Scope.IsSet]"
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = shrinking
+					spacing = 6
+					margin = { 6 4 }
+					background = { using = entry_bg_simple }
+					tiny_flag = {}
+					textbox = {
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = shrinking
+						autoresize = yes
+						elide = right
+						fontsize = 14
+						text = "SZSE_V11_HEG_ROW_NAME"
+					}
+					textbox = {
+						layoutpolicy_horizontal = shrinking
+						layoutpolicy_vertical = shrinking
+						autoresize = yes
+						fontsize = 14
+						align = right
+						text = "SZSE_V11_HEG_ROW_VAL"
+					}
+				}
+			}
+		}
+		szse_ext_full_muted = {
+			text = "SZSE_V11_HEG_EMPTY"
+			visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('szse_v11_hegemony_top5'))]"
+		}
+		szse_ext_full_muted = { text = "SZSE_V10_EXCHANGE_SUMMARY" tooltip = "SZSE_V10_EXCHANGE_TT" }
+		szse_ext_full_muted = { text = "SZSE_V13_TELEGRAPH_LINE" tooltip = "SZSE_V13_TELEGRAPH_TT" }
+		szse_ext_full_muted = { text = "SZSE_UI_GLOBAL_PULSE_FOOT" tooltip = "SZSE_EXT_GL_TT" }
+	}
+
+	# Fullscreen Banking Sub-Tab B (Middle Bottom): v1.1.0 FX Exchange Rate Policy & Power Bloc Monetary Union
+	type szse_ext_full_v11_fx_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V11_FX_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V11_FX_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V11_FX_IDX_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V11_FX_IDX_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V11_UNION_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V11_UNION_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V11_UNION_VAL" }
+			}
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_FX_0" tooltip = "SZSE_V11_FX_0_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_fx_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_fx_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_fx_policy'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_FX_1" tooltip = "SZSE_V11_FX_1_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_fx_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_fx_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_fx_policy'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V11_FX_2" tooltip = "SZSE_V11_FX_2_TT"
+				enabled = "[GetScriptedGui('szse_ext_v11_fx_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v11_fx_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_fx_policy'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+			}
+		}
+
+		button = {
+			using = default_button_action size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+			text = "SZSE_V11_UNION_BTN" tooltip = "SZSE_V11_UNION_TT"
+			enabled = "[GetScriptedGui('szse_ext_v11_union_toggle').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			onclick = "[GetScriptedGui('szse_ext_v11_union_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_monetary_union_on'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+		}
+	}
+
+	# Fullscreen Banking Sub-Tab B (Left Bottom): v1.1.0 Financial Magnates & Campaign Finance
+	type szse_ext_full_v11_politics_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V11_POL_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_V11_POL_DESC" tooltip = "SZSE_V11_POL_TT" }
+
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_LOCKED_WARN"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_reg_locked'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_STRIKE_WARN"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_capital_strike_active'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_CAMPAIGN_ON"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_campaign_active'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_MAG_BANKER"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_has_banking_dynasty'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_MAG_RAIL"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_has_railway_tycoon'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_MAG_CB"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_has_central_banker'), '(CFixedPoint)1')]"
+		}
+		szse_ext_full_text = {
+			text = "SZSE_V11_POL_MAG_SPEC"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v11_has_market_speculator'), '(CFixedPoint)1')]"
+		}
+
+		button = {
+			using = default_button_primary size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+			text = "SZSE_V11_POL_CAMPAIGN_BTN" tooltip = "SZSE_V11_POL_CAMPAIGN_TT"
+			enabled = "[GetScriptedGui('szse_ext_v11_campaign_finance_start').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			onclick = "[GetScriptedGui('szse_ext_v11_campaign_finance_start').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+		}
+	}
+
+	# Fullscreen Banking Sub-Tab B (Middle Bottom): Central Bank QE / QT & Gold-Backing Desk
+	type szse_ext_full_qe_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V10_QE_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V10_QE_BACKING_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V10_QE_BACKING_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V10_QE_BACKING_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V10_QE_BAL_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V10_QE_BAL_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V10_QE_BAL_VAL" }
+			}
+		}
+
+		szse_ext_full_muted = { text = "SZSE_V10_QE_GOLD_PARITY_LINE" tooltip = "SZSE_V10_QE_BACKING_TT" }
+		szse_ext_full_text = {
+			text = "SZSE_V10_QE_GOLD_LOCKED"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cb_qe_allowed'), '(CFixedPoint)0')]"
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+			button = {
+				using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V10_BTN_QE_100K" tooltip = "SZSE_V10_BTN_QE_100K_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_qe_100k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_qe_100k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+			}
+			button = {
+				using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V10_BTN_QE_1M" tooltip = "SZSE_V10_BTN_QE_1M_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_qe_1m').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_qe_1m').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+			}
+			button = {
+				using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V10_BTN_QE_BANKS" tooltip = "SZSE_V10_BTN_QE_BANKS_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_qe_banks').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_qe_banks').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V10_BTN_QT_100K" tooltip = "SZSE_V10_BTN_QT_100K_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_qt_100k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_qt_100k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+			button = {
+				using = default_button_primary size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V10_BTN_QT_ALL" tooltip = "SZSE_V10_BTN_QT_ALL_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_qt_all').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_qt_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+		}
+	}
+
+	# Fullscreen Banking Sub-Tab B (Right Bottom): Standalone Yield Curve Control (10Y YCC) Card
+	type szse_ext_full_ycc_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V12_YCC_HDR" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_text = { text = "SZSE_V12_YCC_STATUS" tooltip = "SZSE_V12_YCC_TT" }
+		szse_ext_full_text = {
+			text = "SZSE_V12_YCC_COLLAPSE_WARN"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_ycc_collapsed'), '(CFixedPoint)1')]"
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V12_YCC_MODE_0" tooltip = "SZSE_V12_YCC_MODE_0_TT"
+				enabled = "[GetScriptedGui('szse_ext_v12_ycc_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v12_ycc_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_ycc_mode'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V12_YCC_MODE_1" tooltip = "SZSE_V12_YCC_MODE_1_TT"
+				enabled = "[GetScriptedGui('szse_ext_v12_ycc_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v12_ycc_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_ycc_mode'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_V12_YCC_MODE_2" tooltip = "SZSE_V12_YCC_MODE_2_TT"
+				enabled = "[GetScriptedGui('szse_ext_v12_ycc_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v12_ycc_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_ycc_mode'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+			}
+		}
+		szse_ext_kpi_tile = {
+			tooltip = "SZSE_V12_YCC_TT"
+			szse_ext_full_muted = { text = "SZSE_V12_YCC_TELEMETRY" }
+		}
+	}
+
+	# Fullscreen Overview Sub-Tab B (Right Bottom): 5-Variable National Bus (r/s/W/C/D) & Credit Rating
+	type szse_ext_full_bus_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_V08_BUS_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		szse_ext_section_box = {
+			tooltip = "SZSE_V08_RATING_TT"
+			szse_ext_full_text = { text = "SZSE_V08_BUS_RATING_LINE" }
+			szse_ext_full_muted = { text = "SZSE_V08_BUS_OWN_LINE" tooltip = "SZSE_V08_OWN_TT" }
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V08_BUS_R_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V08_BUS_R_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V08_BUS_R_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V08_BUS_S_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V08_BUS_S_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V08_BUS_S_VAL" }
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V08_BUS_W_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V08_BUS_W_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V08_BUS_W_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V08_BUS_C_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_V08_BUS_C_LBL" }
+				szse_ext_kpi_val = { text = "SZSE_V08_BUS_C_VAL" }
+			}
+		}
+		szse_ext_kpi_tile = {
+			tooltip = "SZSE_V08_BUS_D_TT"
+			szse_ext_full_muted = { text = "SZSE_V08_BUS_D_LBL" }
+			szse_ext_full_text = { text = "SZSE_V08_BUS_D_VAL" }
+		}
+
+		szse_ext_full_text = {
+			text = "SZSE_V08_PREWAR_ALERT"
+			tooltip = "SZSE_V08_PREWAR_ALERT_TT"
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_prewar_risk_count'), '(CFixedPoint)0')]"
+		}
+		szse_ext_full_muted = {
+			text = "SZSE_V08_SANCTION_SUMMARY"
+			tooltip = "SZSE_V08_SANCTION_TT"
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_sanction_count'), '(CFixedPoint)0')]"
+		}
+	}
+
+	# Fullscreen Bonds Sub-Tab A (Middle): Dynamic Yield Curve & 5 Bond Modes
+	type szse_ext_full_bond_curve_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_BOND_CURVE_HDR" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 6
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_YIELD_CURVE_TT" szse_ext_kpi4_lbl = { text = "SZSE_UI_YC_1Y" } szse_ext_kpi4_val = { text = "SZSE_UI_YC_1Y_VAL" } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_YIELD_CURVE_TT" szse_ext_kpi4_lbl = { text = "SZSE_UI_YC_5Y" } szse_ext_kpi4_val = { text = "SZSE_UI_YC_5Y_VAL" } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_YIELD_CURVE_TT" szse_ext_kpi4_lbl = { text = "SZSE_UI_YC_10Y" } szse_ext_kpi4_val = { text = "SZSE_UI_YC_10Y_VAL" } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_YIELD_CURVE_TT" szse_ext_kpi4_lbl = { text = "SZSE_UI_YC_30Y" } szse_ext_kpi4_val = { text = "SZSE_UI_YC_30Y_VAL" } }
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = { szse_ext_kpi_lbl = { text = "SZSE_UI_YC_SPREAD" } szse_ext_kpi_val = { text = "SZSE_UI_YC_SPREAD_VAL" } }
+			szse_ext_kpi_tile = { szse_ext_kpi_lbl = { text = "SZSE_UI_BOND_MODE_ADJ" } szse_ext_kpi_val = { text = "SZSE_UI_BOND_MODE_ADJ_VAL" } }
+		}
+
+		szse_ext_full_text = {
+			text = "SZSE_EXT_CURVE_INVERTED"
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_yield_curve_inverted'), '(CFixedPoint)1')]"
+		}
+
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_section_label = { text = "SZSE_UI_BOND_MODE_PICK" }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BMODE_0" tooltip = "SZSE_EXT_BMODE_0_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BMODE_1" tooltip = "SZSE_EXT_BMODE_1_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BMODE_2" tooltip = "SZSE_EXT_BMODE_2_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BMODE_3" tooltip = "SZSE_EXT_BMODE_3_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection } }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BMODE_4" tooltip = "SZSE_EXT_BMODE_4_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)4')]" using = highlighted_selected_square_selection } }
+		}
+
+		# War Financing 3-Way Stance (Appears ONLY during War!)
+		szse_ext_section_box = {
+			visible = "[GetScriptedGui('szse_ext_war_fin_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			szse_ext_section_label = { text = "SZSE_V08_WARFIN_HDR" tooltip = "SZSE_V08_WARFIN_TT" }
+			szse_ext_full_muted = { text = "SZSE_V08_WARFIN_STATUS" tooltip = "SZSE_V08_WARFIN_TT" }
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+				button = {
+					using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V08_WARFIN_0" tooltip = "SZSE_V08_WARFIN_0_TT"
+					enabled = "[GetScriptedGui('szse_ext_war_fin_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_war_fin_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_war_fin_mode'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+				}
+				button = {
+					using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V08_WARFIN_1" tooltip = "SZSE_V08_WARFIN_1_TT"
+					enabled = "[GetScriptedGui('szse_ext_war_fin_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_war_fin_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_war_fin_mode'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+				}
+				button = {
+					using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V08_WARFIN_2" tooltip = "SZSE_V08_WARFIN_2_TT"
+					enabled = "[GetScriptedGui('szse_ext_war_fin_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_war_fin_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 13
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_war_fin_mode'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+				}
+			}
+		}
+	}
+
+	# Fullscreen Bonds Sub-Tab B (Left): Domestic & Global Secondary Bond Market Desk (No Nested Accordions!)
+	type szse_ext_full_bond_secondary_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 10
+		szse_full_heading = { text = "SZSE_UI_BOND_GRP_SEC" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		szse_ext_section_box = {
+			szse_ext_section_label = { text = "SZSE_UI_BOND_DOM_SEC_HDR" }
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+				button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_BUYBACK" tooltip = "SZSE_EXT_BTN_BUYBACK_TT" enabled = "[GetScriptedGui('szse_ext_bond_buyback').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_buyback').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_SELL" tooltip = "SZSE_EXT_BTN_SELL_TT" enabled = "[GetScriptedGui('szse_ext_bond_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+			button = {
+				using = default_button_primary size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+				text = "SZSE_V10_BTN_BUYBACK_ALL" tooltip = "SZSE_V10_BTN_BUYBACK_ALL_TT"
+				enabled = "[GetScriptedGui('szse_ext_v10_bond_buyback_all').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v10_bond_buyback_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+		}
+
+		szse_ext_section_box = {
+			szse_ext_section_label = { text = "SZSE_V12_SEC_DESK_HDR" tooltip = "SZSE_V12_SEC_DESK_TT" }
+			szse_ext_full_muted = { text = "SZSE_V12_SEC_DESK_TT" }
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+				button = {
+					using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V12_SEC_ASK_0" tooltip = "SZSE_V12_SEC_ASK_0_TT"
+					enabled = "[GetScriptedGui('szse_ext_v12_sec_ask_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_v12_sec_ask_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_sec_ask_mode'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection }
+				}
+				button = {
+					using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V12_SEC_ASK_1" tooltip = "SZSE_V12_SEC_ASK_1_TT"
+					enabled = "[GetScriptedGui('szse_ext_v12_sec_ask_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_v12_sec_ask_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_sec_ask_mode'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+				}
+				button = {
+					using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_V12_SEC_ASK_2" tooltip = "SZSE_V12_SEC_ASK_2_TT"
+					enabled = "[GetScriptedGui('szse_ext_v12_sec_ask_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_ext_v12_sec_ask_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v12_sec_ask_mode'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+				}
+			}
+			button = {
+				using = default_button_action size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+				text = "SZSE_V12_BTN_SEC_SELL" tooltip = "SZSE_V12_BTN_SEC_SELL_TT"
+				enabled = "[GetScriptedGui('szse_ext_v12_sec_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_v12_sec_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_V12_SEC_DESK_TT"
+				szse_ext_full_muted = { text = "SZSE_V12_SEC_TELEMETRY" }
+			}
+		}
+
+		szse_ext_full_muted = { text = "SZSE_EXT_BOND_OPS_LAST" }
+	}
+
+	# Fullscreen Bonds Sub-Tab B (Right Top): Central Bank OMO & 90-Day Repo Desk
+	type szse_ext_full_bond_cb_ops_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_BOND_GRP_CB" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_OMO" tooltip = "SZSE_EXT_BTN_OMO_TT" enabled = "[GetScriptedGui('szse_ext_omo_buy_bank_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_omo_buy_bank_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_REVERSE_OMO" tooltip = "SZSE_EXT_BTN_REVERSE_OMO_TT" enabled = "[GetScriptedGui('szse_ext_omo_sell_bank_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_omo_sell_bank_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_REPO_OPEN" tooltip = "SZSE_EXT_BTN_REPO_OPEN_TT" enabled = "[GetScriptedGui('szse_ext_repo_open').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_repo_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_REPO_SETTLE" tooltip = "SZSE_EXT_BTN_REPO_SETTLE_TT" enabled = "[GetScriptedGui('szse_ext_repo_settle').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_repo_settle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		}
+		szse_ext_section_box = {
+			szse_kv_row = { szse_kv_label = { text = "SZSE_KV_REPO_PRINCIPAL" } szse_kv_value = { text = "SZSE_KV_REPO_PRINCIPAL_VAL" } }
+			szse_kv_row = { szse_kv_label = { text = "SZSE_KV_REPO_TERM" } szse_kv_value = { text = "SZSE_KV_REPO_TERM_VAL" } }
+			szse_kv_row = { szse_kv_label = { text = "SZSE_KV_REPO_PLEDGE" } szse_kv_value = { text = "SZSE_KV_REPO_PLEDGE_VAL" } }
+		}
+	}
+
+	# Fullscreen Bonds Sub-Tab B (Right Bottom): Restructuring, Vulture Capital & Sovereign Default Desk
+	type szse_ext_full_bond_distressed_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_BOND_GRP_DISTRESSED" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_SWAP" tooltip = "SZSE_EXT_BTN_SWAP_TT" enabled = "[GetScriptedGui('szse_ext_bond_swap').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_swap').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_BTN_HAIRCUT" tooltip = "SZSE_EXT_BTN_HAIRCUT_TT" enabled = "[GetScriptedGui('szse_ext_bond_haircut').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_haircut').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		}
+		button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_BTN_VULTURE" tooltip = "SZSE_EXT_BTN_VULTURE_TT" enabled = "[GetScriptedGui('szse_ext_vulture_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_vulture_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_V09_BTN_DEFAULT_MENU" tooltip = "SZSE_V09_BTN_DEFAULT_MENU_TT" enabled = "[GetScriptedGui('szse_ext_v09_open_default_menu').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_v09_open_default_menu').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_V09_BTN_SECURITIZE_REP" tooltip = "SZSE_V09_BTN_SECURITIZE_REP_TT" enabled = "[GetScriptedGui('szse_ext_v09_securitize_reparations').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_v09_securitize_reparations').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		}
+	}
+
+	# Fullscreen Trading Sub-Tab B (Left): Country-Collapsible Top-8 Foreign Exchanges (Zero Clip!)
+	type szse_ext_full_intl_exchanges_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_INTL_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_EXT_INTL_SUMMARY" tooltip = "SZSE_EXT_INTL_TT" }
+		button = {
+			using = default_button_primary
+			size = { 0 32 }
+			minimumsize = { 0 0 }
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = fixed
+			text = "SZSE_EXT_BTN_REFRESH_INTL"
+			tooltip = "SZSE_EXT_BTN_REFRESH_INTL_TT"
+			enabled = "[GetScriptedGui('szse_ext_refresh_global_markets').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			onclick = "[GetScriptedGui('szse_ext_refresh_global_markets').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			fontsize = 14
+		}
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 6
+			datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_fex_mkt_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')))), '(int32)32', '(int32)0'))]"
+			item = {
+				szse_ext_full_fex_row = {}
+			}
+		}
+	}
+
+	# Per-Country Collapsible Exchange Accordion Row (MP-isolated per-player market lot container!)
+	type szse_ext_full_fex_row = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = shrinking
+		minimumsize = { 0 0 }
+		spacing = 4
+		datacontext = "[Scope.Var('szse_fex_lot_target').GetCountry]"
+		visible = "[And(Scope.IsSet, And(Country.IsValid, GetScriptedGui('szse_fex_row_visible').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)))]"
+
+		# 1-Line Collapsible Country Header Button
+		button = {
+			using = default_button
+			size = { 0 36 }
+			minimumsize = { 0 0 }
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = fixed
+			align = left|nobaseline
+			elide = right
+			margin = { 12 0 }
+			text = "SZSE_UI_FEX_HDR_COLLAPSED"
+			tooltip = "SZSE_EXT_FEX_ROW_TT"
+			onclick = "[GetVariableSystem.Toggle(Concatenate('szse_fex_row_', Country.GetIDString))]"
+			fontsize = 14
+			icon = {
+				size = { 100% 100% }
+				visible = "[GetVariableSystem.Exists(Concatenate('szse_fex_row_', Country.GetIDString))]"
+				using = highlighted_selected_square_selection
+			}
+		}
+
+		# Expanded Trading & Diplomacy Drawer
+		szse_ext_section_box = {
+			visible = "[GetVariableSystem.Exists(Concatenate('szse_fex_row_', Country.GetIDString))]"
+			szse_ext_full_muted = { text = "SZSE_UI_FEX_DETAIL_LINE" tooltip = "SZSE_EXT_FEX_ROW_TT" }
+			szse_ext_full_muted = { text = "SZSE_V08_FEX_CREDIT_LINE" tooltip = "SZSE_V08_SANCTION_TT" }
+			szse_ext_full_text = {
+				text = "SZSE_V08_FEX_PREWAR_LINE"
+				visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_fex_lot_prewar_display'), '(CFixedPoint)1')]"
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+				button = { using = default_button size = { 0 30 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_BUY_1K" tooltip = "SZSE_EXT_FEX_BUY_1K_TT" enabled = "[GetScriptedGui('szse_fex_buy_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_buy_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+				button = { using = default_button size = { 0 30 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_BUY_10K" tooltip = "SZSE_EXT_FEX_BUY_10K_TT" enabled = "[GetScriptedGui('szse_fex_buy_10k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_buy_10k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+				button = { using = default_button size = { 0 30 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_SELL_1K" tooltip = "SZSE_EXT_FEX_SELL_1K_TT" enabled = "[GetScriptedGui('szse_fex_sell_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_sell_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+				button = { using = default_button size = { 0 30 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_SELL_10K" tooltip = "SZSE_EXT_FEX_SELL_10K_TT" enabled = "[GetScriptedGui('szse_fex_sell_10k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_sell_10k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+				button = {
+					using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+					text = "SZSE_UI_BTN_ADR_SHORT" tooltip = "SZSE_EXT_FEX_ADR_APPROVE_TT"
+					enabled = "[GetScriptedGui('szse_fex_adr_approve').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]"
+					onclick = "[GetScriptedGui('szse_fex_adr_approve').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13
+					icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_fex_lot_adr_status_display'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection }
+				}
+				button = { using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_UI_BTN_DELIST_SHORT" tooltip = "SZSE_EXT_FEX_ADR_DELIST_TT" enabled = "[GetScriptedGui('szse_fex_adr_delist').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_adr_delist').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+				button = { using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_UI_BTN_STRIKE_SHORT" tooltip = "SZSE_EXT_FEX_STRIKE_TT" enabled = "[GetScriptedGui('szse_fex_financial_strike').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_financial_strike').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]" fontsize = 13 }
+			}
+			szse_ext_full_text = {
+				text = "SZSE_V08_FEX_SANCTIONED_BADGE"
+				tooltip = "SZSE_V08_SANCTION_TT"
+				visible = "[GetScriptedGui('szse_fex_row_sanctioned').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)]"
+			}
+		}
+	}
+
+	# Fullscreen Trading Sub-Tab B (Middle): Country-Collapsible Foreign Companies Directory
+	type szse_ext_full_foreign_companies_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_FEX_DIR_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_UI_FEX_DIR_HINT" }
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 6
+			datamodel = "[DataModelFirst(GetGlobalList('szse_ext_ai_markets'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')))), '(int32)8', '(int32)0'))]"
+			item = {
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = shrinking
+					minimumsize = { 0 0 }
+					spacing = 4
+					datacontext = "[Scope.GetCountry]"
+					visible = "[And(Scope.IsSet, And(Not(IsDataModelEmpty(Country.GetCompanies)), GetScriptedGui('szse_fex_row_visible').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_target', Country.MakeScope).End)))]"
+
+					# Country Accordion Header Button (Collapsed by Default!)
+					button = {
+						using = default_button
+						size = { 0 36 }
+						minimumsize = { 0 0 }
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = fixed
+						align = left|nobaseline
+						elide = right
+						margin = { 12 0 }
+						text = "SZSE_UI_FEX_DIR_HDR"
+						onclick = "[GetVariableSystem.Toggle(Concatenate('szse_fex_co_', Country.GetIDString))]"
+						fontsize = 14
+						icon = {
+							size = { 100% 100% }
+							visible = "[GetVariableSystem.Exists(Concatenate('szse_fex_co_', Country.GetIDString))]"
+							using = highlighted_selected_square_selection
+						}
+					}
+
+					# Expanded Company List for this Country
+					szse_ext_section_box = {
+						visible = "[GetVariableSystem.Exists(Concatenate('szse_fex_co_', Country.GetIDString))]"
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							layoutpolicy_vertical = shrinking
+							spacing = 8
+							datamodel = "[DataModelFirst(Country.GetCompanies, Select_int32(GetVariableSystem.Exists(Concatenate('szse_fex_co_', Country.GetIDString)), '(int32)16', '(int32)0'))]"
+							item = {
+								szse_ext_full_fex_company_item = {}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	type szse_ext_full_fex_company_item = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = shrinking
+		minimumsize = { 0 0 }
+		spacing = 4
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 6
+			icon = { size = { 26 26 } texture = "[Company.GetCompanyType.GetIcon]" }
+			textbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = fixed
+				size = { 0 22 }
+				maximumsize = { 540 -1 }
+				autoresize = yes
+				multiline = yes
+				align = left|nobaseline
+				fontsize = 14
+				text = "SZSE_UI_FEX_CO_COMPACT"
+				tooltip = "SZSE_EXT_FEX_CO_TT"
+			}
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 6
+			button = { using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_UI_BTN_CO_VIEW" tooltip = "SZSE_EXT_FEX_CO_INSPECT_TT" onclick = "[InformationPanelBar.OpenCompanyPanel(Company.Self)]" fontsize = 13 }
+			button = { using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_BUY" tooltip = "SZSE_EXT_FEX_CO_BUY_TT" enabled = "[GetScriptedGui('szse_fex_co_buy_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_buy_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 13 }
+			button = { using = default_button size = { 0 28 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_SELL" tooltip = "SZSE_EXT_FEX_CO_SELL_TT" enabled = "[GetScriptedGui('szse_fex_co_sell_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_sell_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 13 }
+		}
+	}
+
+	# Fullscreen Trading Sub-Tab B (Right): Zero-Clip Short Selling & Short Squeeze Desk
+	type szse_ext_full_short_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_SHORT_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_SHORT_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_SHORT_BUBBLE" }
+				szse_ext_kpi_val = { text = "SZSE_UI_SHORT_BUBBLE_VAL" }
+			}
+			szse_ext_kpi_tile = {
+				tooltip = "SZSE_EXT_SHORT_TT"
+				szse_ext_kpi_lbl = { text = "SZSE_UI_SHORT_PNL" }
+				szse_ext_kpi_val = { text = "SZSE_UI_SHORT_PNL_VAL" }
+			}
+		}
+		szse_ext_kpi_tile = {
+			tooltip = "SZSE_EXT_SHORT_TT"
+			szse_ext_full_muted = { text = "SZSE_UI_SHORT_POS" }
+			szse_ext_full_text = { text = "SZSE_UI_SHORT_POS_VAL" }
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_UI_SHORT_OPEN_SHORT" tooltip = "SZSE_EXT_SHORT_OPEN_TT"
+				enabled = "[GetScriptedGui('szse_ext_short_open').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_short_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+			button = {
+				using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_UI_SHORT_CLOSE_SHORT" tooltip = "SZSE_EXT_SHORT_CLOSE_TT"
+				enabled = "[GetScriptedGui('szse_ext_short_close').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_short_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+		}
+		szse_ext_full_muted = { text = "SZSE_EXT_SHORT_TT" }
+	}
+
+	# Fullscreen Trading Sub-Tab C (Right): Short Selling Risk Monitor & Rules Companion Card
+	type szse_ext_full_short_guide_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_SHORT_GUIDE_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_section_box = {
+			szse_ext_section_label = { text = "SZSE_CYCLE_NATIONAL_TITLE" }
+			szse_ext_full_text = { text = "SZSE_CYCLE_INSUFFICIENT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)0')]" }
+			szse_ext_full_text = { text = "SZSE_CYCLE_COLD" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)1')]" }
+			szse_ext_full_text = { text = "SZSE_CYCLE_NORMAL" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)2')]" }
+			szse_ext_full_text = { text = "SZSE_CYCLE_HOT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)3')]" }
+			szse_ext_full_text = { text = "SZSE_CYCLE_SUPPLY_STRESS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)4')]" }
+		}
+		szse_ext_section_box = {
+			szse_ext_section_label = { text = "SZSE_UI_SHORT_RULES_HDR" }
+			szse_ext_full_muted = { text = "SZSE_UI_SHORT_RULES_BODY" }
+		}
+	}
+
+	# Fullscreen Banking Sub-Tab A: 3-Bank Reserve KPIs, Window Guidance & Emergency Injection
+	type szse_ext_full_bank_guidance_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_EXT_BANK_WG_TITLE" maximumsize = { 900 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_BANK_ROLES_TT" szse_ext_kpi_lbl = { text = "SZSE_UI_BANK_B1_LBL" align = hcenter|nobaseline } szse_ext_kpi_val = { text = "SZSE_UI_BANK_B1_VAL" align = hcenter|nobaseline } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_BANK_ROLES_TT" szse_ext_kpi_lbl = { text = "SZSE_UI_BANK_B2_LBL" align = hcenter|nobaseline } szse_ext_kpi_val = { text = "SZSE_UI_BANK_B2_VAL" align = hcenter|nobaseline } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_BANK_ROLES_TT" szse_ext_kpi_lbl = { text = "SZSE_UI_BANK_B3_LBL" align = hcenter|nobaseline } szse_ext_kpi_val = { text = "SZSE_UI_BANK_B3_VAL" align = hcenter|nobaseline } }
+			szse_ext_kpi_tile = { tooltip = "SZSE_EXT_BANK_ROLES_TT" szse_ext_kpi_lbl = { text = "SZSE_UI_BANK_BLD_LBL" align = hcenter|nobaseline } szse_ext_kpi_val = { text = "SZSE_UI_BANK_BLD_VAL" align = hcenter|nobaseline } }
+		}
+
+		szse_ext_full_text = {
+			text = "SZSE_EXT_BANK_RUN_WARN"
+			maximumsize = { 900 -1 }
+			visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bank_run_risk'), '(CFixedPoint)1')]"
+		}
+
+		szse_ext_full_text = {
+			text = "SZSE_V13_GRACE_WARN"
+			tooltip = "SZSE_V13_GRACE_TT"
+			maximumsize = { 900 -1 }
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v13_any_grace_days'), '(CFixedPoint)0')]"
+		}
+
+		button = {
+			using = default_button_primary size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+			text = "SZSE_V13_BTN_BUY_NPL" tooltip = "SZSE_V13_BTN_BUY_NPL_TT"
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_v13_npl_face'), '(CFixedPoint)0')]"
+			enabled = "[GetScriptedGui('szse_ext_v13_buy_npl').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			onclick = "[GetScriptedGui('szse_ext_v13_buy_npl').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = shrinking
+			spacing = 8
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_WG_BTN_IND" tooltip = "SZSE_EXT_WG_BTN_IND_TT"
+				enabled = "[GetScriptedGui('szse_ext_wg_toggle_ind').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_wg_toggle_ind').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_wg_industrial_push'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_EXT_WG_BTN_MERC" tooltip = "SZSE_EXT_WG_BTN_MERC_TT"
+				enabled = "[GetScriptedGui('szse_ext_wg_toggle_merc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_wg_toggle_merc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+				icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_wg_merchant_cap'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection }
+			}
+			button = {
+				using = default_button_action size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1
+				text = "SZSE_UI_BANK_INJECT_SHORT" tooltip = "SZSE_EXT_BANK_BTN_INJECT_TT"
+				enabled = "[GetScriptedGui('szse_ext_bank_emergency_inject').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+				onclick = "[GetScriptedGui('szse_ext_bank_emergency_inject').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14
+			}
+		}
+	}
+
+	# Fullscreen Banking Sub-Tab B (Left / Mid / Right): Regulation, Monetary, Stamp Tax
+	type szse_ext_full_reg_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_REG_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_UI_REG_SUB" }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_REG_0" tooltip = "SZSE_EXT_REG_0_TT" enabled = "[GetScriptedGui('szse_ext_reg_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_reg_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_reg_law'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_REG_1" tooltip = "SZSE_EXT_REG_1_TT" enabled = "[GetScriptedGui('szse_ext_reg_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_reg_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_reg_law'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_REG_2" tooltip = "SZSE_EXT_REG_2_TT" enabled = "[GetScriptedGui('szse_ext_reg_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_reg_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_reg_law'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_REG_3" tooltip = "SZSE_EXT_REG_3_TT" enabled = "[GetScriptedGui('szse_ext_reg_set_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_reg_set_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_reg_law'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection } }
+	}
+
+	type szse_ext_full_mon_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_MON_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_muted = { text = "SZSE_UI_MON_SUB" }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_MON_0" tooltip = "SZSE_EXT_MON_0_TT" enabled = "[GetScriptedGui('szse_ext_mon_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_mon_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_monetary_std'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_MON_1" tooltip = "SZSE_EXT_MON_1_TT" enabled = "[GetScriptedGui('szse_ext_mon_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_mon_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_monetary_std'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_MON_2" tooltip = "SZSE_EXT_MON_2_TT" enabled = "[GetScriptedGui('szse_ext_mon_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_mon_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_monetary_std'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+		button = { using = default_button size = { 0 38 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_MON_3" tooltip = "SZSE_EXT_MON_3_TT" enabled = "[GetScriptedGui('szse_ext_mon_set_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_mon_set_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_monetary_std'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection } }
+	}
+
+	type szse_ext_full_stamp_card = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		spacing = 8
+		szse_full_heading = { text = "SZSE_UI_STAMP_TITLE" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_kpi_tile = {
+			szse_ext_full_muted = { text = "SZSE_UI_STAMP_REV_HDR" }
+			szse_ext_full_text = { text = "SZSE_UI_STAMP_REV_VAL" }
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+			button = { using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_STAMP_0" tooltip = "SZSE_EXT_STAMP_0_TT" enabled = "[GetScriptedGui('szse_ext_stamp_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_stamp_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_stamp_tax'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+			button = { using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_STAMP_1" tooltip = "SZSE_EXT_STAMP_1_TT" enabled = "[GetScriptedGui('szse_ext_stamp_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_stamp_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_stamp_tax'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+			button = { using = default_button size = { 0 36 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_STAMP_2" tooltip = "SZSE_EXT_STAMP_2_TT" enabled = "[GetScriptedGui('szse_ext_stamp_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_stamp_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_stamp_tax'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+		}
+	}
+
+	# ==========================================================================
+	# PART 2: UNIFIED SUBJECT COMPANY CARDS (Sidebar & Fullscreen)
+	# ==========================================================================
+
+	type szse_ext_subject_unified_row = szse_card {
+		datacontext = "[Scope.GetCompany]"
+		visible = "[Scope.IsSet]"
+		flowcontainer = {
+			direction = horizontal spacing = 10
+			icon = { size = { 46 46 } texture = "[Company.GetCompanyType.GetIcon]" }
+			button = {
+				using = default_button size = { 452 46 } text = "[Company.GetNameNoFormatting]" tooltip = "SZSE_EXT_SUB_OPEN_TT"
+				onclick = "[GetScriptedGui('szse_ext_sub_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_sub_company', Company.MakeScope).End)]"
+				onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+				onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 18
+			}
+		}
+		szse_text = { text = "SZSE_EXT_SUB_UNIFIED_LINE" tooltip = "SZSE_EXT_SUB_OPEN_TT" }
+	}
+
+	type szse_ext_full_subject_row = szse_full_card {
+		datacontext = "[Scope.GetCompany]"
+		visible = "[Scope.IsSet]"
+		layoutpolicy_horizontal = expanding
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			icon = { size = { 40 40 } texture = "[Company.GetCompanyType.GetIcon]" }
+			button = {
+				using = default_button size = { 0 40 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
+				text = "[Company.GetNameNoFormatting]" tooltip = "SZSE_EXT_SUB_OPEN_TT"
+				onclick = "[GetScriptedGui('szse_ext_sub_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_sub_company', Company.MakeScope).End)]"
+				onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]" fontsize = 16
+				icon = { size = { 100% 100% } visible = "[GetVariableSystem.HasValue('szse_ui_company_detail', Company.GetNameNoFormatting)]" using = highlighted_selected_square_selection }
+			}
+		}
+		szse_ext_full_muted = { text = "SZSE_EXT_SUB_UNIFIED_LINE" }
+	}
+
+	type szse_ext_full_subject_order = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		visible = "[GetVariableSystem.HasValue('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			icon = { size = { 40 40 } texture = "[Company.GetCompanyType.GetIcon]" }
+			szse_full_heading = { text = "[Company.GetNameNoFormatting]" maximumsize = { 390 -1 } }
+		}
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_text = { text = "SZSE_EXT_SUB_DETAIL_META" }
+		szse_ext_kpi_tile = { szse_ext_full_text = { text = "SZSE_EXT_SUB_DETAIL_HOLD" } }
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_BUY" tooltip = "SZSE_EXT_FEX_CO_BUY_TT" enabled = "[GetScriptedGui('szse_fex_co_buy_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_buy_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_BUY_10K" tooltip = "SZSE_EXT_FEX_CO_BUY_10K_TT" enabled = "[GetScriptedGui('szse_fex_co_buy_10k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_buy_10k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 14 }
+		}
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_SELL" tooltip = "SZSE_EXT_FEX_CO_SELL_TT" enabled = "[GetScriptedGui('szse_fex_co_sell_1k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_sell_1k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 0 34 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed layoutstretchfactor_horizontal = 1 text = "SZSE_EXT_FEX_CO_SELL_10K" tooltip = "SZSE_EXT_FEX_CO_SELL_10K_TT" enabled = "[GetScriptedGui('szse_fex_co_sell_10k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_fex_co_sell_10k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_fex_co', Company.MakeScope).End)]" fontsize = 14 }
+		}
+		button = { using = default_button size = { 0 32 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_EXT_FEX_CO_INSPECT" tooltip = "SZSE_EXT_FEX_CO_INSPECT_TT" onclick = "[InformationPanelBar.OpenCompanyPanel(Company.Self)]" fontsize = 14 }
+	}
+
+	type szse_ext_full_subject_quote = szse_full_card {
+		layoutpolicy_horizontal = expanding
+		visible = "[GetVariableSystem.HasValue('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+		szse_full_heading = { text = "[Company.GetNameNoFormatting]" maximumsize = { 620 -1 } }
+		divider_clean = { layoutpolicy_horizontal = expanding }
+		szse_full_quote_chart_company = { layoutpolicy_horizontal = expanding }
+		szse_ext_full_text = { text = "SZSE_EXT_SUB_QUOTE_SUMMARY" }
+	}
+
+	type szse_ext_full_subject_dash_quote = szse_full_card {
+		datacontext = "[Scope.GetCompany]"
+		visible = "[Scope.IsSet]"
+		layoutpolicy_horizontal = expanding
+		hbox = {
+			layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8
+			icon = { size = { 26 26 } texture = "[Company.GetCompanyType.GetIcon]" }
+			textbox = {
+				layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed size = { 0 22 } maximumsize = { 400 -1 }
+				autoresize = yes multiline = yes align = left|nobaseline fontsize = 15
+				text = "SZSE_EXT_SUB_DASH_LINE"
+			}
+		}
+	}
+
+	# ==========================================================================
+	# PART 3: STREAMLINED COLLAPSIBLE SIDEBAR CARDS
+	# ==========================================================================
+
+	type szse_ext_exposure_card = szse_card {
+		button = { using = default_button size = { 508 32 } text = "SZSE_EXT_EXPOSURE_TITLE" tooltip = "SZSE_EXT_EXPOSURE_TT" onclick = "[GetVariableSystem.Toggle('szse_sb_exposure')]" fontsize = 17 }
+		flowcontainer = {
+			direction = vertical spacing = 6 visible = "[GetVariableSystem.Exists('szse_sb_exposure')]"
+			szse_text = { text = "SZSE_EXT_ACCESS_SUMMARY" tooltip = "SZSE_EXT_ACCESS_TT" }
+			szse_text = { text = "SZSE_EXT_TREATY_SUMMARY" tooltip = "SZSE_EXT_TREATY_TT" }
+			szse_text = { text = "SZSE_EXT_EXPOSURE_LEDGER" tooltip = "SZSE_EXT_EXPOSURE_TT" }
+			flowcontainer = {
+				direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 32 } text = "SZSE_UI_BTN_PORTFOLIO_SHORT" tooltip = "SZSE_EXT_BTN_PORTFOLIO_TT" enabled = "[GetScriptedGui('szse_ext_toggle_portfolio').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_toggle_portfolio').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_portfolio_open'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 250 32 } text = "SZSE_UI_BTN_CAPCTRL_SHORT" tooltip = "SZSE_EXT_BTN_CAP_CONTROLS_TT" enabled = "[GetScriptedGui('szse_ext_toggle_capital_controls').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_toggle_capital_controls').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_capital_controls_active'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+			}
+			button = { using = default_button size = { 508 30 } text = "SZSE_EXT_BTN_EXPROPRIATE" tooltip = "SZSE_EXT_BTN_EXPROPRIATE_TT" enabled = "[GetScriptedGui('szse_ext_uncompensated_expropriate').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_uncompensated_expropriate').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 }
+		}
+	}
+
+	type szse_ext_swf_card = szse_card {
+		button = { using = default_button size = { 508 32 } text = "SZSE_EXT_SWF_TITLE" tooltip = "SZSE_EXT_SWF_TT" onclick = "[GetVariableSystem.Toggle('szse_sb_swf')]" fontsize = 17 }
+		flowcontainer = {
+			direction = vertical spacing = 6 visible = "[GetVariableSystem.Exists('szse_sb_swf')]"
+			flowcontainer = {
+				direction = horizontal spacing = 8
+				button = { using = default_button size = { 121 30 } text = "SZSE_EXT_SWF_0" tooltip = "SZSE_EXT_SWF_0_TT" enabled = "[GetScriptedGui('szse_ext_swf_set_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_swf_set_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 121 30 } text = "SZSE_EXT_SWF_1" tooltip = "SZSE_EXT_SWF_1_TT" enabled = "[GetScriptedGui('szse_ext_swf_set_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_swf_set_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 121 30 } text = "SZSE_EXT_SWF_2" tooltip = "SZSE_EXT_SWF_2_TT" enabled = "[GetScriptedGui('szse_ext_swf_set_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_swf_set_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 121 30 } text = "SZSE_EXT_SWF_3" tooltip = "SZSE_EXT_SWF_3_TT" enabled = "[GetScriptedGui('szse_ext_swf_set_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_swf_set_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_swf_stance'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection } }
+			}
+			szse_text = { text = "SZSE_UI_SWF_LAST_VAL" }
+		}
+	}
+
+	type szse_ext_bond_controls = szse_card {
+		button = { using = default_button size = { 508 32 } text = "SZSE_EXT_BOND_CURVE_TITLE" tooltip = "SZSE_EXT_YIELD_CURVE_TT" onclick = "[GetVariableSystem.Toggle('szse_sb_bond_ops')]" fontsize = 17 }
+		flowcontainer = {
+			direction = vertical spacing = 6 visible = "[GetVariableSystem.Exists('szse_sb_bond_ops')]"
+			szse_text = { text = "SZSE_EXT_YIELD_CURVE" tooltip = "SZSE_EXT_YIELD_CURVE_TT" }
+			szse_text = { text = "SZSE_EXT_CURVE_INVERTED" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_yield_curve_inverted'), '(CFixedPoint)1')]" }
+			flowcontainer = {
+				direction = horizontal spacing = 6
+				button = { using = default_button size = { 96 30 } text = "SZSE_EXT_BMODE_0" tooltip = "SZSE_EXT_BMODE_0_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)0')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 96 30 } text = "SZSE_EXT_BMODE_1" tooltip = "SZSE_EXT_BMODE_1_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 96 30 } text = "SZSE_EXT_BMODE_2" tooltip = "SZSE_EXT_BMODE_2_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)2')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 96 30 } text = "SZSE_EXT_BMODE_3" tooltip = "SZSE_EXT_BMODE_3_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)3')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 98 30 } text = "SZSE_EXT_BMODE_4" tooltip = "SZSE_EXT_BMODE_4_TT" enabled = "[GetScriptedGui('szse_ext_bond_mode_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_mode_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_display'), '(CFixedPoint)4')]" using = highlighted_selected_square_selection } }
+			}
+			flowcontainer = { direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_BUYBACK" tooltip = "SZSE_EXT_BTN_BUYBACK_TT" enabled = "[GetScriptedGui('szse_ext_bond_buyback').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_buyback').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_SELL" tooltip = "SZSE_EXT_BTN_SELL_TT" enabled = "[GetScriptedGui('szse_ext_bond_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+			button = { using = default_button_action size = { 508 30 } text = "SZSE_V12_BTN_SEC_SELL" tooltip = "SZSE_V12_BTN_SEC_SELL_TT" enabled = "[GetScriptedGui('szse_ext_v12_sec_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_v12_sec_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			flowcontainer = { direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_OMO" tooltip = "SZSE_EXT_BTN_OMO_TT" enabled = "[GetScriptedGui('szse_ext_omo_buy_bank_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_omo_buy_bank_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_REVERSE_OMO" tooltip = "SZSE_EXT_BTN_REVERSE_OMO_TT" enabled = "[GetScriptedGui('szse_ext_omo_sell_bank_bond').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_omo_sell_bank_bond').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+			flowcontainer = { direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_REPO_OPEN" tooltip = "SZSE_EXT_BTN_REPO_OPEN_TT" enabled = "[GetScriptedGui('szse_ext_repo_open').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_repo_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_REPO_SETTLE" tooltip = "SZSE_EXT_BTN_REPO_SETTLE_TT" enabled = "[GetScriptedGui('szse_ext_repo_settle').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_repo_settle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+			flowcontainer = { direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_SWAP" tooltip = "SZSE_EXT_BTN_SWAP_TT" enabled = "[GetScriptedGui('szse_ext_bond_swap').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_swap').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_BTN_HAIRCUT" tooltip = "SZSE_EXT_BTN_HAIRCUT_TT" enabled = "[GetScriptedGui('szse_ext_bond_haircut').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bond_haircut').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+			button = { using = default_button size = { 508 30 } text = "SZSE_EXT_BTN_VULTURE" tooltip = "SZSE_EXT_BTN_VULTURE_TT" enabled = "[GetScriptedGui('szse_ext_vulture_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_vulture_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			flowcontainer = { direction = vertical spacing = 2
+			szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_REPO_PRINCIPAL" } szse_kv_value_flow = { text = "SZSE_KV_REPO_PRINCIPAL_VAL" } }
+			szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_REPO_TERM" } szse_kv_value_flow = { text = "SZSE_KV_REPO_TERM_VAL" } }
+			szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_REPO_PLEDGE" } szse_kv_value_flow = { text = "SZSE_KV_REPO_PLEDGE_VAL" } }
+			}
+		}
+	}
+
+	type szse_ext_short_card = szse_card {
+		button = { using = default_button size = { 508 32 } text = "SZSE_EXT_SHORT_TITLE" tooltip = "SZSE_EXT_SHORT_TT" onclick = "[GetVariableSystem.Toggle('szse_sb_short')]" fontsize = 17 }
+		flowcontainer = {
+			direction = vertical spacing = 6 visible = "[GetVariableSystem.Exists('szse_sb_short')]"
+			szse_text = { text = "SZSE_EXT_SHORT_STATUS" tooltip = "SZSE_EXT_SHORT_TT" }
+			flowcontainer = {
+				direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_UI_SHORT_OPEN_SHORT" tooltip = "SZSE_EXT_SHORT_OPEN_TT" enabled = "[GetScriptedGui('szse_ext_short_open').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_short_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+				button = { using = default_button size = { 250 30 } text = "SZSE_UI_SHORT_CLOSE_SHORT" tooltip = "SZSE_EXT_SHORT_CLOSE_TT" enabled = "[GetScriptedGui('szse_ext_short_close').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_short_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+			}
+		}
+	}
+
+	type szse_ext_international_board = szse_card {
+		button = {
+			using = default_button size = { 508 32 } text = "SZSE_EXT_INTL_TITLE" tooltip = "SZSE_EXT_INTL_TT"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'orders')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_tr', 'intl')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 17
+		}
+		szse_text = { text = "SZSE_EXT_INTL_SUMMARY" tooltip = "SZSE_EXT_INTL_TT" }
+	}
+
+	type szse_ext_foreign_companies_card = szse_card {
+		button = {
+			using = default_button size = { 508 32 } text = "SZSE_EXT_FEX_DIR_TITLE" tooltip = "SZSE_EXT_FEX_DIR_DESC"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'orders')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_tr', 'intl')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 17
+		}
+		szse_text = { text = "SZSE_UI_JUMP_INTL_DESC" }
+	}
+
+	type szse_ext_bank_guidance_card = szse_card {
+		button = { using = default_button size = { 508 32 } text = "SZSE_EXT_BANK_WG_TITLE" tooltip = "SZSE_EXT_BANK_ROLES_TT" onclick = "[GetVariableSystem.Toggle('szse_sb_bank_wg')]" fontsize = 17 }
+		flowcontainer = {
+			direction = vertical spacing = 6 visible = "[GetVariableSystem.Exists('szse_sb_bank_wg')]"
+			flowcontainer = { direction = vertical spacing = 2
+			 szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_EXT_BANK_LEVEL" } szse_kv_value_flow = { text = "SZSE_KV_EXT_BANK_LEVEL_VAL" } }
+			 szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_EXT_BANK_RESERVE" } szse_kv_value_flow = { text = "SZSE_KV_EXT_BANK_RESERVE_VAL" } }
+			 szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_EXT_WG_IND" } szse_kv_value_flow = { text = "SZSE_KV_EXT_WG_IND_VAL" } }
+			 szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_EXT_WG_MERC" } szse_kv_value_flow = { text = "SZSE_KV_EXT_WG_MERC_VAL" } }
+			}
+			szse_text = { text = "SZSE_EXT_BANK_RUN_WARN" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_bank_run_risk'), '(CFixedPoint)1')]" }
+			flowcontainer = {
+				direction = horizontal spacing = 8
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_WG_BTN_IND" tooltip = "SZSE_EXT_WG_BTN_IND_TT" enabled = "[GetScriptedGui('szse_ext_wg_toggle_ind').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_wg_toggle_ind').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_wg_industrial_push'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+				button = { using = default_button size = { 250 30 } text = "SZSE_EXT_WG_BTN_MERC" tooltip = "SZSE_EXT_WG_BTN_MERC_TT" enabled = "[GetScriptedGui('szse_ext_wg_toggle_merc').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_wg_toggle_merc').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 icon = { size = { 100% 100% } visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ext_wg_merchant_cap'), '(CFixedPoint)1')]" using = highlighted_selected_square_selection } }
+			}
+			button = { using = default_button_action size = { 508 30 } text = "SZSE_UI_BANK_INJECT_SHORT" tooltip = "SZSE_EXT_BANK_BTN_INJECT_TT" enabled = "[GetScriptedGui('szse_ext_bank_emergency_inject').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_bank_emergency_inject').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 14 }
+		}
+	}
+
+	type szse_ext_global_regime_card = szse_card {
+		button = {
+			using = default_button size = { 508 32 } text = "SZSE_EXT_GL_TITLE" tooltip = "SZSE_EXT_GL_TT"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'banking')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_bk', 'regime')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 17
+		}
+		szse_text = { text = "SZSE_UI_JUMP_REGIME_DESC" }
+	}
+
+	type szse_ext_sb_macro_jump = szse_card {
+		button = {
+			using = default_button_primary size = { 508 34 } text = "SZSE_UI_JUMP_MACRO_BTN" tooltip = "SZSE_UI_JUMP_MACRO_DESC"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'exchange')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_ov', 'macro')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 16
+		}
+		szse_text = { text = "SZSE_UI_JUMP_MACRO_DESC" }
+	}
+
+	type szse_ext_sb_monetary_jump = szse_card {
+		button = {
+			using = default_button_primary size = { 508 34 } text = "SZSE_UI_JUMP_MONETARY_BTN" tooltip = "SZSE_UI_JUMP_MONETARY_DESC"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'banking')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_bk', 'monetary')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 16
+		}
+		szse_text = { text = "SZSE_UI_JUMP_MONETARY_DESC" }
+	}
+
+	type szse_ext_sb_bond_ops_jump = szse_card {
+		button = {
+			using = default_button_primary size = { 508 34 } text = "SZSE_UI_JUMP_BONDOPS_BTN" tooltip = "SZSE_UI_JUMP_BONDOPS_DESC"
+			onclick = "[GetVariableSystem.Set('szse_ui_tab', 'bonds')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_sub_bd', 'ops')]"
+			onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 16
+		}
+		szse_text = { text = "SZSE_UI_JUMP_BONDOPS_DESC" }
+	}
+
+	type szse_ext_company_control_block = flowcontainer {
+		direction = vertical spacing = 6
+		szse_heading = { text = "SZSE_EXT_CO_CTRL_TITLE" }
+		szse_text = { text = "SZSE_EXT_CO_CTRL_STATUS" tooltip = "SZSE_EXT_CO_CTRL_TT" }
+		button = { using = default_button size = { 508 30 } text = "SZSE_EXT_CO_BTN_DIV" tooltip = "SZSE_EXT_CO_BTN_DIV_TT" enabled = "[GetScriptedGui('szse_ext_co_cycle_div').IsValid(GuiScope.SetRoot(Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_co_cycle_div').Execute(GuiScope.SetRoot(Company.MakeScope).End)]" fontsize = 15 }
+		flowcontainer = { direction = horizontal spacing = 8
+			button = { using = default_button size = { 250 30 } text = "SZSE_EXT_CO_BTN_D2E" tooltip = "SZSE_EXT_CO_BTN_D2E_TT" enabled = "[GetScriptedGui('szse_ext_co_d2e').IsValid(GuiScope.SetRoot(Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_co_d2e').Execute(GuiScope.SetRoot(Company.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 250 30 } text = "SZSE_EXT_CO_BTN_DIR" tooltip = "SZSE_EXT_CO_BTN_DIR_TT" enabled = "[GetScriptedGui('szse_ext_co_directive').IsValid(GuiScope.SetRoot(Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_co_directive').Execute(GuiScope.SetRoot(Company.MakeScope).End)]" fontsize = 14 }
+		}
+		flowcontainer = { direction = horizontal spacing = 8
+			button = { using = default_button size = { 250 30 } text = "SZSE_EXT_CO_BTN_SPLIT_100" tooltip = "SZSE_EXT_CO_BTN_SPLIT_100_TT" enabled = "[GetScriptedGui('szse_ext_stock_split_100').IsValid(GuiScope.SetRoot(Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_stock_split_100').Execute(GuiScope.SetRoot(Company.MakeScope).End)]" fontsize = 14 }
+			button = { using = default_button size = { 250 30 } text = "SZSE_EXT_CO_BTN_SPLIT_1000" tooltip = "SZSE_EXT_CO_BTN_SPLIT_1000_TT" enabled = "[GetScriptedGui('szse_ext_stock_split_1000').IsValid(GuiScope.SetRoot(Company.MakeScope).End)]" onclick = "[GetScriptedGui('szse_ext_stock_split_1000').Execute(GuiScope.SetRoot(Company.MakeScope).End)]" fontsize = 14 }
+		}
+	}
+}

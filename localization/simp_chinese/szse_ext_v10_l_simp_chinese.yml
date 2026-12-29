@@ -1,0 +1,52 @@
+﻿l_simp_chinese:
+ # === v1.0.0 国家证券交易所建筑与生产方式 ===
+ bg_szse_stock_exchange:0 "国家证券交易所"
+ building_szse_stock_exchange:0 "国家证券交易所"
+ szse_exchange_max_level_tt:0 "单州国家证券交易所最高扩建至 5 级"
+ pmg_szse_exchange_floor:0 "交易大厅制度"
+ pm_szse_exchange_curb:0 "喊价交易大厅"
+ pm_szse_exchange_ticker:0 "电报报价机大厅"
+ pm_szse_exchange_clearing:0 "国际金融清算总所"
+
+ # === 八大历史金融名城奇观地标（随领土占领流转！） ===
+ szse_ext_v10_landmark_lse:0 "历史金融奇观：伦敦证券交易所（LSE）"
+ szse_ext_v10_landmark_paris:0 "历史金融奇观：巴黎证券交易所（Bourse de Paris）"
+ szse_ext_v10_landmark_nyse:0 "历史金融奇观：纽约华尔街交易所（NYSE）"
+ szse_ext_v10_landmark_shanghai:0 "历史金融奇观：上海证券交易所（SSE）"
+ szse_ext_v10_landmark_berlin:0 "历史金融奇观：柏林证券交易所（Berliner Börse）"
+ szse_ext_v10_landmark_vienna:0 "历史金融奇观：维也纳证券交易所（Wiener Börse）"
+ szse_ext_v10_landmark_tokyo:0 "历史金融奇观：东京证券交易所（TSE）"
+ szse_ext_v10_landmark_amsterdam:0 "历史金融奇观：阿姆斯特丹证券交易所（AEX）"
+
+ # === 央行量化宽松（QE）通胀与贬值修正 ===
+ szse_ext_v10_infl_t1:0 "央行超发：温和通胀与币值微贬（含金量 75–89%）"
+ szse_ext_v10_infl_t2:0 "央行超发：显著贬值与储蓄缩水（含金量 55–74%）"
+ szse_ext_v10_infl_t3:0 "央行超发：恶性通胀与信用崩塌（含金量 <55%）"
+
+ # === 界面文案：交易所奇观、央行 QE/QT 柜台、一键全额回购 ===
+ SZSE_V10_EXCHANGE_SUMMARY:0 "国家证券交易所：#high [GetPlayer.MakeScope.ScriptValue('szse_v10_exchange_levels')|0] 级#! · 历史金融奇观：#high [GetPlayer.MakeScope.ScriptValue('szse_v10_landmark_count')|0] 座#!（金融中心评分 #p +[GetPlayer.MakeScope.ScriptValue('szse_v10_exchange_wfc_bonus')|0]#!）"
+ SZSE_V10_EXCHANGE_TT:0 "研究「证券交易所」科技后，可在首都或全球八大历史金融名城（伦敦、巴黎、纽约、上海、柏林、维也纳、东京、阿姆斯特丹）建造并扩建「国家证券交易所」（最高 5 级）。在八大名城落成后自动激活专属历史奇观地标，占领该州即可夺取对应金融中心地位与评分！"
+
+ SZSE_V10_QE_TITLE:0 "央行量化宽松（QE）与缩表（QT）"
+ SZSE_V10_QE_BACKING_LBL:0 "货币含金量／币值指数"
+ SZSE_V10_QE_BACKING_VAL:0 "#high [GetPlayer.MakeScope.ScriptValue('szse_cb_currency_backing')|1]%#!"
+ SZSE_V10_QE_BACKING_TT:0 "反映本国纸币相对足金的购买力锚定（基准 100%）。\n90–100% 币值稳健 · 75–89% 温和通胀（小幅促出口、利率 +1%）· 55–74% 显著贬值（利率 +3%、小市民不满、信用 -14）· <55% 恶性通胀（利率 +6%、信用 -28、激进飙升）！"
+ SZSE_V10_QE_BAL_LBL:0 "央行 QE 超发欠款（月息 3% 年化）"
+ SZSE_V10_QE_BAL_VAL:0 "#high @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_balance')|0]#!（月息 @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_monthly_interest')|0]）"
+ SZSE_V10_QE_BAL_TT:0 "当前央行印钞额度上限：@money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_cap')|0]（剩余可用 @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_room')|0]）\n累计已付央行利息：@money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_total_interest')|0]。无力付息时利息将滚入欠款进一步压低币值！"
+ SZSE_V10_QE_GOLD_PARITY_LINE:0 "当前币值锚定：£100 纸币 ≈ #high £[GetPlayer.MakeScope.ScriptValue('szse_cb_currency_backing')|1]#! 足金购买力（剩余 QE 额度 @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_room')|0]）"
+ SZSE_V10_QE_GOLD_LOCKED:0 "#n 金本位下严禁央行开动印钞机（QE）！如需紧急量化宽松，请先在上方切换至自由银行／独立央行／信用本位。#!"
+
+ SZSE_V10_BTN_QE_100K:0 "QE 印钞 +£100k"
+ SZSE_V10_BTN_QE_100K_TT:0 "央行增发 £100,000 信用货币注入国家证券账户，同时计入央行超发欠款并实时压低货币含金量指数。"
+ SZSE_V10_BTN_QE_1M:0 "QE 印钞 +£1M"
+ SZSE_V10_BTN_QE_1M_TT:0 "大帝国紧急量化宽松：央行一次性增发 £1,000,000 信用货币注入国家证券账户，将显著冲击币值与通胀预期！"
+ SZSE_V10_BTN_QE_BANKS:0 "QE 救银行 £100k"
+ SZSE_V10_BTN_QE_BANKS_TT:0 "央行增发 £100,000 直接按 40k/40k/20k 注入三家商业银行准备金与资本，立即平息银行挤兑恐慌，代价计入央行超发余额。"
+ SZSE_V10_BTN_QT_100K:0 "QT 缩表还 £100k"
+ SZSE_V10_BTN_QT_100K_TT:0 "从国家证券账户扣除真实现金赎回并销毁至多 £100,000 央行超发欠款，恢复货币含金量与主权信用评级。"
+ SZSE_V10_BTN_QT_ALL:0 "一键全额缩表 (Refund All)"
+ SZSE_V10_BTN_QT_ALL_TT:0 "动用当前国家证券可用现金，一次性尽可能清零全部 @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_balance')|0] 央行超发欠款，立即消除 QE 通胀贬值惩罚！"
+
+ SZSE_V10_BTN_BUYBACK_ALL:0 "一键全额回购国内国债（共 [GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_count')|0] 笔）"
+ SZSE_V10_BTN_BUYBACK_ALL_TT:0 "一次性按实时现值提前结清全部可回购的国内在途国债（共 [GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_count')|0] 笔，预计总耗资 @money![GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_cost')|0]，资金严格回流原持债池与银行，并销毁结清容器）。\n预计清偿后，国债利息财政负担 D 将从 #high [GetPlayer.MakeScope.ScriptValue('szse_bus_d')|1]%#! 降至 #p [GetPlayer.MakeScope.ScriptValue('szse_v10_d_after_buyback_all')|1]%#!！"

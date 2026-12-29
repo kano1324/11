@@ -1,0 +1,23 @@
+﻿szse_as_end_effect = {
+ clear_saved_scope = szse_as_country
+ clear_saved_scope = szse_as_company_assets
+ clear_saved_scope = szse_as_company_securities
+ clear_saved_scope = szse_as_company_sovereign
+ clear_saved_scope = szse_as_company_corporate
+ clear_saved_scope = szse_as_household_assets
+ clear_saved_scope = szse_as_household_securities
+ clear_saved_scope = szse_as_household_sovereign
+ clear_saved_scope = szse_as_household_corporate
+}
+szse_as_begin_effect = {
+ szse_as_end_effect = yes
+ save_temporary_scope_as = szse_as_country
+ save_temporary_scope_value_as = { name = szse_as_company_securities value = szse_mkt_company_securities }
+ save_temporary_scope_value_as = { name = szse_as_company_sovereign value = szse_bond_company_assets }
+ save_temporary_scope_value_as = { name = szse_as_company_corporate value = szse_cb_company_assets }
+ save_temporary_scope_value_as = { name = szse_as_household_securities value = szse_mkt_household_securities }
+ save_temporary_scope_value_as = { name = szse_as_household_sovereign value = szse_bond_household_assets }
+ save_temporary_scope_value_as = { name = szse_as_household_corporate value = szse_cb_household_assets }
+ save_temporary_scope_value_as = { name = szse_as_company_assets value = szse_as_company_assets_source }
+ save_temporary_scope_value_as = { name = szse_as_household_assets value = szse_as_household_assets_source }
+}

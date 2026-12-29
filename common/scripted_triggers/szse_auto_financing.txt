@@ -1,0 +1,20 @@
+﻿szse_af_can_issue = {
+ szse_cap_live = yes szse_cap_book_valid = yes
+ var:szse_reg_listed = 1 var:szse_cap_status = 3
+ var:szse_cap_price >= 0.02 var:szse_cap_price <= 100000
+ szse_cap_price_raw_base > 0
+ szse_af_price >= 0.01 szse_af_quantity >= 100 szse_af_quantity <= 10000
+ szse_af_cost >= 1 szse_af_cost <= 2000000
+ szse_fin_month_key >= szse_af_next_due
+ # Raise only for a real financing need and an operating business. The
+ # report score reacts to profit and operating-scale growth or stagnation.
+ var:szse_gr_ready = 1 var:szse_gr_score >= 48
+ szse_gr_profit_now > 0 szse_gr_company_mood >= 50
+ OR = { NOT = { has_variable = szse_tr_order_schema }
+        AND = { has_variable = szse_tr_order_schema var:szse_tr_order_status != 1 } }
+ var:szse_reg_issuer = {
+  szse_halt_market_open = yes szse_commit_ready = 1
+  var:szse_company_cash >= prev.szse_af_cost
+  szse_budget_company_usable >= prev.szse_af_cost
+ }
+}

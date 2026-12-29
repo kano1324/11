@@ -1,0 +1,167 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 4: Treaty Scanner, Exposure Ledger,
+# Governance Countermeasures & Multi-Option Crisis Cabinet Effects
+# ==============================================================================
+
+# Monthly Country Tick: Scan all 8 verified Victoria 3 1.13.11 treaty articles & Power Bloc mandate
+szse_ext_treaty_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		if = { limit = { NOT = { has_variable = szse_ext_portfolio_open } } set_variable = { name = szse_ext_portfolio_open value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_capital_controls_active } } set_variable = { name = szse_ext_capital_controls_active value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_perm_expropriation_risk } } set_variable = { name = szse_ext_perm_expropriation_risk value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_exp_equity } } set_variable = { name = szse_ext_exp_equity value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_exp_corp_bond } } set_variable = { name = szse_ext_exp_corp_bond value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_exp_fdi } } set_variable = { name = szse_ext_exp_fdi value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_exp_bank_claim } } set_variable = { name = szse_ext_exp_bank_claim value = 0 } }
+
+		set_variable = { name = szse_ext_treaty_invest_count value = 0 }
+		set_variable = { name = szse_ext_treaty_trade_priv_count value = 0 }
+		set_variable = { name = szse_ext_treaty_no_tariffs_count value = 0 }
+		set_variable = { name = szse_ext_treaty_no_subventions_count value = 0 }
+		set_variable = { name = szse_ext_treaty_prohibit_global_count value = 0 }
+		set_variable = { name = szse_ext_treaty_monopoly_count value = 0 }
+		set_variable = { name = szse_ext_treaty_law_commitment_count value = 0 }
+		set_variable = { name = szse_ext_power_bloc_invest_mandate value = 0 }
+
+		# 1-7: Scan active treaties bound to this country (use saved country scope; treaties have no .owner)
+		save_scope_as = szse_ext_scan_country
+		every_scope_treaty = {
+			every_scope_article = {
+				if = { limit = { has_type = foreign_investment_rights } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_invest_count add = 1 } } }
+				if = { limit = { has_type = trade_privilege } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_trade_priv_count add = 1 } } }
+				if = { limit = { has_type = no_tariffs } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_no_tariffs_count add = 1 } } }
+				if = { limit = { has_type = no_subventions } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_no_subventions_count add = 1 } } }
+				if = { limit = { has_type = prohibit_trade_with_global_market } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_prohibit_global_count add = 1 } } }
+				if = { limit = { has_type = acquire_monopoly_for_company } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_monopoly_count add = 1 } } }
+				if = { limit = { has_type = law_commitment } scope:szse_ext_scan_country = { change_variable = { name = szse_ext_treaty_law_commitment_count add = 1 } } }
+			}
+		}
+
+		# 8: Power Bloc Foreign Investment Principle Group
+		if = {
+			limit = {
+				is_in_power_bloc = yes
+				power_bloc ?= { has_principle_group = principle_group:principle_group_foreign_investment }
+			}
+			set_variable = { name = szse_ext_power_bloc_invest_mandate value = 1 }
+		}
+	}
+}
+
+# Pure O(1) idempotent sync for Portfolio Access & Capital Controls modifiers (NEVER calls monthly cash/bubble tick!)
+szse_ext_sync_capital_access_instant_effect = {
+	remove_modifier = szse_ext_capital_controls_mod
+	if = {
+		limit = { szse_ext_capital_controls_active = 1 }
+		add_modifier = { name = szse_ext_capital_controls_mod }
+	}
+	szse_ext_sync_wg_modifiers_instant_effect = yes
+}
+
+# Toggle Layer-2 Portfolio Investment Access (separated from vanilla FDI factory rights)
+szse_ext_toggle_portfolio_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		if = {
+			limit = { szse_ext_portfolio_open = 1 }
+			set_variable = { name = szse_ext_portfolio_open value = 0 }
+		}
+		else = {
+			set_variable = { name = szse_ext_portfolio_open value = 1 }
+			set_variable = { name = szse_ext_capital_controls_active value = 0 }
+		}
+		szse_ext_sync_capital_access_instant_effect = yes
+	}
+}
+
+# Toggle Capital Controls (locks cross-border access, adds credit/trade penalty)
+szse_ext_toggle_capital_controls_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		if = {
+			limit = { szse_ext_capital_controls_active = 1 }
+			set_variable = { name = szse_ext_capital_controls_active value = 0 }
+		}
+		else = {
+			set_variable = { name = szse_ext_capital_controls_active value = 1 }
+			set_variable = { name = szse_ext_portfolio_open value = 0 }
+		}
+		szse_ext_sync_capital_access_instant_effect = yes
+	}
+}
+
+# Host-Country Countermeasure: Uncompensated Nationalization / Sovereign Debt Repudiation
+# Voids foreign-held domestic sovereign bond lots and imposes a PERMANENT risk premium (+3.5% per occurrence).
+szse_ext_uncompensated_expropriate_effect = {
+	if = {
+		limit = { has_variable = szse_bond_schema szse_bond_foreign > 0 }
+		save_scope_as = szse_ext_exprop_issuer
+		szse_scan_sv_begin_effect = yes
+		every_in_list = {
+			variable = szse_bond_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				var:szse_bond_issuer = scope:szse_ext_exprop_issuer
+				NOT = { var:szse_bond_buyer = scope:szse_ext_exprop_issuer }
+			}
+			szse_bond_lot_void_effect = yes
+		}
+		szse_scan_sv_flush_effect = yes
+		szse_bond_reconcile_effect = yes
+		if = { limit = { NOT = { has_variable = szse_ext_perm_expropriation_risk } } set_variable = { name = szse_ext_perm_expropriation_risk value = 0 } }
+		change_variable = { name = szse_ext_perm_expropriation_risk add = 3.5 }
+		clamp_variable = { name = szse_ext_perm_expropriation_risk min = 0 max = 12 }
+		set_variable = { name = szse_ext_portfolio_open value = 0 }
+		szse_ext_sync_capital_access_instant_effect = yes
+	}
+}
+
+# --- Multi-Option Crisis Cabinet Effects (Strictly Cash-Conserving) ---
+
+# Option A: Lender of Last Resort Bailout
+# Real cash transfer: szse_state_cash -> Bank 1 reserves & state deposits (100% double-entry balanced!)
+# Cuts remaining crisis severity/duration in half, at the cost of moral hazard & radicalism.
+szse_ext_crisis_bailout_effect = {
+	if = {
+		limit = { has_variable = szse_banking_schema szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+		change_variable = { name = szse_state_cash subtract = 25000 }
+		change_variable = { name = szse_banking_b1_reserves add = 25000 }
+		change_variable = { name = szse_banking_b1_state_deposits add = 25000 }
+		if = {
+			limit = { has_variable = szse_fe_debt_until var:szse_fe_debt_until > game_date }
+			set_variable = { name = szse_fe_debt_until value = { value = var:szse_fe_debt_until subtract = game_date multiply = 0.5 add = game_date } }
+		}
+		if = {
+			limit = { has_variable = szse_fe_bubble_until var:szse_fe_bubble_until > game_date }
+			set_variable = { name = szse_fe_bubble_until value = { value = var:szse_fe_bubble_until subtract = game_date multiply = 0.5 add = game_date } }
+		}
+		add_modifier = { name = szse_ext_bailout_moral_hazard years = 3 }
+	}
+}
+
+# Option B: Laissez-Faire Market Clearing
+# Spends zero public cash; sharply purges accumulated bubble pressure at the cost of short-term industrial shock.
+szse_ext_crisis_clearing_effect = {
+	if = {
+		limit = { has_variable = szse_reg_schema }
+		every_in_list = {
+			variable = szse_reg_entries
+			limit = { has_variable = szse_cycle_bubble var:szse_cycle_bubble > 0 }
+			change_variable = { name = szse_cycle_bubble multiply = 0.55 }
+		}
+	}
+	add_modifier = { name = szse_ext_laissez_clearing_shock years = 2 }
+}
+
+# Option C: Administrative Trading Halt & Moratorium
+# Softens short-term panic & extends buffer, at the cost of international credit spread penalty.
+szse_ext_crisis_moratorium_effect = {
+	if = {
+		limit = { has_variable = szse_fe_valuation_until var:szse_fe_valuation_until > game_date }
+		set_variable = { name = szse_fe_valuation_until value = { value = var:szse_fe_valuation_until subtract = game_date multiply = 0.65 add = game_date } }
+	}
+	add_modifier = { name = szse_ext_moratorium_credit_hit years = 2 }
+}

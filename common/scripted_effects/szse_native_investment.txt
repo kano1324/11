@@ -1,0 +1,2 @@
+﻿# Deterministic, site-linked requests replace unassigned pool transfers.
+szse_ni_deploy_effect = { szse_dn_deploy_effect = yes }

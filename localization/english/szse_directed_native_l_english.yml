@@ -1,0 +1,8 @@
+﻿l_english:
+ SZSE_DN_TITLE:0 "Expansion funding and sites"
+ SZSE_DN_SUMMARY:0 "Investment review [Company.MakeScope.ScriptValue('szse_dn_wait_display')|0]/3 · Requests queued [Company.MakeScope.ScriptValue('szse_dn_total_display')|0]"
+ SZSE_DN_RULE:0 "Review the three highest-profit sites each month and prepare affordable construction plans. Once submitted, contribute the budget to the private pool only after the native queue confirms the company HQ as investor. Normally retain 50% of the securities-cash high water; the third monthly review may use a 30% floor, with at least £500 retained. Track at most three sites. Each budget is construction points × £50, minimum £1,000, not the actual goods bill."
+ SZSE_DN_BOUNDARY:0 "Independent saves verify that a submitted native private project uses the company HQ, gives the HQ its new ownership level on completion, and receives one reconciled funding contribution. Safe autonomous dispatch is not connected; pending plans still need manual submission. The budget is a pool contribution, not the exact native goods bill."
+ SZSE_DN_OWNERSHIP:0 "New funding is recorded only after matching the company HQ investor. Legacy projects retain their actual owners."
+ SZSE_DN_CANDIDATES:0 "Candidate sites and eligibility · show / hide"
+ SZSE_DN_BINDING_BLOCKED:0 "Sites are evaluated automatically; submit each prepared project."

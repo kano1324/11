@@ -1,0 +1,76 @@
+﻿# Profit per level is an expansion proxy, not forecast marginal profit.
+szse_xp_profit_per_level = { value = weekly_profit divide = level }
+szse_xp_count_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_count } value = var:szse_xp_count } } } }
+szse_xp_assessed_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_year has_variable = szse_xp_sites } value = 1 } } } }
+szse_xp_budget_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 } value = var:szse_xp_target_1.type.required_construction multiply = 5 multiply = szse_pj_material_index min = 500 ceiling = yes } } } }
+szse_xp_ready_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 } value = 1 } } } }
+szse_xp_score_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 } value = var:szse_xp_score_1 } } } }
+szse_xp_profit_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 has_variable = szse_xp_profit_1 } value = var:szse_xp_profit_1 } } } }
+szse_xp_minimum_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 has_variable = szse_xp_minimum_1 } value = var:szse_xp_minimum_1 } } } }
+szse_xp_levels_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 has_variable = szse_xp_levels_1 } value = var:szse_xp_levels_1 } } } }
+szse_xp_pending_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 has_variable = szse_xp_pending_1 } value = var:szse_xp_pending_1 } } } }
+szse_xp_rate_1_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_1 has_variable = szse_xp_rate_1 } value = var:szse_xp_rate_1 } } } }
+szse_xp_budget_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 } value = var:szse_xp_target_2.type.required_construction multiply = 5 multiply = szse_pj_material_index min = 500 ceiling = yes } } } }
+szse_xp_ready_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 } value = 1 } } } }
+szse_xp_score_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 } value = var:szse_xp_score_2 } } } }
+szse_xp_profit_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 has_variable = szse_xp_profit_2 } value = var:szse_xp_profit_2 } } } }
+szse_xp_minimum_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 has_variable = szse_xp_minimum_2 } value = var:szse_xp_minimum_2 } } } }
+szse_xp_levels_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 has_variable = szse_xp_levels_2 } value = var:szse_xp_levels_2 } } } }
+szse_xp_pending_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 has_variable = szse_xp_pending_2 } value = var:szse_xp_pending_2 } } } }
+szse_xp_rate_2_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_2 has_variable = szse_xp_rate_2 } value = var:szse_xp_rate_2 } } } }
+szse_xp_budget_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 } value = var:szse_xp_target_3.type.required_construction multiply = 5 multiply = szse_pj_material_index min = 500 ceiling = yes } } } }
+szse_xp_ready_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 } value = 1 } } } }
+szse_xp_score_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 } value = var:szse_xp_score_3 } } } }
+szse_xp_profit_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 has_variable = szse_xp_profit_3 } value = var:szse_xp_profit_3 } } } }
+szse_xp_minimum_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 has_variable = szse_xp_minimum_3 } value = var:szse_xp_minimum_3 } } } }
+szse_xp_levels_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 has_variable = szse_xp_levels_3 } value = var:szse_xp_levels_3 } } } }
+szse_xp_pending_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 has_variable = szse_xp_pending_3 } value = var:szse_xp_pending_3 } } } }
+szse_xp_rate_3_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_xp_target_3 has_variable = szse_xp_rate_3 } value = var:szse_xp_rate_3 } } } }
+szse_xp_sites_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_sites } value = var:szse_xp_sites } } } }
+szse_xp_loss_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_loss } value = var:szse_xp_loss } } } }
+szse_xp_staff_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_staff } value = var:szse_xp_staff } } } }
+szse_xp_infra_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_infra } value = var:szse_xp_infra } } } }
+szse_xp_capacity_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_capacity } value = var:szse_xp_capacity } } } }
+szse_xp_queued_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_queued } value = var:szse_xp_queued } } } }
+szse_xp_weak_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_weak } value = var:szse_xp_weak } } } }
+szse_xp_feasible_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_feasible } value = var:szse_xp_feasible } } } }
+szse_xp_year_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_year } value = var:szse_xp_year } } } }
+szse_xp_month_number_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_month_number } value = var:szse_xp_month_number } } } }
+szse_xp_dom_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_xp_dom } value = var:szse_xp_dom } } } }

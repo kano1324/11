@@ -1,0 +1,304 @@
+﻿types szse_banking_types {
+ type szse_banking_summary_panel = szse_card {
+ szse_heading = { text = "SZSE_BANKING_SUMMARY_TITLE" tooltip = "SZSE_BANKING_NOTICE" }
+ flowcontainer = { direction = vertical spacing = 2 tooltip = "SZSE_BANKING_MANAGEMENT"
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_TOTAL_RES_DEP" } szse_kv_value_flow = { text = "SZSE_KV_BANK_TOTAL_RES_DEP_VAL" } }
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_TOTAL_EQ_LOAN" } szse_kv_value_flow = { text = "SZSE_KV_BANK_TOTAL_EQ_LOAN_VAL" } }
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_TOTAL_BOND_LOSS" } szse_kv_value_flow = { text = "SZSE_KV_BANK_TOTAL_BOND_LOSS_VAL" } }
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_LOAN_ARREARS" } szse_kv_value_flow = { text = "SZSE_KV_BANK_TOTAL_ARREARS_VAL" } }
+ }
+ flowcontainer = { direction = vertical spacing = 2
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_CREDIT_CHECKED" } szse_kv_value_flow = { text = "SZSE_KV_CREDIT_CHECKED_VAL" } }
+  szse_kv_row_flow = { szse_kv_label_flow = { text = "SZSE_KV_CREDIT_DEMAND" } szse_kv_value_flow = { text = "SZSE_KV_CREDIT_DEMAND_VAL" } }
+ }
+szse_fl_sidebar = {}
+ szse_text = { text = "SZSE_BANKING_UNREADY_SHORT" tooltip = "SZSE_BANKING_UNREADY" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_ready_display'), '(CFixedPoint)0'))]" }
+ }
+ type szse_banking_policy_panel = szse_card {
+spacing = 4
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_POLICY_TITLE"  }
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_RATE"  }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_RATE_COMPARE" tooltip = "SZSE_MP_HELP" }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_RATE_3"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_policy_rate_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_policy_rate_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_RATE_5"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_policy_rate_5').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_policy_rate_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_RATE_7"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_policy_rate_7').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_policy_rate_7').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+button = { using = default_button size = { 508 30 } layoutpolicy_vertical = fixed text = "SZSE_AF_CUSTOM" onclick = "[GetVariableSystem.Toggle('szse_ui_policy_keypad')]"  fontsize = 18 }
+flowcontainer = { direction = vertical spacing = 4 visible = "[GetVariableSystem.Exists('szse_ui_policy_keypad')]"
+# Manual policy keypad v1
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_MP_INPUT" tooltip = "SZSE_MP_HELP" }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_1"
+enabled = "[GetScriptedGui('szse_mp_key_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_2"
+enabled = "[GetScriptedGui('szse_mp_key_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_3"
+enabled = "[GetScriptedGui('szse_mp_key_3').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_3').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_4"
+enabled = "[GetScriptedGui('szse_mp_key_4').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_4').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_5"
+enabled = "[GetScriptedGui('szse_mp_key_5').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_6"
+enabled = "[GetScriptedGui('szse_mp_key_6').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_6').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_7"
+enabled = "[GetScriptedGui('szse_mp_key_7').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_7').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_8"
+enabled = "[GetScriptedGui('szse_mp_key_8').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_8').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_9"
+enabled = "[GetScriptedGui('szse_mp_key_9').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_9').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 98 32 }
+text = "SZSE_MP_KEY_0"
+enabled = "[GetScriptedGui('szse_mp_key_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 166 32 }
+text = "SZSE_MP_DOT"
+enabled = "[GetScriptedGui('szse_mp_key_dot').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_dot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_MP_BACK"
+enabled = "[GetScriptedGui('szse_mp_key_back').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_back').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_MP_CLEAR"
+enabled = "[GetScriptedGui('szse_mp_key_clear').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_clear').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 252 32 }
+text = "SZSE_MP_APPLY"
+enabled = "[GetScriptedGui('szse_mp_key_apply').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 252 32 }
+text = "SZSE_MP_RESTORE"
+enabled = "[GetScriptedGui('szse_mp_key_restore').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_mp_key_restore').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+}
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_RESERVE"  }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_R10"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_reserve_policy_10').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_reserve_policy_10').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_R20"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_reserve_policy_20').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_reserve_policy_20').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_R40"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_reserve_policy_40').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_reserve_policy_40').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_PREMIUM"  }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_P0"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_risk_policy_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_risk_policy_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_P2"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_risk_policy_2').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_risk_policy_2').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 166 32 }
+text = "SZSE_AF_P5"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_risk_policy_5').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_risk_policy_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_GROUP_AUTO"  }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 252 32 }
+text = "SZSE_AF_OFF"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_auto_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_auto_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+button = { using = default_button size = { 252 32 }
+text = "SZSE_AF_ON"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_set_auto_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_set_auto_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_DRAFT_TITLE"  }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_DRAFT" tooltip = "SZSE_BANKING_ENACT_TT" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_DRAFT_OFF" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_draft_auto_display'), '(CFixedPoint)0')]" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_DRAFT_ON" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_draft_auto_display'), '(CFixedPoint)1')]" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_COOLDOWN" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_policy_cooldown'), '(CFixedPoint)0')]" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_UNCHANGED" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_policy_changed_display'), '(CFixedPoint)0'))]" }
+flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 508 32 }
+text = "SZSE_BANKING_CONFIRM"
+tooltip = "SZSE_BANKING_POLICY_TT"
+enabled = "[GetScriptedGui('szse_banking_confirm_policy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_banking_confirm_policy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+layoutpolicy_vertical = fixed 
+ fontsize = 18 }
+}
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_ENACT_NOTE"  }
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_STATE"  }
+button = { using = default_button size = { 508 32 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed align = left|nobaseline
+text = "SZSE_FL_SWITCH_ON" tooltip = "SZSE_FL_SWITCH_TT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_enabled'), '(CFixedPoint)1')]"
+enabled = "[GetScriptedGui('szse_sc_state_toggle').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_sc_state_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 32 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed align = left|nobaseline
+text = "SZSE_FL_SWITCH_OFF" tooltip = "SZSE_FL_SWITCH_TT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_enabled'), '(CFixedPoint)0')]"
+enabled = "[GetScriptedGui('szse_sc_state_toggle').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_sc_state_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_BANKING_UNREADY_SHORT" tooltip = "SZSE_BANKING_UNREADY" visible = "[Not(GetScriptedGui('szse_banking_set_policy_rate_5').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
+}
+
+ type szse_banking_book_1 = szse_card {
+ szse_heading = { text = "SZSE_BANKING_B1_TITLE" }
+ szse_text = { text = "SZSE_LD_B1_BOOK" tooltip = "SZSE_RT_BANK_TT" }
+szse_text = { text = "SZSE_LD_B1_RECEIPTS" }
+ }
+ type szse_banking_book_2 = szse_card {
+ szse_heading = { text = "SZSE_BANKING_B2_TITLE" }
+ szse_text = { text = "SZSE_LD_B2_BOOK" tooltip = "SZSE_RT_BANK_TT" }
+szse_text = { text = "SZSE_LD_B2_RECEIPTS" }
+ }
+ type szse_banking_book_3 = szse_card {
+ szse_heading = { text = "SZSE_BANKING_B3_TITLE" }
+ szse_text = { text = "SZSE_LD_B3_BOOK" tooltip = "SZSE_RT_BANK_TT" }
+szse_text = { text = "SZSE_LD_B3_RECEIPTS" }
+ }
+ type szse_banking_panel = flowcontainer { direction = horizontal spacing = 20
+ minimumsize = { 1128 -1 } maximumsize = { 1128 -1 }
+  flowcontainer = { direction = vertical spacing = 10 minimumsize = { 554 -1 } maximumsize = { 554 -1 }
+   szse_banking_summary_panel = {}
+   szse_banking_policy_panel = {}
+   szse_card = {
+    szse_heading = { text = "SZSE_BANKING_MANAGEMENT_TITLE" tooltip = "SZSE_BANKING_NOTICE" }
+    szse_text = { text = "SZSE_BANKING_MANAGEMENT" }
+   }
+  }
+  flowcontainer = { direction = vertical spacing = 10 minimumsize = { 554 -1 } maximumsize = { 554 -1 }
+   szse_banking_book_1 = {}
+   szse_banking_book_2 = {}
+   szse_banking_book_3 = {}
+  }
+ }
+ type szse_banking_company_panel = flowcontainer { direction = vertical spacing = 10
+ visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_reg_usable'), '(CFixedPoint)0')]"
+ szse_heading = { text = "SZSE_BANKING_COMPANY_TITLE" }
+ szse_text = { text = "SZSE_BANKING_COMPANY_BOOK" }
+ szse_text = { text = "SZSE_BANKING_APPLICATION" }
+ szse_text = { text = "SZSE_BANKING_CONTRACT_NOTICE" tooltip = "SZSE_BANKING_CREDIT_RULES" }
+szse_card = {
+ szse_heading = { text = "SZSE_BANKING_B1_TITLE" }
+ szse_text = { text = "SZSE_BANKING_B1_CONTRACT" tooltip = "SZSE_BANKING_B1_CONTRACT_TT" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b1_status'), '(CFixedPoint)0')]" }
+ szse_text = { text = "SZSE_BANKING_B1_NO_CONTRACT" visible = "[Not(GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b1_status'), '(CFixedPoint)0'))]" }
+ szse_text = { text = "SZSE_BANKING_B1_QUOTE" }
+}
+szse_card = {
+ szse_heading = { text = "SZSE_BANKING_B2_TITLE" }
+ szse_text = { text = "SZSE_BANKING_B2_CONTRACT" tooltip = "SZSE_BANKING_B2_CONTRACT_TT" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b2_status'), '(CFixedPoint)0')]" }
+ szse_text = { text = "SZSE_BANKING_B2_NO_CONTRACT" visible = "[Not(GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b2_status'), '(CFixedPoint)0'))]" }
+ szse_text = { text = "SZSE_BANKING_B2_QUOTE" }
+}
+szse_card = {
+ szse_heading = { text = "SZSE_BANKING_B3_TITLE" }
+ szse_text = { text = "SZSE_BANKING_B3_CONTRACT" tooltip = "SZSE_BANKING_B3_CONTRACT_TT" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b3_status'), '(CFixedPoint)0')]" }
+ szse_text = { text = "SZSE_BANKING_B3_NO_CONTRACT" visible = "[Not(GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_banking_company_b3_status'), '(CFixedPoint)0'))]" }
+ szse_text = { text = "SZSE_BANKING_B3_QUOTE" }
+}
+} }
+# Manual policy adapter v1
+
+# Securities credit adapter v1
+# Financing usability layout v1
+
+# Loan demand adapter v1
+# Action-first banking layout v1
+# Reserve safety and readable tables v1

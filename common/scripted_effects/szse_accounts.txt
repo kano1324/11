@@ -1,0 +1,117 @@
+﻿# Country scope. All writes use authoritative game variables, never UI state.
+# No initial money is created; companies and households await verified adapters.
+szse_initialize_accounts_effect = {
+    if = {
+        limit = { NOT = { has_variable = szse_schema_version } }
+        set_variable = { name = szse_schema_version value = 1 }
+        set_variable = { name = szse_exchange_open value = 1 }
+        set_variable = { name = szse_state_cash value = 0 }
+        set_variable = { name = szse_state_frozen value = 0 }
+        set_variable = { name = szse_state_inflow value = 0 }
+        set_variable = { name = szse_state_outflow value = 0 }
+        set_variable = { name = szse_company_cash value = 0 }
+        set_variable = { name = szse_company_frozen value = 0 }
+        set_variable = { name = szse_household_cash value = 0 }
+        set_variable = { name = szse_household_frozen value = 0 }
+        set_variable = { name = szse_transfer_sequence value = 0 }
+        szse_macro_start_effect = yes
+    }
+}
+
+# Treasury transfers are paired at one validated amount. Never settle a debit
+# using the broken native gold_reserves value (USA 1.13.11 regression).
+szse_state_deposit_effect = {
+    set_variable = { name = szse_state_deposit_request value = szse_state_transfer_amount }
+    szse_state_deposit_settle_effect = yes
+}
+
+szse_state_withdraw_effect = {
+    set_variable = { name = szse_state_withdraw_request value = szse_state_transfer_amount }
+    szse_state_withdraw_settle_effect = yes
+}
+
+# All legacy and current tiers share the same guarded transfer path.
+szse_state_deposit_10000_effect = {
+    set_variable = { name = szse_state_deposit_request value = 10000 }
+    szse_state_deposit_settle_effect = yes
+}
+
+szse_state_withdraw_10000_effect = {
+    set_variable = { name = szse_state_withdraw_request value = 10000 }
+    szse_state_withdraw_settle_effect = yes
+}
+
+szse_state_deposit_100000_effect = {
+    set_variable = { name = szse_state_deposit_request value = 100000 }
+    szse_state_deposit_settle_effect = yes
+}
+
+szse_state_deposit_settle_effect = {
+    set_variable = { name = szse_state_deposit_actual value = 0 }
+    if = { limit = { var:szse_schema_version = 1 NOT = { has_variable = szse_exchange_open } }
+        set_variable = { name = szse_exchange_open value = 1 }
+    }
+    if = {
+        limit = {
+            var:szse_schema_version = 1
+            var:szse_exchange_open = 1
+            var:szse_state_deposit_request > 0
+            szse_state_transfer_capacity >= var:szse_state_deposit_request
+        }
+        set_variable = { name = szse_state_deposit_actual value = var:szse_state_deposit_request }
+        add_treasury = { value = var:szse_state_deposit_actual multiply = -1 }
+        change_variable = { name = szse_state_cash add = var:szse_state_deposit_actual }
+        change_variable = { name = szse_state_inflow add = var:szse_state_deposit_actual }
+        change_variable = { name = szse_transfer_sequence add = 1 }
+    }
+}
+
+szse_state_withdraw_100000_effect = {
+    set_variable = { name = szse_state_withdraw_request value = 100000 }
+    szse_state_withdraw_settle_effect = yes
+}
+
+# Withdraw only the amount native debt/reserve space can accept without loss.
+# Credit Treasury and debit securities by exactly the same validated amount.
+szse_state_withdraw_settle_effect = {
+    set_variable = { name = szse_state_withdraw_actual value = 0 }
+    if = { limit = { var:szse_schema_version = 1 NOT = { has_variable = szse_exchange_open } }
+        set_variable = { name = szse_exchange_open value = 1 }
+    }
+    if = {
+        limit = {
+            var:szse_schema_version = 1
+            var:szse_exchange_open = 1
+            var:szse_state_withdraw_request > 0
+            var:szse_state_cash > 0
+        }
+        set_variable = { name = szse_state_withdraw_actual value = { value = var:szse_state_withdraw_request max = var:szse_state_cash max = szse_state_withdraw_capacity min = 0 } }
+        if = {
+            limit = { var:szse_state_withdraw_actual > 0 }
+            change_variable = { name = szse_state_cash subtract = var:szse_state_withdraw_actual }
+            add_treasury = var:szse_state_withdraw_actual
+            change_variable = { name = szse_state_outflow add = var:szse_state_withdraw_actual }
+            change_variable = { name = szse_transfer_sequence add = 1 }
+        }
+    }
+}
+
+szse_state_deposit_1000000_effect = {
+    set_variable = { name = szse_state_deposit_request value = 1000000 }
+    szse_state_deposit_settle_effect = yes
+}
+
+szse_state_withdraw_1000000_effect = {
+    set_variable = { name = szse_state_withdraw_request value = 1000000 }
+    szse_state_withdraw_settle_effect = yes
+}
+
+szse_state_deposit_10000000_effect = {
+    set_variable = { name = szse_state_deposit_request value = 10000000 }
+    szse_state_deposit_settle_effect = yes
+}
+
+szse_state_withdraw_10000000_effect = {
+    set_variable = { name = szse_state_withdraw_request value = 10000000 }
+    szse_state_withdraw_settle_effect = yes
+}

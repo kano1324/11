@@ -1,0 +1,60 @@
+﻿# Registry values unless marked country/contract. min is a lower bound.
+szse_bl_earnings = { value = szse_credit_construction_earnings }
+szse_bl_debt_live = { value = szse_banking_principal add = szse_credit_corporate_principal }
+szse_bl_due90_live = { value = 0
+if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+save_temporary_scope_as = szse_bl_due_record
+ var:szse_reg_issuer = { if = { limit = { has_variable_list = szse_cb_contracts }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_bl_due_record } add = var:szse_cb_owed
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_cb_due <= { value = game_date add = 90 } } add = var:szse_cb_principal } }
+} else = {
+every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_bl_due_record } add = var:szse_cb_owed
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_cb_due <= { value = game_date add = 90 } } add = var:szse_cb_principal } }
+} } } }
+szse_bl_debt = { value = 0 if = { limit = { exists = scope:szse_bl_attempt_record scope:szse_bl_attempt_record = this }
+ value = var:szse_bl_debt_snapshot } else = { value = szse_bl_debt_live } }
+szse_bl_due90 = { value = 0 if = { limit = { exists = scope:szse_bl_attempt_record scope:szse_bl_attempt_record = this }
+ value = var:szse_bl_due90_snapshot } else = { value = szse_bl_due90_live } }
+szse_bl_existing_service = { value = szse_bl_due90 subtract = szse_cr_service_cash min = 0 }
+szse_bl_quote_rate = { value = 0 if = { limit = { has_variable = szse_banking_auto_rate } value = var:szse_banking_auto_rate } }
+szse_bl_bank_room = { value = 0 if = { limit = { has_variable = szse_bl_bank_room } value = var:szse_bl_bank_room } }
+szse_bl_quote_denominator = { value = 36500 subtract = { value = var:szse_reg_issuer.szse_bl_quote_rate multiply = 30 } min = 25550 }
+szse_bl_debt_room = { value = szse_bl_earnings multiply = 2 subtract = szse_bl_debt min = 0 }
+szse_bl_working_target = { value = szse_credit_weekly min = 0 max = { value = szse_bl_earnings multiply = 0.01923 min = 0 } max = 110000000 multiply = 8 max = 1000000000 }
+szse_bl_quote_factor = { value = 3.65 divide = { value = szse_bl_quote_denominator multiply = 0.0001 min = 2.555 } }
+szse_bl_working_quote_raw = { value = 0 if = { limit = { szse_credit_working_raw > 0 }
+ value = { value = szse_credit_working_raw add = 0.02 multiply = 0.5 multiply = szse_bl_quote_factor }
+ add = { value = szse_credit_working_raw add = 0.02 multiply = 0.5 multiply = szse_bl_quote_factor } }
+ max = szse_bl_debt_room max = var:szse_reg_issuer.szse_bl_bank_room min = 0 }
+szse_bl_working_quote = { if = { limit = { szse_bl_working_quote_raw <= 800000000 } value = { value = szse_bl_working_quote_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_bl_working_quote_raw subtract = { value = szse_bl_working_quote_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_bl_working_quote_raw floor = yes } }
+szse_bl_project_quote_raw = {
+ value = { value = szse_credit_project_gap subtract = szse_banking_issuer_free add = szse_bl_existing_service add = 0.02 min = 0 multiply = 0.5 multiply = szse_bl_quote_factor }
+ add = { value = szse_credit_project_gap subtract = szse_banking_issuer_free add = szse_bl_existing_service add = 0.02 min = 0 multiply = 0.5 multiply = szse_bl_quote_factor }
+ min = szse_credit_mixed_request max = szse_credit_project_gap }
+szse_bl_project_quote = { if = { limit = { szse_bl_project_quote_raw <= 800000000 } value = { value = szse_bl_project_quote_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_bl_project_quote_raw subtract = { value = szse_bl_project_quote_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 ceiling = yes divide = 100 } } else = { value = szse_bl_project_quote_raw ceiling = yes } }
+szse_bl_self_fund = { value = szse_credit_project_gap subtract = var:szse_reg_issuer.szse_banking_loan_amount min = 0 }
+szse_bl_new_service_raw = { value = var:szse_reg_issuer.szse_banking_loan_amount multiply = 0.1 divide = 365 multiply = var:szse_reg_issuer.szse_bl_quote_rate divide = 10 multiply = 30 }
+szse_bl_service_needed = { value = szse_cr_new_service add = szse_bl_existing_service
+ if = { limit = { var:szse_reg_issuer.szse_credit_purpose = 1 } add = szse_bl_self_fund } }
+# Contract scope. Release excess legacy protection without changing cash or terms.
+szse_bl_contract_service_target_raw = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 30 } add = szse_banking_owed_cents }
+szse_bl_contract_service_target = { if = { limit = { szse_bl_contract_service_target_raw <= 800000000 } value = { value = szse_bl_contract_service_target_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_bl_contract_service_target_raw subtract = { value = szse_bl_contract_service_target_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 ceiling = yes divide = 100 } add = 0.01 } else = { value = szse_bl_contract_service_target_raw ceiling = yes add = 0.01 } }

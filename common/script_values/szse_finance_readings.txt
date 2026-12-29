@@ -1,0 +1,103 @@
+﻿# Fixed caches only; GUI queries never scan companies or contract lists.
+szse_fr_household_dirty = { value = 0 if = { limit = { has_variable = szse_fr_household_dirty } value = var:szse_fr_household_dirty } }
+szse_fr_household_expected = { value = 0 if = { limit = { has_variable = szse_fr_household_expected } value = var:szse_fr_household_expected } }
+szse_fr_household_month = { value = 0 if = { limit = { has_variable = szse_fr_household_month } value = var:szse_fr_household_month } }
+szse_fr_household_day = { value = 0 if = { limit = { has_variable = szse_fr_household_day } value = var:szse_fr_household_day } }
+szse_fr_household_count = { value = 0 if = { limit = { has_variable = szse_fr_household_count } value = var:szse_fr_household_count } }
+szse_fr_household_source = { value = 0 if = { limit = { has_variable = szse_fr_household_source } value = var:szse_fr_household_source } }
+szse_fr_household_samples = { value = 0 if = { limit = { has_variable = szse_fr_household_samples } value = var:szse_fr_household_samples } }
+szse_fr_household_ready = { value = 0 if = { limit = { has_variable = szse_fr_household_month has_variable = szse_fr_household_expected } value = 1 } }
+szse_fr_household_stale = { value = 0 if = { limit = { szse_fr_household_ready = 1 }
+ if = { limit = { OR = { szse_fr_household_month != szse_fin_month_key szse_fl_household_weight <= 0 szse_fr_household_dirty = 1 } } value = 1 } } }
+szse_fr_household_year = { value = szse_fr_household_month divide = 12 floor = yes }
+szse_fr_household_month_number = { value = szse_fr_household_month modulo = 12 add = 1 }
+szse_fr_company_dirty = { value = 0 if = { limit = { has_variable = szse_fr_company_dirty } value = var:szse_fr_company_dirty } }
+szse_fr_company_expected = { value = 0 if = { limit = { has_variable = szse_fr_company_expected } value = var:szse_fr_company_expected } }
+szse_fr_company_month = { value = 0 if = { limit = { has_variable = szse_fr_company_month } value = var:szse_fr_company_month } }
+szse_fr_company_day = { value = 0 if = { limit = { has_variable = szse_fr_company_day } value = var:szse_fr_company_day } }
+szse_fr_company_count = { value = 0 if = { limit = { has_variable = szse_fr_company_count } value = var:szse_fr_company_count } }
+szse_fr_company_source = { value = 0 if = { limit = { has_variable = szse_fr_company_source } value = var:szse_fr_company_source } }
+szse_fr_company_samples = { value = 0 if = { limit = { has_variable = szse_fr_company_samples } value = var:szse_fr_company_samples } }
+szse_fr_company_ready = { value = 0 if = { limit = { has_variable = szse_fr_company_month has_variable = szse_fr_company_expected } value = 1 } }
+szse_fr_company_stale = { value = 0 if = { limit = { szse_fr_company_ready = 1 }
+ if = { limit = { OR = { szse_fr_company_month != szse_fin_month_key szse_fl_company_weight <= 0 szse_fr_company_dirty = 1 } } value = 1 } } }
+szse_fr_company_year = { value = szse_fr_company_month divide = 12 floor = yes }
+szse_fr_company_month_number = { value = szse_fr_company_month modulo = 12 add = 1 }
+szse_fr_state_dirty = { value = 0 if = { limit = { has_variable = szse_fr_state_dirty } value = var:szse_fr_state_dirty } }
+szse_fr_state_expected = { value = 0 if = { limit = { has_variable = szse_fr_state_expected } value = var:szse_fr_state_expected } }
+szse_fr_state_month = { value = 0 if = { limit = { has_variable = szse_fr_state_month } value = var:szse_fr_state_month } }
+szse_fr_state_day = { value = 0 if = { limit = { has_variable = szse_fr_state_day } value = var:szse_fr_state_day } }
+szse_fr_state_count = { value = 0 if = { limit = { has_variable = szse_fr_state_count } value = var:szse_fr_state_count } }
+szse_fr_state_source = { value = 0 if = { limit = { has_variable = szse_fr_state_source } value = var:szse_fr_state_source } }
+szse_fr_state_samples = { value = 0 if = { limit = { has_variable = szse_fr_state_samples } value = var:szse_fr_state_samples } }
+szse_fr_state_ready = { value = 0 if = { limit = { has_variable = szse_fr_state_month has_variable = szse_fr_state_expected } value = 1 } }
+szse_fr_state_stale = { value = 0 if = { limit = { szse_fr_state_ready = 1 }
+ if = { limit = { OR = { szse_fr_state_month != szse_fin_month_key szse_fl_state_weight <= 0 szse_fr_state_dirty = 1 } } value = 1 } } }
+szse_fr_state_year = { value = szse_fr_state_month divide = 12 floor = yes }
+szse_fr_state_month_number = { value = szse_fr_state_month modulo = 12 add = 1 }
+szse_fr_bubble_legacy_ready = { value = 0 if = { limit = { has_variable = szse_cycle_month has_variable = szse_cycle_bubble szse_cycle_count_display > 0 } value = 1 } }
+szse_fr_bubble = { value = 0 if = { limit = { has_variable = szse_fr_bubble_value } value = var:szse_fr_bubble_value }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = szse_cycle_bubble_display } }
+szse_fr_bubble_month = { value = 0 if = { limit = { has_variable = szse_fr_bubble_month } value = var:szse_fr_bubble_month }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = var:szse_cycle_month } }
+szse_fr_bubble_day = { value = 0 if = { limit = { has_variable = szse_fr_bubble_day } value = var:szse_fr_bubble_day }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = 0 } }
+szse_fr_bubble_count = { value = 0 if = { limit = { has_variable = szse_fr_bubble_count } value = var:szse_fr_bubble_count }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = szse_cycle_count_display } }
+szse_fr_bubble_source = { value = 0 if = { limit = { has_variable = szse_fr_bubble_source } value = var:szse_fr_bubble_source }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = 1 } }
+szse_fr_bubble_kind = { value = 0 if = { limit = { has_variable = szse_fr_bubble_kind } value = var:szse_fr_bubble_kind }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = 1 } }
+szse_fr_bubble_weight = { value = 0 if = { limit = { has_variable = szse_fr_bubble_weight } value = var:szse_fr_bubble_weight }
+ else_if = { limit = { szse_fr_bubble_legacy_ready = 1 } value = 0 } }
+szse_fr_bubble_ready = { value = 0 if = { limit = { OR = { AND = { has_variable = szse_fr_bubble_month has_variable = szse_fr_bubble_value } szse_fr_bubble_legacy_ready = 1 } } value = 1 } }
+szse_fr_bubble_stale = { value = 0 if = { limit = { szse_fr_bubble_ready = 1 szse_fr_bubble_month != szse_fin_month_key } value = 1 } }
+szse_fr_bubble_year = { value = szse_fr_bubble_month divide = 12 floor = yes }
+szse_fr_bubble_month_number = { value = szse_fr_bubble_month modulo = 12 add = 1 }
+szse_fr_valuation_legacy_ready = { value = 0 if = { limit = { has_variable = szse_cycle_month has_variable = szse_cycle_overvaluation szse_cycle_pe_count_display > 0 } value = 1 } }
+szse_fr_valuation = { value = 0 if = { limit = { has_variable = szse_fr_valuation_value } value = var:szse_fr_valuation_value }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = szse_cycle_overvaluation_display } }
+szse_fr_valuation_month = { value = 0 if = { limit = { has_variable = szse_fr_valuation_month } value = var:szse_fr_valuation_month }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = var:szse_cycle_month } }
+szse_fr_valuation_day = { value = 0 if = { limit = { has_variable = szse_fr_valuation_day } value = var:szse_fr_valuation_day }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = 0 } }
+szse_fr_valuation_count = { value = 0 if = { limit = { has_variable = szse_fr_valuation_count } value = var:szse_fr_valuation_count }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = szse_cycle_pe_count_display } }
+szse_fr_valuation_source = { value = 0 if = { limit = { has_variable = szse_fr_valuation_source } value = var:szse_fr_valuation_source }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = 1 } }
+szse_fr_valuation_kind = { value = 0 if = { limit = { has_variable = szse_fr_valuation_kind } value = var:szse_fr_valuation_kind }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = 1 } }
+szse_fr_valuation_weight = { value = 0 if = { limit = { has_variable = szse_fr_valuation_weight } value = var:szse_fr_valuation_weight }
+ else_if = { limit = { szse_fr_valuation_legacy_ready = 1 } value = 0 } }
+szse_fr_valuation_ready = { value = 0 if = { limit = { OR = { AND = { has_variable = szse_fr_valuation_month has_variable = szse_fr_valuation_value } szse_fr_valuation_legacy_ready = 1 } } value = 1 } }
+szse_fr_valuation_stale = { value = 0 if = { limit = { szse_fr_valuation_ready = 1 szse_fr_valuation_month != szse_fin_month_key } value = 1 } }
+szse_fr_valuation_year = { value = szse_fr_valuation_month divide = 12 floor = yes }
+szse_fr_valuation_month_number = { value = szse_fr_valuation_month modulo = 12 add = 1 }
+szse_fr_fragility_legacy_ready = { value = 0 if = { limit = { has_variable = szse_cycle_month has_variable = szse_cycle_fragility OR = { szse_fr_risk_weight > 0 AND = { has_variable = szse_cr_risk_weight szse_cycle_count_display > 0 } } } value = 1 } }
+szse_fr_fragility = { value = 0 if = { limit = { has_variable = szse_fr_fragility_value } value = var:szse_fr_fragility_value }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = { value = szse_cycle_fragility_display if = { limit = { szse_fr_risk_weight <= 0 } value = 0 } } } }
+szse_fr_fragility_month = { value = 0 if = { limit = { has_variable = szse_fr_fragility_month } value = var:szse_fr_fragility_month }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = var:szse_cycle_month } }
+szse_fr_fragility_day = { value = 0 if = { limit = { has_variable = szse_fr_fragility_day } value = var:szse_fr_fragility_day }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = 0 } }
+szse_fr_fragility_count = { value = 0 if = { limit = { has_variable = szse_fr_fragility_count } value = var:szse_fr_fragility_count }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = szse_cycle_risk_count_display } }
+szse_fr_fragility_source = { value = 0 if = { limit = { has_variable = szse_fr_fragility_source } value = var:szse_fr_fragility_source }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = 1 } }
+szse_fr_fragility_kind = { value = 0 if = { limit = { has_variable = szse_fr_fragility_kind } value = var:szse_fr_fragility_kind }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = { value = 1 if = { limit = { szse_fr_risk_weight <= 0 } value = 2 } } } }
+szse_fr_fragility_weight = { value = 0 if = { limit = { has_variable = szse_fr_fragility_weight } value = var:szse_fr_fragility_weight }
+ else_if = { limit = { szse_fr_fragility_legacy_ready = 1 } value = szse_fr_risk_weight } }
+szse_fr_fragility_ready = { value = 0 if = { limit = { OR = { AND = { has_variable = szse_fr_fragility_month has_variable = szse_fr_fragility_value } szse_fr_fragility_legacy_ready = 1 } } value = 1 } }
+szse_fr_fragility_stale = { value = 0 if = { limit = { szse_fr_fragility_ready = 1 szse_fr_fragility_month != szse_fin_month_key } value = 1 } }
+szse_fr_fragility_year = { value = szse_fr_fragility_month divide = 12 floor = yes }
+szse_fr_fragility_month_number = { value = szse_fr_fragility_month modulo = 12 add = 1 }
+szse_fr_risk_weight = { value = 0 if = { limit = { has_variable = szse_cr_risk_weight } value = var:szse_cr_risk_weight } }
+szse_fr_sc_count = { value = 0 if = { limit = { has_variable = szse_sc_count } value = var:szse_sc_count } }
+szse_fr_cache_day = { value = -1 if = { limit = { has_variable = szse_sc_cache_day } value = var:szse_sc_cache_day } }
+szse_fr_included_day = { value = -2 if = { limit = { has_variable = szse_fr_included_day } value = var:szse_fr_included_day } }
+szse_fr_included_price = { value = -1 if = { limit = { has_variable = szse_fr_included_price } value = var:szse_fr_included_price } }
+szse_fr_included_revision = { value = -1 if = { limit = { has_variable = szse_fr_included_revision } value = var:szse_fr_included_revision } }
+szse_fr_price_before = { value = 0 if = { limit = { has_variable = szse_div_price_before } value = var:szse_div_price_before } }
+szse_fr_ex_ratio = { value = 1 if = { limit = { szse_fr_price_before > 0 }
+ value = var:szse_cap_price divide = szse_fr_price_before } }

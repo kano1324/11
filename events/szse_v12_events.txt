@@ -1,0 +1,70 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.2.0 - Events
+# szse_v12_events.1 : Central Bank Yield Curve Control (YCC) Peg Collapse Crisis
+# ==============================================================================
+namespace = szse_v12_events
+
+szse_v12_events.1 = {
+	type = country_event
+	placement = root
+	title = SZSE_V12_EV1_T
+	desc = SZSE_V12_EV1_DESC
+	flavor = SZSE_V12_EV1_F
+	event_image = { video = "unspecific_politicians_arguing" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+
+	# Option A: Emergency Tightening (Raise policy rate + burn State cash to retire 20% QE)
+	option = {
+		name = SZSE_V12_EV1_A
+		default_option = yes
+		if = {
+			limit = { has_variable = szse_banking_policy_rate }
+			change_variable = { name = szse_banking_policy_rate add = 2.0 }
+			clamp_variable = { name = szse_banking_policy_rate min = 1.0 max = 12.0 }
+		}
+		if = {
+			limit = { szse_cb_qe_balance >= 1000 has_variable = szse_state_cash var:szse_state_cash >= 1000 }
+			save_temporary_scope_value_as = {
+				name = ycc_burn
+				value = { value = szse_cb_qe_balance multiply = 0.20 max = var:szse_state_cash floor = yes min = 0 }
+			}
+			if = {
+				limit = { scope:ycc_burn >= 1 }
+				change_variable = { name = szse_state_cash subtract = scope:ycc_burn }
+				change_variable = { name = szse_cb_qe_balance subtract = scope:ycc_burn }
+			}
+		}
+		add_modifier = { name = szse_ext_v12_ycc_austerity years = 3 }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+
+	# Option B: Gold Reserve Stabilization (Spend Treasury gold to absorb QE & shorten credibility crisis)
+	option = {
+		name = SZSE_V12_EV1_B
+		trigger = { szse_state_gold_lower_bound >= 50000 szse_cb_qe_balance >= 50000 }
+		save_temporary_scope_value_as = {
+			name = ycc_gold_retire
+			value = { value = szse_cb_qe_balance multiply = 0.30 max = szse_state_gold_lower_bound max = 500000 floor = yes min = 50000 }
+		}
+		add_treasury = { value = scope:ycc_gold_retire multiply = -1 }
+		change_variable = { name = szse_cb_qe_balance subtract = scope:ycc_gold_retire }
+		clamp_variable = { name = szse_cb_qe_balance min = 0 max = 800000000 }
+		remove_modifier = szse_ext_v12_ycc_collapse
+		add_modifier = { name = szse_ext_v12_ycc_collapse years = 2 }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+
+	# Option C: Abandon the Peg & Accept Currency Depreciation Shock
+	option = {
+		name = SZSE_V12_EV1_C
+		if = {
+			limit = { NOT = { szse_ext_monetary_std = 1 } }
+			set_variable = { name = szse_v11_fx_policy value = 1 }
+			szse_ext_v11_sync_fx_instant_effect = yes
+		}
+		add_modifier = { name = szse_ext_v12_ycc_deval_shock years = 3 }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}

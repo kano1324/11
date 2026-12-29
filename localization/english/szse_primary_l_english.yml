@@ -1,0 +1,8 @@
+﻿l_english:
+ SZSE_PRIMARY_TITLE:0 "DEV: issuer contract and three-pool clearing"
+ SZSE_PRIMARY_NOTICE:0 "ISOLATED SAVES ONLY: marks current company preparation-ready and freezes existing £112 state cash. £7/share, cap 15, minimum £105, seven days. Other pools remain zero; nonzero three-pool vectors are arithmetic only. NO payment or shares."
+ SZSE_PRIMARY_STATUS:0 "1 pending / 2 planned / 3 shortfall / 4 invalid / 5 cancelled; fault; checks\nApplication/contract/days; planned shares/payment cents/dust cents; math passed\n[GetPlayer.MakeScope.ScriptValue('szse_pc_status_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_fault_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_evaluations_display')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_generation_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_serial_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_days')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_shares_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_proceeds_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_pc_refunds_display')|0]\n[GetPlayer.MakeScope.ScriptValue('szse_pc_math_passes_display')|0] / 6"
+ SZSE_PRIMARY_START:0 "Bind company and freeze existing £112"
+ SZSE_PRIMARY_CHECK:0 "Try due evaluation / duplicate callback"
+ SZSE_PRIMARY_INVALIDATE:0 "Invalidate generation and refund once"
+ SZSE_PRIMARY_CANCEL:0 "Cancel and refund all reservations"

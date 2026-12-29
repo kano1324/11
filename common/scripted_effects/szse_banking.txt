@@ -1,0 +1,1380 @@
+﻿szse_banking_upgrade_empty_history_effect = {
+ if = { limit = { szse_banking_can_upgrade_empty_history = yes }
+  set_variable = { name = szse_banking_issue_token value = 0 }
+ }
+}
+szse_banking_initialize_effect = {
+ szse_banking_upgrade_empty_history_effect = yes
+ if = { limit = { has_variable = szse_schema_version var:szse_schema_version = 1
+ NOT = { has_variable = szse_banking_schema }
+ NOT = { has_variable_list = szse_banking_contracts }
+ NOT = { has_variable = szse_banking_history_count } NOT = { has_variable = szse_banking_active_count }
+ NOT = { has_variable = szse_banking_b1_reserves }
+ NOT = { has_variable = szse_banking_b1_loans }
+ NOT = { has_variable = szse_banking_b1_bonds }
+ NOT = { has_variable = szse_banking_b1_equity }
+ NOT = { has_variable = szse_banking_b1_borrower_deposits }
+ NOT = { has_variable = szse_banking_b1_loss }
+ NOT = { has_variable = szse_banking_b1_risk_observed }
+ NOT = { has_variable = szse_banking_b1_state_deposits }
+ NOT = { has_variable = szse_banking_b1_state_units }
+ NOT = { has_variable = szse_banking_b1_company_deposits }
+ NOT = { has_variable = szse_banking_b1_company_units }
+ NOT = { has_variable = szse_banking_b1_household_deposits }
+ NOT = { has_variable = szse_banking_b1_household_units }
+ NOT = { has_variable = szse_banking_b2_reserves }
+ NOT = { has_variable = szse_banking_b2_loans }
+ NOT = { has_variable = szse_banking_b2_bonds }
+ NOT = { has_variable = szse_banking_b2_equity }
+ NOT = { has_variable = szse_banking_b2_borrower_deposits }
+ NOT = { has_variable = szse_banking_b2_loss }
+ NOT = { has_variable = szse_banking_b2_risk_observed }
+ NOT = { has_variable = szse_banking_b2_state_deposits }
+ NOT = { has_variable = szse_banking_b2_state_units }
+ NOT = { has_variable = szse_banking_b2_company_deposits }
+ NOT = { has_variable = szse_banking_b2_company_units }
+ NOT = { has_variable = szse_banking_b2_household_deposits }
+ NOT = { has_variable = szse_banking_b2_household_units }
+ NOT = { has_variable = szse_banking_b3_reserves }
+ NOT = { has_variable = szse_banking_b3_loans }
+ NOT = { has_variable = szse_banking_b3_bonds }
+ NOT = { has_variable = szse_banking_b3_equity }
+ NOT = { has_variable = szse_banking_b3_borrower_deposits }
+ NOT = { has_variable = szse_banking_b3_loss }
+ NOT = { has_variable = szse_banking_b3_risk_observed }
+ NOT = { has_variable = szse_banking_b3_state_deposits }
+ NOT = { has_variable = szse_banking_b3_state_units }
+ NOT = { has_variable = szse_banking_b3_company_deposits }
+ NOT = { has_variable = szse_banking_b3_company_units }
+ NOT = { has_variable = szse_banking_b3_household_deposits }
+ NOT = { has_variable = szse_banking_b3_household_units }
+}
+set_variable = { name = szse_banking_schema value = 1 }
+set_variable = { name = szse_banking_tick_day value = game_date }
+set_variable = { name = szse_banking_history_count value = 0 }
+set_variable = { name = szse_banking_active_count value = 0 }
+set_variable = { name = szse_banking_issue_token value = 0 }
+set_variable = { name = szse_banking_samples value = 0 }
+set_variable = { name = szse_banking_auto value = 0 }
+set_variable = { name = szse_banking_amount value = 1000 }
+set_variable = { name = szse_banking_reserve_policy value = 20 }
+set_variable = { name = szse_banking_risk_policy value = 2 }
+set_variable = { name = szse_banking_auto_issued value = 0 }
+set_variable = { name = szse_banking_bond_request value = 0 }
+set_variable = { name = szse_banking_b1_reserves value = 0 }
+set_variable = { name = szse_banking_b1_loans value = 0 }
+set_variable = { name = szse_banking_b1_bonds value = 0 }
+set_variable = { name = szse_banking_b1_equity value = 0 }
+set_variable = { name = szse_banking_b1_borrower_deposits value = 0 }
+set_variable = { name = szse_banking_b1_loss value = 0 }
+set_variable = { name = szse_banking_b1_risk_observed value = 0 }
+set_variable = { name = szse_banking_b1_state_deposits value = 0 }
+set_variable = { name = szse_banking_b1_state_units value = 0 }
+set_variable = { name = szse_banking_b1_company_deposits value = 0 }
+set_variable = { name = szse_banking_b1_company_units value = 0 }
+set_variable = { name = szse_banking_b1_household_deposits value = 0 }
+set_variable = { name = szse_banking_b1_household_units value = 0 }
+set_variable = { name = szse_banking_b2_reserves value = 0 }
+set_variable = { name = szse_banking_b2_loans value = 0 }
+set_variable = { name = szse_banking_b2_bonds value = 0 }
+set_variable = { name = szse_banking_b2_equity value = 0 }
+set_variable = { name = szse_banking_b2_borrower_deposits value = 0 }
+set_variable = { name = szse_banking_b2_loss value = 0 }
+set_variable = { name = szse_banking_b2_risk_observed value = 0 }
+set_variable = { name = szse_banking_b2_state_deposits value = 0 }
+set_variable = { name = szse_banking_b2_state_units value = 0 }
+set_variable = { name = szse_banking_b2_company_deposits value = 0 }
+set_variable = { name = szse_banking_b2_company_units value = 0 }
+set_variable = { name = szse_banking_b2_household_deposits value = 0 }
+set_variable = { name = szse_banking_b2_household_units value = 0 }
+set_variable = { name = szse_banking_b3_reserves value = 0 }
+set_variable = { name = szse_banking_b3_loans value = 0 }
+set_variable = { name = szse_banking_b3_bonds value = 0 }
+set_variable = { name = szse_banking_b3_equity value = 0 }
+set_variable = { name = szse_banking_b3_borrower_deposits value = 0 }
+set_variable = { name = szse_banking_b3_loss value = 0 }
+set_variable = { name = szse_banking_b3_risk_observed value = 0 }
+set_variable = { name = szse_banking_b3_state_deposits value = 0 }
+set_variable = { name = szse_banking_b3_state_units value = 0 }
+set_variable = { name = szse_banking_b3_company_deposits value = 0 }
+set_variable = { name = szse_banking_b3_company_units value = 0 }
+set_variable = { name = szse_banking_b3_household_deposits value = 0 }
+set_variable = { name = szse_banking_b3_household_units value = 0 }
+} }
+# Separate safe migration; no balances, shares, contracts or existing choices reset.
+szse_banking_management_initialize_effect = { if = { limit = { szse_banking_management_ready = yes
+ NOT = { has_variable = szse_banking_management_schema } }
+ set_variable = { name = szse_banking_management_schema value = 1 }
+ set_variable = { name = szse_banking_management_day value = game_date }
+ set_variable = { name = szse_banking_management_cursor value = 1 }
+ set_variable = { name = szse_banking_managed_in value = 0 }
+ set_variable = { name = szse_banking_managed_out value = 0 }
+ set_variable = { name = szse_banking_management_budget_snapshot value = 0 }
+ set_variable = { name = szse_banking_issue_success value = 0 }
+ if = { limit = { NOT = { has_variable = szse_banking_policy_rate } }
+  set_variable = { name = szse_banking_policy_rate value = 5 } }
+ } }
+szse_banking_policy_initialize_effect = { if = { limit = { szse_banking_country_ready = yes }
+if = { limit = { NOT = { has_variable = szse_banking_draft_policy_rate } } set_variable = { name = szse_banking_draft_policy_rate value = szse_banking_policy_rate }
+ }
+if = { limit = { NOT = { has_variable = szse_banking_draft_reserve_policy } } set_variable = { name = szse_banking_draft_reserve_policy value = szse_banking_reserve_policy }
+ }
+if = { limit = { NOT = { has_variable = szse_banking_draft_risk_policy } } set_variable = { name = szse_banking_draft_risk_policy value = szse_banking_risk_policy }
+ }
+if = { limit = { NOT = { has_variable = szse_banking_draft_auto } } set_variable = { name = szse_banking_draft_auto value = szse_banking_auto_display }
+ }
+} }
+szse_banking_enact_policy_effect = { if = { limit = { szse_banking_can_enact_policy = yes }
+szse_fe_policy_before_effect = yes
+set_variable = { name = szse_banking_policy_rate value = var:szse_banking_draft_policy_rate }
+set_variable = { name = szse_banking_reserve_policy value = var:szse_banking_draft_reserve_policy }
+set_variable = { name = szse_banking_risk_policy value = var:szse_banking_draft_risk_policy }
+set_variable = { name = szse_banking_auto value = var:szse_banking_draft_auto }
+set_variable = { name = szse_banking_policy_enacted_day value = game_date }
+szse_fe_policy_after_effect = yes
+} }
+szse_banking_b1_state_capitalize_effect = { if = { limit = { szse_banking_b1_state_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_state_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b1_state_deposit_effect = { if = { limit = { szse_banking_b1_state_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_state_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b1_state_withdraw_effect = { if = { limit = { szse_banking_b1_state_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b1_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_state_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b1_company_capitalize_effect = { if = { limit = { szse_banking_b1_company_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_company_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b1_company_deposit_effect = { if = { limit = { szse_banking_b1_company_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_company_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b1_company_withdraw_effect = { if = { limit = { szse_banking_b1_company_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b1_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_company_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b1_household_capitalize_effect = { if = { limit = { szse_banking_b1_household_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_household_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b1_household_deposit_effect = { if = { limit = { szse_banking_b1_household_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_household_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b1_household_withdraw_effect = { if = { limit = { szse_banking_b1_household_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b1_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b1_household_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_household_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b1_lend_effect = { if = { limit = { szse_banking_b1_can_lend = yes }
+ save_scope_as = szse_banking_issue_record
+ set_variable = { name = szse_bl_self_payment value = 0 }
+ if = { limit = { var:szse_reg_issuer.szse_credit_purpose = 1 }
+ set_variable = { name = szse_bl_self_payment value = szse_bl_self_fund } }
+set_variable = { name = szse_cr_pending_principal_ready value = 0 }
+if = { limit = { szse_banking_issuer_free >= { value = var:szse_reg_issuer.szse_banking_loan_amount add = szse_cr_new_service } } set_variable = { name = szse_cr_pending_principal_ready value = 1 } }
+ var:szse_reg_issuer = { save_scope_as = szse_banking_issue_country
+ set_variable = { name = szse_banking_issue_token value = { value = szse_banking_issue_token add = 1 } }
+ set_variable = { name = szse_banking_pending_token value = var:szse_banking_issue_token }
+ set_variable = { name = szse_banking_pending_record value = scope:szse_banking_issue_record }
+ set_variable = { name = szse_banking_pending_company value = scope:szse_banking_issue_record.var:szse_reg_company }
+ set_variable = { name = szse_banking_pending_security value = scope:szse_banking_issue_record.var:szse_reg_serial }
+ set_variable = { name = szse_banking_pending_amount value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_purpose value = szse_credit_purpose }
+ set_variable = { name = szse_banking_pending_term value = szse_credit_term }
+ set_variable = { name = szse_banking_pending_project_funding value = 0 }
+ set_variable = { name = szse_banking_pending_interest_reserve value = 0 }
+ if = { limit = { szse_credit_purpose = 1 }
+ set_variable = { name = szse_banking_pending_project_funding value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+ if = { limit = { szse_credit_purpose = 2 } set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+set_variable = { name = szse_banking_pending_rate value = szse_banking_b1_rate } }
+ clear_saved_scope = szse_banking_new_contract
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_banking_new_contract
+ on_created = {
+set_variable = { name = szse_banking_schema value = 1 }
+set_variable = { name = szse_banking_bank value = 1 }
+set_variable = { name = szse_banking_token value = parent.var:szse_banking_pending_token }
+set_variable = { name = szse_banking_owner value = parent }
+set_variable = { name = szse_banking_record value = parent.var:szse_banking_pending_record }
+set_variable = { name = szse_banking_company value = parent.var:szse_banking_pending_company }
+set_variable = { name = szse_banking_security value = parent.var:szse_banking_pending_security }
+set_variable = { name = szse_banking_purpose value = parent.var:szse_banking_pending_purpose }
+set_variable = { name = szse_banking_status value = 1 }
+set_variable = { name = szse_banking_original value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_principal value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_deposit value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_rate value = parent.var:szse_banking_pending_rate }
+set_variable = { name = szse_banking_start value = game_date }
+set_variable = { name = szse_banking_due value = { value = game_date add = parent.var:szse_banking_pending_term } }
+set_variable = { name = szse_banking_last_day value = game_date }
+set_variable = { name = szse_banking_owed value = 0 }
+set_variable = { name = szse_banking_interest_paid value = 0 }
+set_variable = { name = szse_banking_principal_paid value = 0 }
+set_variable = { name = szse_banking_missed value = 0 }
+set_variable = { name = szse_banking_loss value = 0 }
+set_variable = { name = szse_banking_default_interest value = 0 }
+set_variable = { name = szse_banking_request value = 0 }
+set_variable = { name = szse_banking_payment value = 0 }
+set_variable = { name = szse_banking_interest_payment value = 0 }
+set_variable = { name = szse_banking_principal_payment value = 0 }
+set_variable = { name = szse_banking_close_day value = 0 }
+set_variable = { name = szse_banking_fraction_waived value = 0 }
+set_variable = { name = szse_banking_project_funding value = parent.var:szse_banking_pending_project_funding }
+ set_variable = { name = szse_banking_interest_reserve value = parent.var:szse_banking_pending_interest_reserve }
+} }
+ var:szse_reg_issuer = {
+ remove_variable = szse_banking_pending_record
+ remove_variable = szse_banking_pending_company
+ remove_variable = szse_banking_pending_security
+ remove_variable = szse_banking_pending_amount
+ remove_variable = szse_banking_pending_purpose
+ remove_variable = szse_banking_pending_term
+ remove_variable = szse_banking_pending_project_funding
+ remove_variable = szse_banking_pending_interest_reserve
+ remove_variable = szse_banking_pending_rate }
+ if = { limit = { exists = scope:szse_banking_new_contract
+ scope:szse_banking_new_contract = {
+ var:szse_banking_token = scope:szse_banking_issue_country.var:szse_banking_issue_token
+ var:szse_banking_record = scope:szse_banking_issue_record
+ var:szse_banking_owner = scope:szse_banking_issue_country
+ szse_banking_contract_live = yes
+ var:szse_banking_status = 1
+ var:szse_banking_original = scope:szse_banking_issue_country.szse_banking_loan_amount
+ var:szse_banking_principal = var:szse_banking_original
+ var:szse_banking_deposit = var:szse_banking_original
+ OR = { var:szse_banking_purpose = 2
+ AND = { var:szse_banking_purpose = 1
+ var:szse_banking_original = szse_banking_funding_total } }
+ var:szse_banking_bank = 1
+} }
+set_variable = { name = szse_banking_loan_1 value = scope:szse_banking_new_contract }
+set_variable = { name = szse_bl_new_contract value = scope:szse_banking_new_contract }
+var:szse_reg_issuer = {
+ add_to_variable_list = { name = szse_banking_contracts target = scope:szse_banking_new_contract }
+szse_bh_register_effect = yes
+change_variable = { name = szse_banking_history_count add = 1 }
+change_variable = { name = szse_banking_active_count add = 1 }
+set_variable = { name = szse_banking_issue_success value = 1 }
+change_variable = { name = szse_banking_b1_loans add = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b1_borrower_deposits add = scope:szse_banking_new_contract.var:szse_banking_original }
+# Redeem the newly created deposit atomically; reserves never increase.
+change_variable = { name = szse_banking_b1_borrower_deposits subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b1_reserves subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+}
+ change_variable = { name = szse_reg_issuer_cash add = scope:szse_banking_new_contract.var:szse_banking_original }
+ # The paid construction principal is a protected subset of received cash.
+ if = { limit = { scope:szse_banking_new_contract = { var:szse_banking_purpose = 1 } }
+ change_variable = { name = szse_reg_restricted add = scope:szse_banking_new_contract.var:szse_banking_project_funding }
+ change_variable = { name = szse_reg_restricted add = var:szse_bl_self_payment }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = var:szse_bl_self_payment } }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = scope:szse_banking_new_contract.var:szse_banking_project_funding } }
+ }
+ scope:szse_banking_new_contract = {
+set_variable = { name = szse_banking_deposit value = 0 }
+szse_cr_new_contract_effect = yes
+}
+  }
+  var:szse_reg_issuer = { remove_variable = szse_banking_pending_token }
+  clear_saved_scope = szse_banking_new_contract
+  } }
+szse_banking_b1_repay_effect = { if = { limit = { szse_banking_b1_can_repay = yes }
+ var:szse_banking_loan_1 = { szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes } } }
+szse_banking_b2_state_capitalize_effect = { if = { limit = { szse_banking_b2_state_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_state_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b2_state_deposit_effect = { if = { limit = { szse_banking_b2_state_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_state_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b2_state_withdraw_effect = { if = { limit = { szse_banking_b2_state_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b2_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_state_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b2_company_capitalize_effect = { if = { limit = { szse_banking_b2_company_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_company_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b2_company_deposit_effect = { if = { limit = { szse_banking_b2_company_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_company_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b2_company_withdraw_effect = { if = { limit = { szse_banking_b2_company_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b2_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_company_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b2_household_capitalize_effect = { if = { limit = { szse_banking_b2_household_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_household_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b2_household_deposit_effect = { if = { limit = { szse_banking_b2_household_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_household_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b2_household_withdraw_effect = { if = { limit = { szse_banking_b2_household_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b2_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b2_household_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_household_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b2_lend_effect = { if = { limit = { szse_banking_b2_can_lend = yes }
+ save_scope_as = szse_banking_issue_record
+ set_variable = { name = szse_bl_self_payment value = 0 }
+ if = { limit = { var:szse_reg_issuer.szse_credit_purpose = 1 }
+ set_variable = { name = szse_bl_self_payment value = szse_bl_self_fund } }
+set_variable = { name = szse_cr_pending_principal_ready value = 0 }
+if = { limit = { szse_banking_issuer_free >= { value = var:szse_reg_issuer.szse_banking_loan_amount add = szse_cr_new_service } } set_variable = { name = szse_cr_pending_principal_ready value = 1 } }
+ var:szse_reg_issuer = { save_scope_as = szse_banking_issue_country
+ set_variable = { name = szse_banking_issue_token value = { value = szse_banking_issue_token add = 1 } }
+ set_variable = { name = szse_banking_pending_token value = var:szse_banking_issue_token }
+ set_variable = { name = szse_banking_pending_record value = scope:szse_banking_issue_record }
+ set_variable = { name = szse_banking_pending_company value = scope:szse_banking_issue_record.var:szse_reg_company }
+ set_variable = { name = szse_banking_pending_security value = scope:szse_banking_issue_record.var:szse_reg_serial }
+ set_variable = { name = szse_banking_pending_amount value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_purpose value = szse_credit_purpose }
+ set_variable = { name = szse_banking_pending_term value = szse_credit_term }
+ set_variable = { name = szse_banking_pending_project_funding value = 0 }
+ set_variable = { name = szse_banking_pending_interest_reserve value = 0 }
+ if = { limit = { szse_credit_purpose = 1 }
+ set_variable = { name = szse_banking_pending_project_funding value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+ if = { limit = { szse_credit_purpose = 2 } set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+set_variable = { name = szse_banking_pending_rate value = szse_banking_b2_rate } }
+ clear_saved_scope = szse_banking_new_contract
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_banking_new_contract
+ on_created = {
+set_variable = { name = szse_banking_schema value = 1 }
+set_variable = { name = szse_banking_bank value = 2 }
+set_variable = { name = szse_banking_token value = parent.var:szse_banking_pending_token }
+set_variable = { name = szse_banking_owner value = parent }
+set_variable = { name = szse_banking_record value = parent.var:szse_banking_pending_record }
+set_variable = { name = szse_banking_company value = parent.var:szse_banking_pending_company }
+set_variable = { name = szse_banking_security value = parent.var:szse_banking_pending_security }
+set_variable = { name = szse_banking_purpose value = parent.var:szse_banking_pending_purpose }
+set_variable = { name = szse_banking_status value = 1 }
+set_variable = { name = szse_banking_original value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_principal value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_deposit value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_rate value = parent.var:szse_banking_pending_rate }
+set_variable = { name = szse_banking_start value = game_date }
+set_variable = { name = szse_banking_due value = { value = game_date add = parent.var:szse_banking_pending_term } }
+set_variable = { name = szse_banking_last_day value = game_date }
+set_variable = { name = szse_banking_owed value = 0 }
+set_variable = { name = szse_banking_interest_paid value = 0 }
+set_variable = { name = szse_banking_principal_paid value = 0 }
+set_variable = { name = szse_banking_missed value = 0 }
+set_variable = { name = szse_banking_loss value = 0 }
+set_variable = { name = szse_banking_default_interest value = 0 }
+set_variable = { name = szse_banking_request value = 0 }
+set_variable = { name = szse_banking_payment value = 0 }
+set_variable = { name = szse_banking_interest_payment value = 0 }
+set_variable = { name = szse_banking_principal_payment value = 0 }
+set_variable = { name = szse_banking_close_day value = 0 }
+set_variable = { name = szse_banking_fraction_waived value = 0 }
+set_variable = { name = szse_banking_project_funding value = parent.var:szse_banking_pending_project_funding }
+ set_variable = { name = szse_banking_interest_reserve value = parent.var:szse_banking_pending_interest_reserve }
+} }
+ var:szse_reg_issuer = {
+ remove_variable = szse_banking_pending_record
+ remove_variable = szse_banking_pending_company
+ remove_variable = szse_banking_pending_security
+ remove_variable = szse_banking_pending_amount
+ remove_variable = szse_banking_pending_purpose
+ remove_variable = szse_banking_pending_term
+ remove_variable = szse_banking_pending_project_funding
+ remove_variable = szse_banking_pending_interest_reserve
+ remove_variable = szse_banking_pending_rate }
+ if = { limit = { exists = scope:szse_banking_new_contract
+ scope:szse_banking_new_contract = {
+ var:szse_banking_token = scope:szse_banking_issue_country.var:szse_banking_issue_token
+ var:szse_banking_record = scope:szse_banking_issue_record
+ var:szse_banking_owner = scope:szse_banking_issue_country
+ szse_banking_contract_live = yes
+ var:szse_banking_status = 1
+ var:szse_banking_original = scope:szse_banking_issue_country.szse_banking_loan_amount
+ var:szse_banking_principal = var:szse_banking_original
+ var:szse_banking_deposit = var:szse_banking_original
+ OR = { var:szse_banking_purpose = 2
+ AND = { var:szse_banking_purpose = 1
+ var:szse_banking_original = szse_banking_funding_total } }
+ var:szse_banking_bank = 2
+} }
+set_variable = { name = szse_banking_loan_2 value = scope:szse_banking_new_contract }
+set_variable = { name = szse_bl_new_contract value = scope:szse_banking_new_contract }
+var:szse_reg_issuer = {
+ add_to_variable_list = { name = szse_banking_contracts target = scope:szse_banking_new_contract }
+szse_bh_register_effect = yes
+change_variable = { name = szse_banking_history_count add = 1 }
+change_variable = { name = szse_banking_active_count add = 1 }
+set_variable = { name = szse_banking_issue_success value = 1 }
+change_variable = { name = szse_banking_b2_loans add = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b2_borrower_deposits add = scope:szse_banking_new_contract.var:szse_banking_original }
+# Redeem the newly created deposit atomically; reserves never increase.
+change_variable = { name = szse_banking_b2_borrower_deposits subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b2_reserves subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+}
+ change_variable = { name = szse_reg_issuer_cash add = scope:szse_banking_new_contract.var:szse_banking_original }
+ # The paid construction principal is a protected subset of received cash.
+ if = { limit = { scope:szse_banking_new_contract = { var:szse_banking_purpose = 1 } }
+ change_variable = { name = szse_reg_restricted add = scope:szse_banking_new_contract.var:szse_banking_project_funding }
+ change_variable = { name = szse_reg_restricted add = var:szse_bl_self_payment }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = var:szse_bl_self_payment } }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = scope:szse_banking_new_contract.var:szse_banking_project_funding } }
+ }
+ scope:szse_banking_new_contract = {
+set_variable = { name = szse_banking_deposit value = 0 }
+szse_cr_new_contract_effect = yes
+}
+  }
+  var:szse_reg_issuer = { remove_variable = szse_banking_pending_token }
+  clear_saved_scope = szse_banking_new_contract
+  } }
+szse_banking_b2_repay_effect = { if = { limit = { szse_banking_b2_can_repay = yes }
+ var:szse_banking_loan_2 = { szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes } } }
+szse_banking_b3_state_capitalize_effect = { if = { limit = { szse_banking_b3_state_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_state_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b3_state_deposit_effect = { if = { limit = { szse_banking_b3_state_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_state_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b3_state_withdraw_effect = { if = { limit = { szse_banking_b3_state_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b3_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_state_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b3_company_capitalize_effect = { if = { limit = { szse_banking_b3_company_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_company_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b3_company_deposit_effect = { if = { limit = { szse_banking_b3_company_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_company_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b3_company_withdraw_effect = { if = { limit = { szse_banking_b3_company_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b3_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_company_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b3_household_capitalize_effect = { if = { limit = { szse_banking_b3_household_can_capitalize = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_household_units add = var:szse_banking_units_transfer }
+} }
+szse_banking_b3_household_deposit_effect = { if = { limit = { szse_banking_b3_household_can_deposit = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_household_deposits add = var:szse_banking_transfer }
+} }
+szse_banking_b3_household_withdraw_effect = { if = { limit = { szse_banking_b3_household_can_withdraw = yes }
+set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+change_variable = { name = szse_banking_b3_reserves subtract = var:szse_banking_transfer }
+change_variable = { name = szse_banking_b3_household_deposits subtract = var:szse_banking_transfer }
+change_variable = { name = szse_household_cash add = var:szse_banking_transfer }
+} }
+szse_banking_b3_lend_effect = { if = { limit = { szse_banking_b3_can_lend = yes }
+ save_scope_as = szse_banking_issue_record
+ set_variable = { name = szse_bl_self_payment value = 0 }
+ if = { limit = { var:szse_reg_issuer.szse_credit_purpose = 1 }
+ set_variable = { name = szse_bl_self_payment value = szse_bl_self_fund } }
+set_variable = { name = szse_cr_pending_principal_ready value = 0 }
+if = { limit = { szse_banking_issuer_free >= { value = var:szse_reg_issuer.szse_banking_loan_amount add = szse_cr_new_service } } set_variable = { name = szse_cr_pending_principal_ready value = 1 } }
+ var:szse_reg_issuer = { save_scope_as = szse_banking_issue_country
+ set_variable = { name = szse_banking_issue_token value = { value = szse_banking_issue_token add = 1 } }
+ set_variable = { name = szse_banking_pending_token value = var:szse_banking_issue_token }
+ set_variable = { name = szse_banking_pending_record value = scope:szse_banking_issue_record }
+ set_variable = { name = szse_banking_pending_company value = scope:szse_banking_issue_record.var:szse_reg_company }
+ set_variable = { name = szse_banking_pending_security value = scope:szse_banking_issue_record.var:szse_reg_serial }
+ set_variable = { name = szse_banking_pending_amount value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_purpose value = szse_credit_purpose }
+ set_variable = { name = szse_banking_pending_term value = szse_credit_term }
+ set_variable = { name = szse_banking_pending_project_funding value = 0 }
+ set_variable = { name = szse_banking_pending_interest_reserve value = 0 }
+ if = { limit = { szse_credit_purpose = 1 }
+ set_variable = { name = szse_banking_pending_project_funding value = szse_banking_loan_amount }
+ set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+ if = { limit = { szse_credit_purpose = 2 } set_variable = { name = szse_banking_pending_interest_reserve value = scope:szse_banking_issue_record.szse_cr_new_service } }
+set_variable = { name = szse_banking_pending_rate value = szse_banking_b3_rate } }
+ clear_saved_scope = szse_banking_new_contract
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_banking_new_contract
+ on_created = {
+set_variable = { name = szse_banking_schema value = 1 }
+set_variable = { name = szse_banking_bank value = 3 }
+set_variable = { name = szse_banking_token value = parent.var:szse_banking_pending_token }
+set_variable = { name = szse_banking_owner value = parent }
+set_variable = { name = szse_banking_record value = parent.var:szse_banking_pending_record }
+set_variable = { name = szse_banking_company value = parent.var:szse_banking_pending_company }
+set_variable = { name = szse_banking_security value = parent.var:szse_banking_pending_security }
+set_variable = { name = szse_banking_purpose value = parent.var:szse_banking_pending_purpose }
+set_variable = { name = szse_banking_status value = 1 }
+set_variable = { name = szse_banking_original value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_principal value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_deposit value = parent.var:szse_banking_pending_amount }
+set_variable = { name = szse_banking_rate value = parent.var:szse_banking_pending_rate }
+set_variable = { name = szse_banking_start value = game_date }
+set_variable = { name = szse_banking_due value = { value = game_date add = parent.var:szse_banking_pending_term } }
+set_variable = { name = szse_banking_last_day value = game_date }
+set_variable = { name = szse_banking_owed value = 0 }
+set_variable = { name = szse_banking_interest_paid value = 0 }
+set_variable = { name = szse_banking_principal_paid value = 0 }
+set_variable = { name = szse_banking_missed value = 0 }
+set_variable = { name = szse_banking_loss value = 0 }
+set_variable = { name = szse_banking_default_interest value = 0 }
+set_variable = { name = szse_banking_request value = 0 }
+set_variable = { name = szse_banking_payment value = 0 }
+set_variable = { name = szse_banking_interest_payment value = 0 }
+set_variable = { name = szse_banking_principal_payment value = 0 }
+set_variable = { name = szse_banking_close_day value = 0 }
+set_variable = { name = szse_banking_fraction_waived value = 0 }
+set_variable = { name = szse_banking_project_funding value = parent.var:szse_banking_pending_project_funding }
+ set_variable = { name = szse_banking_interest_reserve value = parent.var:szse_banking_pending_interest_reserve }
+} }
+ var:szse_reg_issuer = {
+ remove_variable = szse_banking_pending_record
+ remove_variable = szse_banking_pending_company
+ remove_variable = szse_banking_pending_security
+ remove_variable = szse_banking_pending_amount
+ remove_variable = szse_banking_pending_purpose
+ remove_variable = szse_banking_pending_term
+ remove_variable = szse_banking_pending_project_funding
+ remove_variable = szse_banking_pending_interest_reserve
+ remove_variable = szse_banking_pending_rate }
+ if = { limit = { exists = scope:szse_banking_new_contract
+ scope:szse_banking_new_contract = {
+ var:szse_banking_token = scope:szse_banking_issue_country.var:szse_banking_issue_token
+ var:szse_banking_record = scope:szse_banking_issue_record
+ var:szse_banking_owner = scope:szse_banking_issue_country
+ szse_banking_contract_live = yes
+ var:szse_banking_status = 1
+ var:szse_banking_original = scope:szse_banking_issue_country.szse_banking_loan_amount
+ var:szse_banking_principal = var:szse_banking_original
+ var:szse_banking_deposit = var:szse_banking_original
+ OR = { var:szse_banking_purpose = 2
+ AND = { var:szse_banking_purpose = 1
+ var:szse_banking_original = szse_banking_funding_total } }
+ var:szse_banking_bank = 3
+} }
+set_variable = { name = szse_banking_loan_3 value = scope:szse_banking_new_contract }
+set_variable = { name = szse_bl_new_contract value = scope:szse_banking_new_contract }
+var:szse_reg_issuer = {
+ add_to_variable_list = { name = szse_banking_contracts target = scope:szse_banking_new_contract }
+szse_bh_register_effect = yes
+change_variable = { name = szse_banking_history_count add = 1 }
+change_variable = { name = szse_banking_active_count add = 1 }
+set_variable = { name = szse_banking_issue_success value = 1 }
+change_variable = { name = szse_banking_b3_loans add = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b3_borrower_deposits add = scope:szse_banking_new_contract.var:szse_banking_original }
+# Redeem the newly created deposit atomically; reserves never increase.
+change_variable = { name = szse_banking_b3_borrower_deposits subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+change_variable = { name = szse_banking_b3_reserves subtract = scope:szse_banking_new_contract.var:szse_banking_original }
+}
+ change_variable = { name = szse_reg_issuer_cash add = scope:szse_banking_new_contract.var:szse_banking_original }
+ # The paid construction principal is a protected subset of received cash.
+ if = { limit = { scope:szse_banking_new_contract = { var:szse_banking_purpose = 1 } }
+ change_variable = { name = szse_reg_restricted add = scope:szse_banking_new_contract.var:szse_banking_project_funding }
+ change_variable = { name = szse_reg_restricted add = var:szse_bl_self_payment }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = var:szse_bl_self_payment } }
+ set_variable = { name = szse_banking_project_earmark value = { value = szse_banking_project_earmark add = scope:szse_banking_new_contract.var:szse_banking_project_funding } }
+ }
+ scope:szse_banking_new_contract = {
+set_variable = { name = szse_banking_deposit value = 0 }
+szse_cr_new_contract_effect = yes
+}
+  }
+  var:szse_reg_issuer = { remove_variable = szse_banking_pending_token }
+  clear_saved_scope = szse_banking_new_contract
+  } }
+szse_banking_b3_repay_effect = { if = { limit = { szse_banking_b3_can_repay = yes }
+ var:szse_banking_loan_3 = { szse_banking_accrue_effect = yes
+ set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes } } }
+# Country scope. One snapshot budget, no source draw and no UI settlement.
+szse_banking_management_effect = {
+ szse_banking_management_initialize_effect = yes
+ if = { limit = { szse_banking_management_live = yes
+ szse_banking_today >= { value = var:szse_banking_management_day add = 7 }
+ var:szse_banking_management_cursor >= 1 var:szse_banking_management_cursor <= 3 }
+ set_variable = { name = szse_banking_management_day value = game_date }
+ set_variable = { name = szse_banking_managed_in value = 0 }
+ set_variable = { name = szse_banking_managed_out value = 0 }
+ set_variable = { name = szse_banking_return_remaining value = 10000 }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b1_company_can_withdraw = yes }
+  szse_banking_b1_company_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b2_company_can_withdraw = yes }
+  szse_banking_b2_company_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b3_company_can_withdraw = yes }
+  szse_banking_b3_company_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b1_household_can_withdraw = yes }
+  szse_banking_b1_household_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b2_household_can_withdraw = yes }
+  szse_banking_b2_household_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { szse_banking_b3_household_can_withdraw = yes }
+  szse_banking_b3_household_withdraw_effect = yes
+  change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
+ set_variable = { name = szse_banking_management_budget_snapshot value = szse_banking_management_budget }
+ set_variable = { name = szse_banking_management_remaining value = var:szse_banking_management_budget_snapshot }
+ set_variable = { name = szse_banking_management_request value = 1000 }
+set_variable = { name = szse_banking_company_idle_snapshot value = szse_banking_company_idle }
+set_variable = { name = szse_banking_company_room_snapshot value = szse_banking_company_funding_room }
+set_variable = { name = szse_banking_household_idle_snapshot value = szse_banking_household_idle }
+set_variable = { name = szse_banking_household_room_snapshot value = szse_banking_household_funding_room }
+ if = { limit = { var:szse_banking_management_cursor = 1 szse_bank_facility_present = yes }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_company_can_capitalize = yes }
+ szse_banking_b1_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_company_can_deposit = yes }
+ szse_banking_b1_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_household_can_capitalize = yes }
+ szse_banking_b1_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_household_can_deposit = yes }
+ szse_banking_b1_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_company_can_capitalize = yes }
+ szse_banking_b2_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_company_can_deposit = yes }
+ szse_banking_b2_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_household_can_capitalize = yes }
+ szse_banking_b2_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_household_can_deposit = yes }
+ szse_banking_b2_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_company_can_capitalize = yes }
+ szse_banking_b3_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_company_can_deposit = yes }
+ szse_banking_b3_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_household_can_capitalize = yes }
+ szse_banking_b3_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_household_can_deposit = yes }
+ szse_banking_b3_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ }
+ if = { limit = { var:szse_banking_management_cursor = 2 szse_bank_facility_present = yes }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_company_can_capitalize = yes }
+ szse_banking_b2_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_company_can_deposit = yes }
+ szse_banking_b2_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_household_can_capitalize = yes }
+ szse_banking_b2_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_household_can_deposit = yes }
+ szse_banking_b2_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_company_can_capitalize = yes }
+ szse_banking_b3_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_company_can_deposit = yes }
+ szse_banking_b3_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_household_can_capitalize = yes }
+ szse_banking_b3_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_household_can_deposit = yes }
+ szse_banking_b3_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_company_can_capitalize = yes }
+ szse_banking_b1_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_company_can_deposit = yes }
+ szse_banking_b1_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_household_can_capitalize = yes }
+ szse_banking_b1_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_household_can_deposit = yes }
+ szse_banking_b1_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ }
+ if = { limit = { var:szse_banking_management_cursor = 3 szse_bank_facility_present = yes }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_company_can_capitalize = yes }
+ szse_banking_b3_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_company_can_deposit = yes }
+ szse_banking_b3_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b3_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b3_units = 0
+ var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
+ szse_banking_b3_household_can_capitalize = yes }
+ szse_banking_b3_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b3_household_can_deposit = yes }
+ szse_banking_b3_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_company_can_capitalize = yes }
+ szse_banking_b1_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_company_can_deposit = yes }
+ szse_banking_b1_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b1_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b1_units = 0
+ var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
+ szse_banking_b1_household_can_capitalize = yes }
+ szse_banking_b1_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b1_household_can_deposit = yes }
+ szse_banking_b1_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_company_idle_snapshot max = var:szse_banking_company_room_snapshot
+ max = szse_banking_company_idle max = szse_banking_company_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_company_can_capitalize = yes }
+ szse_banking_b2_company_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_company_can_deposit = yes }
+ szse_banking_b2_company_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_company_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ set_variable = { name = szse_banking_management_request value = {
+ value = 10000 max = var:szse_banking_management_remaining
+ max = var:szse_banking_household_idle_snapshot max = var:szse_banking_household_room_snapshot
+ max = szse_banking_household_idle max = szse_banking_household_funding_room
+ max = { value = 1000000000 subtract = var:szse_banking_b2_reserves }
+ divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ if = { limit = { var:szse_banking_management_request >= 1000 }
+ set_variable = { name = szse_banking_transfer_done value = 0 }
+ if = { limit = { OR = { szse_banking_b2_units = 0
+ var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
+ szse_banking_b2_household_can_capitalize = yes }
+ szse_banking_b2_household_capitalize_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ else_if = { limit = { szse_banking_b2_household_can_deposit = yes }
+ szse_banking_b2_household_deposit_effect = yes
+ set_variable = { name = szse_banking_transfer_done value = 1 } }
+ if = { limit = { var:szse_banking_transfer_done = 1 }
+ change_variable = { name = szse_banking_management_remaining subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_idle_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_household_room_snapshot subtract = var:szse_banking_transfer }
+ change_variable = { name = szse_banking_managed_in add = var:szse_banking_transfer } }
+ }
+ }
+ change_variable = { name = szse_banking_management_cursor add = 1 }
+ if = { limit = { var:szse_banking_management_cursor > 3 }
+  set_variable = { name = szse_banking_management_cursor value = 1 } }
+ remove_variable = szse_banking_management_request
+ } }
+# Registry scope: keep old debt service and new full-term interest in
+# existing unprotected cash. Source observations never become repayment cash.
+szse_banking_prepare_project_effect = { szse_pj_prepare_credit_effect = yes }
+# Registry input: project module already paid this exact cash expense.
+# Attribute at most that payment once; NEVER deduct cash or restricted again.
+szse_banking_consume_project_earmark_effect = {
+ if = { limit = { has_variable = szse_banking_project_payment var:szse_banking_project_payment > 0
+ has_variable = szse_banking_project_earmark var:szse_banking_project_earmark > 0 }
+  set_variable = { name = szse_banking_project_earmark value = { value = var:szse_banking_project_earmark
+   subtract = var:szse_banking_project_payment min = 0 } }
+ } }
+# Return NEW managed earmarks only. Existing reserved projects stay funded.
+szse_banking_release_project_earmark_effect = {
+ if = { limit = { szse_banking_record_maintenance = yes has_variable = szse_banking_project_earmark
+ var:szse_banking_project_earmark > 0 var:szse_banking_project_earmark <= var:szse_reg_restricted
+ szse_pj_reserved_total <= var:szse_reg_restricted }
+  set_variable = { name = szse_banking_earmark_return value = { value = var:szse_banking_project_earmark
+   subtract = szse_pj_reserved_total min = 0 max = { value = var:szse_reg_restricted subtract = szse_pj_reserved_total min = 0 } } }
+  change_variable = { name = szse_reg_restricted subtract = var:szse_banking_earmark_return }
+  change_variable = { name = szse_banking_project_earmark subtract = var:szse_banking_earmark_return }
+  # Release obsolete project protection; each debt keeps its contractual due date.
+ } }
+# Contract context. Repeated date does not accrue or transfer twice.
+szse_banking_accrue_effect = { if = { limit = { var:szse_banking_status = 1 var:szse_banking_last_day < szse_banking_today }
+ change_variable = { name = szse_banking_owed add = szse_banking_accrual }
+ set_variable = { name = szse_banking_last_day value = game_date } } }
+szse_banking_pay_effect = { if = { limit = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes
+ var:szse_banking_record = { szse_cap_book_valid = yes }
+ var:szse_banking_owner = {
+ OR = {
+ AND = { prev.var:szse_banking_bank = 1 var:szse_banking_b1_reserves <= { value = 1000000000 subtract = prev.szse_banking_pay } }
+ AND = { prev.var:szse_banking_bank = 2 var:szse_banking_b2_reserves <= { value = 1000000000 subtract = prev.szse_banking_pay } }
+ AND = { prev.var:szse_banking_bank = 3 var:szse_banking_b3_reserves <= { value = 1000000000 subtract = prev.szse_banking_pay } }
+ } } }
+ save_scope_as = szse_banking_paying
+ set_variable = { name = szse_banking_payment value = szse_banking_pay }
+ set_variable = { name = szse_banking_interest_payment value = szse_banking_interest_pay }
+ set_variable = { name = szse_banking_principal_payment value = szse_banking_principal_pay }
+ if = { limit = { var:szse_banking_payment >= 0.01 }
+ var:szse_banking_record = { set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+change_variable = { name = szse_reg_issuer_cash subtract = scope:szse_banking_paying.var:szse_banking_payment }
+ szse_pd_cash_spent_effect = yes }
+ var:szse_banking_owner = {
+if = { limit = { scope:szse_banking_paying.var:szse_banking_bank = 1 szse_banking_b1_valid = yes }
+change_variable = { name = szse_banking_b1_reserves add = scope:szse_banking_paying.var:szse_banking_payment }
+change_variable = { name = szse_banking_b1_equity add = scope:szse_banking_paying.var:szse_banking_interest_payment }
+change_variable = { name = szse_banking_b1_loans subtract = scope:szse_banking_paying.var:szse_banking_principal_payment }
+}
+if = { limit = { scope:szse_banking_paying.var:szse_banking_bank = 2 szse_banking_b2_valid = yes }
+change_variable = { name = szse_banking_b2_reserves add = scope:szse_banking_paying.var:szse_banking_payment }
+change_variable = { name = szse_banking_b2_equity add = scope:szse_banking_paying.var:szse_banking_interest_payment }
+change_variable = { name = szse_banking_b2_loans subtract = scope:szse_banking_paying.var:szse_banking_principal_payment }
+}
+if = { limit = { scope:szse_banking_paying.var:szse_banking_bank = 3 szse_banking_b3_valid = yes }
+change_variable = { name = szse_banking_b3_reserves add = scope:szse_banking_paying.var:szse_banking_payment }
+change_variable = { name = szse_banking_b3_equity add = scope:szse_banking_paying.var:szse_banking_interest_payment }
+change_variable = { name = szse_banking_b3_loans subtract = scope:szse_banking_paying.var:szse_banking_principal_payment }
+}
+}
+szse_cr_after_payment_effect = yes
+change_variable = { name = szse_banking_owed subtract = var:szse_banking_interest_payment }
+change_variable = { name = szse_banking_interest_paid add = var:szse_banking_interest_payment }
+change_variable = { name = szse_banking_principal subtract = var:szse_banking_principal_payment }
+change_variable = { name = szse_banking_principal_paid add = var:szse_banking_principal_payment }
+}
+ if = { limit = { var:szse_banking_principal = 0 szse_banking_owed_cents = 0 }
+ szse_cr_release_service_effect = yes
+remove_variable = szse_cr_first_unpaid
+set_variable = { name = szse_cr_stage value = 0 }
+set_variable = { name = szse_cr_recovery_complete value = 0 }
+set_variable = { name = szse_banking_status value = 2 }
+ set_variable = { name = szse_banking_close_day value = game_date }
+ set_variable = { name = szse_banking_fraction_waived value = var:szse_banking_owed }
+ set_variable = { name = szse_banking_owed value = 0 }
+ var:szse_banking_owner = { change_variable = { name = szse_banking_active_count subtract = 1 } }
+ } } 
+szse_bh_sync_effect = yes
+}
+szse_banking_default_effect = { if = { limit = { var:szse_banking_status = 1 szse_banking_contract_ledger_valid = yes szse_cr_can_writeoff = yes }
+ save_scope_as = szse_banking_defaulting
+szse_cr_record_loss_effect = yes
+ set_variable = { name = szse_banking_loss value = var:szse_banking_principal }
+ set_variable = { name = szse_banking_default_interest value = var:szse_banking_owed }
+ var:szse_banking_owner = {
+set_variable = { name = szse_fe_receipt_loss value = scope:szse_banking_defaulting.var:szse_banking_principal }
+szse_fe_record_loss_effect = yes
+
+if = { limit = { scope:szse_banking_defaulting.var:szse_banking_bank = 1 }
+change_variable = { name = szse_banking_b1_loans subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b1_equity subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b1_loss add = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b1_risk_observed add = 0.5 }
+clamp_variable = { name = szse_banking_b1_risk_observed min = 0 max = 10 }
+}
+if = { limit = { scope:szse_banking_defaulting.var:szse_banking_bank = 2 }
+change_variable = { name = szse_banking_b2_loans subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b2_equity subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b2_loss add = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b2_risk_observed add = 0.5 }
+clamp_variable = { name = szse_banking_b2_risk_observed min = 0 max = 10 }
+}
+if = { limit = { scope:szse_banking_defaulting.var:szse_banking_bank = 3 }
+change_variable = { name = szse_banking_b3_loans subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b3_equity subtract = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b3_loss add = scope:szse_banking_defaulting.var:szse_banking_principal }
+change_variable = { name = szse_banking_b3_risk_observed add = 0.5 }
+clamp_variable = { name = szse_banking_b3_risk_observed min = 0 max = 10 }
+}
+change_variable = { name = szse_banking_active_count subtract = 1 }
+}
+ set_variable = { name = szse_banking_status value = 3 }
+ set_variable = { name = szse_banking_close_day value = game_date }
+ set_variable = { name = szse_banking_principal value = 0 }
+ set_variable = { name = szse_banking_owed value = 0 }
+ } 
+szse_bh_sync_effect = yes
+}
+szse_banking_contract_tick_effect = {
+ szse_cr_contract_initialize_effect = yes
+ if = { limit = { var:szse_banking_status = 1 var:szse_cr_last_service_day < game_date }
+ set_variable = { name = szse_cr_last_service_day value = game_date }
+ if = { limit = { szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes var:szse_banking_record = { szse_cap_book_valid = yes } }
+ set_variable = { name = szse_cr_quarantine value = 0 }
+ szse_banking_accrue_effect = yes
+szse_bl_trim_service_effect = yes
+ set_variable = { name = szse_banking_request value = szse_banking_owed_cents }
+ if = { limit = { szse_cap_today >= var:szse_banking_due } change_variable = { name = szse_banking_request add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes
+ if = { limit = { var:szse_banking_status = 1 } szse_cr_update_stage_effect = yes }
+ }
+ else = { set_variable = { name = szse_cr_quarantine value = 1 } set_variable = { name = szse_cr_stage value = 4 } }
+ } }
+szse_banking_tick_effect = {
+ szse_banking_initialize_effect = yes
+ szse_banking_management_initialize_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes var:szse_banking_tick_day < szse_banking_today szse_banking_today >= szse_banking_next_tick }
+ szse_bank_facility_begin_effect = yes
+szse_cr_country_initialize_effect = yes
+szse_cr_legacy_migrate_effect = yes
+set_variable = { name = szse_cr_b1_arrears value = 0 }
+set_variable = { name = szse_cr_b2_arrears value = 0 }
+set_variable = { name = szse_cr_b3_arrears value = 0 }
+
+ set_variable = { name = szse_banking_tick_day value = game_date }
+ change_variable = { name = szse_banking_samples add = 1 }
+change_variable = { name = szse_banking_b1_risk_observed multiply = 0.98 }
+change_variable = { name = szse_banking_b2_risk_observed multiply = 0.98 }
+change_variable = { name = szse_banking_b3_risk_observed multiply = 0.98 }
+if = { limit = { has_variable = szse_reg_schema }
+ every_in_list = { variable = szse_reg_entries limit = { szse_banking_record_maintenance = yes }
+  szse_cr_record_week_begin_effect = yes
+szse_banking_release_project_earmark_effect = yes } }
+ set_variable = { name = szse_fe_bank_arrears value = 0 }
+set_variable = { name = szse_fe_bank_ledger_day value = game_date }
+szse_bh_begin_effect = yes
+every_in_list = { variable = szse_bh_service szse_bh_service_one_effect = yes }
+szse_bh_flush_effect = yes
+ szse_ld_period_begin_effect = yes
+szse_sc_service_effect = yes
+szse_banking_management_effect = yes
+ # At most four successful company financings in the existing issuer pass.
+ set_variable = { name = szse_banking_auto_issued value = 0 }
+ set_variable = { name = szse_banking_issue_success value = 0 }
+ set_variable = { name = szse_credit_demand_snapshot value = 0 }
+ set_variable = { name = szse_credit_attempts value = 0 }
+ set_variable = { name = szse_credit_funded value = 0 }
+ if = { limit = { var:szse_banking_auto = 1 has_variable = szse_reg_schema szse_banking_management_live = yes }
+ save_scope_as = szse_banking_auto_country
+ every_in_list = { variable = szse_reg_entries limit = {
+ szse_banking_record_live = yes var:szse_reg_issuer = scope:szse_banking_auto_country
+ scope:szse_banking_auto_country.var:szse_banking_auto_issued < 4 szse_credit_can_request = yes }
+ scope:szse_banking_auto_country = { set_variable = { name = szse_banking_issue_success value = 0 } }
+ szse_credit_prepare_effect = yes
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b1_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b1_loan_room
+ max = szse_banking_b1_credit_room max = { value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b1_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b1_can_lend = yes } szse_banking_b1_lend_effect = yes }
+ }
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b2_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b2_loan_room
+ max = szse_banking_b2_credit_room max = { value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b2_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b2_can_lend = yes } szse_banking_b2_lend_effect = yes }
+ }
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b3_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b3_loan_room
+ max = szse_banking_b3_credit_room max = { value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b3_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b3_can_lend = yes } szse_banking_b3_lend_effect = yes }
+ }
+# All construction quotes failed: reuse this record and its snapshots.
+ if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0
+ var:szse_reg_issuer.szse_credit_purpose = 1 }
+ var:szse_reg_issuer = { set_variable = { name = szse_credit_purpose value = 2 } }
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b1_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b1_loan_room
+ max = szse_banking_b1_credit_room max = { value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b1_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b1_can_lend = yes } szse_banking_b1_lend_effect = yes }
+ }
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b2_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b2_loan_room
+ max = szse_banking_b2_credit_room max = { value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b2_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b2_can_lend = yes } szse_banking_b2_lend_effect = yes }
+ }
+if = { limit = { scope:szse_banking_auto_country.var:szse_banking_issue_success = 0 }
+ scope:szse_banking_auto_country = {
+ set_variable = { name = szse_banking_auto_rate value = szse_banking_b3_rate }
+ set_variable = { name = szse_bl_bank_room value = { value = szse_banking_b3_loan_room
+ max = szse_banking_b3_credit_room max = { value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity }
+ max = { value = 1000000000 subtract = var:szse_banking_b3_loans }
+ min = 0 max = 1000000000 } } }
+ szse_bl_quote_effect = yes
+ if = { limit = { szse_banking_b3_can_lend = yes } szse_banking_b3_lend_effect = yes }
+ }
+}
+var:szse_reg_issuer = { change_variable = { name = szse_credit_demand_snapshot add = prev.var:szse_credit_request } }
+ szse_credit_finish_effect = yes
+ } }
+ remove_variable = szse_bl_bank_room
+remove_variable = szse_banking_auto_request
+ remove_variable = szse_banking_auto_rate
+ remove_variable = szse_credit_purpose
+ # Allocate residual cash after the unchanged four-issuer lending pass.
+ szse_ba_bonds_effect = yes
+ szse_bank_facility_end_effect = yes
+} }
+# Financial events adapter v1
+# Credit recovery adapter v1
+
+# Securities credit adapter v1
+
+# Loan demand adapter v1
+# Business lending adapter v2
+# Pooled owner-profit distribution adapter v2
+# Bank history adapter v1
+# Loan duration adapter v1
+# Bank allocation adapter v1
+# Numeric saved-day comparisons v1
+# Reserve safety and readable tables v1

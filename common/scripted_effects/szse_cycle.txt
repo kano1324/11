@@ -1,0 +1,356 @@
+﻿# Registry context, observations only. Do not backfill skipped months.
+szse_cycle_registry_tick_effect = {
+ if = { limit = { szse_cap_live = yes has_variable = szse_cap_schema var:szse_reg_listed = 1
+ var:szse_reg_company = { has_variable = szse_fin_month var:szse_fin_month = szse_fin_month_key }
+ OR = { NOT = { has_variable = szse_cycle_month } var:szse_cycle_month < szse_fin_month_key } }
+    set_variable = { name = szse_cycle_ttm value = 0 }
+    set_variable = { name = szse_cycle_ttm_ready value = 0 }
+    set_variable = { name = szse_cycle_pe value = 0 }
+    set_variable = { name = szse_cycle_pe_ready value = 0 }
+    set_variable = { name = szse_cycle_growth value = 0 }
+    set_variable = { name = szse_cycle_growth_ready value = 0 }
+    set_variable = { name = szse_cycle_overvaluation value = 0 }
+    set_variable = { name = szse_cycle_debt value = 0 }
+    set_variable = { name = szse_cycle_debt_ready value = 0 }
+    set_variable = { name = szse_cycle_arrears value = 0 }
+    set_variable = { name = szse_cycle_leverage value = 0 }
+    set_variable = { name = szse_cycle_leverage_ready value = 0 }
+    set_variable = { name = szse_cycle_fragility value = 0 }
+    set_variable = { name = szse_cycle_risk_ready value = 0 }
+    if = { limit = { var:szse_reg_company = { szse_cycle_ttm_complete = yes } }
+        set_variable = { name = szse_cycle_ttm value = var:szse_reg_company.szse_cycle_ttm_source }
+        set_variable = { name = szse_cycle_ttm_ready value = 1 }
+        if = { limit = { var:szse_cycle_ttm > 0 var:szse_reg_shares > 0 var:szse_cap_price > 0 }
+            set_variable = { name = szse_cycle_pe value = szse_cycle_pe_source }
+            set_variable = { name = szse_cycle_pe_ready value = 1 }
+        }
+        if = { limit = { var:szse_reg_company = { szse_cycle_recent_source > 0 szse_cycle_previous_source > 0 } }
+            set_variable = { name = szse_cycle_growth value = szse_cycle_growth_source }
+            set_variable = { name = szse_cycle_growth_ready value = 1 }
+        }
+    }
+    if = { limit = { var:szse_cycle_pe_ready = 1 }
+        set_variable = { name = szse_cycle_overvaluation value = szse_cycle_overvaluation_source }
+    }
+    if = { limit = { var:szse_reg_issuer = { has_variable = szse_banking_schema } }
+        set_variable = { name = szse_cycle_debt value = { value = szse_banking_principal add = szse_cb_principal } }
+        set_variable = { name = szse_cycle_arrears value = { value = szse_banking_arrears add = szse_cb_arrears } }
+        set_variable = { name = szse_cycle_debt_ready value = 1 }
+        if = { limit = { var:szse_cycle_ttm_ready = 1 var:szse_cycle_ttm > 0 }
+            set_variable = { name = szse_cycle_leverage value = szse_cycle_leverage_source }
+            set_variable = { name = szse_cycle_leverage_ready value = 1 }
+            set_variable = { name = szse_cycle_fragility value = szse_cycle_fragility_source }
+            set_variable = { name = szse_cycle_risk_ready value = 1 }
+        }
+        else_if = { limit = { var:szse_cycle_debt = 0 }
+            set_variable = { name = szse_cycle_risk_ready value = 1 }
+        }
+        else_if = { limit = { var:szse_cycle_ttm_ready = 1 }
+            set_variable = { name = szse_cycle_fragility value = 1 }
+            set_variable = { name = szse_cycle_risk_ready value = 1 }
+        }
+        szse_cr_company_risk_effect = yes
+    }
+    set_variable = { name = szse_cycle_factor value = szse_cycle_factor_source }
+    set_variable = { name = szse_cycle_bubble value = { value = szse_cycle_bubble_source add = var:szse_reg_issuer.szse_fe_bubble_impact min = 0 max = 100 } }
+    set_variable = { name = szse_cycle_month value = szse_fin_month_key }
+ }
+}
+# Country tick runs after company monthly samples and macro sample.
+# Aggregates cover current live listed records; loss firms stay in risk sample
+# but are excluded from proxy PE, with valid counts displayed explicitly.
+szse_cycle_country_tick_effect = {
+ if = { limit = { has_variable = szse_schema_version
+ OR = { NOT = { has_variable = szse_cycle_month } var:szse_cycle_month < szse_fin_month_key }
+ szse_cycle_country_sources_ready = yes }
+    save_scope_as = szse_cycle_country
+set_variable = { name = szse_fe_profit_recent value = 0 }
+set_variable = { name = szse_fe_profit_previous value = 0 }
+set_variable = { name = szse_fe_profit_count value = 0 }
+
+    if = { limit = { NOT = { has_variable = szse_cycle_history_count } }
+        set_variable = { name = szse_cycle_history_count value = 0 }
+    }
+    if = { limit = { NOT = { has_variable = szse_cycle_optimism } }
+        set_variable = { name = szse_cycle_optimism value = 0 }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 12 }
+    set_variable = { name = szse_cycle_h_12_month value = var:szse_cycle_h_11_month }
+    set_variable = { name = szse_cycle_h_12_dom value = var:szse_cycle_h_11_dom }
+    set_variable = { name = szse_cycle_h_12_valid value = var:szse_cycle_h_11_valid }
+    set_variable = { name = szse_cycle_h_12_index value = var:szse_cycle_h_11_index }
+    if = { limit = { exists = var:szse_cycle_h_11_market }
+        set_variable = { name = szse_cycle_h_12_market value = var:szse_cycle_h_11_market }
+    } else = { remove_variable = szse_cycle_h_12_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 11 }
+    set_variable = { name = szse_cycle_h_11_month value = var:szse_cycle_h_10_month }
+    set_variable = { name = szse_cycle_h_11_dom value = var:szse_cycle_h_10_dom }
+    set_variable = { name = szse_cycle_h_11_valid value = var:szse_cycle_h_10_valid }
+    set_variable = { name = szse_cycle_h_11_index value = var:szse_cycle_h_10_index }
+    if = { limit = { exists = var:szse_cycle_h_10_market }
+        set_variable = { name = szse_cycle_h_11_market value = var:szse_cycle_h_10_market }
+    } else = { remove_variable = szse_cycle_h_11_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 10 }
+    set_variable = { name = szse_cycle_h_10_month value = var:szse_cycle_h_9_month }
+    set_variable = { name = szse_cycle_h_10_dom value = var:szse_cycle_h_9_dom }
+    set_variable = { name = szse_cycle_h_10_valid value = var:szse_cycle_h_9_valid }
+    set_variable = { name = szse_cycle_h_10_index value = var:szse_cycle_h_9_index }
+    if = { limit = { exists = var:szse_cycle_h_9_market }
+        set_variable = { name = szse_cycle_h_10_market value = var:szse_cycle_h_9_market }
+    } else = { remove_variable = szse_cycle_h_10_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 9 }
+    set_variable = { name = szse_cycle_h_9_month value = var:szse_cycle_h_8_month }
+    set_variable = { name = szse_cycle_h_9_dom value = var:szse_cycle_h_8_dom }
+    set_variable = { name = szse_cycle_h_9_valid value = var:szse_cycle_h_8_valid }
+    set_variable = { name = szse_cycle_h_9_index value = var:szse_cycle_h_8_index }
+    if = { limit = { exists = var:szse_cycle_h_8_market }
+        set_variable = { name = szse_cycle_h_9_market value = var:szse_cycle_h_8_market }
+    } else = { remove_variable = szse_cycle_h_9_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 8 }
+    set_variable = { name = szse_cycle_h_8_month value = var:szse_cycle_h_7_month }
+    set_variable = { name = szse_cycle_h_8_dom value = var:szse_cycle_h_7_dom }
+    set_variable = { name = szse_cycle_h_8_valid value = var:szse_cycle_h_7_valid }
+    set_variable = { name = szse_cycle_h_8_index value = var:szse_cycle_h_7_index }
+    if = { limit = { exists = var:szse_cycle_h_7_market }
+        set_variable = { name = szse_cycle_h_8_market value = var:szse_cycle_h_7_market }
+    } else = { remove_variable = szse_cycle_h_8_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 7 }
+    set_variable = { name = szse_cycle_h_7_month value = var:szse_cycle_h_6_month }
+    set_variable = { name = szse_cycle_h_7_dom value = var:szse_cycle_h_6_dom }
+    set_variable = { name = szse_cycle_h_7_valid value = var:szse_cycle_h_6_valid }
+    set_variable = { name = szse_cycle_h_7_index value = var:szse_cycle_h_6_index }
+    if = { limit = { exists = var:szse_cycle_h_6_market }
+        set_variable = { name = szse_cycle_h_7_market value = var:szse_cycle_h_6_market }
+    } else = { remove_variable = szse_cycle_h_7_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 6 }
+    set_variable = { name = szse_cycle_h_6_month value = var:szse_cycle_h_5_month }
+    set_variable = { name = szse_cycle_h_6_dom value = var:szse_cycle_h_5_dom }
+    set_variable = { name = szse_cycle_h_6_valid value = var:szse_cycle_h_5_valid }
+    set_variable = { name = szse_cycle_h_6_index value = var:szse_cycle_h_5_index }
+    if = { limit = { exists = var:szse_cycle_h_5_market }
+        set_variable = { name = szse_cycle_h_6_market value = var:szse_cycle_h_5_market }
+    } else = { remove_variable = szse_cycle_h_6_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 5 }
+    set_variable = { name = szse_cycle_h_5_month value = var:szse_cycle_h_4_month }
+    set_variable = { name = szse_cycle_h_5_dom value = var:szse_cycle_h_4_dom }
+    set_variable = { name = szse_cycle_h_5_valid value = var:szse_cycle_h_4_valid }
+    set_variable = { name = szse_cycle_h_5_index value = var:szse_cycle_h_4_index }
+    if = { limit = { exists = var:szse_cycle_h_4_market }
+        set_variable = { name = szse_cycle_h_5_market value = var:szse_cycle_h_4_market }
+    } else = { remove_variable = szse_cycle_h_5_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 4 }
+    set_variable = { name = szse_cycle_h_4_month value = var:szse_cycle_h_3_month }
+    set_variable = { name = szse_cycle_h_4_dom value = var:szse_cycle_h_3_dom }
+    set_variable = { name = szse_cycle_h_4_valid value = var:szse_cycle_h_3_valid }
+    set_variable = { name = szse_cycle_h_4_index value = var:szse_cycle_h_3_index }
+    if = { limit = { exists = var:szse_cycle_h_3_market }
+        set_variable = { name = szse_cycle_h_4_market value = var:szse_cycle_h_3_market }
+    } else = { remove_variable = szse_cycle_h_4_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 3 }
+    set_variable = { name = szse_cycle_h_3_month value = var:szse_cycle_h_2_month }
+    set_variable = { name = szse_cycle_h_3_dom value = var:szse_cycle_h_2_dom }
+    set_variable = { name = szse_cycle_h_3_valid value = var:szse_cycle_h_2_valid }
+    set_variable = { name = szse_cycle_h_3_index value = var:szse_cycle_h_2_index }
+    if = { limit = { exists = var:szse_cycle_h_2_market }
+        set_variable = { name = szse_cycle_h_3_market value = var:szse_cycle_h_2_market }
+    } else = { remove_variable = szse_cycle_h_3_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 2 }
+    set_variable = { name = szse_cycle_h_2_month value = var:szse_cycle_h_1_month }
+    set_variable = { name = szse_cycle_h_2_dom value = var:szse_cycle_h_1_dom }
+    set_variable = { name = szse_cycle_h_2_valid value = var:szse_cycle_h_1_valid }
+    set_variable = { name = szse_cycle_h_2_index value = var:szse_cycle_h_1_index }
+    if = { limit = { exists = var:szse_cycle_h_1_market }
+        set_variable = { name = szse_cycle_h_2_market value = var:szse_cycle_h_1_market }
+    } else = { remove_variable = szse_cycle_h_2_market }
+    }
+    if = { limit = { var:szse_cycle_history_count >= 1 }
+    set_variable = { name = szse_cycle_h_1_month value = var:szse_cycle_h_0_month }
+    set_variable = { name = szse_cycle_h_1_dom value = var:szse_cycle_h_0_dom }
+    set_variable = { name = szse_cycle_h_1_valid value = var:szse_cycle_h_0_valid }
+    set_variable = { name = szse_cycle_h_1_index value = var:szse_cycle_h_0_index }
+    if = { limit = { exists = var:szse_cycle_h_0_market }
+        set_variable = { name = szse_cycle_h_1_market value = var:szse_cycle_h_0_market }
+    } else = { remove_variable = szse_cycle_h_1_market }
+    }
+    set_variable = { name = szse_cycle_h_0_month value = szse_fin_month_key }
+    set_variable = { name = szse_cycle_h_0_dom value = szse_fin_day_in_month }
+    set_variable = { name = szse_cycle_h_0_valid value = 0 }
+    set_variable = { name = szse_cycle_h_0_index value = 0 }
+    if = { limit = { exists = market }
+        set_variable = { name = szse_cycle_h_0_market value = market }
+        if = { limit = { szse_cycle_basket_traded = 3 szse_cycle_basket_source > 0 }
+            set_variable = { name = szse_cycle_h_0_valid value = 1 }
+            set_variable = { name = szse_cycle_h_0_index value = szse_cycle_basket_source }
+        }
+    } else = { remove_variable = szse_cycle_h_0_market }
+    change_variable = { name = szse_cycle_history_count add = 1 }
+    clamp_variable = { name = szse_cycle_history_count max = 13 min = 0 }
+    set_variable = { name = szse_cycle_price_ready value = 0 }
+    set_variable = { name = szse_cycle_price_change value = 0 }
+    set_variable = { name = szse_cycle_basket_ready value = var:szse_cycle_h_0_valid }
+    set_variable = { name = szse_cycle_basket_index value = var:szse_cycle_h_0_index }
+    if = { limit = { var:szse_cycle_history_count = 13
+        var:szse_cycle_h_0_valid = 1 var:szse_cycle_h_0_dom = 1
+        var:szse_cycle_h_0_month = szse_cycle_basket_month_0
+        exists = var:szse_cycle_h_0_market var:szse_cycle_h_0_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_0_index > 0
+        var:szse_cycle_h_1_valid = 1 var:szse_cycle_h_1_dom = 1
+        var:szse_cycle_h_1_month = szse_cycle_basket_month_1
+        exists = var:szse_cycle_h_1_market var:szse_cycle_h_1_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_1_index > 0
+        var:szse_cycle_h_2_valid = 1 var:szse_cycle_h_2_dom = 1
+        var:szse_cycle_h_2_month = szse_cycle_basket_month_2
+        exists = var:szse_cycle_h_2_market var:szse_cycle_h_2_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_2_index > 0
+        var:szse_cycle_h_3_valid = 1 var:szse_cycle_h_3_dom = 1
+        var:szse_cycle_h_3_month = szse_cycle_basket_month_3
+        exists = var:szse_cycle_h_3_market var:szse_cycle_h_3_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_3_index > 0
+        var:szse_cycle_h_4_valid = 1 var:szse_cycle_h_4_dom = 1
+        var:szse_cycle_h_4_month = szse_cycle_basket_month_4
+        exists = var:szse_cycle_h_4_market var:szse_cycle_h_4_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_4_index > 0
+        var:szse_cycle_h_5_valid = 1 var:szse_cycle_h_5_dom = 1
+        var:szse_cycle_h_5_month = szse_cycle_basket_month_5
+        exists = var:szse_cycle_h_5_market var:szse_cycle_h_5_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_5_index > 0
+        var:szse_cycle_h_6_valid = 1 var:szse_cycle_h_6_dom = 1
+        var:szse_cycle_h_6_month = szse_cycle_basket_month_6
+        exists = var:szse_cycle_h_6_market var:szse_cycle_h_6_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_6_index > 0
+        var:szse_cycle_h_7_valid = 1 var:szse_cycle_h_7_dom = 1
+        var:szse_cycle_h_7_month = szse_cycle_basket_month_7
+        exists = var:szse_cycle_h_7_market var:szse_cycle_h_7_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_7_index > 0
+        var:szse_cycle_h_8_valid = 1 var:szse_cycle_h_8_dom = 1
+        var:szse_cycle_h_8_month = szse_cycle_basket_month_8
+        exists = var:szse_cycle_h_8_market var:szse_cycle_h_8_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_8_index > 0
+        var:szse_cycle_h_9_valid = 1 var:szse_cycle_h_9_dom = 1
+        var:szse_cycle_h_9_month = szse_cycle_basket_month_9
+        exists = var:szse_cycle_h_9_market var:szse_cycle_h_9_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_9_index > 0
+        var:szse_cycle_h_10_valid = 1 var:szse_cycle_h_10_dom = 1
+        var:szse_cycle_h_10_month = szse_cycle_basket_month_10
+        exists = var:szse_cycle_h_10_market var:szse_cycle_h_10_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_10_index > 0
+        var:szse_cycle_h_11_valid = 1 var:szse_cycle_h_11_dom = 1
+        var:szse_cycle_h_11_month = szse_cycle_basket_month_11
+        exists = var:szse_cycle_h_11_market var:szse_cycle_h_11_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_11_index > 0
+        var:szse_cycle_h_12_valid = 1 var:szse_cycle_h_12_dom = 1
+        var:szse_cycle_h_12_month = szse_cycle_basket_month_12
+        exists = var:szse_cycle_h_12_market var:szse_cycle_h_12_market = var:szse_cycle_h_0_market
+        var:szse_cycle_h_12_index > 0
+    }
+        set_variable = { name = szse_cycle_price_ready value = 1 }
+        set_variable = { name = szse_cycle_price_change value = szse_cycle_basket_change_source }
+    }
+    szse_fr_cycle_preserve_effect = yes
+    set_variable = { name = szse_cycle_count value = 0 }
+    set_variable = { name = szse_cycle_pe_count value = 0 }
+    set_variable = { name = szse_cycle_risk_count value = 0 }
+    set_variable = { name = szse_cycle_overvaluation_sum value = 0 }
+    set_variable = { name = szse_cycle_fragility_sum value = { value = var:szse_cr_orphan_exposure multiply = 0.001 multiply = 0.75 } }
+set_variable = { name = szse_cr_risk_weight value = { value = var:szse_cr_orphan_exposure multiply = 0.001 } }
+    set_variable = { name = szse_cycle_bubble_sum value = 0 }
+    set_variable = { name = szse_cycle_overvaluation value = 0 }
+    set_variable = { name = szse_cycle_fragility value = 0 }
+    set_variable = { name = szse_cycle_bubble value = 0 }
+    set_variable = { name = szse_cycle_phase value = 0 }
+    set_variable = { name = szse_cycle_real_ready value = 0 }
+    set_variable = { name = szse_cycle_nominal_growth value = 0 }
+    set_variable = { name = szse_cycle_sol_delta value = 0 }
+    if = { limit = { has_variable = szse_reg_schema }
+        every_in_list = { variable = szse_reg_entries
+            limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 }
+            szse_cycle_registry_tick_effect = yes
+            if = { limit = { has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key }
+                scope:szse_cycle_country = {
+                    change_variable = { name = szse_cycle_count add = 1 }
+                    change_variable = { name = szse_cycle_bubble_sum add = prev.var:szse_cycle_bubble }
+if = { limit = { prev.var:szse_cycle_ttm_ready = 1 } 
+change_variable = { name = szse_fe_profit_recent add = prev.var:szse_reg_company.szse_cycle_recent_source }
+change_variable = { name = szse_fe_profit_previous add = prev.var:szse_reg_company.szse_cycle_previous_source }
+change_variable = { name = szse_fe_profit_count add = 1 }
+}
+
+                }
+                if = { limit = { var:szse_cycle_pe_ready = 1 }
+                    scope:szse_cycle_country = {
+                        change_variable = { name = szse_cycle_pe_count add = 1 }
+                        change_variable = { name = szse_cycle_overvaluation_sum add = prev.var:szse_cycle_overvaluation }
+                    }
+                }
+                if = { limit = { var:szse_cycle_risk_ready = 1 szse_cr_risk_exposure > 0 }
+                    scope:szse_cycle_country = {
+                        change_variable = { name = szse_cycle_risk_count add = 1 }
+                        change_variable = { name = szse_cr_risk_weight add = { value = prev.szse_cr_risk_exposure multiply = 0.001 } }
+change_variable = { name = szse_cycle_fragility_sum add = { value = prev.szse_cr_risk_exposure multiply = 0.001 multiply = prev.var:szse_cycle_fragility } }
+                    }
+                }
+            }
+        }
+    }
+    if = { limit = { var:szse_cycle_count > 0 } set_variable = { name = szse_cycle_bubble value = szse_cycle_average_bubble } }
+    if = { limit = { var:szse_cycle_pe_count > 0 } set_variable = { name = szse_cycle_overvaluation value = szse_cycle_average_overvaluation } }
+    if = { limit = { var:szse_cr_risk_weight > 0 } set_variable = { name = szse_cycle_fragility value = szse_cr_country_risk } }
+    # Native GDP is NOMINAL. No price deflator, inflation or output gap claims.
+    if = { limit = { has_variable = szse_macro_month var:szse_macro_month = szse_fin_month_key var:szse_macro_growth_ready = 1 var:szse_macro_trend_ready = 1 }
+        set_variable = { name = szse_cycle_real_ready value = 1 }
+        set_variable = { name = szse_cycle_nominal_growth value = var:szse_macro_growth_rate }
+        set_variable = { name = szse_cycle_sol_delta value = var:szse_macro_sol_delta }
+        if = { limit = { var:szse_cycle_price_ready = 1 }
+            set_variable = { name = szse_cycle_phase value = 2 }
+            if = { limit = { var:szse_cycle_price_change > 0.05 OR = { var:szse_cycle_nominal_growth <= 0 var:szse_cycle_sol_delta < 0 } }
+                set_variable = { name = szse_cycle_phase value = 4 }
+            }
+            else_if = { limit = { OR = { var:szse_cycle_nominal_growth < 0 var:szse_cycle_sol_delta < -0.5 } }
+                set_variable = { name = szse_cycle_phase value = 1 }
+            }
+            else_if = { limit = { var:szse_cycle_nominal_growth > 0.05 var:szse_cycle_sol_delta > 0 var:szse_cycle_price_change > 0.05 }
+                set_variable = { name = szse_cycle_phase value = 3 }
+            }
+        }
+    }
+    # Perceived risk can lag objective fragility in apparent prosperity.
+    # Genuine unpaid interest or observed deterioration recognizes the risk.
+    set_variable = { name = szse_cycle_stress value = 0 }
+    if = { limit = { OR = {
+     AND = { has_variable = szse_banking_schema szse_banking_country_arrears > 0 }
+     AND = { has_variable = szse_cb_schema szse_cb_country_arrears > 0 } } }
+        set_variable = { name = szse_cycle_stress value = 1 }
+    }
+    if = { limit = { var:szse_cycle_fragility > 0 OR = { var:szse_cycle_phase = 1 var:szse_cycle_phase = 4 } }
+        set_variable = { name = szse_cycle_stress value = 1 }
+    }
+    if = { limit = { var:szse_cycle_stress = 1 }
+        change_variable = { name = szse_cycle_optimism multiply = 0.5 }
+        set_variable = { name = szse_cycle_rate value = szse_cycle_recognized_rate_source }
+    }
+    else = {
+        if = { limit = { has_variable = szse_banking_schema var:szse_cycle_real_ready = 1 var:szse_cycle_nominal_growth > 0 var:szse_cycle_sol_delta >= 0 var:szse_cycle_phase != 4 }
+            change_variable = { name = szse_cycle_optimism add = 0.1 }
+        } else = { change_variable = { name = szse_cycle_optimism subtract = 0.05 } }
+        clamp_variable = { name = szse_cycle_optimism min = 0 max = 1 }
+        set_variable = { name = szse_cycle_rate value = szse_cycle_perceived_rate_source }
+    }
+    szse_cr_country_smooth_effect = yes
+set_variable = { name = szse_cycle_month value = szse_fin_month_key }
+ szse_fr_cycle_save_effect = yes
+ }
+}
+# Financial events adapter v1
+# Credit recovery adapter v1
+
+# Observed finance readings adapter v3

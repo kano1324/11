@@ -1,0 +1,638 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.8.0 - 5-Variable Bus, Pipeline A & Pipeline B Effects
+# Strictly O(listed_companies) + O(Top-8 AI) monthly; ZERO new containers, ZERO POP loops!
+# All dynamic AI / building modifiers use timed expiry (months = 2) to prevent zombie leaks.
+# ==============================================================================
+
+# Helper: Compute & apply public 5-tier Sovereign Credit Rating (with dirty-check TTL for low-churn AI sync!)
+szse_ext_apply_credit_rating_effect = {
+	save_temporary_scope_value_as = { name = cr_score value = szse_ext_calc_credit_rating }
+	save_temporary_scope_value_as = { name = cr_tier value = 1 }
+	if = { limit = { scope:cr_score >= 78 } save_temporary_scope_value_as = { name = cr_tier value = 5 } }
+	else_if = { limit = { scope:cr_score >= 62 } save_temporary_scope_value_as = { name = cr_tier value = 4 } }
+	else_if = { limit = { scope:cr_score >= 45 } save_temporary_scope_value_as = { name = cr_tier value = 3 } }
+	else_if = { limit = { scope:cr_score >= 28 } save_temporary_scope_value_as = { name = cr_tier value = 2 } }
+
+	# Skip redundant modifier churn on AI when tier is unchanged and TTL is still fresh
+	if = {
+		limit = {
+			OR = {
+				is_ai = no
+				NOT = { has_variable = szse_ext_credit_rating }
+				NOT = { var:szse_ext_credit_rating = scope:cr_tier }
+				NOT = { has_variable = szse_ext_rating_ttl }
+			}
+		}
+		remove_modifier = szse_ext_rating_tier_5
+		remove_modifier = szse_ext_rating_tier_4
+		remove_modifier = szse_ext_rating_tier_3
+		remove_modifier = szse_ext_rating_tier_2
+		remove_modifier = szse_ext_rating_tier_1
+		set_variable = { name = szse_ext_credit_rating value = scope:cr_tier }
+
+		if = {
+			limit = { scope:cr_tier = 5 }
+			if = { limit = { is_ai = yes } add_modifier = { name = szse_ext_rating_tier_5 months = 3 } }
+			else = { add_modifier = { name = szse_ext_rating_tier_5 } }
+		}
+		else_if = {
+			limit = { scope:cr_tier = 4 }
+			if = { limit = { is_ai = yes } add_modifier = { name = szse_ext_rating_tier_4 months = 3 } }
+			else = { add_modifier = { name = szse_ext_rating_tier_4 } }
+		}
+		else_if = {
+			limit = { scope:cr_tier = 3 }
+			if = { limit = { is_ai = yes } add_modifier = { name = szse_ext_rating_tier_3 months = 3 } }
+			else = { add_modifier = { name = szse_ext_rating_tier_3 } }
+		}
+		else_if = {
+			limit = { scope:cr_tier = 2 }
+			if = { limit = { is_ai = yes } add_modifier = { name = szse_ext_rating_tier_2 months = 3 } }
+			else = { add_modifier = { name = szse_ext_rating_tier_2 } }
+		}
+		else = {
+			if = { limit = { is_ai = yes } add_modifier = { name = szse_ext_rating_tier_1 months = 3 } }
+			else = { add_modifier = { name = szse_ext_rating_tier_1 } }
+		}
+
+		if = {
+			limit = { is_ai = yes }
+			set_variable = { name = szse_ext_rating_ttl value = 1 days = 55 }
+		}
+	}
+}
+
+# Helper: Sync real credit rating modifiers across ALL recognized AI countries (Global monthly dedup for MP!)
+szse_ext_sync_all_recognized_ratings_effect = {
+	szse_ext_apply_credit_rating_effect = yes
+	if = {
+		limit = { OR = { NOT = { has_global_variable = szse_v08_ratings_sync_month } global_var:szse_v08_ratings_sync_month < szse_fin_month_key } }
+		set_global_variable = { name = szse_v08_ratings_sync_month value = szse_fin_month_key }
+		every_country = {
+			limit = {
+				exists = this
+				is_ai = yes
+				is_country_type = recognized
+			}
+			szse_ext_apply_credit_rating_effect = yes
+		}
+	}
+}
+
+# Helper: O(1) Instant Sync of Regime IG Approvals & War Financing 3-Way Stance (Zero Toggle-Farming!)
+szse_ext_sync_v08_regime_ig_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		# Persistent IG approval tied to active financial charter (clears immediately when switched back)
+		remove_modifier = szse_ext_ig_reg_0
+		remove_modifier = szse_ext_ig_reg_2
+		remove_modifier = szse_ext_ig_reg_3
+		if = { limit = { szse_ext_reg_law = 0 } add_modifier = { name = szse_ext_ig_reg_0 } }
+		else_if = { limit = { szse_ext_reg_law = 2 } add_modifier = { name = szse_ext_ig_reg_2 } }
+		else_if = { limit = { szse_ext_reg_law = 3 } add_modifier = { name = szse_ext_ig_reg_3 } }
+
+		remove_modifier = szse_ext_ig_mon_1
+		remove_modifier = szse_ext_ig_mon_2
+		if = { limit = { szse_ext_monetary_std = 1 } add_modifier = { name = szse_ext_ig_mon_1 } }
+		else_if = { limit = { szse_ext_monetary_std = 2 } add_modifier = { name = szse_ext_ig_mon_2 } }
+
+		remove_modifier = szse_ext_ig_stamp_2
+		if = { limit = { szse_ext_stamp_tax = 2 } add_modifier = { name = szse_ext_ig_stamp_2 } }
+
+		# War Financing 3-Way Stance (strictly active ONLY while at war; auto-cleared on peace!)
+		remove_modifier = szse_ext_war_fin_tax
+		remove_modifier = szse_ext_war_fin_bond
+		remove_modifier = szse_ext_war_fin_deficit
+		if = {
+			limit = { is_at_war = yes }
+			if = { limit = { szse_ext_war_fin_mode = 0 } add_modifier = { name = szse_ext_war_fin_tax } }
+			else_if = { limit = { szse_ext_war_fin_mode = 1 } add_modifier = { name = szse_ext_war_fin_bond } }
+			else_if = { limit = { szse_ext_war_fin_mode = 2 } add_modifier = { name = szse_ext_war_fin_deficit } }
+		}
+	}
+}
+
+# Helper: Sync Sanction Count & Bilateral Blowback Modifiers (Driven by Native Diplomatic Pact!)
+szse_ext_sync_sanction_blowback_effect = {
+	save_scope_as = szse_sanc_player
+	save_temporary_scope_as = szse_fex_buyer
+	save_temporary_scope_value_as = { name = sc_cnt value = 0 }
+	save_temporary_scope_value_as = { name = sc_exp value = 0 }
+	every_country = {
+		limit = {
+			exists = this
+			NOT = { this = scope:szse_sanc_player }
+			NOT = { AND = { exists = scope:szse_sanc_breaking_target this = scope:szse_sanc_breaking_target } }
+			scope:szse_sanc_player = {
+				has_diplomatic_pact = {
+					who = prev
+					type = szse_financial_sanction
+					is_initiator = yes
+				}
+			}
+		}
+		set_variable = { name = szse_fex_sanctioned value = 1 }
+		save_temporary_scope_value_as = { name = sc_cnt value = { value = scope:sc_cnt add = 1 } }
+		save_temporary_scope_value_as = { name = sc_exp value = { value = scope:sc_exp add = szse_fex_actor_total_value } }
+	}
+	every_country = {
+		limit = {
+			exists = this
+			szse_fex_sanctioned = 1
+			NOT = {
+				any_country = {
+					exists = this
+					NOT = { AND = { exists = scope:szse_sanc_breaking_target prev = scope:szse_sanc_breaking_target this = scope:szse_sanc_player } }
+					has_diplomatic_pact = {
+						who = prev
+						type = szse_financial_sanction
+						is_initiator = yes
+					}
+				}
+			}
+		}
+		set_variable = { name = szse_fex_sanctioned value = 0 }
+	}
+	set_variable = { name = szse_ext_sanction_count value = scope:sc_cnt }
+	set_variable = { name = szse_ext_sanction_exposure_frozen value = scope:sc_exp }
+
+	remove_modifier = szse_ext_sanction_blowback_t1
+	remove_modifier = szse_ext_sanction_blowback_t2
+	# World Financial Hegemon enjoys halved sanction blowback (Reserve Currency leverage!)
+	if = {
+		limit = { has_modifier = szse_ext_v11_reserve_hegemon }
+		if = {
+			limit = { OR = { var:szse_ext_sanction_exposure_frozen >= 250000 var:szse_ext_sanction_count >= 2 } }
+			add_modifier = { name = szse_ext_sanction_blowback_t1 }
+		}
+	}
+	else_if = {
+		limit = { OR = { var:szse_ext_sanction_exposure_frozen >= 500000 var:szse_ext_sanction_count >= 3 } }
+		add_modifier = { name = szse_ext_sanction_blowback_t2 }
+	}
+	else_if = {
+		limit = { OR = { var:szse_ext_sanction_exposure_frozen >= 100000 var:szse_ext_sanction_count >= 1 } }
+		add_modifier = { name = szse_ext_sanction_blowback_t1 }
+	}
+}
+
+# ==============================================================================
+# Monthly Master Tick: 5-Variable Bus -> Pipeline A -> Pipeline B -> 3 Crisis Events
+# ==============================================================================
+szse_ext_v08_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_scope_as = szse_v08_country
+
+		# ----------------------------------------------------------------------
+		# PHASE 1: Compute & Cache the 5 Canonical Bus Variables (r / s / W / C / D)
+		#          + Single-Pass Ownership Structure & HQ State-Control Coupling
+		# ----------------------------------------------------------------------
+		# 1A. r (Financing Rate) & s (Credit Spread vs Global Benchmark)
+		save_temporary_scope_value_as = { name = bus_pol_r value = 4.0 }
+		if = { limit = { has_variable = szse_banking_policy_rate } save_temporary_scope_value_as = { name = bus_pol_r value = szse_banking_policy_rate } }
+		save_temporary_scope_value_as = {
+			name = bus_r_val
+			value = {
+				value = szse_ext_bond_rate_10y
+				multiply = 0.55
+				add = { value = scope:bus_pol_r multiply = 0.45 }
+				min = 1.5
+				max = 22.0
+			}
+		}
+		set_variable = { name = szse_bus_r value = scope:bus_r_val }
+
+		set_variable = {
+			name = szse_bus_s
+			value = {
+				value = szse_ext_bond_rate_10y
+				subtract = szse_ext_global_avg_rate
+				min = -6.0
+				max = 18.0
+			}
+		}
+
+		# 1B. W (Equity Market Depth % GDP & YoY Momentum) + Ownership Shares (Single Pass)
+		save_temporary_scope_value_as = { name = mcap_sum value = 0 }
+		save_temporary_scope_value_as = { name = own_state_sum value = 0 }
+		save_temporary_scope_value_as = { name = own_hh_sum value = 0 }
+		save_temporary_scope_value_as = { name = own_priv_sum value = 0 }
+
+		if = {
+			limit = { has_variable = szse_reg_schema }
+			every_in_list = {
+				variable = szse_reg_entries
+				limit = {
+					has_variable = szse_cap_schema
+					var:szse_reg_listed = 1
+					has_variable = szse_cap_price
+					var:szse_cap_price > 0
+					var:szse_reg_shares > 0
+				}
+				# Measure in k£ (divide shares by 1000 FIRST) so 100M-share mega-caps NEVER overflow 64-bit CFixedPoint!
+				# Do NOT add szse_reg_frozen_* (frozen shares are already a subset of szse_reg_state / szse_reg_household!)
+				save_temporary_scope_value_as = { name = co_mcap value = { value = var:szse_reg_shares divide = 1000 multiply = var:szse_cap_price } }
+				save_temporary_scope_value_as = { name = mcap_sum value = { value = scope:mcap_sum add = scope:co_mcap } }
+				if = {
+					limit = { has_variable = szse_reg_state var:szse_reg_state > 0 }
+					save_temporary_scope_value_as = { name = own_state_sum value = { value = scope:own_state_sum add = { value = var:szse_reg_state divide = 1000 multiply = var:szse_cap_price } } }
+				}
+				if = {
+					limit = { has_variable = szse_reg_household var:szse_reg_household > 0 }
+					save_temporary_scope_value_as = { name = own_hh_sum value = { value = scope:own_hh_sum add = { value = var:szse_reg_household divide = 1000 multiply = var:szse_cap_price } } }
+				}
+				# Ownership Coupling on Company HQ: State >= 51% -> direct Government Dividends (months = 2 auto-expiry!)
+				if = {
+					limit = {
+						exists = var:szse_reg_company
+						has_variable = szse_reg_shares
+						has_variable = szse_reg_state
+					}
+					save_temporary_scope_value_as = { name = state_ctrl_req value = { value = var:szse_reg_shares multiply = 0.51 } }
+					if = {
+						limit = { var:szse_reg_state >= scope:state_ctrl_req }
+						var:szse_reg_company = {
+							if = {
+								limit = { exists = var:szse_fin_hq }
+								var:szse_fin_hq = {
+									remove_modifier = szse_ext_hq_state_controlled
+									add_modifier = { name = szse_ext_hq_state_controlled months = 2 }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = { scope:mcap_sum >= 1 }
+			set_variable = { name = szse_ext_own_state_pct value = { value = scope:own_state_sum divide = scope:mcap_sum multiply = 100 round = yes min = 0 max = 100 } }
+			set_variable = { name = szse_ext_own_household_pct value = { value = scope:own_hh_sum divide = scope:mcap_sum multiply = 100 round = yes min = 0 max = 100 } }
+			save_temporary_scope_value_as = { name = own_sh_sum value = { value = var:szse_ext_own_state_pct add = var:szse_ext_own_household_pct } }
+			if = {
+				limit = { scope:own_sh_sum > 100 }
+				set_variable = { name = szse_ext_own_household_pct value = { value = 100 subtract = var:szse_ext_own_state_pct min = 0 max = 100 } }
+			}
+			set_variable = { name = szse_ext_own_private_pct value = { value = 100 subtract = var:szse_ext_own_state_pct subtract = var:szse_ext_own_household_pct min = 0 max = 100 } }
+		}
+		else = {
+			set_variable = { name = szse_ext_own_state_pct value = 0 }
+			set_variable = { name = szse_ext_own_household_pct value = 0 }
+			set_variable = { name = szse_ext_own_private_pct value = 0 }
+		}
+
+		save_temporary_scope_value_as = {
+			name = w_ratio_now
+			value = {
+				value = scope:mcap_sum
+				divide = { value = gdp multiply = 0.001 min = 50 }
+				multiply = 100
+				min = 0
+				max = 400
+			}
+		}
+		set_variable = { name = szse_bus_w_ratio value = scope:w_ratio_now }
+
+		# Smoothed 12-month anchor for split-invariant YoY equity wealth momentum (%)
+		if = {
+			limit = { NOT = { has_variable = szse_bus_w_anchor } }
+			set_variable = { name = szse_bus_w_anchor value = scope:w_ratio_now }
+			set_variable = { name = szse_bus_w_yoy value = 0 }
+		}
+		else = {
+			if = {
+				limit = { var:szse_bus_w_anchor >= 0.5 }
+				set_variable = {
+					name = szse_bus_w_yoy
+					value = {
+						value = scope:w_ratio_now
+						subtract = var:szse_bus_w_anchor
+						divide = var:szse_bus_w_anchor
+						multiply = 100
+						min = -80
+						max = 150
+					}
+				}
+			}
+			else = {
+				set_variable = { name = szse_bus_w_yoy value = 0 }
+			}
+			# Update anchor slowly (90% old + 10% new ~ 10-12 month moving baseline)
+			set_variable = {
+				name = szse_bus_w_anchor
+				value = {
+					value = var:szse_bus_w_anchor
+					multiply = 0.90
+					add = { value = scope:w_ratio_now multiply = 0.10 }
+					min = 0
+					max = 400
+				}
+			}
+		}
+
+		# 1C. C (Credit Supply Index 0..100) from Bank Reserves, Fragility, Arrears & Policy Rate
+		save_temporary_scope_value_as = { name = c_idx value = 65 }
+		if = {
+			limit = { has_variable = szse_banking_schema }
+			if = { limit = { szse_banking_total_reserves >= 300000 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx add = 15 } } }
+			else_if = { limit = { szse_banking_total_reserves >= 80000 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx add = 8 } } }
+			else_if = { limit = { szse_banking_total_reserves < 15000 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = 18 } } }
+			# Lending contraction from fragility / crisis / bank run / policy tightening
+			save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = { value = szse_fr_fragility multiply = 70 } } }
+			if = { limit = { szse_fe_debt_days > 0 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = 22 } } }
+			if = { limit = { szse_fe_bubble_days > 0 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = 12 } } }
+			if = { limit = { has_modifier = szse_ext_bank_run_panic } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = 25 } } }
+			if = { limit = { szse_banking_policy_rate >= 7 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx subtract = 12 } } }
+			else_if = { limit = { szse_banking_policy_rate <= 3 } save_temporary_scope_value_as = { name = c_idx value = { value = scope:c_idx add = 8 } } }
+		}
+		set_variable = { name = szse_bus_c value = { value = scope:c_idx min = 0 max = 100 floor = yes } }
+
+		# 1D. D (Debt Service Burden: Annual Sovereign Bond Interest / Regular Annual Fiscal Revenue %)
+		# Overflow-safe divide-first formula for ultra-late-game 1.9B+ GDP empires!
+		save_temporary_scope_value_as = { name = bus_d_calc value = 0 }
+		if = {
+			limit = { has_variable = szse_bond_schema szse_bond_outstanding > 0 }
+			save_temporary_scope_value_as = { name = weekly_inc_safe value = { value = fixed_income min = 1000 } }
+			save_temporary_scope_value_as = {
+				name = bus_d_calc
+				value = {
+					value = szse_bond_outstanding
+					multiply = 0.001
+					divide = { value = scope:weekly_inc_safe multiply = 0.001 min = 0.001 }
+					multiply = szse_ext_bond_rate_10y
+					divide = 52
+					min = 0
+					max = 200
+				}
+			}
+		}
+		set_variable = {
+			name = szse_bus_d
+			value = scope:bus_d_calc
+		}
+
+		# 1E. Public 5-Tier Sovereign Credit Rating (Player)
+		szse_ext_apply_credit_rating_effect = yes
+
+		# ----------------------------------------------------------------------
+		# PHASE 2: Pipeline A — Domestic Welfare, Fiscal Crowding-Out & Political Ecology
+		# ----------------------------------------------------------------------
+		# 2A. Fiscal Crowding-Out (D -> Real School / Health / Social Security / Bureaucracy Squeeze)
+		remove_modifier = szse_ext_debt_crowd_t1
+		remove_modifier = szse_ext_debt_crowd_t2
+		remove_modifier = szse_ext_debt_crowd_t3
+		remove_modifier = szse_ext_debt_crowd_t4
+		if = { limit = { szse_bus_d >= 50 } add_modifier = { name = szse_ext_debt_crowd_t4 } }
+		else_if = { limit = { szse_bus_d >= 35 } add_modifier = { name = szse_ext_debt_crowd_t3 } }
+		else_if = { limit = { szse_bus_d >= 20 } add_modifier = { name = szse_ext_debt_crowd_t2 } }
+		else_if = { limit = { szse_bus_d >= 10 } add_modifier = { name = szse_ext_debt_crowd_t1 } }
+
+		# 2B. Real-Economy Credit & Rate Conduit (r / C -> Construction, Investment Pool & Migration)
+		# Anti-stacking: skips freeze tier if severe credit_crunch_t2 is already active!
+		remove_modifier = szse_ext_credit_ease_mod
+		remove_modifier = szse_ext_credit_tight_mod
+		remove_modifier = szse_ext_credit_freeze_mod
+		if = {
+			limit = { OR = { szse_bus_c <= 25 szse_bus_r >= 12.0 } NOT = { has_modifier = szse_ext_credit_crunch_t2 } }
+			add_modifier = { name = szse_ext_credit_freeze_mod }
+		}
+		else_if = {
+			limit = { OR = { szse_bus_c <= 42 szse_bus_r >= 8.5 } }
+			add_modifier = { name = szse_ext_credit_tight_mod }
+		}
+		else_if = {
+			limit = { szse_bus_c >= 72 szse_bus_r <= 5.5 szse_bus_d < 20 }
+			add_modifier = { name = szse_ext_credit_ease_mod }
+		}
+
+		# 2C. Ownership Structure -> IG Political Strength (+-15~18%) & Approval
+		remove_modifier = szse_ext_own_state_heavy
+		remove_modifier = szse_ext_own_private_heavy
+		remove_modifier = szse_ext_own_broad_retail
+		if = {
+			limit = { szse_bus_w_ratio >= 5 }
+			if = { limit = { szse_ext_own_state_pct >= 40 } add_modifier = { name = szse_ext_own_state_heavy } }
+			else_if = { limit = { szse_ext_own_household_pct >= 30 } add_modifier = { name = szse_ext_own_broad_retail } }
+			else_if = { limit = { szse_ext_own_private_pct >= 70 } add_modifier = { name = szse_ext_own_private_heavy } }
+		}
+
+		# 2D. Regime IG Approval + War Financing Sync
+		szse_ext_sync_v08_regime_ig_effect = yes
+
+		# 2E. Stratified Financial-Center State Pulse (Zero POP loops! Native strata targeting!)
+		if = {
+			limit = { is_ai = no }
+			ordered_scope_state = {
+				limit = {
+					is_incorporated = yes
+					OR = {
+						is_capital = yes
+						any_scope_building = { is_building_type = building_financial_district level >= 5 }
+					}
+				}
+				order_by = state_population
+				max = 4
+				# Asymmetric Stock Wealth Effect: slow seep on bull, sharp hit on crash
+				if = {
+					limit = { scope:szse_v08_country = { szse_bus_w_ratio >= 10 szse_bus_w_yoy >= 12 } }
+					add_loyalists_in_state = { strata = upper value = 0.015 }
+					add_loyalists_in_state = { strata = middle value = 0.006 }
+				}
+				else_if = {
+					limit = { scope:szse_v08_country = { szse_bus_w_ratio >= 8 szse_bus_w_yoy <= -12 } }
+					add_radicals_in_state = { strata = upper value = 0.030 }
+					add_radicals_in_state = { strata = middle value = 0.020 }
+				}
+				# High Rate / Credit Crunch hits lower & middle strata employment/living pressure
+				if = {
+					limit = { scope:szse_v08_country = { OR = { szse_bus_c <= 32 szse_bus_r >= 10.5 } } }
+					add_radicals_in_state = { strata = lower value = 0.015 }
+					add_radicals_in_state = { strata = middle value = 0.010 }
+				}
+				# Wartime Tax Hike / Deficit Inflation hits lower & middle strata
+				if = {
+					limit = { scope:szse_v08_country = { is_at_war = yes szse_ext_war_fin_mode = 0 } }
+					add_radicals_in_state = { strata = lower value = 0.012 }
+				}
+				else_if = {
+					limit = { scope:szse_v08_country = { is_at_war = yes szse_ext_war_fin_mode = 2 } }
+					add_radicals_in_state = { strata = middle value = 0.012 }
+					add_radicals_in_state = { strata = lower value = 0.008 }
+				}
+			}
+		}
+
+		# ----------------------------------------------------------------------
+		# PHASE 3: Pipeline B — Loan Diplomacy, Public AI Credit, Sanctions, Pre-War Risk & Contagion
+		# ----------------------------------------------------------------------
+		# 3A. Loan Diplomacy ("Golden Ties"): scan real active foreign bond holdings (bounded cap +30!)
+		save_temporary_scope_value_as = { name = cred_bond_total value = 0 }
+		if = {
+			limit = { is_ai = no has_variable = szse_bond_schema }
+			every_in_list = {
+				variable = szse_scan_sv_holdings
+				limit = {
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					has_variable = szse_bond_issuer
+					exists = var:szse_bond_issuer
+					NOT = { var:szse_bond_issuer = scope:szse_v08_country }
+					var:szse_bond_principal >= 1000
+				}
+				save_temporary_scope_value_as = { name = lot_p value = var:szse_bond_principal }
+				save_temporary_scope_value_as = { name = cred_bond_total value = { value = scope:cred_bond_total add = scope:lot_p } }
+				var:szse_bond_issuer = {
+					if = {
+						limit = {
+							scope:lot_p >= 50000
+							NOT = { has_war_with = scope:szse_v08_country }
+							NOT = { has_diplomatic_pact = { who = scope:szse_v08_country type = rivalry } }
+							NOT = { scope:szse_v08_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+							"relations(scope:szse_v08_country)" < 30
+						}
+						change_relations = { country = scope:szse_v08_country value = 2 }
+					}
+					# Creditor Bank Contagion when a debtor country we hold >= £50k bonds in is in arrears!
+					# Strictly double-entry: debits BOTH b3_reserves and b3_equity (never breaks assets == liabilities!)
+					if = {
+						limit = { scope:lot_p >= 50000 szse_bond_arrears > 0 }
+						scope:szse_v08_country = {
+							if = {
+								limit = {
+									has_variable = szse_banking_schema
+									has_variable = szse_banking_b3_reserves
+									has_variable = szse_banking_b3_equity
+									var:szse_banking_b3_reserves >= 500
+									var:szse_banking_b3_equity >= 500
+								}
+								save_temporary_scope_value_as = {
+									name = b_hit
+									value = {
+										value = scope:lot_p
+										multiply = 0.02
+										max = 15000
+										max = var:szse_banking_b3_reserves
+										max = var:szse_banking_b3_equity
+										floor = yes
+										min = 0
+									}
+								}
+								if = {
+									limit = { scope:b_hit >= 1 }
+									change_variable = { name = szse_banking_b3_reserves subtract = scope:b_hit }
+									change_variable = { name = szse_banking_b3_equity subtract = scope:b_hit }
+									if = { limit = { has_variable = szse_banking_b3_loss } change_variable = { name = szse_banking_b3_loss add = scope:b_hit } }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		set_variable = { name = szse_ext_creditor_foreign_bonds value = scope:cred_bond_total }
+
+		# Indebted Subject Equity Control -> gentle Liberty Desire suppression (MP-isolated via player's co_lots!)
+		if = {
+			limit = { is_ai = no has_variable_list = szse_fex_co_lots }
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = {
+					exists = this
+					exists = var:szse_fex_lot_co
+					var:szse_fex_lot_co_shares >= 10000
+					var:szse_fex_lot_co = {
+						exists = owner
+						owner = { is_subject_of = scope:szse_v08_country NOT = { has_variable = szse_v08_sub_ld_tick } }
+					}
+				}
+				var:szse_fex_lot_co.owner = {
+					set_variable = { name = szse_v08_sub_ld_tick value = 1 days = 25 }
+					add_liberty_desire = -1
+				}
+			}
+		}
+
+		# 3B. All Recognized Countries Public Credit Rating + Top-8 Pre-War Exposure Warning (MP-isolated!)
+		if = {
+			limit = { is_ai = no }
+			szse_ext_sync_all_recognized_ratings_effect = yes
+			save_temporary_scope_value_as = { name = pw_cnt value = 0 }
+			save_temporary_scope_value_as = { name = pw_val value = 0 }
+
+			every_in_global_list = {
+				variable = szse_ext_ai_markets
+				limit = { exists = this is_ai = yes }
+				if = { limit = { NOT = { is_country_type = recognized } } szse_ext_apply_credit_rating_effect = yes }
+			}
+			if = {
+				limit = { has_variable_list = szse_fex_mkt_lots }
+				every_in_list = {
+					variable = szse_fex_mkt_lots
+					limit = { exists = this exists = var:szse_fex_lot_target var:szse_fex_lot_target = { is_ai = yes } }
+					save_temporary_scope_value_as = { name = ai_exp value = { value = szse_fex_lot_state_val add = szse_fex_lot_adr_val add = szse_fex_lot_hh_val } }
+					if = {
+						limit = {
+							scope:ai_exp >= 25000
+							var:szse_fex_lot_target = {
+								OR = {
+									is_diplomatic_play_enemy_of = scope:szse_v08_country
+									has_war_with = scope:szse_v08_country
+									has_diplomatic_pact = { who = scope:szse_v08_country type = rivalry }
+								}
+							}
+						}
+						set_variable = { name = szse_fex_lot_prewar value = 1 }
+						save_temporary_scope_value_as = { name = pw_cnt value = { value = scope:pw_cnt add = 1 } }
+						save_temporary_scope_value_as = { name = pw_val value = { value = scope:pw_val add = scope:ai_exp } }
+					}
+					else = {
+						set_variable = { name = szse_fex_lot_prewar value = 0 }
+					}
+				}
+			}
+
+			set_variable = { name = szse_ext_prewar_risk_count value = scope:pw_cnt }
+			set_variable = { name = szse_ext_prewar_risk_value value = scope:pw_val }
+			szse_ext_sync_sanction_blowback_effect = yes
+		}
+
+		# ----------------------------------------------------------------------
+		# PHASE 4: Trigger First 3 Dual-Ledger Crisis Events (Long Native Cooldowns!)
+		# ----------------------------------------------------------------------
+		if = {
+			limit = { is_ai = no }
+			# Event 1: Bank Run / Credit Freeze — Rescue vs Liquidate vs Guarantee
+			if = {
+				limit = {
+					OR = { szse_bus_c <= 28 has_modifier = szse_ext_bank_run_panic }
+					has_variable = szse_banking_schema
+					NOT = { has_variable = szse_v08_ev1_cd }
+				}
+				set_variable = { name = szse_v08_ev1_cd value = 1 days = 730 }
+				trigger_event = { id = szse_v08_crisis.1 }
+			}
+			# Event 2: Fiscal Austerity Package — Debt Burden D >= 35%
+			else_if = {
+				limit = {
+					szse_bus_d >= 35
+					NOT = { has_variable = szse_v08_ev2_cd }
+				}
+				set_variable = { name = szse_v08_ev2_cd value = 1 days = 730 }
+				trigger_event = { id = szse_v08_crisis.2 }
+			}
+			# Event 3: War Bond Undersubscription — High Wartime Yields or Debt
+			else_if = {
+				limit = {
+					is_at_war = yes
+					OR = { szse_bus_r >= 9.0 szse_bus_d >= 25 }
+					NOT = { has_variable = szse_v08_ev3_cd }
+				}
+				set_variable = { name = szse_v08_ev3_cd value = 1 days = 540 }
+				trigger_event = { id = szse_v08_crisis.3 }
+			}
+		}
+	}
+}

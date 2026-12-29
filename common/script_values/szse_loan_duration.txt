@@ -1,0 +1,16 @@
+﻿# Country values: only principals actually due are maturity claims.
+szse_lterm_household_mature_principal = { value = 0
+if = { limit = { var:szse_sc_household_b1_principal > 0 szse_cap_today >= var:szse_sc_household_b1_due } add = var:szse_sc_household_b1_principal }
+if = { limit = { var:szse_sc_household_b2_principal > 0 szse_cap_today >= var:szse_sc_household_b2_due } add = var:szse_sc_household_b2_principal }
+if = { limit = { var:szse_sc_household_b3_principal > 0 szse_cap_today >= var:szse_sc_household_b3_due } add = var:szse_sc_household_b3_principal }
+}
+szse_lterm_company_mature_principal = { value = 0
+if = { limit = { var:szse_sc_company_b1_principal > 0 szse_cap_today >= var:szse_sc_company_b1_due } add = var:szse_sc_company_b1_principal }
+if = { limit = { var:szse_sc_company_b2_principal > 0 szse_cap_today >= var:szse_sc_company_b2_due } add = var:szse_sc_company_b2_principal }
+if = { limit = { var:szse_sc_company_b3_principal > 0 szse_cap_today >= var:szse_sc_company_b3_due } add = var:szse_sc_company_b3_principal }
+}
+szse_lterm_state_mature_principal = { value = 0
+if = { limit = { var:szse_sc_state_b1_principal > 0 szse_cap_today >= var:szse_sc_state_b1_due } add = var:szse_sc_state_b1_principal }
+if = { limit = { var:szse_sc_state_b2_principal > 0 szse_cap_today >= var:szse_sc_state_b2_due } add = var:szse_sc_state_b2_principal }
+if = { limit = { var:szse_sc_state_b3_principal > 0 szse_cap_today >= var:szse_sc_state_b3_due } add = var:szse_sc_state_b3_principal }
+}

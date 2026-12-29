@@ -1,0 +1,6 @@
+﻿# Staggered vanilla pulse is initialization/recovery only, never the sample date.
+on_monthly_pulse_country = { on_actions = { szse_macro_recover } }
+szse_macro_recover = {
+    trigger = { has_variable = szse_schema_version }
+    effect = { szse_macro_start_effect = yes szse_macro_ensure_effect = yes }
+}

@@ -1,0 +1,452 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.2.0 - Scripted Effects (Hardened Anti-Arbitrage)
+# 1. Global Secondary Sovereign Bond Matching Desk (Real Foreign AI + YTM Gate)
+# 2. Central Bank Yield Curve Control (YCC - 10Y Peg Scaled by Real Bond Buying)
+# Strictly double-entry balanced:
+#   - QE liability increase == real sovereign bond assets acquired (1:1, NO Step B free cash!)
+#   - Zero new containers, zero new persistent lists.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Helper: Execute atomic transfer of scope:szse_v12_sec_lot from
+# scope:szse_v12_sec_seller (account 4) to THIS (AI buyer, account 3)
+# ------------------------------------------------------------------------------
+szse_ext_v12_sec_execute_buyer_transfer_effect = {
+	if = {
+		limit = {
+			exists = scope:szse_v12_sec_seller
+			exists = scope:szse_v12_sec_lot
+			exists = scope:szse_v12_sec_issuer
+			szse_v12_ai_secondary_cap >= scope:sec_ask_dirty
+			szse_v12_ai_min_return <= scope:sec_ask_ytm
+		}
+		save_temporary_scope_value_as = { name = sec_need_pool value = { value = scope:sec_ask_dirty add = szse_v12_ai_ip_floor } }
+		save_temporary_scope_value_as = { name = sec_lo value = { value = scope:sec_ask_dirty subtract = 1 } }
+		save_temporary_scope_value_as = { name = sec_hi value = { value = scope:sec_ask_dirty add = 1 } }
+		if = {
+			limit = { investment_pool >= scope:sec_need_pool }
+			save_scope_as = szse_v12_sec_buyer
+			set_variable = { name = szse_v12_before_pool value = investment_pool }
+			add_investment_pool = { value = scope:sec_ask_dirty multiply = -1 }
+			set_variable = { name = szse_v12_pool_delta value = { value = var:szse_v12_before_pool subtract = investment_pool } }
+
+			if = {
+				limit = {
+					var:szse_v12_pool_delta >= scope:sec_lo
+					var:szse_v12_pool_delta <= scope:sec_hi
+				}
+				save_temporary_scope_value_as = { name = sec_paid value = var:szse_v12_pool_delta }
+				set_variable = { name = szse_v12_sec_buy_month value = szse_fin_month_key }
+				szse_bond_initialize_effect = yes
+				add_to_variable_list = { name = szse_bond_holdings target = scope:szse_v12_sec_lot }
+				if = {
+					limit = { has_variable = szse_scan_sv_schema }
+					add_to_variable_list = { name = szse_scan_sv_holdings target = scope:szse_v12_sec_lot }
+				}
+
+				scope:szse_v12_sec_seller = {
+					change_variable = { name = szse_state_cash add = scope:sec_paid }
+					set_variable = { name = szse_v12_last_sec_sold_face value = scope:sec_face }
+					set_variable = { name = szse_v12_last_sec_sold_price value = scope:sec_paid }
+					if = { limit = { NOT = { has_variable = szse_v12_sec_volume_total } } set_variable = { name = szse_v12_sec_volume_total value = 0 } }
+					change_variable = { name = szse_v12_sec_volume_total add = scope:sec_paid }
+				}
+
+				# Transfer lot ownership in-place to foreign AI investment pool (account 3); owed stays on lot!
+				scope:szse_v12_sec_lot = {
+					save_scope_as = szse_v12_sec_sold_lot
+					set_variable = { name = szse_bond_buyer value = scope:szse_v12_sec_buyer }
+					set_variable = { name = szse_bond_account value = 3 }
+				}
+
+				set_variable = { name = szse_v12_transfer_ok value = 1 }
+			}
+			else = {
+				# Roll back partial investment_pool debit if native engine could not deduct exact amount
+				add_investment_pool = var:szse_v12_pool_delta
+				set_variable = { name = szse_v12_transfer_ok value = 0 }
+			}
+			remove_variable = szse_v12_before_pool
+			remove_variable = szse_v12_pool_delta
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 1. Global Secondary Sovereign Bond Matching Desk (Country Scope)
+# Sells 1 eligible state-held bond lot (account 4) to a real foreign AI buyer
+# Strictly enforces:
+#   - Seller ask clean price <= AI max bid clean price (NEVER > 100% PV!)
+#   - Expected annualized YTM >= max(lot_yield, natural_yield, AI_1Y + 0.5%)
+#   - Dirty-price settlement (clean ask + accrued owed)
+#   - AI preserves construction cash buffer max(£150k, 1.5% GDP) & cap min(10% IP, £1M)
+#   - 100% double-entry balanced across seller, buyer, and issuer!
+# ------------------------------------------------------------------------------
+szse_ext_v12_secondary_sell_effect = {
+	if = {
+		limit = {
+			has_variable = szse_bond_schema
+			has_variable = szse_scan_sv_schema
+			szse_ext_capital_controls_active = 0
+			szse_bond_state_assets >= 1
+		}
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_v12_sec_seller
+		set_variable = { name = szse_v12_sec_matched_flag value = 0 }
+
+		ordered_in_list = {
+			variable = szse_scan_sv_holdings
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_buyer = scope:szse_v12_sec_seller
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1
+				exists = var:szse_bond_issuer
+				var:szse_bond_issuer = { szse_bond_arrears = 0 }
+				szse_v12_sec_ask_clean <= szse_v12_ai_max_bid_clean
+				szse_v12_sec_ask_ytm_tol >= szse_bond_lot_yield
+			}
+			order_by = szse_ext_sell_priority
+			if = {
+				limit = { scope:szse_v12_sec_seller.var:szse_v12_sec_matched_flag = 0 }
+				save_scope_as = szse_v12_sec_lot
+				var:szse_bond_issuer = { save_scope_as = szse_v12_sec_issuer }
+				save_temporary_scope_value_as = { name = sec_face value = var:szse_bond_principal }
+				save_temporary_scope_value_as = { name = sec_ask_dirty value = { value = szse_v12_sec_ask_dirty min = 1 } }
+				save_temporary_scope_value_as = { name = sec_ask_ytm value = szse_v12_sec_ask_ytm_tol }
+				save_temporary_scope_value_as = { name = sec_nat_y value = szse_v12_lot_natural_yield }
+				save_temporary_scope_value_as = { name = sec_lag_y value = szse_v13_lot_lagged_yield }
+				if = {
+					limit = { scope:szse_v12_sec_issuer = { szse_v12_ycc_active = 1 } }
+					save_temporary_scope_value_as = { name = sec_lag_y value = szse_v12_lot_natural_yield }
+				}
+
+				# Tier 1: Top-8 global AI financial hubs (deepest liquidity)
+				ordered_in_global_list = {
+					variable = szse_ext_ai_markets
+					limit = {
+						exists = this
+						is_ai = yes
+						szse_bond_country_live = yes
+						is_country_type = recognized
+						NOT = { this = scope:szse_v12_sec_seller }
+						NOT = { this = scope:szse_v12_sec_issuer }
+						NOT = { has_war_with = scope:szse_v12_sec_seller }
+						NOT = { has_war_with = scope:szse_v12_sec_issuer }
+						NOT = { has_diplomatic_pact = { who = scope:szse_v12_sec_seller type = rivalry } }
+						NOT = { has_diplomatic_pact = { who = scope:szse_v12_sec_seller type = szse_financial_sanction } }
+						szse_bond_arrears = 0
+						szse_ext_capital_controls_active = 0
+						OR = { NOT = { has_variable = szse_v12_sec_buy_month } var:szse_v12_sec_buy_month < szse_fin_month_key }
+						szse_v12_ai_secondary_cap >= scope:sec_ask_dirty
+						szse_v12_ai_min_return <= scope:sec_ask_ytm
+						OR = {
+							scope:sec_ask_ytm >= scope:sec_nat_y
+							AND = {
+								szse_v13_has_telegraph = 0
+								scope:szse_v12_sec_seller = { szse_v13_has_telegraph = 1 }
+								scope:sec_ask_ytm >= scope:sec_lag_y
+							}
+						}
+					}
+					order_by = szse_v12_ai_secondary_cap
+					max = 1
+					szse_ext_v12_sec_execute_buyer_transfer_effect = yes
+					if = {
+						limit = { has_variable = szse_v12_transfer_ok var:szse_v12_transfer_ok = 1 }
+						remove_variable = szse_v12_transfer_ok
+						save_scope_as = szse_v12_sec_matched_buyer
+						scope:szse_v12_sec_issuer = { save_scope_as = szse_v12_sec_matched_issuer }
+						scope:szse_v12_sec_seller = { set_variable = { name = szse_v12_sec_matched_flag value = 1 } }
+					}
+					else = { remove_variable = szse_v12_transfer_ok }
+				}
+
+				# Tier 2: Other initialized recognized sovereign issuers
+				if = {
+					limit = { scope:szse_v12_sec_seller.var:szse_v12_sec_matched_flag = 0 }
+					ordered_in_global_list = {
+						variable = szse_bond_issuers
+						limit = {
+							exists = this
+							is_ai = yes
+							szse_bond_country_live = yes
+							is_country_type = recognized
+							NOT = { this = scope:szse_v12_sec_seller }
+							NOT = { this = scope:szse_v12_sec_issuer }
+							NOT = { has_war_with = scope:szse_v12_sec_seller }
+							NOT = { has_war_with = scope:szse_v12_sec_issuer }
+							NOT = { has_diplomatic_pact = { who = scope:szse_v12_sec_seller type = rivalry } }
+							NOT = { has_diplomatic_pact = { who = scope:szse_v12_sec_seller type = szse_financial_sanction } }
+							szse_bond_arrears = 0
+							szse_ext_capital_controls_active = 0
+							OR = { NOT = { has_variable = szse_v12_sec_buy_month } var:szse_v12_sec_buy_month < szse_fin_month_key }
+							szse_v12_ai_secondary_cap >= scope:sec_ask_dirty
+							szse_v12_ai_min_return <= scope:sec_ask_ytm
+							OR = {
+								scope:sec_ask_ytm >= scope:sec_nat_y
+								AND = {
+									szse_v13_has_telegraph = 0
+									scope:szse_v12_sec_seller = { szse_v13_has_telegraph = 1 }
+									scope:sec_ask_ytm >= scope:sec_lag_y
+								}
+							}
+						}
+						order_by = szse_v12_ai_secondary_cap
+						max = 1
+						szse_ext_v12_sec_execute_buyer_transfer_effect = yes
+						if = {
+							limit = { has_variable = szse_v12_transfer_ok var:szse_v12_transfer_ok = 1 }
+							remove_variable = szse_v12_transfer_ok
+							save_scope_as = szse_v12_sec_matched_buyer
+							scope:szse_v12_sec_issuer = { save_scope_as = szse_v12_sec_matched_issuer }
+							scope:szse_v12_sec_seller = { set_variable = { name = szse_v12_sec_matched_flag value = 1 } }
+						}
+						else = { remove_variable = szse_v12_transfer_ok }
+					}
+				}
+			}
+		}
+
+		# Detach sold lot from seller lists & reconcile buyer/issuer AFTER exiting ordered_in_list (never mutate while iterating!)
+		if = {
+			limit = { exists = scope:szse_v12_sec_sold_lot }
+			remove_list_variable = { name = szse_bond_holdings target = scope:szse_v12_sec_sold_lot }
+			if = {
+				limit = { has_variable_list = szse_scan_sv_holdings }
+				remove_list_variable = { name = szse_scan_sv_holdings target = scope:szse_v12_sec_sold_lot }
+			}
+		}
+		if = {
+			limit = { exists = scope:szse_v12_sec_matched_buyer }
+			scope:szse_v12_sec_matched_buyer = { szse_bond_reconcile_effect = yes }
+		}
+		if = {
+			limit = {
+				exists = scope:szse_v12_sec_matched_issuer
+				NOT = { scope:szse_v12_sec_matched_issuer = scope:szse_v12_sec_seller }
+			}
+			scope:szse_v12_sec_matched_issuer = { szse_bond_reconcile_effect = yes }
+		}
+
+		remove_variable = szse_v12_sec_matched_flag
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 2. Central Bank Yield Curve Control (YCC) Collapse & Credibility Crisis
+# Triggered ONLY when (QE room < £1,000 AND unsuppressed yield gap >= 3.0 pp)
+# OR (currency gold-backing < 35% AND treasury gold reserves < 5%).
+# ------------------------------------------------------------------------------
+szse_ext_v12_ycc_collapse_effect = {
+	set_variable = { name = szse_v12_ycc_mode value = 0 }
+	set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+	remove_modifier = szse_ext_v12_ycc_active_mod
+	remove_modifier = szse_ext_v12_ycc_collapse
+	add_modifier = { name = szse_ext_v12_ycc_collapse years = 5 }
+	set_variable = { name = szse_v12_ycc_cd_date value = { value = game_date add = 365 } }
+	if = { limit = { NOT = { has_variable = szse_bond_reputation } } set_variable = { name = szse_bond_reputation value = 0 } }
+	change_variable = { name = szse_bond_reputation add = 1.5 }
+	clamp_variable = { name = szse_bond_reputation min = 0 max = 10 }
+	# Forced FX retreat if defending strong currency while peg breaks
+	if = {
+		limit = { szse_v11_fx_policy = 2 }
+		set_variable = { name = szse_v11_fx_policy value = 0 }
+		szse_ext_v11_sync_fx_instant_effect = yes
+	}
+	szse_ext_v10_sync_inflation_effect = yes
+	if = {
+		limit = { is_ai = no }
+		trigger_event = { id = szse_v12_events.1 days = 0 }
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 3. Central Bank YCC Bond-Buying Defense (100% Backed by Real Bond Purchases!)
+# - ONLY buys real non-state domestic sovereign bonds at canonical dirty Ask price.
+# - ZERO free-cash Step B printing: Δszse_cb_qe_balance == real bonds acquired!
+# - Records szse_v12_ycc_achieved_ratio = clamp(actual_buy / plan_need, 0, 1).
+#   No bonds bought -> achieved_ratio = 0 -> ZERO yield suppression!
+# - Partial fulfillment NEVER causes instant death; collapse fires ONLY on true
+#   QE exhaustion (< £1,000) with >= 3.0 pp unsuppressed gap, or backing < 35%!
+# ------------------------------------------------------------------------------
+szse_ext_v12_ycc_defend_effect = {
+	if = {
+		limit = { szse_v12_ycc_active = 1 }
+		if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_v12_ycc_total_buy } } set_variable = { name = szse_v12_ycc_total_buy value = 0 } }
+
+		save_temporary_scope_value_as = { name = ycc_plan value = szse_v12_ycc_plan_need }
+		save_temporary_scope_value_as = { name = ycc_budget value = szse_v12_ycc_monthly_need }
+
+		if = {
+			limit = { scope:ycc_plan >= 1 }
+			save_scope_as = szse_v12_ycc_country
+			set_variable = { name = szse_v12_ycc_rem_tmp value = scope:ycc_budget }
+			set_variable = { name = szse_v12_ycc_bought_tmp value = 0 }
+
+			# Step A (ONLY Step): Buy longest-dated domestic non-state sovereign bonds via canonical dirty Ask price
+			if = {
+				limit = { has_variable = szse_scan_sv_schema var:szse_v12_ycc_rem_tmp >= 1 }
+				ordered_in_list = {
+					variable = szse_scan_sv_lots
+					limit = {
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						szse_bond_parties_live = yes
+						var:szse_bond_issuer = scope:szse_v12_ycc_country
+						var:szse_bond_buyer = scope:szse_v12_ycc_country
+						OR = {
+							var:szse_bond_account = 1
+							var:szse_bond_account = 2
+							var:szse_bond_account = 5
+							var:szse_bond_account = 6
+							var:szse_bond_account = 7
+						}
+						var:szse_bond_principal >= 1
+					}
+					order_by = { value = szse_ext_bond_lot_buy_dirty multiply = -1 }
+					save_temporary_scope_value_as = { name = ycc_lot_face value = var:szse_bond_principal }
+					save_temporary_scope_value_as = { name = ycc_lot_dirty value = { value = szse_ext_bond_lot_buy_dirty min = 1 } }
+					save_temporary_scope_value_as = { name = ycc_lot_pnl value = { value = scope:ycc_lot_dirty subtract = scope:ycc_lot_face } }
+					save_temporary_scope_value_as = { name = ycc_max_lot value = { value = scope:szse_v12_ycc_country.var:szse_v12_ycc_rem_tmp multiply = 1.5 } }
+					save_temporary_scope_value_as = { name = ycc_first_cap value = { value = scope:ycc_max_lot max = 200000000 multiply = 4 min = 500000 } }
+					save_temporary_scope_value_as = { name = ycc_res_lim value = { value = 1000000000 subtract = scope:ycc_lot_dirty min = 0 } }
+					save_temporary_scope_value_as = { name = ycc_eq_loss value = { value = scope:ycc_lot_face subtract = scope:ycc_lot_dirty min = 0 } }
+
+					if = {
+						limit = {
+							scope:szse_v12_ycc_country = {
+								var:szse_v12_ycc_rem_tmp >= 1
+								szse_cb_qe_room >= scope:ycc_lot_dirty
+							}
+							OR = {
+								scope:ycc_lot_dirty <= scope:ycc_max_lot
+								AND = {
+									scope:szse_v12_ycc_country.var:szse_v12_ycc_bought_tmp < 1
+									scope:ycc_lot_dirty <= scope:ycc_first_cap
+								}
+							}
+							OR = {
+								var:szse_bond_account = 1
+								var:szse_bond_account = 2
+								AND = { var:szse_bond_account = 5 scope:szse_v12_ycc_country.var:szse_banking_b1_reserves <= scope:ycc_res_lim scope:szse_v12_ycc_country.var:szse_banking_b1_equity > scope:ycc_eq_loss }
+								AND = { var:szse_bond_account = 6 scope:szse_v12_ycc_country.var:szse_banking_b2_reserves <= scope:ycc_res_lim scope:szse_v12_ycc_country.var:szse_banking_b2_equity > scope:ycc_eq_loss }
+								AND = { var:szse_bond_account = 7 scope:szse_v12_ycc_country.var:szse_banking_b3_reserves <= scope:ycc_res_lim scope:szse_v12_ycc_country.var:szse_banking_b3_equity > scope:ycc_eq_loss }
+							}
+						}
+						scope:szse_v12_ycc_country = {
+							change_variable = { name = szse_cb_qe_balance add = scope:ycc_lot_dirty }
+							change_variable = { name = szse_v12_ycc_bought_tmp add = scope:ycc_lot_dirty }
+							change_variable = { name = szse_v12_ycc_rem_tmp subtract = scope:ycc_lot_dirty }
+							clamp_variable = { name = szse_v12_ycc_rem_tmp min = 0 max = 500000000 }
+						}
+						if = { limit = { var:szse_bond_account = 1 } scope:szse_v12_ycc_country = { change_variable = { name = szse_company_cash add = scope:ycc_lot_dirty } } }
+						else_if = { limit = { var:szse_bond_account = 2 } scope:szse_v12_ycc_country = { change_variable = { name = szse_household_cash add = scope:ycc_lot_dirty } } }
+						else_if = {
+							limit = { var:szse_bond_account = 5 }
+							scope:szse_v12_ycc_country = {
+								change_variable = { name = szse_banking_b1_reserves add = scope:ycc_lot_dirty }
+								change_variable = { name = szse_banking_b1_bonds subtract = scope:ycc_lot_face }
+								change_variable = { name = szse_banking_b1_equity add = scope:ycc_lot_pnl }
+							}
+						}
+						else_if = {
+							limit = { var:szse_bond_account = 6 }
+							scope:szse_v12_ycc_country = {
+								change_variable = { name = szse_banking_b2_reserves add = scope:ycc_lot_dirty }
+								change_variable = { name = szse_banking_b2_bonds subtract = scope:ycc_lot_face }
+								change_variable = { name = szse_banking_b2_equity add = scope:ycc_lot_pnl }
+							}
+						}
+						else_if = {
+							limit = { var:szse_bond_account = 7 }
+							scope:szse_v12_ycc_country = {
+								change_variable = { name = szse_banking_b3_reserves add = scope:ycc_lot_dirty }
+								change_variable = { name = szse_banking_b3_bonds subtract = scope:ycc_lot_face }
+								change_variable = { name = szse_banking_b3_equity add = scope:ycc_lot_pnl }
+							}
+						}
+						# Transfer lot ownership to Central Bank / State account (4); owed stays on lot
+						set_variable = { name = szse_bond_account value = 4 }
+					}
+				}
+			}
+
+			# Record real bond-buying volume & compute achieved_ratio = clamp(actual_buy / plan_need, 0, 1)
+			set_variable = { name = szse_v12_ycc_last_buy value = var:szse_v12_ycc_bought_tmp }
+			change_variable = { name = szse_v12_ycc_total_buy add = var:szse_v12_ycc_bought_tmp }
+			set_variable = {
+				name = szse_v12_ycc_achieved_ratio
+				value = { value = var:szse_v12_ycc_bought_tmp divide = scope:ycc_plan min = 0 max = 1 }
+			}
+			remove_variable = szse_v12_ycc_rem_tmp
+			remove_variable = szse_v12_ycc_bought_tmp
+
+			szse_bond_reconcile_effect = yes
+			szse_ext_v10_sync_inflation_effect = yes
+
+			# Unified Collapse Rule:
+			# Fires ONLY when (QE room exhausted < £1,000 AND unsuppressed yield gap >= 3.0 pp)
+			# OR (currency gold-backing < 35% AND treasury gold reserves < 5%)!
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							szse_cb_qe_room < 1000
+							szse_v12_ycc_gap >= 3.0
+						}
+						AND = {
+							szse_cb_currency_backing < 35
+							scaled_gold_reserves < 0.05
+						}
+					}
+				}
+				szse_ext_v12_ycc_collapse_effect = yes
+			}
+		}
+		else = {
+			# Natural 10Y is already <= YCC target: peg holds naturally without buying!
+			set_variable = { name = szse_v12_ycc_last_buy value = 0 }
+			set_variable = { name = szse_v12_ycc_achieved_ratio value = 1 }
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# 4. Monthly v1.2.0 Orchestrator (Called right after szse_ext_v10_month_effect)
+# ------------------------------------------------------------------------------
+szse_ext_v12_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		# Auto-disengage YCC if country adopted Gold Standard or entered peg collapse
+		if = {
+			limit = {
+				szse_v12_ycc_mode >= 1
+				OR = {
+					szse_cb_qe_allowed = 0
+					has_modifier = szse_ext_v12_ycc_collapse
+				}
+			}
+			set_variable = { name = szse_v12_ycc_mode value = 0 }
+			set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+			remove_modifier = szse_ext_v12_ycc_active_mod
+		}
+
+		if = {
+			limit = { szse_v12_ycc_active = 1 }
+			remove_modifier = szse_ext_v12_ycc_active_mod
+			add_modifier = { name = szse_ext_v12_ycc_active_mod months = 2 }
+			szse_ext_v12_ycc_defend_effect = yes
+		}
+		else = {
+			if = { limit = { has_variable = szse_v12_ycc_achieved_ratio } set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 } }
+			remove_modifier = szse_ext_v12_ycc_active_mod
+		}
+	}
+}

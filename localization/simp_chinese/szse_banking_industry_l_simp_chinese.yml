@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ bg_szse_banking:0 "银行服务业"
+ building_szse_commercial_bank:0 "商业银行"
+ building_szse_commercial_bank_desc:0 "银行柜台、账房与支付事务所消耗纸张、雇佣本地职员，提供原版服务商品。施工、工资与所有者分红由原版经济处理。本设施不会铸造准备金，也不会将经营利润再次记入证券账户。"
+ pmg_szse_banking_services:0 "银行业务"
+ pm_szse_mercantile_banking:0 "商人银行柜台"
+ pm_szse_clearing_houses:0 "票据清算与分类账"
+ pm_szse_modern_accounting:0 "现代会计与电话事务所"
+ szse_bank_facility_present:0 "本国已有正常就业的金融区或商业银行"
+ SZSE_BANK_INDUSTRY_NOTE:0 "银行设施通过正常施工、纸张投入与真实就业提供原版服务。工资和服务价格经原版经济影响购买力；建筑工资与所有者利润不会重复记入银行账本。"

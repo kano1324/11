@@ -1,0 +1,29 @@
+﻿types szse_growth_types {
+type szse_growth_company = flowcontainer { direction = vertical spacing = 5
+ szse_heading = { text = "SZSE_GR_TITLE" }
+ szse_text = { text = "SZSE_GR_PENDING" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_ready_display'), '(CFixedPoint)0')]" }
+ flowcontainer = { direction = vertical spacing = 5 visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_ready_display'), '(CFixedPoint)0')]"
+  szse_text = { text = "SZSE_GR_REPORT" tooltip = "SZSE_GR_REPORT_TT" }
+  szse_text = { text = "SZSE_GR_MARKET" tooltip = "SZSE_GR_MARKET_TT" }
+ }
+ szse_text = { text = "SZSE_GR_INVEST" tooltip = "SZSE_GR_INVEST_TT" }
+szse_growth_status = {}
+}
+type szse_growth_status = flowcontainer { direction = vertical spacing = 5
+szse_text = { text = "SZSE_GR_STATUS_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)1')]" }
+szse_text = { text = "SZSE_GR_STATUS_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)2')]" }
+szse_text = { text = "SZSE_GR_STATUS_3" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)3')]" }
+szse_text = { text = "SZSE_GR_STATUS_4" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)4')]" }
+szse_text = { text = "SZSE_GR_STATUS_5" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)5')]" }
+szse_text = { text = "SZSE_GR_STATUS_6" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)6')]" }
+szse_text = { text = "SZSE_GR_STATUS_7" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)7')]" }
+szse_text = { text = "SZSE_GR_STATUS_8" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)8')]" }
+szse_text = { text = "SZSE_GR_STATUS_9" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)9')]" }
+szse_text = { text = "SZSE_GR_STATUS_10" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)10')]" }
+szse_text = { text = "SZSE_GR_STATUS_11" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)11')]" }
+szse_text = { text = "SZSE_GR_STATUS_12" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)12')]" }
+szse_text = { text = "SZSE_GR_STATUS_13" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)13')]" }
+szse_text = { text = "SZSE_GR_STATUS_14" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_gr_status_display'), '(CFixedPoint)14')]" }
+}
+}
+# Reserve safety and readable tables v1

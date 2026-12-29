@@ -1,0 +1,469 @@
+﻿szse_banking_policy_draft_valid = {
+szse_mp_draft_rate_valid = yes
+has_variable = szse_banking_draft_reserve_policy OR = { var:szse_banking_draft_reserve_policy = 10 var:szse_banking_draft_reserve_policy = 20 var:szse_banking_draft_reserve_policy = 40 }
+has_variable = szse_banking_draft_risk_policy OR = { var:szse_banking_draft_risk_policy = 0 var:szse_banking_draft_risk_policy = 2 var:szse_banking_draft_risk_policy = 5 }
+has_variable = szse_banking_draft_auto OR = { var:szse_banking_draft_auto = 0 var:szse_banking_draft_auto = 1 }
+}
+szse_banking_policy_changed = { szse_banking_policy_draft_valid = yes OR = {
+NOT = { var:szse_banking_draft_policy_rate = szse_banking_policy_rate }
+NOT = { var:szse_banking_draft_reserve_policy = szse_banking_reserve_policy }
+NOT = { var:szse_banking_draft_risk_policy = szse_banking_risk_policy }
+NOT = { var:szse_banking_draft_auto = szse_banking_auto_display }
+} }
+szse_banking_can_enact_policy = {
+ szse_banking_country_ready = yes szse_banking_policy_changed = yes
+ OR = { NOT = { has_variable = szse_banking_policy_enacted_day }
+  AND = { has_variable = szse_banking_policy_enacted_day
+   szse_banking_today >= { value = var:szse_banking_policy_enacted_day add = 90 } } }
+}
+# No deposit haircut, no automatic bailout and no repayment facility gate.
+szse_banking_country_ready = { has_variable = szse_banking_schema var:szse_banking_schema = 1
+ has_variable = szse_schema_version var:szse_schema_version = 1
+ has_variable = szse_banking_b1_reserves
+ has_variable = szse_banking_b1_loans
+ has_variable = szse_banking_b1_bonds
+ has_variable = szse_banking_b1_equity
+ has_variable = szse_banking_b1_borrower_deposits
+ has_variable = szse_banking_b1_loss
+ has_variable = szse_banking_b1_risk_observed
+ has_variable = szse_banking_b1_state_deposits has_variable = szse_banking_b1_state_units
+ has_variable = szse_banking_b1_company_deposits has_variable = szse_banking_b1_company_units
+ has_variable = szse_banking_b1_household_deposits has_variable = szse_banking_b1_household_units
+ has_variable = szse_banking_b2_reserves
+ has_variable = szse_banking_b2_loans
+ has_variable = szse_banking_b2_bonds
+ has_variable = szse_banking_b2_equity
+ has_variable = szse_banking_b2_borrower_deposits
+ has_variable = szse_banking_b2_loss
+ has_variable = szse_banking_b2_risk_observed
+ has_variable = szse_banking_b2_state_deposits has_variable = szse_banking_b2_state_units
+ has_variable = szse_banking_b2_company_deposits has_variable = szse_banking_b2_company_units
+ has_variable = szse_banking_b2_household_deposits has_variable = szse_banking_b2_household_units
+ has_variable = szse_banking_b3_reserves
+ has_variable = szse_banking_b3_loans
+ has_variable = szse_banking_b3_bonds
+ has_variable = szse_banking_b3_equity
+ has_variable = szse_banking_b3_borrower_deposits
+ has_variable = szse_banking_b3_loss
+ has_variable = szse_banking_b3_risk_observed
+ has_variable = szse_banking_b3_state_deposits has_variable = szse_banking_b3_state_units
+ has_variable = szse_banking_b3_company_deposits has_variable = szse_banking_b3_company_units
+ has_variable = szse_banking_b3_household_deposits has_variable = szse_banking_b3_household_units
+ has_variable = szse_banking_history_count
+ has_variable = szse_banking_active_count
+ has_variable = szse_banking_issue_token
+ has_variable = szse_banking_tick_day
+ has_variable = szse_banking_samples
+ has_variable = szse_banking_auto
+ has_variable = szse_banking_amount
+ has_variable = szse_banking_reserve_policy
+ has_variable = szse_banking_risk_policy
+}
+szse_banking_can_upgrade_empty_history = { has_variable = szse_banking_schema var:szse_banking_schema = 1
+ has_variable = szse_schema_version var:szse_schema_version = 1
+ has_variable = szse_banking_b1_reserves
+ has_variable = szse_banking_b1_loans
+ has_variable = szse_banking_b1_bonds
+ has_variable = szse_banking_b1_equity
+ has_variable = szse_banking_b1_borrower_deposits
+ has_variable = szse_banking_b1_loss
+ has_variable = szse_banking_b1_risk_observed
+ has_variable = szse_banking_b1_state_deposits has_variable = szse_banking_b1_state_units
+ has_variable = szse_banking_b1_company_deposits has_variable = szse_banking_b1_company_units
+ has_variable = szse_banking_b1_household_deposits has_variable = szse_banking_b1_household_units
+ has_variable = szse_banking_b2_reserves
+ has_variable = szse_banking_b2_loans
+ has_variable = szse_banking_b2_bonds
+ has_variable = szse_banking_b2_equity
+ has_variable = szse_banking_b2_borrower_deposits
+ has_variable = szse_banking_b2_loss
+ has_variable = szse_banking_b2_risk_observed
+ has_variable = szse_banking_b2_state_deposits has_variable = szse_banking_b2_state_units
+ has_variable = szse_banking_b2_company_deposits has_variable = szse_banking_b2_company_units
+ has_variable = szse_banking_b2_household_deposits has_variable = szse_banking_b2_household_units
+ has_variable = szse_banking_b3_reserves
+ has_variable = szse_banking_b3_loans
+ has_variable = szse_banking_b3_bonds
+ has_variable = szse_banking_b3_equity
+ has_variable = szse_banking_b3_borrower_deposits
+ has_variable = szse_banking_b3_loss
+ has_variable = szse_banking_b3_risk_observed
+ has_variable = szse_banking_b3_state_deposits has_variable = szse_banking_b3_state_units
+ has_variable = szse_banking_b3_company_deposits has_variable = szse_banking_b3_company_units
+ has_variable = szse_banking_b3_household_deposits has_variable = szse_banking_b3_household_units
+ has_variable = szse_banking_history_count
+ has_variable = szse_banking_active_count
+ has_variable = szse_banking_tick_day
+ has_variable = szse_banking_samples
+ has_variable = szse_banking_auto
+ has_variable = szse_banking_amount
+ has_variable = szse_banking_reserve_policy
+ has_variable = szse_banking_risk_policy
+ NOT = { has_variable = szse_banking_issue_token }
+ NOT = { has_variable_list = szse_banking_contracts }
+ var:szse_banking_history_count = 0 var:szse_banking_active_count = 0
+ var:szse_banking_b1_loans = 0 var:szse_banking_b2_loans = 0 var:szse_banking_b3_loans = 0
+}
+szse_banking_record_maintenance = { szse_cap_live = yes szse_cap_book_valid = yes
+ exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_banking_country_ready = yes }
+ var:szse_reg_status = 1 }
+szse_banking_record_live = { szse_banking_record_maintenance = yes var:szse_reg_listed = 1 }
+szse_banking_contract_live = { var:szse_banking_schema = 1
+ exists = var:szse_banking_owner exists = var:szse_banking_record
+ save_temporary_scope_as = szse_banking_check
+ var:szse_banking_owner = { szse_banking_country_ready = yes }
+ var:szse_banking_record = { var:szse_reg_schema = 1
+ exists = var:szse_reg_company
+ save_temporary_scope_as = szse_banking_identity_record
+ var:szse_reg_company = { szse_reg_company_is_current = yes
+ owner = scope:szse_banking_check.var:szse_banking_owner
+ var:szse_registry_entry = scope:szse_banking_identity_record }
+ var:szse_reg_issuer = scope:szse_banking_check.var:szse_banking_owner
+ var:szse_reg_serial = scope:szse_banking_check.var:szse_banking_security
+ var:szse_reg_company = scope:szse_banking_check.var:szse_banking_company } }
+szse_banking_b1_valid = { szse_banking_country_ready = yes
+ var:szse_banking_b1_reserves >= 0 var:szse_banking_b1_reserves <= 1000000000
+ var:szse_banking_b1_loans >= 0 var:szse_banking_b1_loans <= 1000000000
+ var:szse_banking_b1_bonds >= 0 var:szse_banking_b1_bonds <= 1000000000
+ var:szse_banking_b1_bonds = szse_bond_b1_recorded
+ var:szse_banking_b1_loans = szse_banking_b1_recorded_principal
+ var:szse_banking_b1_borrower_deposits = 0
+ szse_banking_b1_units <= 1000000000
+ OR = { szse_banking_b1_units = 0 szse_banking_b1_units >= 1000 }
+ szse_banking_b1_assets = szse_banking_b1_liabilities
+ var:szse_banking_b1_state_deposits >= 0 var:szse_banking_b1_state_units >= 0
+ var:szse_banking_b1_company_deposits >= 0 var:szse_banking_b1_company_units >= 0
+ var:szse_banking_b1_household_deposits >= 0 var:szse_banking_b1_household_units >= 0
+}
+szse_banking_b1_state_can_capitalize = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_equity >= 0
+ OR = { szse_banking_b1_units = 0 var:szse_banking_b1_equity > 0 }
+ szse_banking_b1_new_units > 0
+ szse_banking_b1_new_units <= { value = 1000000000 subtract = szse_banking_b1_units }
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_state_can_deposit = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_equity > 0 var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_state_can_withdraw = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_state_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
+ OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 1 var:szse_banking_b1_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
+ var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
+szse_banking_b1_company_can_capitalize = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_equity >= 0
+ OR = { szse_banking_b1_units = 0 var:szse_banking_b1_equity > 0 }
+ szse_banking_b1_new_units > 0
+ szse_banking_b1_new_units <= { value = 1000000000 subtract = szse_banking_b1_units }
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_company_can_deposit = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_equity > 0 var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_company_can_withdraw = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_company_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
+ var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
+szse_banking_b1_household_can_capitalize = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_equity >= 0
+ OR = { szse_banking_b1_units = 0 var:szse_banking_b1_equity > 0 }
+ szse_banking_b1_new_units > 0
+ szse_banking_b1_new_units <= { value = 1000000000 subtract = szse_banking_b1_units }
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_household_can_deposit = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_equity > 0 var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b1_household_can_withdraw = { szse_banking_b1_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b1_household_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
+ var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
+# Registry scope; one active contract with each bank. Histories never reused.
+szse_banking_b1_can_lend = { szse_banking_record_live = yes
+ szse_credit_cashflow_ready = yes
+szse_cr_borrower_review = yes
+ OR = {
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 1 }
+ szse_pj_credit_budget > 0 szse_credit_project_gap >= 1000
+ var:szse_reg_issuer.szse_banking_loan_amount = szse_banking_project_request
+ szse_pj_credit_return_rate > var:szse_reg_issuer.szse_banking_b1_rate }
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 2 } szse_credit_working_ready = yes }
+ }
+ szse_banking_arrears < 0.01 szse_cb_arrears < 0.01
+ szse_credit_cash_buffer_ready = yes
+ OR = { NOT = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { var:szse_banking_status != 1 } }
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_banking_loan_amount }
+ var:szse_reg_issuer = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
+ szse_banking_management_live = yes
+ has_variable = szse_banking_auto_rate var:szse_banking_auto_rate = szse_banking_b1_rate
+ szse_banking_loan_amount >= 1000 szse_banking_loan_amount <= 1000000000
+ szse_banking_loan_amount = szse_banking_loan_amount_cents
+ szse_banking_issue_token < 1000000000
+ var:szse_banking_b1_equity > 0 has_variable = szse_bh_schema var:szse_bh_schema = 1 var:szse_banking_active_count < 64
+ szse_banking_b1_loan_room >= szse_banking_loan_amount
+var:szse_banking_b1_loans <= { value = 1000000000 subtract = szse_banking_loan_amount }
+ szse_banking_loan_amount <= { value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity }
+ szse_banking_b1_credit_room >= szse_banking_loan_amount } }
+# Atomic sovereign adapter interface. Caller validates offer/issuer/history first,
+# then debits reserves, increases bonds and credits the issuer exactly once.
+szse_banking_b1_can_buy_bond = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
+ var:szse_banking_b1_equity > 0 has_variable = szse_banking_bond_request
+ var:szse_banking_bond_request >= 0.01 var:szse_banking_bond_request <= 1000000000
+ var:szse_banking_bond_request = szse_banking_bond_request_cents
+ szse_banking_b1_loan_room >= var:szse_banking_bond_request
+ szse_banking_b1_credit_room >= var:szse_banking_bond_request
+ var:szse_banking_b1_bonds <= { value = 1000000000 subtract = var:szse_banking_bond_request } }
+szse_banking_b1_can_repay = { exists = var:szse_banking_loan_1
+ var:szse_banking_loan_1 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
+ szse_cap_book_valid = yes
+ var:szse_banking_loan_1 = { szse_cr_contract_payment_cash >= 0.01 } }
+szse_banking_b2_valid = { szse_banking_country_ready = yes
+ var:szse_banking_b2_reserves >= 0 var:szse_banking_b2_reserves <= 1000000000
+ var:szse_banking_b2_loans >= 0 var:szse_banking_b2_loans <= 1000000000
+ var:szse_banking_b2_bonds >= 0 var:szse_banking_b2_bonds <= 1000000000
+ var:szse_banking_b2_bonds = szse_bond_b2_recorded
+ var:szse_banking_b2_loans = szse_banking_b2_recorded_principal
+ var:szse_banking_b2_borrower_deposits = 0
+ szse_banking_b2_units <= 1000000000
+ OR = { szse_banking_b2_units = 0 szse_banking_b2_units >= 1000 }
+ szse_banking_b2_assets = szse_banking_b2_liabilities
+ var:szse_banking_b2_state_deposits >= 0 var:szse_banking_b2_state_units >= 0
+ var:szse_banking_b2_company_deposits >= 0 var:szse_banking_b2_company_units >= 0
+ var:szse_banking_b2_household_deposits >= 0 var:szse_banking_b2_household_units >= 0
+}
+szse_banking_b2_state_can_capitalize = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_equity >= 0
+ OR = { szse_banking_b2_units = 0 var:szse_banking_b2_equity > 0 }
+ szse_banking_b2_new_units > 0
+ szse_banking_b2_new_units <= { value = 1000000000 subtract = szse_banking_b2_units }
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_state_can_deposit = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_equity > 0 var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_state_can_withdraw = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_state_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
+ OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 2 var:szse_banking_b2_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
+ var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
+szse_banking_b2_company_can_capitalize = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_equity >= 0
+ OR = { szse_banking_b2_units = 0 var:szse_banking_b2_equity > 0 }
+ szse_banking_b2_new_units > 0
+ szse_banking_b2_new_units <= { value = 1000000000 subtract = szse_banking_b2_units }
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_company_can_deposit = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_equity > 0 var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_company_can_withdraw = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_company_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
+ var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
+szse_banking_b2_household_can_capitalize = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_equity >= 0
+ OR = { szse_banking_b2_units = 0 var:szse_banking_b2_equity > 0 }
+ szse_banking_b2_new_units > 0
+ szse_banking_b2_new_units <= { value = 1000000000 subtract = szse_banking_b2_units }
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_household_can_deposit = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_equity > 0 var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b2_household_can_withdraw = { szse_banking_b2_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b2_household_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
+ var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
+# Registry scope; one active contract with each bank. Histories never reused.
+szse_banking_b2_can_lend = { szse_banking_record_live = yes
+ szse_credit_cashflow_ready = yes
+szse_cr_borrower_review = yes
+ OR = {
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 1 }
+ szse_pj_credit_budget > 0 szse_credit_project_gap >= 1000
+ var:szse_reg_issuer.szse_banking_loan_amount = szse_banking_project_request
+ szse_pj_credit_return_rate > var:szse_reg_issuer.szse_banking_b2_rate }
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 2 } szse_credit_working_ready = yes }
+ }
+ szse_banking_arrears < 0.01 szse_cb_arrears < 0.01
+ szse_credit_cash_buffer_ready = yes
+ OR = { NOT = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { var:szse_banking_status != 1 } }
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_banking_loan_amount }
+ var:szse_reg_issuer = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
+ szse_banking_management_live = yes
+ has_variable = szse_banking_auto_rate var:szse_banking_auto_rate = szse_banking_b2_rate
+ szse_banking_loan_amount >= 1000 szse_banking_loan_amount <= 1000000000
+ szse_banking_loan_amount = szse_banking_loan_amount_cents
+ szse_banking_issue_token < 1000000000
+ var:szse_banking_b2_equity > 0 has_variable = szse_bh_schema var:szse_bh_schema = 1 var:szse_banking_active_count < 64
+ szse_banking_b2_loan_room >= szse_banking_loan_amount
+var:szse_banking_b2_loans <= { value = 1000000000 subtract = szse_banking_loan_amount }
+ szse_banking_loan_amount <= { value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity }
+ szse_banking_b2_credit_room >= szse_banking_loan_amount } }
+# Atomic sovereign adapter interface. Caller validates offer/issuer/history first,
+# then debits reserves, increases bonds and credits the issuer exactly once.
+szse_banking_b2_can_buy_bond = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
+ var:szse_banking_b2_equity > 0 has_variable = szse_banking_bond_request
+ var:szse_banking_bond_request >= 0.01 var:szse_banking_bond_request <= 1000000000
+ var:szse_banking_bond_request = szse_banking_bond_request_cents
+ szse_banking_b2_loan_room >= var:szse_banking_bond_request
+ szse_banking_b2_credit_room >= var:szse_banking_bond_request
+ var:szse_banking_b2_bonds <= { value = 1000000000 subtract = var:szse_banking_bond_request } }
+szse_banking_b2_can_repay = { exists = var:szse_banking_loan_2
+ var:szse_banking_loan_2 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
+ szse_cap_book_valid = yes
+ var:szse_banking_loan_2 = { szse_cr_contract_payment_cash >= 0.01 } }
+szse_banking_b3_valid = { szse_banking_country_ready = yes
+ var:szse_banking_b3_reserves >= 0 var:szse_banking_b3_reserves <= 1000000000
+ var:szse_banking_b3_loans >= 0 var:szse_banking_b3_loans <= 1000000000
+ var:szse_banking_b3_bonds >= 0 var:szse_banking_b3_bonds <= 1000000000
+ var:szse_banking_b3_bonds = szse_bond_b3_recorded
+ var:szse_banking_b3_loans = szse_banking_b3_recorded_principal
+ var:szse_banking_b3_borrower_deposits = 0
+ szse_banking_b3_units <= 1000000000
+ OR = { szse_banking_b3_units = 0 szse_banking_b3_units >= 1000 }
+ szse_banking_b3_assets = szse_banking_b3_liabilities
+ var:szse_banking_b3_state_deposits >= 0 var:szse_banking_b3_state_units >= 0
+ var:szse_banking_b3_company_deposits >= 0 var:szse_banking_b3_company_units >= 0
+ var:szse_banking_b3_household_deposits >= 0 var:szse_banking_b3_household_units >= 0
+}
+szse_banking_b3_state_can_capitalize = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_equity >= 0
+ OR = { szse_banking_b3_units = 0 var:szse_banking_b3_equity > 0 }
+ szse_banking_b3_new_units > 0
+ szse_banking_b3_new_units <= { value = 1000000000 subtract = szse_banking_b3_units }
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_state_can_deposit = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_equity > 0 var:szse_state_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_state_can_withdraw = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_state_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
+ OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 3 var:szse_banking_b3_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
+ var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
+szse_banking_b3_company_can_capitalize = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_equity >= 0
+ OR = { szse_banking_b3_units = 0 var:szse_banking_b3_equity > 0 }
+ szse_banking_b3_new_units > 0
+ szse_banking_b3_new_units <= { value = 1000000000 subtract = szse_banking_b3_units }
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_company_can_deposit = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_equity > 0 var:szse_company_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_company_can_withdraw = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_company_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
+ var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
+szse_banking_b3_household_can_capitalize = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_equity >= 0
+ OR = { szse_banking_b3_units = 0 var:szse_banking_b3_equity > 0 }
+ szse_banking_b3_new_units > 0
+ szse_banking_b3_new_units <= { value = 1000000000 subtract = szse_banking_b3_units }
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_household_can_deposit = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_equity > 0 var:szse_household_cash >= szse_banking_transfer_amount
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_banking_transfer_amount } }
+szse_banking_b3_household_can_withdraw = { szse_banking_b3_valid = yes
+ szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
+ var:szse_banking_b3_household_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
+ var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
+ szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
+# Registry scope; one active contract with each bank. Histories never reused.
+szse_banking_b3_can_lend = { szse_banking_record_live = yes
+ szse_credit_cashflow_ready = yes
+szse_cr_borrower_review = yes
+ OR = {
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 1 }
+ szse_pj_credit_budget > 0 szse_credit_project_gap >= 1000
+ var:szse_reg_issuer.szse_banking_loan_amount = szse_banking_project_request
+ szse_pj_credit_return_rate > var:szse_reg_issuer.szse_banking_b3_rate }
+ AND = { var:szse_reg_issuer = { szse_credit_purpose = 2 } szse_credit_working_ready = yes }
+ }
+ szse_banking_arrears < 0.01 szse_cb_arrears < 0.01
+ szse_credit_cash_buffer_ready = yes
+ OR = { NOT = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { var:szse_banking_status != 1 } }
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_banking_loan_amount }
+ var:szse_reg_issuer = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
+ szse_banking_management_live = yes
+ has_variable = szse_banking_auto_rate var:szse_banking_auto_rate = szse_banking_b3_rate
+ szse_banking_loan_amount >= 1000 szse_banking_loan_amount <= 1000000000
+ szse_banking_loan_amount = szse_banking_loan_amount_cents
+ szse_banking_issue_token < 1000000000
+ var:szse_banking_b3_equity > 0 has_variable = szse_bh_schema var:szse_bh_schema = 1 var:szse_banking_active_count < 64
+ szse_banking_b3_loan_room >= szse_banking_loan_amount
+var:szse_banking_b3_loans <= { value = 1000000000 subtract = szse_banking_loan_amount }
+ szse_banking_loan_amount <= { value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity }
+ szse_banking_b3_credit_room >= szse_banking_loan_amount } }
+# Atomic sovereign adapter interface. Caller validates offer/issuer/history first,
+# then debits reserves, increases bonds and credits the issuer exactly once.
+szse_banking_b3_can_buy_bond = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
+ var:szse_banking_b3_equity > 0 has_variable = szse_banking_bond_request
+ var:szse_banking_bond_request >= 0.01 var:szse_banking_bond_request <= 1000000000
+ var:szse_banking_bond_request = szse_banking_bond_request_cents
+ szse_banking_b3_loan_room >= var:szse_banking_bond_request
+ szse_banking_b3_credit_room >= var:szse_banking_bond_request
+ var:szse_banking_b3_bonds <= { value = 1000000000 subtract = var:szse_banking_bond_request } }
+szse_banking_b3_can_repay = { exists = var:szse_banking_loan_3
+ var:szse_banking_loan_3 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
+ szse_cap_book_valid = yes
+ var:szse_banking_loan_3 = { szse_cr_contract_payment_cash >= 0.01 } }
+szse_banking_contract_ledger_valid = { exists = var:szse_banking_owner save_temporary_scope_as = szse_banking_ledger_check
+ OR = {
+ AND = { var:szse_banking_bank = 1 var:szse_banking_owner = { szse_banking_b1_valid = yes } }
+ AND = { var:szse_banking_bank = 2 var:szse_banking_owner = { szse_banking_b2_valid = yes } }
+ AND = { var:szse_banking_bank = 3 var:szse_banking_owner = { szse_banking_b3_valid = yes } }
+} }
+szse_banking_management_ready = { szse_banking_country_ready = yes
+ szse_banking_b1_valid = yes szse_banking_b2_valid = yes szse_banking_b3_valid = yes
+ has_variable = szse_company_cash has_variable = szse_household_cash
+ var:szse_company_cash >= 0 var:szse_household_cash >= 0
+ var:szse_company_cash <= 1000000000 var:szse_household_cash <= 1000000000 }
+szse_banking_management_live = { szse_banking_management_ready = yes
+ has_variable = szse_banking_management_schema var:szse_banking_management_schema = 1
+ has_variable = szse_banking_management_day has_variable = szse_banking_management_cursor
+ has_variable = szse_banking_managed_in has_variable = szse_banking_managed_out
+ has_variable = szse_banking_management_budget_snapshot has_variable = szse_banking_issue_success
+ var:szse_banking_management_cursor >= 1 var:szse_banking_management_cursor <= 3 }
+# Credit recovery adapter v1
+# Manual policy adapter v1
+# Business lending adapter v2
+# Bank history adapter v1
+# Reserve safety and readable tables v1

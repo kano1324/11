@@ -1,0 +1,145 @@
+﻿# Monetary amounts are pounds, matching add_treasury. Keep all funding here.
+szse_state_transfer_amount = 1000
+szse_state_transfer_negative = { value = szse_state_transfer_amount multiply = -1 }
+
+# A private-investment-pool allocation is a country-level corporate-capital
+# proxy, not a debit from the listed issuer's profits or IPO proceeds.
+szse_company_transfer_amount = 5000
+szse_company_return_amount = 1000
+
+# Explicit treasury-funded retail pilot. This is not household savings.
+szse_household_grant_amount = 1000
+szse_household_grant_negative = { value = szse_household_grant_amount multiply = -1 }
+
+szse_company_source_inflow_display = { value = 0 if = { limit = { has_variable = szse_company_source_inflow } value = var:szse_company_source_inflow } }
+szse_company_source_outflow_display = { value = 0 if = { limit = { has_variable = szse_company_source_outflow } value = var:szse_company_source_outflow } }
+szse_household_grant_inflow_display = { value = 0 if = { limit = { has_variable = szse_household_grant_inflow } value = var:szse_household_grant_inflow } }
+szse_household_grant_returned_display = { value = 0 if = { limit = { has_variable = szse_household_grant_returned } value = var:szse_household_grant_returned } }
+szse_household_grant_repayable = {
+    value = 0
+    if = { limit = { has_variable = szse_household_grant_outstanding } value = var:szse_household_grant_outstanding }
+    else_if = { limit = { has_variable = szse_household_grant_inflow } value = var:szse_household_grant_inflow }
+}
+szse_pool_source_status_display = { value = 0 if = { limit = { has_variable = szse_pool_source_status } value = var:szse_pool_source_status } }
+
+# Read-only, constant work; safe to use in the GUI before accounts are opened.
+szse_state_cash_display = {
+    value = 0
+    if = { limit = { has_variable = szse_state_cash } value = var:szse_state_cash }
+}
+szse_company_cash_display = {
+    value = 0
+    if = { limit = { has_variable = szse_company_cash } value = var:szse_company_cash }
+}
+szse_household_cash_display = {
+    value = 0
+    if = { limit = { has_variable = szse_household_cash } value = var:szse_household_cash }
+}
+
+szse_state_frozen_display = {
+    value = 0
+    if = { limit = { has_variable = szse_state_frozen } value = var:szse_state_frozen }
+}
+
+szse_company_frozen_display = {
+    value = 0
+    if = { limit = { has_variable = szse_company_frozen } value = var:szse_company_frozen }
+}
+
+szse_household_frozen_display = {
+    value = 0
+    if = { limit = { has_variable = szse_household_frozen } value = var:szse_household_frozen }
+}
+
+szse_state_inflow_display = {
+    value = 0
+    if = { limit = { has_variable = szse_state_inflow } value = var:szse_state_inflow }
+}
+
+szse_state_outflow_display = {
+    value = 0
+    if = { limit = { has_variable = szse_state_outflow } value = var:szse_state_outflow }
+}
+
+szse_transfer_sequence_display = {
+    value = 0
+    if = { limit = { has_variable = szse_transfer_sequence } value = var:szse_transfer_sequence }
+}
+
+szse_schema_version_display = {
+    value = 0
+    if = { limit = { has_variable = szse_schema_version } value = var:szse_schema_version }
+}
+
+szse_probe_day_start_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_day_start } value = var:szse_probe_day_start }
+}
+
+szse_probe_day_end_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_day_end } value = var:szse_probe_day_end }
+}
+
+szse_probe_day_delta_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_day_delta } value = var:szse_probe_day_delta }
+}
+
+szse_probe_calendar_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_calendar } value = var:szse_probe_calendar }
+}
+
+szse_probe_year_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_year } value = var:szse_probe_year }
+}
+
+szse_probe_month_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_month } value = var:szse_probe_month }
+}
+
+szse_probe_end_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_end } value = var:szse_probe_end }
+}
+
+szse_probe_pass_initialization_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_initialization } value = var:szse_probe_pass_initialization }
+}
+
+szse_probe_pass_deposit_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_deposit } value = var:szse_probe_pass_deposit }
+}
+
+szse_probe_pass_idempotency_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_idempotency } value = var:szse_probe_pass_idempotency }
+}
+
+szse_probe_pass_withdrawal_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_withdrawal } value = var:szse_probe_pass_withdrawal }
+}
+
+szse_probe_pass_company_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_company } value = var:szse_probe_pass_company }
+}
+
+szse_probe_pass_container_display = {
+    value = 0
+    if = { limit = { has_variable = szse_probe_pass_container } value = var:szse_probe_pass_container }
+}
+
+szse_probe_pass_seven_days_display = { value = 0 if = { limit = { has_variable = szse_probe_pass_seven_days } value = var:szse_probe_pass_seven_days } }
+
+szse_probe_pass_cross_month_display = { value = 0 if = { limit = { has_variable = szse_probe_pass_cross_month } value = var:szse_probe_pass_cross_month } }
+
+szse_probe_month_delta_display = { value = 0 if = { limit = { has_variable = szse_probe_month_delta } value = var:szse_probe_month_delta } }
+
+szse_probe_reload_pass_display = { value = 0 if = { limit = { has_variable = szse_probe_reload_pass } value = var:szse_probe_reload_pass } }

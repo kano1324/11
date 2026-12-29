@@ -1,0 +1,53 @@
+﻿types szse_native_investment_types {
+ type szse_native_investment_overview = szse_card {
+  szse_heading = { text = "SZSE_NI_TITLE" }
+  szse_text = { text = "SZSE_NI_POOL" }
+  szse_text = { text = "SZSE_NI_NEXT" visible = "[GetPlayer.ShowInvestmentPoolPredictedNextBuilding]" }
+  szse_text = { text = "SZSE_NI_NO_NEXT" visible = "[Not(GetPlayer.ShowInvestmentPoolPredictedNextBuilding)]" tooltip = "[GetPlayer.GetLackOfAutonomousInvestmentReasonDesc]" }
+  szse_text = { text = "SZSE_NI_PREVIOUS" tooltip = "[GetPlayer.GetPreviousAutonomousInvestmentsDesc]" }
+  button = { using = default_button size = { 508 34 } text = "SZSE_NI_OPEN"
+   onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"  fontsize = 18 }
+ }
+ type szse_native_company_plan = flowcontainer { direction = vertical spacing = 8
+  szse_text = { text = "SZSE_NI_AUTO" tooltip = "SZSE_NI_AUTO_TT" }
+  szse_company_project = {}
+  button = { using = default_button size = { 508 28 } text = "SZSE_DN_CANDIDATES"
+   onclick = "[GetVariableSystem.Toggle('szse_ui_company_candidates')]"  fontsize = 18 }
+  flowcontainer = { direction = vertical spacing = 5 visible = "[GetVariableSystem.Exists('szse_ui_company_candidates')]"
+   szse_expansion_company = {}
+  }
+  button = { using = default_button size = { 508 28 } text = "SZSE_NI_NATIVE"
+   onclick = "[GetVariableSystem.Toggle('szse_ui_company_owned_projects')]"  fontsize = 18 }
+  flowcontainer = { direction = vertical spacing = 5 visible = "[GetVariableSystem.Exists('szse_ui_company_owned_projects')]"
+   szse_text = { text = "SZSE_NI_QUEUE_NOTE" }
+   flowcontainer = { direction = vertical spacing = 5 datamodel = "[AccessPlayer.AccessPrivateConstructionQueue]"
+    item = { flowcontainer = { direction = vertical spacing = 3
+     visible = "[GetScriptedGui('szse_ni_company_investor').IsShown(GuiScope.SetRoot(Company.MakeScope).AddScope('szse_ni_investor', ConstructionQueueElement.GetInvestorBuilding.GetCompany.MakeScope).End)]"
+     szse_native_queue_row = {}
+    } }
+   }
+   button = { using = default_button size = { 508 30 } text = "SZSE_NI_OPEN"
+    onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"  fontsize = 18 }
+  }
+ }
+ type szse_native_queue_row = flowcontainer { direction = vertical spacing = 3
+  button = { using = default_button size = { 508 28 } text = "SZSE_NI_PROJECT_NAME"
+   tooltip = "[ConstructionQueueElement.GetTooltip]"
+   onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(ConstructionQueueElement.AccessBuilding)]"  fontsize = 18 }
+  szse_text = { text = "SZSE_NI_WORKING"
+   visible = "[And(ConstructionQueueElement.IsValidConstruction, GreaterThan_CFixedPoint(ConstructionQueueElement.GetConstructionSpeed, '(CFixedPoint)0'))]" }
+  szse_text = { text = "SZSE_NI_WAITING"
+   visible = "[And(ConstructionQueueElement.IsValidConstruction, Not(GreaterThan_CFixedPoint(ConstructionQueueElement.GetConstructionSpeed, '(CFixedPoint)0')))]" }
+  szse_text = { text = "SZSE_NI_BLOCKED" tooltip = "[ConstructionQueueElement.GetTooltip]"
+   visible = "[Not(ConstructionQueueElement.IsValidConstruction)]" }
+  szse_text = { text = "SZSE_NI_INVESTOR_COMPANY"
+   visible = "[GetScriptedGui('szse_ni_company_investor').IsShown(GuiScope.SetRoot(Company.MakeScope).AddScope('szse_ni_investor', ConstructionQueueElement.GetInvestorBuilding.GetCompany.MakeScope).End)]" }
+  szse_text = { text = "SZSE_NI_INVESTOR_OTHER"
+   visible = "[And(ConstructionQueueElement.GetInvestorBuilding.IsValid, Not(GetScriptedGui('szse_ni_company_investor').IsShown(GuiScope.SetRoot(Company.MakeScope).AddScope('szse_ni_investor', ConstructionQueueElement.GetInvestorBuilding.GetCompany.MakeScope).End)))]" }
+  szse_text = { text = "SZSE_NI_INVESTOR_FUTURE"
+   visible = "[Not(ConstructionQueueElement.GetInvestorBuilding.IsValid)]" }
+  default_progressbar_horizontal = { size = { 500 8 }
+   blockoverride "values" { value = "[ConstructionQueueElement.CalcPercentComplete]" min = 0 max = 1 } }
+ }
+}
+# Reserve safety and readable tables v1

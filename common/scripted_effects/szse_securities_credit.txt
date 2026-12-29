@@ -1,0 +1,1900 @@
+﻿szse_sc_initialize_effect = {
+if = { limit = { szse_banking_country_ready = yes NOT = { has_variable = szse_sc_schema } }
+set_variable = { name = szse_sc_household_b1_principal value = 0 }
+set_variable = { name = szse_sc_household_b1_owed value = 0 }
+set_variable = { name = szse_sc_household_b1_rate value = 0 }
+set_variable = { name = szse_sc_household_b1_accrued value = 0 }
+set_variable = { name = szse_sc_household_b1_repriced value = 0 }
+set_variable = { name = szse_sc_household_b1_due value = 0 }
+set_variable = { name = szse_sc_household_b1_first_unpaid value = 0 }
+set_variable = { name = szse_sc_household_b1_paid value = 0 }
+set_variable = { name = szse_sc_household_b1_recovered value = 0 }
+set_variable = { name = szse_sc_household_b1_loss value = 0 }
+set_variable = { name = szse_sc_household_b1_original value = 0 }
+set_variable = { name = szse_sc_household_b2_principal value = 0 }
+set_variable = { name = szse_sc_household_b2_owed value = 0 }
+set_variable = { name = szse_sc_household_b2_rate value = 0 }
+set_variable = { name = szse_sc_household_b2_accrued value = 0 }
+set_variable = { name = szse_sc_household_b2_repriced value = 0 }
+set_variable = { name = szse_sc_household_b2_due value = 0 }
+set_variable = { name = szse_sc_household_b2_first_unpaid value = 0 }
+set_variable = { name = szse_sc_household_b2_paid value = 0 }
+set_variable = { name = szse_sc_household_b2_recovered value = 0 }
+set_variable = { name = szse_sc_household_b2_loss value = 0 }
+set_variable = { name = szse_sc_household_b2_original value = 0 }
+set_variable = { name = szse_sc_household_b3_principal value = 0 }
+set_variable = { name = szse_sc_household_b3_owed value = 0 }
+set_variable = { name = szse_sc_household_b3_rate value = 0 }
+set_variable = { name = szse_sc_household_b3_accrued value = 0 }
+set_variable = { name = szse_sc_household_b3_repriced value = 0 }
+set_variable = { name = szse_sc_household_b3_due value = 0 }
+set_variable = { name = szse_sc_household_b3_first_unpaid value = 0 }
+set_variable = { name = szse_sc_household_b3_paid value = 0 }
+set_variable = { name = szse_sc_household_b3_recovered value = 0 }
+set_variable = { name = szse_sc_household_b3_loss value = 0 }
+set_variable = { name = szse_sc_household_b3_original value = 0 }
+set_variable = { name = szse_sc_company_b1_principal value = 0 }
+set_variable = { name = szse_sc_company_b1_owed value = 0 }
+set_variable = { name = szse_sc_company_b1_rate value = 0 }
+set_variable = { name = szse_sc_company_b1_accrued value = 0 }
+set_variable = { name = szse_sc_company_b1_repriced value = 0 }
+set_variable = { name = szse_sc_company_b1_due value = 0 }
+set_variable = { name = szse_sc_company_b1_first_unpaid value = 0 }
+set_variable = { name = szse_sc_company_b1_paid value = 0 }
+set_variable = { name = szse_sc_company_b1_recovered value = 0 }
+set_variable = { name = szse_sc_company_b1_loss value = 0 }
+set_variable = { name = szse_sc_company_b1_original value = 0 }
+set_variable = { name = szse_sc_company_b2_principal value = 0 }
+set_variable = { name = szse_sc_company_b2_owed value = 0 }
+set_variable = { name = szse_sc_company_b2_rate value = 0 }
+set_variable = { name = szse_sc_company_b2_accrued value = 0 }
+set_variable = { name = szse_sc_company_b2_repriced value = 0 }
+set_variable = { name = szse_sc_company_b2_due value = 0 }
+set_variable = { name = szse_sc_company_b2_first_unpaid value = 0 }
+set_variable = { name = szse_sc_company_b2_paid value = 0 }
+set_variable = { name = szse_sc_company_b2_recovered value = 0 }
+set_variable = { name = szse_sc_company_b2_loss value = 0 }
+set_variable = { name = szse_sc_company_b2_original value = 0 }
+set_variable = { name = szse_sc_company_b3_principal value = 0 }
+set_variable = { name = szse_sc_company_b3_owed value = 0 }
+set_variable = { name = szse_sc_company_b3_rate value = 0 }
+set_variable = { name = szse_sc_company_b3_accrued value = 0 }
+set_variable = { name = szse_sc_company_b3_repriced value = 0 }
+set_variable = { name = szse_sc_company_b3_due value = 0 }
+set_variable = { name = szse_sc_company_b3_first_unpaid value = 0 }
+set_variable = { name = szse_sc_company_b3_paid value = 0 }
+set_variable = { name = szse_sc_company_b3_recovered value = 0 }
+set_variable = { name = szse_sc_company_b3_loss value = 0 }
+set_variable = { name = szse_sc_company_b3_original value = 0 }
+set_variable = { name = szse_sc_state_b1_principal value = 0 }
+set_variable = { name = szse_sc_state_b1_owed value = 0 }
+set_variable = { name = szse_sc_state_b1_rate value = 0 }
+set_variable = { name = szse_sc_state_b1_accrued value = 0 }
+set_variable = { name = szse_sc_state_b1_repriced value = 0 }
+set_variable = { name = szse_sc_state_b1_due value = 0 }
+set_variable = { name = szse_sc_state_b1_first_unpaid value = 0 }
+set_variable = { name = szse_sc_state_b1_paid value = 0 }
+set_variable = { name = szse_sc_state_b1_recovered value = 0 }
+set_variable = { name = szse_sc_state_b1_loss value = 0 }
+set_variable = { name = szse_sc_state_b1_original value = 0 }
+set_variable = { name = szse_sc_state_b2_principal value = 0 }
+set_variable = { name = szse_sc_state_b2_owed value = 0 }
+set_variable = { name = szse_sc_state_b2_rate value = 0 }
+set_variable = { name = szse_sc_state_b2_accrued value = 0 }
+set_variable = { name = szse_sc_state_b2_repriced value = 0 }
+set_variable = { name = szse_sc_state_b2_due value = 0 }
+set_variable = { name = szse_sc_state_b2_first_unpaid value = 0 }
+set_variable = { name = szse_sc_state_b2_paid value = 0 }
+set_variable = { name = szse_sc_state_b2_recovered value = 0 }
+set_variable = { name = szse_sc_state_b2_loss value = 0 }
+set_variable = { name = szse_sc_state_b2_original value = 0 }
+set_variable = { name = szse_sc_state_b3_principal value = 0 }
+set_variable = { name = szse_sc_state_b3_owed value = 0 }
+set_variable = { name = szse_sc_state_b3_rate value = 0 }
+set_variable = { name = szse_sc_state_b3_accrued value = 0 }
+set_variable = { name = szse_sc_state_b3_repriced value = 0 }
+set_variable = { name = szse_sc_state_b3_due value = 0 }
+set_variable = { name = szse_sc_state_b3_first_unpaid value = 0 }
+set_variable = { name = szse_sc_state_b3_paid value = 0 }
+set_variable = { name = szse_sc_state_b3_recovered value = 0 }
+set_variable = { name = szse_sc_state_b3_loss value = 0 }
+set_variable = { name = szse_sc_state_b3_original value = 0 }
+set_variable = { name = szse_sc_schema value = 1 }
+set_variable = { name = szse_sc_state_enabled value = 0 }
+set_variable = { name = szse_sc_service_month value = -1 }
+set_variable = { name = szse_sc_cache_day value = -1 }
+set_variable = { name = szse_sc_notice_day value = -1 }
+set_variable = { name = szse_sc_household_collateral value = 0 }
+set_variable = { name = szse_sc_household_shares value = 0 }
+set_variable = { name = szse_sc_household_weight value = 0 }
+set_variable = { name = szse_sc_household_return_sum value = 0 }
+set_variable = { name = szse_sc_household_risk_sum value = 0 }
+set_variable = { name = szse_sc_household_buffer value = 0 }
+set_variable = { name = szse_sc_household_commit value = 0 }
+set_variable = { name = szse_sc_household_bank value = 0 }
+set_variable = { name = szse_sc_household_quote value = 0 }
+set_variable = { name = szse_sc_household_margin_day value = 0 }
+set_variable = { name = szse_sc_household_liquidate value = 0 }
+set_variable = { name = szse_sc_household_reduce_need value = 0 }
+set_variable = { name = szse_sc_household_sale_committed value = 0 }
+set_variable = { name = szse_sc_household_target value = 0 }
+set_variable = { name = szse_sc_household_pause value = 0 }
+set_variable = { name = szse_sc_household_bid_budget value = 0 }
+set_variable = { name = szse_sc_household_last_draw value = -1000 }
+set_variable = { name = szse_sc_household_block_until value = 0 }
+set_variable = { name = szse_sc_company_collateral value = 0 }
+set_variable = { name = szse_sc_company_shares value = 0 }
+set_variable = { name = szse_sc_company_weight value = 0 }
+set_variable = { name = szse_sc_company_return_sum value = 0 }
+set_variable = { name = szse_sc_company_risk_sum value = 0 }
+set_variable = { name = szse_sc_company_buffer value = 0 }
+set_variable = { name = szse_sc_company_commit value = 0 }
+set_variable = { name = szse_sc_company_bank value = 0 }
+set_variable = { name = szse_sc_company_quote value = 0 }
+set_variable = { name = szse_sc_company_margin_day value = 0 }
+set_variable = { name = szse_sc_company_liquidate value = 0 }
+set_variable = { name = szse_sc_company_reduce_need value = 0 }
+set_variable = { name = szse_sc_company_sale_committed value = 0 }
+set_variable = { name = szse_sc_company_target value = 0 }
+set_variable = { name = szse_sc_company_pause value = 0 }
+set_variable = { name = szse_sc_company_bid_budget value = 0 }
+set_variable = { name = szse_sc_company_last_draw value = -1000 }
+set_variable = { name = szse_sc_company_block_until value = 0 }
+set_variable = { name = szse_sc_state_collateral value = 0 }
+set_variable = { name = szse_sc_state_shares value = 0 }
+set_variable = { name = szse_sc_state_weight value = 0 }
+set_variable = { name = szse_sc_state_return_sum value = 0 }
+set_variable = { name = szse_sc_state_risk_sum value = 0 }
+set_variable = { name = szse_sc_state_buffer value = 0 }
+set_variable = { name = szse_sc_state_commit value = 0 }
+set_variable = { name = szse_sc_state_bank value = 0 }
+set_variable = { name = szse_sc_state_quote value = 0 }
+set_variable = { name = szse_sc_state_margin_day value = 0 }
+set_variable = { name = szse_sc_state_liquidate value = 0 }
+set_variable = { name = szse_sc_state_reduce_need value = 0 }
+set_variable = { name = szse_sc_state_sale_committed value = 0 }
+set_variable = { name = szse_sc_state_target value = 0 }
+set_variable = { name = szse_sc_state_pause value = 0 }
+set_variable = { name = szse_sc_state_bid_budget value = 0 }
+set_variable = { name = szse_sc_state_last_draw value = -1000 }
+set_variable = { name = szse_sc_state_block_until value = 0 }
+set_variable = { name = szse_sc_b1_committed value = 0 }
+set_variable = { name = szse_sc_b1_income value = 0 }
+set_variable = { name = szse_sc_b1_recovered value = 0 }
+set_variable = { name = szse_sc_b1_loss value = 0 }
+set_variable = { name = szse_sc_b1_new value = 0 }
+set_variable = { name = szse_sc_b2_committed value = 0 }
+set_variable = { name = szse_sc_b2_income value = 0 }
+set_variable = { name = szse_sc_b2_recovered value = 0 }
+set_variable = { name = szse_sc_b2_loss value = 0 }
+set_variable = { name = szse_sc_b2_new value = 0 }
+set_variable = { name = szse_sc_b3_committed value = 0 }
+set_variable = { name = szse_sc_b3_income value = 0 }
+set_variable = { name = szse_sc_b3_recovered value = 0 }
+set_variable = { name = szse_sc_b3_loss value = 0 }
+set_variable = { name = szse_sc_b3_new value = 0 }
+}
+}
+szse_sc_monthly_observe_effect = {
+if = { limit = { szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price > 0 OR = { NOT = { has_variable = szse_sc_month } szse_sc_month_safe < szse_fin_month_key } }
+if = { limit = { NOT = { has_variable = szse_sc_month } }
+set_variable = { name = szse_sc_count value = 0 }
+}
+save_temporary_scope_value_as = { name = sc_prev_month value = { value = szse_fin_month_key subtract = 1 } }
+if = { limit = { has_variable = szse_sc_month OR = { NOT = { szse_sc_month_safe = scope:sc_prev_month } szse_sc_revision_safe != szse_auto_revision } }
+set_variable = { name = szse_sc_count value = 0 }
+}
+if = { limit = { szse_sc_count_safe >= 6 }
+set_variable = { name = szse_sc_price_6 value = szse_sc_price_5_safe }
+}
+if = { limit = { szse_sc_count_safe >= 5 }
+set_variable = { name = szse_sc_price_5 value = szse_sc_price_4_safe }
+}
+if = { limit = { szse_sc_count_safe >= 4 }
+set_variable = { name = szse_sc_price_4 value = szse_sc_price_3_safe }
+}
+if = { limit = { szse_sc_count_safe >= 3 }
+set_variable = { name = szse_sc_price_3 value = szse_sc_price_2_safe }
+}
+if = { limit = { szse_sc_count_safe >= 2 }
+set_variable = { name = szse_sc_price_2 value = szse_sc_price_1_safe }
+}
+if = { limit = { szse_sc_count_safe >= 1 }
+set_variable = { name = szse_sc_price_1 value = szse_sc_price_0_safe }
+}
+set_variable = { name = szse_sc_price_0 value = var:szse_cap_price }
+change_variable = { name = szse_sc_count add = 1 }
+clamp_variable = { name = szse_sc_count max = 7 min = 0 }
+set_variable = { name = szse_sc_month value = szse_fin_month_key }
+set_variable = { name = szse_sc_revision value = szse_auto_revision }
+set_variable = { name = szse_sc_history_ready value = 0 }
+if = { limit = { szse_sc_count_safe = 7 }
+set_variable = { name = szse_sc_history_ready value = 1 }
+}
+set_variable = { name = szse_sc_expected value = szse_sc_expected }
+}
+}
+szse_sc_dividend_receipt_effect = {
+set_variable = { name = szse_sc_div_slot value = szse_sc_div_slot }
+if = { limit = { var:szse_sc_div_slot = 0 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_0_month } szse_sc_div_0_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_0 value = 0 }
+set_variable = { name = szse_sc_div_0_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_0 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 1 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_1_month } szse_sc_div_1_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_1 value = 0 }
+set_variable = { name = szse_sc_div_1_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_1 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 2 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_2_month } szse_sc_div_2_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_2 value = 0 }
+set_variable = { name = szse_sc_div_2_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_2 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 3 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_3_month } szse_sc_div_3_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_3 value = 0 }
+set_variable = { name = szse_sc_div_3_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_3 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 4 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_4_month } szse_sc_div_4_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_4 value = 0 }
+set_variable = { name = szse_sc_div_4_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_4 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 5 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_5_month } szse_sc_div_5_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_5 value = 0 }
+set_variable = { name = szse_sc_div_5_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_5 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 6 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_6_month } szse_sc_div_6_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_6 value = 0 }
+set_variable = { name = szse_sc_div_6_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_6 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 7 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_7_month } szse_sc_div_7_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_7 value = 0 }
+set_variable = { name = szse_sc_div_7_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_7 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 8 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_8_month } szse_sc_div_8_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_8 value = 0 }
+set_variable = { name = szse_sc_div_8_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_8 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 9 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_9_month } szse_sc_div_9_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_9 value = 0 }
+set_variable = { name = szse_sc_div_9_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_9 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 10 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_10_month } szse_sc_div_10_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_10 value = 0 }
+set_variable = { name = szse_sc_div_10_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_10 add = var:szse_div_per_share_plan }
+}
+if = { limit = { var:szse_sc_div_slot = 11 }
+if = { limit = { OR = { NOT = { has_variable = szse_sc_div_11_month } szse_sc_div_11_month_safe != szse_fin_month_key } }
+set_variable = { name = szse_sc_div_11 value = 0 }
+set_variable = { name = szse_sc_div_11_month value = szse_fin_month_key }
+}
+change_variable = { name = szse_sc_div_11 add = var:szse_div_per_share_plan }
+}
+}
+szse_sc_cache_begin_effect = {
+szse_sc_initialize_effect = yes
+set_variable = { name = szse_sc_household_collateral value = 0 }
+set_variable = { name = szse_sc_household_shares value = 0 }
+set_variable = { name = szse_sc_household_weight value = 0 }
+set_variable = { name = szse_sc_household_return_sum value = 0 }
+set_variable = { name = szse_sc_household_risk_sum value = 0 }
+set_variable = { name = szse_sc_company_collateral value = 0 }
+set_variable = { name = szse_sc_company_shares value = 0 }
+set_variable = { name = szse_sc_company_weight value = 0 }
+set_variable = { name = szse_sc_company_return_sum value = 0 }
+set_variable = { name = szse_sc_company_risk_sum value = 0 }
+set_variable = { name = szse_sc_state_collateral value = 0 }
+set_variable = { name = szse_sc_state_shares value = 0 }
+set_variable = { name = szse_sc_state_weight value = 0 }
+set_variable = { name = szse_sc_state_return_sum value = 0 }
+set_variable = { name = szse_sc_state_risk_sum value = 0 }
+
+set_variable = { name = szse_fr_household_samples value = 0 }
+
+set_variable = { name = szse_fr_company_samples value = 0 }
+
+set_variable = { name = szse_fr_state_samples value = 0 }
+}
+szse_sc_cache_record_effect = {
+if = { limit = { var:szse_reg_issuer = { has_variable = szse_sc_schema } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_shares add = prev.var:szse_reg_household }
+change_variable = { name = szse_sc_company_shares add = prev.var:szse_reg_company_shares }
+change_variable = { name = szse_sc_state_shares add = prev.var:szse_reg_state }
+}
+}
+if = { limit = { szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price > 0 var:szse_reg_issuer = { has_variable = szse_sc_schema } }
+set_variable = { name = szse_fr_included_day value = game_date }
+set_variable = { name = szse_fr_included_price value = var:szse_cap_price }
+set_variable = { name = szse_fr_included_revision value = szse_auto_revision }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_collateral add = { value = prev.var:szse_reg_household max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+}
+if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_household multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_weight add = prev.var:szse_sc_weight_tmp }
+change_variable = { name = szse_fr_household_samples add = 1 }
+change_variable = { name = szse_sc_household_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+change_variable = { name = szse_sc_household_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+}
+}
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_company_collateral add = { value = prev.var:szse_reg_company_shares max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+}
+if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_company_shares multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_company_weight add = prev.var:szse_sc_weight_tmp }
+change_variable = { name = szse_fr_company_samples add = 1 }
+change_variable = { name = szse_sc_company_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+change_variable = { name = szse_sc_company_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+}
+}
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_state_collateral add = { value = prev.var:szse_reg_state max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+}
+if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_state multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_state_weight add = prev.var:szse_sc_weight_tmp }
+change_variable = { name = szse_fr_state_samples add = 1 }
+change_variable = { name = szse_sc_state_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+change_variable = { name = szse_sc_state_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+}
+}
+}
+}
+szse_sc_cache_finish_effect = {
+if = { limit = { has_variable = szse_sc_schema }
+set_variable = { name = szse_sc_cache_day value = game_date }
+set_variable = { name = szse_sc_notice value = 0 }
+set_variable = { name = szse_sc_household_bank value = 0 }
+set_variable = { name = szse_sc_household_quote value = 31 }
+set_variable = { name = szse_sc_household_bid_budget value = 0 }
+set_variable = { name = szse_sc_household_target value = 0 }
+set_variable = { name = szse_sc_household_pause value = 1 }
+if = { limit = { szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = 1000 } szse_sc_household_b1_concentration_room >= 1000 szse_lterm_household_b1_draw_window = yes szse_sc_household_b1_effective_rate < var:szse_sc_household_quote }
+set_variable = { name = szse_sc_household_bank value = 1 }
+set_variable = { name = szse_sc_household_quote value = szse_sc_household_b1_effective_rate }
+}
+if = { limit = { szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = 1000 } szse_sc_household_b2_concentration_room >= 1000 szse_lterm_household_b2_draw_window = yes szse_sc_household_b2_effective_rate < var:szse_sc_household_quote }
+set_variable = { name = szse_sc_household_bank value = 2 }
+set_variable = { name = szse_sc_household_quote value = szse_sc_household_b2_effective_rate }
+}
+if = { limit = { szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = 1000 } szse_sc_household_b3_concentration_room >= 1000 szse_lterm_household_b3_draw_window = yes szse_sc_household_b3_effective_rate < var:szse_sc_household_quote }
+set_variable = { name = szse_sc_household_bank value = 3 }
+set_variable = { name = szse_sc_household_quote value = szse_sc_household_b3_effective_rate }
+}
+if = { limit = { var:szse_sc_household_weight > 0 var:szse_sc_household_bank > 0 szse_sc_household_overdue < 0.01 szse_cap_today >= var:szse_sc_household_block_until }
+set_variable = { name = szse_sc_household_target value = szse_sc_household_target_value }
+set_variable = { name = szse_sc_household_pause value = 2 }
+if = { limit = { szse_sc_household_spread > 0 }
+set_variable = { name = szse_sc_household_pause value = 0 }
+}
+}
+set_variable = { name = szse_sc_household_bid_budget value = { value = var:szse_sc_household_target subtract = szse_sc_household_principal min = 0 multiply = 0.20 max = szse_sc_household_collateral_room max = 100000 } }
+if = { limit = { var:szse_sc_household_bank = 1 }
+set_variable = { name = szse_sc_household_bid_budget value = { value = var:szse_sc_household_bid_budget max = { value = szse_sc_b1_capacity subtract = var:szse_sc_b1_committed min = 0 } max = szse_sc_household_b1_concentration_room } }
+}
+if = { limit = { var:szse_sc_household_bank = 2 }
+set_variable = { name = szse_sc_household_bid_budget value = { value = var:szse_sc_household_bid_budget max = { value = szse_sc_b2_capacity subtract = var:szse_sc_b2_committed min = 0 } max = szse_sc_household_b2_concentration_room } }
+}
+if = { limit = { var:szse_sc_household_bank = 3 }
+set_variable = { name = szse_sc_household_bid_budget value = { value = var:szse_sc_household_bid_budget max = { value = szse_sc_b3_capacity subtract = var:szse_sc_b3_committed min = 0 } max = szse_sc_household_b3_concentration_room } }
+}
+set_variable = { name = szse_sc_household_liquidate value = 0 }
+set_variable = { name = szse_sc_household_reduce_need value = 0 }
+if = { limit = { szse_fr_household_dirty = 0 szse_sc_household_principal > 0 }
+if = { limit = { szse_sc_household_prin_k > szse_sc_household_maint_k }
+if = { limit = { var:szse_sc_household_margin_day = 0 }
+set_variable = { name = szse_sc_household_margin_day value = game_date }
+set_variable = { name = szse_sc_notice value = 1 }
+}
+if = { limit = { szse_cap_today >= { value = var:szse_sc_household_margin_day add = 14 } }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+}
+}
+else = { set_variable = { name = szse_sc_household_margin_day value = 0 }
+}
+if = { limit = { szse_lterm_household_hard_exit = yes }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+}
+}
+if = { limit = { var:szse_sc_household_liquidate = 1 }
+set_variable = { name = szse_sc_household_reduce_need value = { value = szse_sc_household_principal subtract = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } add = { value = var:szse_sc_household_collateral max = 5000000000 multiply = 0.1125 } } add = szse_sc_household_interest_uncovered subtract = szse_sc_household_free min = 0 divide = { value = 1 subtract = 0.45 } max = { value = szse_sc_household_principal add = szse_sc_household_owed } } }
+}
+if = { limit = { szse_fr_household_dirty = 0 szse_sc_household_principal > 0 szse_lterm_household_hard_exit = yes }
+set_variable = { name = szse_sc_household_reduce_need value = { value = szse_sc_household_principal add = szse_sc_household_owed } }
+}
+if = { limit = { var:szse_sc_household_b1_principal > 0 szse_cap_today >= var:szse_sc_household_b1_due }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+set_variable = { name = szse_sc_household_reduce_need value = { value = var:szse_sc_household_reduce_need
+ min = { value = szse_lterm_household_mature_principal add = szse_sc_household_interest_uncovered subtract = szse_sc_household_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_household_b2_principal > 0 szse_cap_today >= var:szse_sc_household_b2_due }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+set_variable = { name = szse_sc_household_reduce_need value = { value = var:szse_sc_household_reduce_need
+ min = { value = szse_lterm_household_mature_principal add = szse_sc_household_interest_uncovered subtract = szse_sc_household_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_household_b3_principal > 0 szse_cap_today >= var:szse_sc_household_b3_due }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+set_variable = { name = szse_sc_household_reduce_need value = { value = var:szse_sc_household_reduce_need
+ min = { value = szse_lterm_household_mature_principal add = szse_sc_household_interest_uncovered subtract = szse_sc_household_free min = 0 } } }
+}
+if = { limit = { szse_sc_household_principal = 0 }
+set_variable = { name = szse_sc_household_margin_day value = 0 }
+}
+set_variable = { name = szse_sc_company_bank value = 0 }
+set_variable = { name = szse_sc_company_quote value = 31 }
+set_variable = { name = szse_sc_company_bid_budget value = 0 }
+set_variable = { name = szse_sc_company_target value = 0 }
+set_variable = { name = szse_sc_company_pause value = 1 }
+if = { limit = { szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = 1000 } szse_sc_company_b1_concentration_room >= 1000 szse_lterm_company_b1_draw_window = yes szse_sc_company_b1_effective_rate < var:szse_sc_company_quote }
+set_variable = { name = szse_sc_company_bank value = 1 }
+set_variable = { name = szse_sc_company_quote value = szse_sc_company_b1_effective_rate }
+}
+if = { limit = { szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = 1000 } szse_sc_company_b2_concentration_room >= 1000 szse_lterm_company_b2_draw_window = yes szse_sc_company_b2_effective_rate < var:szse_sc_company_quote }
+set_variable = { name = szse_sc_company_bank value = 2 }
+set_variable = { name = szse_sc_company_quote value = szse_sc_company_b2_effective_rate }
+}
+if = { limit = { szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = 1000 } szse_sc_company_b3_concentration_room >= 1000 szse_lterm_company_b3_draw_window = yes szse_sc_company_b3_effective_rate < var:szse_sc_company_quote }
+set_variable = { name = szse_sc_company_bank value = 3 }
+set_variable = { name = szse_sc_company_quote value = szse_sc_company_b3_effective_rate }
+}
+if = { limit = { var:szse_sc_company_weight > 0 var:szse_sc_company_bank > 0 szse_sc_company_overdue < 0.01 szse_cap_today >= var:szse_sc_company_block_until }
+set_variable = { name = szse_sc_company_target value = szse_sc_company_target_value }
+set_variable = { name = szse_sc_company_pause value = 2 }
+if = { limit = { szse_sc_company_spread > 0 }
+set_variable = { name = szse_sc_company_pause value = 0 }
+}
+}
+set_variable = { name = szse_sc_company_bid_budget value = { value = var:szse_sc_company_target subtract = szse_sc_company_principal min = 0 multiply = 0.20 max = szse_sc_company_collateral_room max = 100000 } }
+if = { limit = { var:szse_sc_company_bank = 1 }
+set_variable = { name = szse_sc_company_bid_budget value = { value = var:szse_sc_company_bid_budget max = { value = szse_sc_b1_capacity subtract = var:szse_sc_b1_committed min = 0 } max = szse_sc_company_b1_concentration_room } }
+}
+if = { limit = { var:szse_sc_company_bank = 2 }
+set_variable = { name = szse_sc_company_bid_budget value = { value = var:szse_sc_company_bid_budget max = { value = szse_sc_b2_capacity subtract = var:szse_sc_b2_committed min = 0 } max = szse_sc_company_b2_concentration_room } }
+}
+if = { limit = { var:szse_sc_company_bank = 3 }
+set_variable = { name = szse_sc_company_bid_budget value = { value = var:szse_sc_company_bid_budget max = { value = szse_sc_b3_capacity subtract = var:szse_sc_b3_committed min = 0 } max = szse_sc_company_b3_concentration_room } }
+}
+set_variable = { name = szse_sc_company_liquidate value = 0 }
+set_variable = { name = szse_sc_company_reduce_need value = 0 }
+if = { limit = { szse_fr_company_dirty = 0 szse_sc_company_principal > 0 }
+if = { limit = { szse_sc_company_prin_k > szse_sc_company_maint_k }
+if = { limit = { var:szse_sc_company_margin_day = 0 }
+set_variable = { name = szse_sc_company_margin_day value = game_date }
+set_variable = { name = szse_sc_notice value = 1 }
+}
+if = { limit = { szse_cap_today >= { value = var:szse_sc_company_margin_day add = 14 } }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+}
+}
+else = { set_variable = { name = szse_sc_company_margin_day value = 0 }
+}
+if = { limit = { szse_lterm_company_hard_exit = yes }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+}
+}
+if = { limit = { var:szse_sc_company_liquidate = 1 }
+set_variable = { name = szse_sc_company_reduce_need value = { value = szse_sc_company_principal subtract = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } add = { value = var:szse_sc_company_collateral max = 5000000000 multiply = 0.1375 } } add = szse_sc_company_interest_uncovered subtract = szse_sc_company_free min = 0 divide = { value = 1 subtract = 0.55 } max = { value = szse_sc_company_principal add = szse_sc_company_owed } } }
+}
+if = { limit = { szse_fr_company_dirty = 0 szse_sc_company_principal > 0 szse_lterm_company_hard_exit = yes }
+set_variable = { name = szse_sc_company_reduce_need value = { value = szse_sc_company_principal add = szse_sc_company_owed } }
+}
+if = { limit = { var:szse_sc_company_b1_principal > 0 szse_cap_today >= var:szse_sc_company_b1_due }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+set_variable = { name = szse_sc_company_reduce_need value = { value = var:szse_sc_company_reduce_need
+ min = { value = szse_lterm_company_mature_principal add = szse_sc_company_interest_uncovered subtract = szse_sc_company_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_company_b2_principal > 0 szse_cap_today >= var:szse_sc_company_b2_due }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+set_variable = { name = szse_sc_company_reduce_need value = { value = var:szse_sc_company_reduce_need
+ min = { value = szse_lterm_company_mature_principal add = szse_sc_company_interest_uncovered subtract = szse_sc_company_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_company_b3_principal > 0 szse_cap_today >= var:szse_sc_company_b3_due }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+set_variable = { name = szse_sc_company_reduce_need value = { value = var:szse_sc_company_reduce_need
+ min = { value = szse_lterm_company_mature_principal add = szse_sc_company_interest_uncovered subtract = szse_sc_company_free min = 0 } } }
+}
+if = { limit = { szse_sc_company_principal = 0 }
+set_variable = { name = szse_sc_company_margin_day value = 0 }
+}
+set_variable = { name = szse_sc_state_bank value = 0 }
+set_variable = { name = szse_sc_state_quote value = 31 }
+set_variable = { name = szse_sc_state_bid_budget value = 0 }
+set_variable = { name = szse_sc_state_target value = 0 }
+set_variable = { name = szse_sc_state_pause value = 1 }
+if = { limit = { szse_sc_b1_capacity >= { value = var:szse_sc_b1_committed add = 1000 } szse_sc_state_b1_concentration_room >= 1000 szse_lterm_state_b1_draw_window = yes szse_sc_state_b1_effective_rate < var:szse_sc_state_quote }
+set_variable = { name = szse_sc_state_bank value = 1 }
+set_variable = { name = szse_sc_state_quote value = szse_sc_state_b1_effective_rate }
+}
+if = { limit = { szse_sc_b2_capacity >= { value = var:szse_sc_b2_committed add = 1000 } szse_sc_state_b2_concentration_room >= 1000 szse_lterm_state_b2_draw_window = yes szse_sc_state_b2_effective_rate < var:szse_sc_state_quote }
+set_variable = { name = szse_sc_state_bank value = 2 }
+set_variable = { name = szse_sc_state_quote value = szse_sc_state_b2_effective_rate }
+}
+if = { limit = { szse_sc_b3_capacity >= { value = var:szse_sc_b3_committed add = 1000 } szse_sc_state_b3_concentration_room >= 1000 szse_lterm_state_b3_draw_window = yes szse_sc_state_b3_effective_rate < var:szse_sc_state_quote }
+set_variable = { name = szse_sc_state_bank value = 3 }
+set_variable = { name = szse_sc_state_quote value = szse_sc_state_b3_effective_rate }
+}
+if = { limit = { var:szse_sc_state_weight > 0 var:szse_sc_state_bank > 0 szse_sc_state_overdue < 0.01 szse_cap_today >= var:szse_sc_state_block_until var:szse_sc_state_enabled = 1 }
+set_variable = { name = szse_sc_state_target value = szse_sc_state_target_value }
+set_variable = { name = szse_sc_state_pause value = 2 }
+if = { limit = { szse_sc_state_spread > 0 }
+set_variable = { name = szse_sc_state_pause value = 0 }
+}
+}
+set_variable = { name = szse_sc_state_bid_budget value = { value = var:szse_sc_state_target subtract = szse_sc_state_principal min = 0 multiply = 0.20 max = szse_sc_state_collateral_room max = 100000 } }
+if = { limit = { var:szse_sc_state_bank = 1 }
+set_variable = { name = szse_sc_state_bid_budget value = { value = var:szse_sc_state_bid_budget max = { value = szse_sc_b1_capacity subtract = var:szse_sc_b1_committed min = 0 } max = szse_sc_state_b1_concentration_room } }
+}
+if = { limit = { var:szse_sc_state_bank = 2 }
+set_variable = { name = szse_sc_state_bid_budget value = { value = var:szse_sc_state_bid_budget max = { value = szse_sc_b2_capacity subtract = var:szse_sc_b2_committed min = 0 } max = szse_sc_state_b2_concentration_room } }
+}
+if = { limit = { var:szse_sc_state_bank = 3 }
+set_variable = { name = szse_sc_state_bid_budget value = { value = var:szse_sc_state_bid_budget max = { value = szse_sc_b3_capacity subtract = var:szse_sc_b3_committed min = 0 } max = szse_sc_state_b3_concentration_room } }
+}
+set_variable = { name = szse_sc_state_liquidate value = 0 }
+set_variable = { name = szse_sc_state_reduce_need value = 0 }
+if = { limit = { szse_fr_state_dirty = 0 szse_sc_state_principal > 0 }
+if = { limit = { szse_sc_state_prin_k > szse_sc_state_maint_k }
+if = { limit = { var:szse_sc_state_margin_day = 0 }
+set_variable = { name = szse_sc_state_margin_day value = game_date }
+set_variable = { name = szse_sc_notice value = 1 }
+}
+if = { limit = { szse_cap_today >= { value = var:szse_sc_state_margin_day add = 14 } }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+}
+}
+else = { set_variable = { name = szse_sc_state_margin_day value = 0 }
+}
+if = { limit = { szse_lterm_state_hard_exit = yes }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+}
+}
+if = { limit = { var:szse_sc_state_liquidate = 1 }
+set_variable = { name = szse_sc_state_reduce_need value = { value = szse_sc_state_principal subtract = { value = var:szse_sc_state_collateral max = 5000000000 multiply = 0.15 add = { value = var:szse_sc_state_collateral max = 5000000000 multiply = 0.15 } } add = szse_sc_state_interest_uncovered subtract = szse_sc_state_free min = 0 divide = { value = 1 subtract = 0.30 } max = { value = szse_sc_state_principal add = szse_sc_state_owed } } }
+}
+if = { limit = { szse_fr_state_dirty = 0 szse_sc_state_principal > 0 szse_lterm_state_hard_exit = yes }
+set_variable = { name = szse_sc_state_reduce_need value = { value = szse_sc_state_principal add = szse_sc_state_owed } }
+}
+if = { limit = { var:szse_sc_state_b1_principal > 0 szse_cap_today >= var:szse_sc_state_b1_due }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+set_variable = { name = szse_sc_state_reduce_need value = { value = var:szse_sc_state_reduce_need
+ min = { value = szse_lterm_state_mature_principal add = szse_sc_state_interest_uncovered subtract = szse_sc_state_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_state_b2_principal > 0 szse_cap_today >= var:szse_sc_state_b2_due }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+set_variable = { name = szse_sc_state_reduce_need value = { value = var:szse_sc_state_reduce_need
+ min = { value = szse_lterm_state_mature_principal add = szse_sc_state_interest_uncovered subtract = szse_sc_state_free min = 0 } } }
+}
+if = { limit = { var:szse_sc_state_b3_principal > 0 szse_cap_today >= var:szse_sc_state_b3_due }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+set_variable = { name = szse_sc_state_reduce_need value = { value = var:szse_sc_state_reduce_need
+ min = { value = szse_lterm_state_mature_principal add = szse_sc_state_interest_uncovered subtract = szse_sc_state_free min = 0 } } }
+}
+if = { limit = { szse_sc_state_principal = 0 }
+set_variable = { name = szse_sc_state_margin_day value = 0 }
+}
+if = { limit = { var:szse_sc_notice = 1 var:szse_sc_notice_day != szse_cap_today }
+set_variable = { name = szse_sc_notice_day value = game_date }
+}
+}
+
+szse_fr_collateral_guard_effect = yes
+szse_fr_expected_save_effect = yes
+}
+szse_sc_household_b1_accrue_effect = {
+if = { limit = { var:szse_sc_household_b1_principal > 0 szse_cap_today > var:szse_sc_household_b1_accrued }
+change_variable = { name = szse_sc_household_b1_owed add = { value = var:szse_sc_household_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b1_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_household_b1_accrued } } }
+set_variable = { name = szse_sc_household_b1_accrued value = game_date }
+}
+}
+szse_sc_household_b1_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_household_b1_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_household_buffer } }
+change_variable = { name = szse_sc_household_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_household_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_household_b1_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b1_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_household_b1_owed >= 0.01 var:szse_sc_household_b1_first_unpaid = 0 }
+set_variable = { name = szse_sc_household_b1_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_household_b1_owed < 0.01 }
+set_variable = { name = szse_sc_household_b1_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_household_b1_principal > 0 szse_cap_today >= { value = var:szse_sc_household_b1_repriced add = 90 } }
+set_variable = { name = szse_sc_household_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_household_b1_repriced value = game_date }
+}
+}
+szse_sc_household_b2_accrue_effect = {
+if = { limit = { var:szse_sc_household_b2_principal > 0 szse_cap_today > var:szse_sc_household_b2_accrued }
+change_variable = { name = szse_sc_household_b2_owed add = { value = var:szse_sc_household_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b2_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_household_b2_accrued } } }
+set_variable = { name = szse_sc_household_b2_accrued value = game_date }
+}
+}
+szse_sc_household_b2_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_household_b2_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_household_buffer } }
+change_variable = { name = szse_sc_household_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_household_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_household_b2_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b2_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_household_b2_owed >= 0.01 var:szse_sc_household_b2_first_unpaid = 0 }
+set_variable = { name = szse_sc_household_b2_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_household_b2_owed < 0.01 }
+set_variable = { name = szse_sc_household_b2_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_household_b2_principal > 0 szse_cap_today >= { value = var:szse_sc_household_b2_repriced add = 90 } }
+set_variable = { name = szse_sc_household_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_household_b2_repriced value = game_date }
+}
+}
+szse_sc_household_b3_accrue_effect = {
+if = { limit = { var:szse_sc_household_b3_principal > 0 szse_cap_today > var:szse_sc_household_b3_accrued }
+change_variable = { name = szse_sc_household_b3_owed add = { value = var:szse_sc_household_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_household_b3_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_household_b3_accrued } } }
+set_variable = { name = szse_sc_household_b3_accrued value = game_date }
+}
+}
+szse_sc_household_b3_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_household_b3_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_household_buffer } }
+change_variable = { name = szse_sc_household_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_household_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_household_b3_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b3_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_household_b3_owed >= 0.01 var:szse_sc_household_b3_first_unpaid = 0 }
+set_variable = { name = szse_sc_household_b3_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_household_b3_owed < 0.01 }
+set_variable = { name = szse_sc_household_b3_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_household_b3_principal > 0 szse_cap_today >= { value = var:szse_sc_household_b3_repriced add = 90 } }
+set_variable = { name = szse_sc_household_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_household_b3_repriced value = game_date }
+}
+}
+szse_sc_company_b1_accrue_effect = {
+if = { limit = { var:szse_sc_company_b1_principal > 0 szse_cap_today > var:szse_sc_company_b1_accrued }
+change_variable = { name = szse_sc_company_b1_owed add = { value = var:szse_sc_company_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b1_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_company_b1_accrued } } }
+set_variable = { name = szse_sc_company_b1_accrued value = game_date }
+}
+}
+szse_sc_company_b1_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_company_b1_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_company_buffer } }
+change_variable = { name = szse_sc_company_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_company_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_company_b1_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b1_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_company_b1_owed >= 0.01 var:szse_sc_company_b1_first_unpaid = 0 }
+set_variable = { name = szse_sc_company_b1_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_company_b1_owed < 0.01 }
+set_variable = { name = szse_sc_company_b1_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_company_b1_principal > 0 szse_cap_today >= { value = var:szse_sc_company_b1_repriced add = 90 } }
+set_variable = { name = szse_sc_company_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_company_b1_repriced value = game_date }
+}
+}
+szse_sc_company_b2_accrue_effect = {
+if = { limit = { var:szse_sc_company_b2_principal > 0 szse_cap_today > var:szse_sc_company_b2_accrued }
+change_variable = { name = szse_sc_company_b2_owed add = { value = var:szse_sc_company_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b2_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_company_b2_accrued } } }
+set_variable = { name = szse_sc_company_b2_accrued value = game_date }
+}
+}
+szse_sc_company_b2_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_company_b2_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_company_buffer } }
+change_variable = { name = szse_sc_company_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_company_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_company_b2_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b2_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_company_b2_owed >= 0.01 var:szse_sc_company_b2_first_unpaid = 0 }
+set_variable = { name = szse_sc_company_b2_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_company_b2_owed < 0.01 }
+set_variable = { name = szse_sc_company_b2_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_company_b2_principal > 0 szse_cap_today >= { value = var:szse_sc_company_b2_repriced add = 90 } }
+set_variable = { name = szse_sc_company_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_company_b2_repriced value = game_date }
+}
+}
+szse_sc_company_b3_accrue_effect = {
+if = { limit = { var:szse_sc_company_b3_principal > 0 szse_cap_today > var:szse_sc_company_b3_accrued }
+change_variable = { name = szse_sc_company_b3_owed add = { value = var:szse_sc_company_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_company_b3_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_company_b3_accrued } } }
+set_variable = { name = szse_sc_company_b3_accrued value = game_date }
+}
+}
+szse_sc_company_b3_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_company_b3_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_company_buffer } }
+change_variable = { name = szse_sc_company_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_company_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_company_b3_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b3_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_company_b3_owed >= 0.01 var:szse_sc_company_b3_first_unpaid = 0 }
+set_variable = { name = szse_sc_company_b3_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_company_b3_owed < 0.01 }
+set_variable = { name = szse_sc_company_b3_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_company_b3_principal > 0 szse_cap_today >= { value = var:szse_sc_company_b3_repriced add = 90 } }
+set_variable = { name = szse_sc_company_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_company_b3_repriced value = game_date }
+}
+}
+szse_sc_state_b1_accrue_effect = {
+if = { limit = { var:szse_sc_state_b1_principal > 0 szse_cap_today > var:szse_sc_state_b1_accrued }
+change_variable = { name = szse_sc_state_b1_owed add = { value = var:szse_sc_state_b1_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b1_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_state_b1_accrued } } }
+set_variable = { name = szse_sc_state_b1_accrued value = game_date }
+}
+}
+szse_sc_state_b1_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_state_b1_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_state_buffer } }
+change_variable = { name = szse_sc_state_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_state_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_state_b1_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b1_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_state_b1_owed >= 0.01 var:szse_sc_state_b1_first_unpaid = 0 }
+set_variable = { name = szse_sc_state_b1_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_state_b1_owed < 0.01 }
+set_variable = { name = szse_sc_state_b1_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_state_b1_principal > 0 szse_cap_today >= { value = var:szse_sc_state_b1_repriced add = 90 } }
+set_variable = { name = szse_sc_state_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_state_b1_repriced value = game_date }
+}
+}
+szse_sc_state_b2_accrue_effect = {
+if = { limit = { var:szse_sc_state_b2_principal > 0 szse_cap_today > var:szse_sc_state_b2_accrued }
+change_variable = { name = szse_sc_state_b2_owed add = { value = var:szse_sc_state_b2_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b2_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_state_b2_accrued } } }
+set_variable = { name = szse_sc_state_b2_accrued value = game_date }
+}
+}
+szse_sc_state_b2_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_state_b2_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_state_buffer } }
+change_variable = { name = szse_sc_state_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_state_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_state_b2_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b2_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_state_b2_owed >= 0.01 var:szse_sc_state_b2_first_unpaid = 0 }
+set_variable = { name = szse_sc_state_b2_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_state_b2_owed < 0.01 }
+set_variable = { name = szse_sc_state_b2_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_state_b2_principal > 0 szse_cap_today >= { value = var:szse_sc_state_b2_repriced add = 90 } }
+set_variable = { name = szse_sc_state_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_state_b2_repriced value = game_date }
+}
+}
+szse_sc_state_b3_accrue_effect = {
+if = { limit = { var:szse_sc_state_b3_principal > 0 szse_cap_today > var:szse_sc_state_b3_accrued }
+change_variable = { name = szse_sc_state_b3_owed add = { value = var:szse_sc_state_b3_principal multiply = 0.1 divide = 365 multiply = var:szse_sc_state_b3_rate multiply = 0.1 multiply = { value = game_date subtract = var:szse_sc_state_b3_accrued } } }
+set_variable = { name = szse_sc_state_b3_accrued value = game_date }
+}
+}
+szse_sc_state_b3_month_effect = {
+set_variable = { name = szse_sc_payment value = szse_sc_state_b3_pay_interest }
+set_variable = { name = szse_sc_held_payment value = { value = var:szse_sc_payment max = var:szse_sc_state_buffer } }
+change_variable = { name = szse_sc_state_buffer subtract = var:szse_sc_held_payment }
+change_variable = { name = szse_state_cash subtract = { value = var:szse_sc_payment subtract = var:szse_sc_held_payment } }
+change_variable = { name = szse_sc_state_b3_owed subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b3_paid add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_income add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_income_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity add = var:szse_sc_payment }
+if = { limit = { var:szse_sc_state_b3_owed >= 0.01 var:szse_sc_state_b3_first_unpaid = 0 }
+set_variable = { name = szse_sc_state_b3_first_unpaid value = game_date }
+}
+if = { limit = { var:szse_sc_state_b3_owed < 0.01 }
+set_variable = { name = szse_sc_state_b3_first_unpaid value = 0 }
+}
+if = { limit = { var:szse_sc_state_b3_principal > 0 szse_cap_today >= { value = var:szse_sc_state_b3_repriced add = 90 } }
+set_variable = { name = szse_sc_state_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_state_b3_repriced value = game_date }
+}
+}
+szse_sc_service_effect = {
+if = { limit = { szse_banking_country_ready = yes }
+szse_sc_initialize_effect = yes
+szse_sc_household_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_household_b1_month_effect = yes
+}
+szse_sc_household_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_household_b2_month_effect = yes
+}
+szse_sc_household_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_household_b3_month_effect = yes
+}
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_household_buffer subtract = szse_sc_household_buffer_need min = 0 } }
+if = { limit = { var:szse_sc_household_commit = 0 }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_household_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_household_cash add = var:szse_sc_payment }
+}
+szse_sc_household_repay_effect = yes
+szse_sc_company_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_company_b1_month_effect = yes
+}
+szse_sc_company_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_company_b2_month_effect = yes
+}
+szse_sc_company_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_company_b3_month_effect = yes
+}
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_company_buffer subtract = szse_sc_company_buffer_need min = 0 } }
+if = { limit = { var:szse_sc_company_commit = 0 }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_company_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_company_cash add = var:szse_sc_payment }
+}
+szse_sc_company_repay_effect = yes
+szse_sc_state_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_state_b1_month_effect = yes
+}
+szse_sc_state_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_state_b2_month_effect = yes
+}
+szse_sc_state_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_service_month < szse_fin_month_key }
+szse_sc_state_b3_month_effect = yes
+}
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_state_buffer subtract = szse_sc_state_buffer_need min = 0 } }
+if = { limit = { var:szse_sc_state_commit = 0 }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_state_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_state_cash add = var:szse_sc_payment }
+}
+szse_sc_state_repay_effect = yes
+set_variable = { name = szse_sc_service_month value = szse_fin_month_key }
+}
+}
+szse_sc_household_repay_effect = {
+szse_sc_household_b1_accrue_effect = yes
+szse_sc_household_b2_accrue_effect = yes
+szse_sc_household_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_household_b1_principal > 0 OR = { OR = { szse_sc_household_overdue >= 0.01 AND = { szse_fr_household_dirty = 0 szse_lterm_household_risk_call = yes } } szse_cap_today >= var:szse_sc_household_b1_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_household_interest_reserve }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_household_free max = var:szse_sc_household_b1_principal max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b1_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b1_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_household_dirty = 0 var:szse_sc_household_b1_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_household_collateral = 0 var:szse_sc_household_shares = 0 var:szse_household_frozen = 0 var:szse_sc_household_commit = 0 var:szse_sc_household_buffer < 0.01 var:szse_household_cash < 0.01 szse_banking_household_assets < 0.01 szse_bond_household_assets < 0.01 szse_cb_household_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_household_b1_principal }
+change_variable = { name = szse_sc_household_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_household_b1_principal value = 0 }
+set_variable = { name = szse_sc_household_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_household_b2_principal > 0 OR = { OR = { szse_sc_household_overdue >= 0.01 AND = { szse_fr_household_dirty = 0 szse_lterm_household_risk_call = yes } } szse_cap_today >= var:szse_sc_household_b2_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_household_interest_reserve }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_household_free max = var:szse_sc_household_b2_principal max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b2_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b2_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_household_dirty = 0 var:szse_sc_household_b2_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_household_collateral = 0 var:szse_sc_household_shares = 0 var:szse_household_frozen = 0 var:szse_sc_household_commit = 0 var:szse_sc_household_buffer < 0.01 var:szse_household_cash < 0.01 szse_banking_household_assets < 0.01 szse_bond_household_assets < 0.01 szse_cb_household_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_household_b2_principal }
+change_variable = { name = szse_sc_household_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_household_b2_principal value = 0 }
+set_variable = { name = szse_sc_household_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_household_b3_principal > 0 OR = { OR = { szse_sc_household_overdue >= 0.01 AND = { szse_fr_household_dirty = 0 szse_lterm_household_risk_call = yes } } szse_cap_today >= var:szse_sc_household_b3_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_household_interest_reserve }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_household_free max = var:szse_sc_household_b3_principal max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b3_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_household_b3_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_household_dirty = 0 var:szse_sc_household_b3_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_household_collateral = 0 var:szse_sc_household_shares = 0 var:szse_household_frozen = 0 var:szse_sc_household_commit = 0 var:szse_sc_household_buffer < 0.01 var:szse_household_cash < 0.01 szse_banking_household_assets < 0.01 szse_bond_household_assets < 0.01 szse_cb_household_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_household_b3_principal }
+change_variable = { name = szse_sc_household_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_household_b3_principal value = 0 }
+set_variable = { name = szse_sc_household_block_until value = { value = game_date add = 180 } }
+}
+}
+szse_sc_company_repay_effect = {
+szse_sc_company_b1_accrue_effect = yes
+szse_sc_company_b2_accrue_effect = yes
+szse_sc_company_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_company_b1_principal > 0 OR = { OR = { szse_sc_company_overdue >= 0.01 AND = { szse_fr_company_dirty = 0 szse_lterm_company_risk_call = yes } } szse_cap_today >= var:szse_sc_company_b1_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_company_interest_reserve }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_company_free max = var:szse_sc_company_b1_principal max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b1_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b1_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_company_dirty = 0 var:szse_sc_company_b1_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_company_collateral = 0 var:szse_sc_company_shares = 0 var:szse_company_frozen = 0 var:szse_sc_company_commit = 0 var:szse_sc_company_buffer < 0.01 var:szse_company_cash < 0.01 szse_banking_company_assets < 0.01 szse_bond_company_assets < 0.01 szse_cb_company_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_company_b1_principal }
+change_variable = { name = szse_sc_company_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_company_b1_principal value = 0 }
+set_variable = { name = szse_sc_company_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_company_b2_principal > 0 OR = { OR = { szse_sc_company_overdue >= 0.01 AND = { szse_fr_company_dirty = 0 szse_lterm_company_risk_call = yes } } szse_cap_today >= var:szse_sc_company_b2_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_company_interest_reserve }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_company_free max = var:szse_sc_company_b2_principal max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b2_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b2_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_company_dirty = 0 var:szse_sc_company_b2_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_company_collateral = 0 var:szse_sc_company_shares = 0 var:szse_company_frozen = 0 var:szse_sc_company_commit = 0 var:szse_sc_company_buffer < 0.01 var:szse_company_cash < 0.01 szse_banking_company_assets < 0.01 szse_bond_company_assets < 0.01 szse_cb_company_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_company_b2_principal }
+change_variable = { name = szse_sc_company_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_company_b2_principal value = 0 }
+set_variable = { name = szse_sc_company_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_company_b3_principal > 0 OR = { OR = { szse_sc_company_overdue >= 0.01 AND = { szse_fr_company_dirty = 0 szse_lterm_company_risk_call = yes } } szse_cap_today >= var:szse_sc_company_b3_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_company_interest_reserve }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_company_free max = var:szse_sc_company_b3_principal max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b3_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_company_b3_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_company_dirty = 0 var:szse_sc_company_b3_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_company_collateral = 0 var:szse_sc_company_shares = 0 var:szse_company_frozen = 0 var:szse_sc_company_commit = 0 var:szse_sc_company_buffer < 0.01 var:szse_company_cash < 0.01 szse_banking_company_assets < 0.01 szse_bond_company_assets < 0.01 szse_cb_company_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_company_b3_principal }
+change_variable = { name = szse_sc_company_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_company_b3_principal value = 0 }
+set_variable = { name = szse_sc_company_block_until value = { value = game_date add = 180 } }
+}
+}
+szse_sc_state_repay_effect = {
+szse_sc_state_b1_accrue_effect = yes
+szse_sc_state_b2_accrue_effect = yes
+szse_sc_state_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_state_b1_principal > 0 OR = { OR = { szse_sc_state_overdue >= 0.01 AND = { szse_fr_state_dirty = 0 szse_lterm_state_risk_call = yes } } szse_cap_today >= var:szse_sc_state_b1_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_state_interest_reserve }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_state_free max = var:szse_sc_state_b1_principal max = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b1_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b1_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_state_dirty = 0 var:szse_sc_state_b1_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_state_collateral = 0 var:szse_sc_state_shares = 0 var:szse_state_frozen = 0 var:szse_sc_state_commit = 0 var:szse_sc_state_buffer < 0.01 var:szse_state_cash < 0.01 szse_banking_state_assets < 0.01 szse_bond_state_assets < 0.01 szse_cb_state_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_state_b1_principal }
+change_variable = { name = szse_sc_state_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b1_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b1_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b1_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_state_b1_principal value = 0 }
+set_variable = { name = szse_sc_state_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_state_b2_principal > 0 OR = { OR = { szse_sc_state_overdue >= 0.01 AND = { szse_fr_state_dirty = 0 szse_lterm_state_risk_call = yes } } szse_cap_today >= var:szse_sc_state_b2_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_state_interest_reserve }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_state_free max = var:szse_sc_state_b2_principal max = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b2_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b2_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_state_dirty = 0 var:szse_sc_state_b2_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_state_collateral = 0 var:szse_sc_state_shares = 0 var:szse_state_frozen = 0 var:szse_sc_state_commit = 0 var:szse_sc_state_buffer < 0.01 var:szse_state_cash < 0.01 szse_banking_state_assets < 0.01 szse_bond_state_assets < 0.01 szse_cb_state_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_state_b2_principal }
+change_variable = { name = szse_sc_state_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b2_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b2_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b2_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_state_b2_principal value = 0 }
+set_variable = { name = szse_sc_state_block_until value = { value = game_date add = 180 } }
+}
+if = { limit = { var:szse_sc_state_b3_principal > 0 OR = { OR = { szse_sc_state_overdue >= 0.01 AND = { szse_fr_state_dirty = 0 szse_lterm_state_risk_call = yes } } szse_cap_today >= var:szse_sc_state_b3_due } }
+set_variable = { name = szse_sc_hold value = szse_sc_state_interest_reserve }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+set_variable = { name = szse_sc_repay_raw value = { value = szse_sc_state_free max = var:szse_sc_state_b3_principal max = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 } min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_repay_cents }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b3_principal subtract = var:szse_sc_payment }
+change_variable = { name = szse_sc_state_b3_recovered add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_recovered add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_recovery_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_reserves add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+}
+if = { limit = { szse_fr_state_dirty = 0 var:szse_sc_state_b3_principal > 0 var:szse_sc_cache_day = game_date var:szse_sc_state_collateral = 0 var:szse_sc_state_shares = 0 var:szse_state_frozen = 0 var:szse_sc_state_commit = 0 var:szse_sc_state_buffer < 0.01 var:szse_state_cash < 0.01 szse_banking_state_assets < 0.01 szse_bond_state_assets < 0.01 szse_cb_state_assets < 0.01 }
+set_variable = { name = szse_sc_payment value = var:szse_sc_state_b3_principal }
+change_variable = { name = szse_sc_state_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_sc_b3_loss add = var:szse_sc_payment }
+szse_ld_initialize_effect = yes
+change_variable = { name = szse_ld_b3_loss_period add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loss add = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_equity subtract = var:szse_sc_payment }
+change_variable = { name = szse_banking_b3_loans subtract = var:szse_sc_payment }
+set_variable = { name = szse_sc_state_b3_principal value = 0 }
+set_variable = { name = szse_sc_state_block_until value = { value = game_date add = 180 } }
+}
+}
+szse_sc_household_order_effect = {
+szse_tr_order_init_effect = yes
+set_variable = { name = szse_sc_household_order_qty value = szse_sc_household_lot }
+if = { limit = { szse_sc_household_b1_can_order = yes }
+set_variable = { name = szse_sc_household_order_bank value = 1 }
+set_variable = { name = szse_sc_household_order_rate value = var:szse_reg_issuer.szse_sc_household_b1_effective_rate }
+set_variable = { name = szse_sc_household_order_credit value = szse_sc_household_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_household_commit value = prev.var:szse_sc_household_order_credit }
+change_variable = { name = szse_sc_b1_committed add = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_household_interest_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_household_side value = 1 }
+set_variable = { name = szse_tr_household_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_household_qty value = var:szse_sc_household_order_qty }
+set_variable = { name = szse_tr_household_escrow value = 0 }
+set_variable = { name = szse_tr_household_created value = game_date }
+set_variable = { name = szse_tr_household_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_household_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_household_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_household_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_household_b2_can_order = yes }
+set_variable = { name = szse_sc_household_order_bank value = 2 }
+set_variable = { name = szse_sc_household_order_rate value = var:szse_reg_issuer.szse_sc_household_b2_effective_rate }
+set_variable = { name = szse_sc_household_order_credit value = szse_sc_household_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_household_commit value = prev.var:szse_sc_household_order_credit }
+change_variable = { name = szse_sc_b2_committed add = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_household_interest_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_household_side value = 1 }
+set_variable = { name = szse_tr_household_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_household_qty value = var:szse_sc_household_order_qty }
+set_variable = { name = szse_tr_household_escrow value = 0 }
+set_variable = { name = szse_tr_household_created value = game_date }
+set_variable = { name = szse_tr_household_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_household_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_household_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_household_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_household_b3_can_order = yes }
+set_variable = { name = szse_sc_household_order_bank value = 3 }
+set_variable = { name = szse_sc_household_order_rate value = var:szse_reg_issuer.szse_sc_household_b3_effective_rate }
+set_variable = { name = szse_sc_household_order_credit value = szse_sc_household_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_household_commit value = prev.var:szse_sc_household_order_credit }
+change_variable = { name = szse_sc_b3_committed add = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_household_interest_hold }
+change_variable = { name = szse_sc_household_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_household_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_household_side value = 1 }
+set_variable = { name = szse_tr_household_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_household_qty value = var:szse_sc_household_order_qty }
+set_variable = { name = szse_tr_household_escrow value = 0 }
+set_variable = { name = szse_tr_household_created value = game_date }
+set_variable = { name = szse_tr_household_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_household_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_household_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_household_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_household_release_effect = {
+if = { limit = { szse_sc_household_credit > 0 szse_sc_household_order_bank_safe = 1 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b1_committed subtract = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_household_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_household_credit > 0 szse_sc_household_order_bank_safe = 2 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b2_committed subtract = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_household_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_household_credit > 0 szse_sc_household_order_bank_safe = 3 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b3_committed subtract = prev.var:szse_sc_household_order_credit }
+set_variable = { name = szse_sc_household_commit value = 0 }
+}
+}
+set_variable = { name = szse_sc_household_order_credit value = 0 }
+szse_sc_household_sale_release_effect = yes
+if = { limit = { var:szse_reg_issuer = { has_variable = szse_sc_schema var:szse_sc_household_commit = 0 } }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_household_buffer subtract = szse_sc_household_buffer_need min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_household_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_household_cash add = var:szse_sc_payment }
+}
+}
+}
+szse_sc_household_sale_release_effect = {
+if = { limit = { szse_sc_household_sale_credit > 0 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_sale_committed subtract = prev.szse_sc_household_sale_credit }
+}
+}
+set_variable = { name = szse_sc_household_sale_credit value = 0 }
+}
+szse_sc_household_draw_effect = {
+if = { limit = { var:szse_reg_issuer = { szse_fr_household_dirty = 0 } }
+set_variable = { name = szse_sc_household_draw value = { value = var:szse_tr_household_fill multiply = var:szse_cap_price } }
+if = { limit = { szse_sc_household_order_bank_safe = 1 var:szse_sc_household_draw > 0 var:szse_reg_issuer = { szse_lterm_household_b1_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_household_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_household_b1_principal = 0 }
+set_variable = { name = szse_sc_household_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_household_b1_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_household_b1_repriced value = game_date }
+set_variable = { name = szse_sc_household_b1_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b1_reserves subtract = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_banking_b1_loans add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b1_principal add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b1_original add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_b1_new add = prev.var:szse_sc_household_draw }
+set_variable = { name = szse_sc_household_last_draw value = game_date }
+change_variable = { name = szse_household_frozen add = prev.var:szse_sc_household_draw }
+}
+change_variable = { name = szse_tr_household_escrow add = var:szse_sc_household_draw }
+}
+if = { limit = { szse_sc_household_order_bank_safe = 2 var:szse_sc_household_draw > 0 var:szse_reg_issuer = { szse_lterm_household_b2_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_household_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_household_b2_principal = 0 }
+set_variable = { name = szse_sc_household_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_household_b2_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_household_b2_repriced value = game_date }
+set_variable = { name = szse_sc_household_b2_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b2_reserves subtract = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_banking_b2_loans add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b2_principal add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b2_original add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_b2_new add = prev.var:szse_sc_household_draw }
+set_variable = { name = szse_sc_household_last_draw value = game_date }
+change_variable = { name = szse_household_frozen add = prev.var:szse_sc_household_draw }
+}
+change_variable = { name = szse_tr_household_escrow add = var:szse_sc_household_draw }
+}
+if = { limit = { szse_sc_household_order_bank_safe = 3 var:szse_sc_household_draw > 0 var:szse_reg_issuer = { szse_lterm_household_b3_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_household_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_household_b3_principal = 0 }
+set_variable = { name = szse_sc_household_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_household_b3_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_household_b3_repriced value = game_date }
+set_variable = { name = szse_sc_household_b3_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b3_reserves subtract = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_banking_b3_loans add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b3_principal add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_household_b3_original add = prev.var:szse_sc_household_draw }
+change_variable = { name = szse_sc_b3_new add = prev.var:szse_sc_household_draw }
+set_variable = { name = szse_sc_household_last_draw value = game_date }
+change_variable = { name = szse_household_frozen add = prev.var:szse_sc_household_draw }
+}
+change_variable = { name = szse_tr_household_escrow add = var:szse_sc_household_draw }
+}
+szse_sc_household_release_effect = yes
+
+}
+}
+szse_sc_household_liquidate_order_effect = {
+if = { limit = { var:szse_reg_issuer.var:szse_sc_household_liquidate = 1 var:szse_reg_issuer.szse_sc_household_principal > 0 szse_sc_household_sale_qty >= 1 szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_household_side = 0 } szse_tr_household_free_shares >= 1 }
+szse_tr_order_init_effect = yes
+var:szse_reg_issuer = { szse_tr_clock_initialize_effect = yes }
+set_variable = { name = szse_sc_household_liquidation value = 1 }
+set_variable = { name = szse_tr_household_side value = 2 }
+set_variable = { name = szse_tr_household_limit value = szse_tr_sell_limit }
+set_variable = { name = szse_tr_household_qty value = { value = szse_sc_household_sale_qty max = szse_tr_household_free_shares floor = yes } }
+set_variable = { name = szse_tr_household_escrow value = 0 }
+set_variable = { name = szse_tr_household_created value = game_date }
+set_variable = { name = szse_tr_household_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_household_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_household_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_household_quote_price value = var:szse_cap_price }
+set_variable = { name = szse_sc_household_sale_credit value = { value = var:szse_tr_household_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_sale_committed add = prev.var:szse_sc_household_sale_credit }
+}
+change_variable = { name = szse_reg_frozen_household add = var:szse_tr_household_qty }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_household_refresh_sale_effect = {
+if = { limit = { has_variable = szse_sc_household_liquidation szse_sc_household_liquidation_safe = 1 var:szse_tr_household_side = 2 }
+szse_sc_household_sale_release_effect = yes
+set_variable = { name = szse_sc_household_sale_qty_now value = { value = szse_sc_household_sale_qty max = szse_tr_household_quantity } }
+if = { limit = { OR = { var:szse_sc_household_sale_qty_now < 1 var:szse_reg_issuer.szse_sc_household_principal <= 0 var:szse_reg_issuer.var:szse_sc_household_liquidate = 0 } }
+szse_tr_order_household_cancel_effect = yes
+}
+else = {
+change_variable = { name = szse_reg_frozen_household subtract = { value = szse_tr_household_quantity subtract = var:szse_sc_household_sale_qty_now } }
+set_variable = { name = szse_tr_household_qty value = var:szse_sc_household_sale_qty_now }
+set_variable = { name = szse_sc_household_sale_credit value = { value = var:szse_tr_household_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_household_sale_committed add = prev.var:szse_sc_household_sale_credit }
+}
+}
+}
+}
+szse_sc_company_order_effect = {
+szse_tr_order_init_effect = yes
+set_variable = { name = szse_sc_company_order_qty value = szse_sc_company_lot }
+if = { limit = { szse_sc_company_b1_can_order = yes }
+set_variable = { name = szse_sc_company_order_bank value = 1 }
+set_variable = { name = szse_sc_company_order_rate value = var:szse_reg_issuer.szse_sc_company_b1_effective_rate }
+set_variable = { name = szse_sc_company_order_credit value = szse_sc_company_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_company_commit value = prev.var:szse_sc_company_order_credit }
+change_variable = { name = szse_sc_b1_committed add = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_company_interest_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_company_side value = 1 }
+set_variable = { name = szse_tr_company_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_company_qty value = var:szse_sc_company_order_qty }
+set_variable = { name = szse_tr_company_escrow value = 0 }
+set_variable = { name = szse_tr_company_created value = game_date }
+set_variable = { name = szse_tr_company_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_company_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_company_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_company_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_company_b2_can_order = yes }
+set_variable = { name = szse_sc_company_order_bank value = 2 }
+set_variable = { name = szse_sc_company_order_rate value = var:szse_reg_issuer.szse_sc_company_b2_effective_rate }
+set_variable = { name = szse_sc_company_order_credit value = szse_sc_company_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_company_commit value = prev.var:szse_sc_company_order_credit }
+change_variable = { name = szse_sc_b2_committed add = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_company_interest_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_company_side value = 1 }
+set_variable = { name = szse_tr_company_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_company_qty value = var:szse_sc_company_order_qty }
+set_variable = { name = szse_tr_company_escrow value = 0 }
+set_variable = { name = szse_tr_company_created value = game_date }
+set_variable = { name = szse_tr_company_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_company_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_company_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_company_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_company_b3_can_order = yes }
+set_variable = { name = szse_sc_company_order_bank value = 3 }
+set_variable = { name = szse_sc_company_order_rate value = var:szse_reg_issuer.szse_sc_company_b3_effective_rate }
+set_variable = { name = szse_sc_company_order_credit value = szse_sc_company_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_company_commit value = prev.var:szse_sc_company_order_credit }
+change_variable = { name = szse_sc_b3_committed add = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_company_interest_hold }
+change_variable = { name = szse_sc_company_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_company_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_company_side value = 1 }
+set_variable = { name = szse_tr_company_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_company_qty value = var:szse_sc_company_order_qty }
+set_variable = { name = szse_tr_company_escrow value = 0 }
+set_variable = { name = szse_tr_company_created value = game_date }
+set_variable = { name = szse_tr_company_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_company_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_company_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_company_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_company_release_effect = {
+if = { limit = { szse_sc_company_credit > 0 szse_sc_company_order_bank_safe = 1 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b1_committed subtract = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_company_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_company_credit > 0 szse_sc_company_order_bank_safe = 2 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b2_committed subtract = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_company_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_company_credit > 0 szse_sc_company_order_bank_safe = 3 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b3_committed subtract = prev.var:szse_sc_company_order_credit }
+set_variable = { name = szse_sc_company_commit value = 0 }
+}
+}
+set_variable = { name = szse_sc_company_order_credit value = 0 }
+szse_sc_company_sale_release_effect = yes
+if = { limit = { var:szse_reg_issuer = { has_variable = szse_sc_schema var:szse_sc_company_commit = 0 } }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_company_buffer subtract = szse_sc_company_buffer_need min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_company_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_company_cash add = var:szse_sc_payment }
+}
+}
+}
+szse_sc_company_sale_release_effect = {
+if = { limit = { szse_sc_company_sale_credit > 0 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_company_sale_committed subtract = prev.szse_sc_company_sale_credit }
+}
+}
+set_variable = { name = szse_sc_company_sale_credit value = 0 }
+}
+szse_sc_company_draw_effect = {
+if = { limit = { var:szse_reg_issuer = { szse_fr_company_dirty = 0 } }
+set_variable = { name = szse_sc_company_draw value = { value = var:szse_tr_company_fill multiply = var:szse_cap_price } }
+if = { limit = { szse_sc_company_order_bank_safe = 1 var:szse_sc_company_draw > 0 var:szse_reg_issuer = { szse_lterm_company_b1_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_company_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_company_b1_principal = 0 }
+set_variable = { name = szse_sc_company_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_company_b1_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_company_b1_repriced value = game_date }
+set_variable = { name = szse_sc_company_b1_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b1_reserves subtract = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_banking_b1_loans add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b1_principal add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b1_original add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_b1_new add = prev.var:szse_sc_company_draw }
+set_variable = { name = szse_sc_company_last_draw value = game_date }
+change_variable = { name = szse_company_frozen add = prev.var:szse_sc_company_draw }
+}
+change_variable = { name = szse_tr_company_escrow add = var:szse_sc_company_draw }
+}
+if = { limit = { szse_sc_company_order_bank_safe = 2 var:szse_sc_company_draw > 0 var:szse_reg_issuer = { szse_lterm_company_b2_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_company_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_company_b2_principal = 0 }
+set_variable = { name = szse_sc_company_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_company_b2_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_company_b2_repriced value = game_date }
+set_variable = { name = szse_sc_company_b2_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b2_reserves subtract = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_banking_b2_loans add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b2_principal add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b2_original add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_b2_new add = prev.var:szse_sc_company_draw }
+set_variable = { name = szse_sc_company_last_draw value = game_date }
+change_variable = { name = szse_company_frozen add = prev.var:szse_sc_company_draw }
+}
+change_variable = { name = szse_tr_company_escrow add = var:szse_sc_company_draw }
+}
+if = { limit = { szse_sc_company_order_bank_safe = 3 var:szse_sc_company_draw > 0 var:szse_reg_issuer = { szse_lterm_company_b3_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_company_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_company_b3_principal = 0 }
+set_variable = { name = szse_sc_company_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_company_b3_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_company_b3_repriced value = game_date }
+set_variable = { name = szse_sc_company_b3_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b3_reserves subtract = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_banking_b3_loans add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b3_principal add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_company_b3_original add = prev.var:szse_sc_company_draw }
+change_variable = { name = szse_sc_b3_new add = prev.var:szse_sc_company_draw }
+set_variable = { name = szse_sc_company_last_draw value = game_date }
+change_variable = { name = szse_company_frozen add = prev.var:szse_sc_company_draw }
+}
+change_variable = { name = szse_tr_company_escrow add = var:szse_sc_company_draw }
+}
+szse_sc_company_release_effect = yes
+
+}
+}
+szse_sc_company_liquidate_order_effect = {
+if = { limit = { var:szse_reg_issuer.var:szse_sc_company_liquidate = 1 var:szse_reg_issuer.szse_sc_company_principal > 0 szse_sc_company_sale_qty >= 1 szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_company_side = 0 } szse_tr_company_free_shares >= 1 }
+szse_tr_order_init_effect = yes
+var:szse_reg_issuer = { szse_tr_clock_initialize_effect = yes }
+set_variable = { name = szse_sc_company_liquidation value = 1 }
+set_variable = { name = szse_tr_company_side value = 2 }
+set_variable = { name = szse_tr_company_limit value = szse_tr_sell_limit }
+set_variable = { name = szse_tr_company_qty value = { value = szse_sc_company_sale_qty max = szse_tr_company_free_shares floor = yes } }
+set_variable = { name = szse_tr_company_escrow value = 0 }
+set_variable = { name = szse_tr_company_created value = game_date }
+set_variable = { name = szse_tr_company_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_company_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_company_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_company_quote_price value = var:szse_cap_price }
+set_variable = { name = szse_sc_company_sale_credit value = { value = var:szse_tr_company_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_company_sale_committed add = prev.var:szse_sc_company_sale_credit }
+}
+change_variable = { name = szse_reg_frozen_company add = var:szse_tr_company_qty }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_company_refresh_sale_effect = {
+if = { limit = { has_variable = szse_sc_company_liquidation szse_sc_company_liquidation_safe = 1 var:szse_tr_company_side = 2 }
+szse_sc_company_sale_release_effect = yes
+set_variable = { name = szse_sc_company_sale_qty_now value = { value = szse_sc_company_sale_qty max = szse_tr_company_quantity } }
+if = { limit = { OR = { var:szse_sc_company_sale_qty_now < 1 var:szse_reg_issuer.szse_sc_company_principal <= 0 var:szse_reg_issuer.var:szse_sc_company_liquidate = 0 } }
+szse_tr_order_company_cancel_effect = yes
+}
+else = {
+change_variable = { name = szse_reg_frozen_company subtract = { value = szse_tr_company_quantity subtract = var:szse_sc_company_sale_qty_now } }
+set_variable = { name = szse_tr_company_qty value = var:szse_sc_company_sale_qty_now }
+set_variable = { name = szse_sc_company_sale_credit value = { value = var:szse_tr_company_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_company_sale_committed add = prev.var:szse_sc_company_sale_credit }
+}
+}
+}
+}
+szse_sc_state_order_effect = {
+szse_tr_order_init_effect = yes
+set_variable = { name = szse_sc_state_order_qty value = szse_sc_state_lot }
+if = { limit = { szse_sc_state_b1_can_order = yes }
+set_variable = { name = szse_sc_state_order_bank value = 1 }
+set_variable = { name = szse_sc_state_order_rate value = var:szse_reg_issuer.szse_sc_state_b1_effective_rate }
+set_variable = { name = szse_sc_state_order_credit value = szse_sc_state_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_state_commit value = prev.var:szse_sc_state_order_credit }
+change_variable = { name = szse_sc_b1_committed add = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_state_interest_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_state_side value = 1 }
+set_variable = { name = szse_tr_state_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_state_qty value = var:szse_sc_state_order_qty }
+set_variable = { name = szse_tr_state_escrow value = 0 }
+set_variable = { name = szse_tr_state_created value = game_date }
+set_variable = { name = szse_tr_state_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_state_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_state_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_state_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_state_b2_can_order = yes }
+set_variable = { name = szse_sc_state_order_bank value = 2 }
+set_variable = { name = szse_sc_state_order_rate value = var:szse_reg_issuer.szse_sc_state_b2_effective_rate }
+set_variable = { name = szse_sc_state_order_credit value = szse_sc_state_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_state_commit value = prev.var:szse_sc_state_order_credit }
+change_variable = { name = szse_sc_b2_committed add = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_state_interest_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_state_side value = 1 }
+set_variable = { name = szse_tr_state_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_state_qty value = var:szse_sc_state_order_qty }
+set_variable = { name = szse_tr_state_escrow value = 0 }
+set_variable = { name = szse_tr_state_created value = game_date }
+set_variable = { name = szse_tr_state_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_state_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_state_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_state_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+if = { limit = { szse_sc_state_b3_can_order = yes }
+set_variable = { name = szse_sc_state_order_bank value = 3 }
+set_variable = { name = szse_sc_state_order_rate value = var:szse_reg_issuer.szse_sc_state_b3_effective_rate }
+set_variable = { name = szse_sc_state_order_credit value = szse_sc_state_order_cost }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_state_commit value = prev.var:szse_sc_state_order_credit }
+change_variable = { name = szse_sc_b3_committed add = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_hold value = prev.szse_sc_state_interest_hold }
+change_variable = { name = szse_sc_state_buffer add = var:szse_sc_hold }
+change_variable = { name = szse_state_cash subtract = var:szse_sc_hold }
+szse_tr_clock_initialize_effect = yes
+}
+set_variable = { name = szse_tr_state_side value = 1 }
+set_variable = { name = szse_tr_state_limit value = szse_tr_buy_limit }
+set_variable = { name = szse_tr_state_qty value = var:szse_sc_state_order_qty }
+set_variable = { name = szse_tr_state_escrow value = 0 }
+set_variable = { name = szse_tr_state_created value = game_date }
+set_variable = { name = szse_tr_state_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_state_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_state_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_state_quote_price value = var:szse_cap_price }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_state_release_effect = {
+if = { limit = { szse_sc_state_credit > 0 szse_sc_state_order_bank_safe = 1 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b1_committed subtract = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_state_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_state_credit > 0 szse_sc_state_order_bank_safe = 2 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b2_committed subtract = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_state_commit value = 0 }
+}
+}
+if = { limit = { szse_sc_state_credit > 0 szse_sc_state_order_bank_safe = 3 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_b3_committed subtract = prev.var:szse_sc_state_order_credit }
+set_variable = { name = szse_sc_state_commit value = 0 }
+}
+}
+set_variable = { name = szse_sc_state_order_credit value = 0 }
+szse_sc_state_sale_release_effect = yes
+if = { limit = { var:szse_reg_issuer = { has_variable = szse_sc_schema var:szse_sc_state_commit = 0 } }
+var:szse_reg_issuer = {
+set_variable = { name = szse_sc_release_raw value = { value = var:szse_sc_state_buffer subtract = szse_sc_state_buffer_need min = 0 } }
+set_variable = { name = szse_sc_payment value = szse_sc_release_cents }
+change_variable = { name = szse_sc_state_buffer subtract = var:szse_sc_payment }
+change_variable = { name = szse_state_cash add = var:szse_sc_payment }
+}
+}
+}
+szse_sc_state_sale_release_effect = {
+if = { limit = { szse_sc_state_sale_credit > 0 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_state_sale_committed subtract = prev.szse_sc_state_sale_credit }
+}
+}
+set_variable = { name = szse_sc_state_sale_credit value = 0 }
+}
+szse_sc_state_draw_effect = {
+if = { limit = { var:szse_reg_issuer = { szse_fr_state_dirty = 0 } }
+set_variable = { name = szse_sc_state_draw value = { value = var:szse_tr_state_fill multiply = var:szse_cap_price } }
+if = { limit = { szse_sc_state_order_bank_safe = 1 var:szse_sc_state_draw > 0 var:szse_reg_issuer = { szse_lterm_state_b1_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_state_b1_accrue_effect = yes
+if = { limit = { var:szse_sc_state_b1_principal = 0 }
+set_variable = { name = szse_sc_state_b1_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_sc_state_b1_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_state_b1_repriced value = game_date }
+set_variable = { name = szse_sc_state_b1_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b1_reserves subtract = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_banking_b1_loans add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b1_principal add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b1_original add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_b1_new add = prev.var:szse_sc_state_draw }
+set_variable = { name = szse_sc_state_last_draw value = game_date }
+change_variable = { name = szse_state_frozen add = prev.var:szse_sc_state_draw }
+}
+change_variable = { name = szse_tr_state_escrow add = var:szse_sc_state_draw }
+}
+if = { limit = { szse_sc_state_order_bank_safe = 2 var:szse_sc_state_draw > 0 var:szse_reg_issuer = { szse_lterm_state_b2_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_state_b2_accrue_effect = yes
+if = { limit = { var:szse_sc_state_b2_principal = 0 }
+set_variable = { name = szse_sc_state_b2_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_sc_state_b2_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_state_b2_repriced value = game_date }
+set_variable = { name = szse_sc_state_b2_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b2_reserves subtract = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_banking_b2_loans add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b2_principal add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b2_original add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_b2_new add = prev.var:szse_sc_state_draw }
+set_variable = { name = szse_sc_state_last_draw value = game_date }
+change_variable = { name = szse_state_frozen add = prev.var:szse_sc_state_draw }
+}
+change_variable = { name = szse_tr_state_escrow add = var:szse_sc_state_draw }
+}
+if = { limit = { szse_sc_state_order_bank_safe = 3 var:szse_sc_state_draw > 0 var:szse_reg_issuer = { szse_lterm_state_b3_draw_window = yes } }
+var:szse_reg_issuer = {
+szse_sc_state_b3_accrue_effect = yes
+if = { limit = { var:szse_sc_state_b3_principal = 0 }
+set_variable = { name = szse_sc_state_b3_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_sc_state_b3_due value = { value = game_date add = 730 } }
+set_variable = { name = szse_sc_state_b3_repriced value = game_date }
+set_variable = { name = szse_sc_state_b3_accrued value = game_date }
+}
+change_variable = { name = szse_banking_b3_reserves subtract = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_banking_b3_loans add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b3_principal add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_state_b3_original add = prev.var:szse_sc_state_draw }
+change_variable = { name = szse_sc_b3_new add = prev.var:szse_sc_state_draw }
+set_variable = { name = szse_sc_state_last_draw value = game_date }
+change_variable = { name = szse_state_frozen add = prev.var:szse_sc_state_draw }
+}
+change_variable = { name = szse_tr_state_escrow add = var:szse_sc_state_draw }
+}
+szse_sc_state_release_effect = yes
+
+}
+}
+szse_sc_state_liquidate_order_effect = {
+if = { limit = { var:szse_reg_issuer.var:szse_sc_state_liquidate = 1 var:szse_reg_issuer.szse_sc_state_principal > 0 szse_sc_state_sale_qty >= 1 szse_tr_can_open = yes OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_state_side = 0 } szse_tr_state_free_shares >= 1 }
+szse_tr_order_init_effect = yes
+var:szse_reg_issuer = { szse_tr_clock_initialize_effect = yes }
+set_variable = { name = szse_sc_state_liquidation value = 1 }
+set_variable = { name = szse_tr_state_side value = 2 }
+set_variable = { name = szse_tr_state_limit value = szse_tr_sell_limit }
+set_variable = { name = szse_tr_state_qty value = { value = szse_sc_state_sale_qty max = szse_tr_state_free_shares floor = yes } }
+set_variable = { name = szse_tr_state_escrow value = 0 }
+set_variable = { name = szse_tr_state_created value = game_date }
+set_variable = { name = szse_tr_state_eligible_day value = szse_cap_new_due }
+set_variable = { name = szse_tr_state_due value = szse_tr_execution_day }
+set_variable = { name = szse_tr_state_quote_version value = szse_tr_quote_version_now }
+set_variable = { name = szse_tr_state_quote_price value = var:szse_cap_price }
+set_variable = { name = szse_sc_state_sale_credit value = { value = var:szse_tr_state_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_state_sale_committed add = prev.var:szse_sc_state_sale_credit }
+}
+change_variable = { name = szse_reg_frozen_state add = var:szse_tr_state_qty }
+szse_tr_order_refresh_due_effect = yes
+var:szse_reg_issuer = { szse_tr_order_schedule_effect = yes }
+}
+}
+szse_sc_state_refresh_sale_effect = {
+if = { limit = { has_variable = szse_sc_state_liquidation szse_sc_state_liquidation_safe = 1 var:szse_tr_state_side = 2 }
+szse_sc_state_sale_release_effect = yes
+set_variable = { name = szse_sc_state_sale_qty_now value = { value = szse_sc_state_sale_qty max = szse_tr_state_quantity } }
+if = { limit = { OR = { var:szse_sc_state_sale_qty_now < 1 var:szse_reg_issuer.szse_sc_state_principal <= 0 var:szse_reg_issuer.var:szse_sc_state_liquidate = 0 } }
+szse_tr_order_state_cancel_effect = yes
+}
+else = {
+change_variable = { name = szse_reg_frozen_state subtract = { value = szse_tr_state_quantity subtract = var:szse_sc_state_sale_qty_now } }
+set_variable = { name = szse_tr_state_qty value = var:szse_sc_state_sale_qty_now }
+set_variable = { name = szse_sc_state_sale_credit value = { value = var:szse_tr_state_qty multiply = var:szse_cap_price } }
+var:szse_reg_issuer = {
+change_variable = { name = szse_sc_state_sale_committed add = prev.var:szse_sc_state_sale_credit }
+}
+}
+}
+}
+szse_sc_prepare_auction_effect = {
+var:szse_reg_issuer = {
+szse_sc_household_b1_accrue_effect = yes
+szse_sc_household_b2_accrue_effect = yes
+szse_sc_household_b3_accrue_effect = yes
+szse_sc_company_b1_accrue_effect = yes
+szse_sc_company_b2_accrue_effect = yes
+szse_sc_company_b3_accrue_effect = yes
+szse_sc_state_b1_accrue_effect = yes
+szse_sc_state_b2_accrue_effect = yes
+szse_sc_state_b3_accrue_effect = yes
+szse_sc_cache_finish_effect = yes
+}
+szse_sc_household_refresh_sale_effect = yes
+szse_sc_company_refresh_sale_effect = yes
+szse_sc_state_refresh_sale_effect = yes
+}
+szse_sc_commit_auction_effect = {
+if = { limit = { szse_sc_household_credit > 0 var:szse_tr_household_side = 1 var:szse_tr_household_fill > 0 }
+szse_sc_household_draw_effect = yes
+}
+if = { limit = { szse_sc_company_credit > 0 var:szse_tr_company_side = 1 var:szse_tr_company_fill > 0 }
+szse_sc_company_draw_effect = yes
+}
+if = { limit = { szse_sc_state_credit > 0 var:szse_tr_state_side = 1 var:szse_tr_state_fill > 0 }
+szse_sc_state_draw_effect = yes
+}
+}
+szse_sc_auto_orders_effect = {
+szse_sc_household_liquidate_order_effect = yes
+if = { limit = { var:szse_reg_issuer.var:szse_sc_household_liquidate = 0 }
+szse_sc_household_order_effect = yes
+}
+szse_sc_company_liquidate_order_effect = yes
+if = { limit = { var:szse_reg_issuer.var:szse_sc_company_liquidate = 0 }
+szse_sc_company_order_effect = yes
+}
+szse_sc_state_liquidate_order_effect = yes
+if = { limit = { var:szse_reg_issuer.var:szse_sc_state_liquidate = 0 }
+szse_sc_state_order_effect = yes
+}
+}
+
+# Loan demand adapter v1
+# Loan duration adapter v1
+
+# Observed finance readings adapter v3

@@ -1,0 +1,6 @@
+﻿l_english:
+ SZSE_PG_PREV:0 "Previous"
+ SZSE_PG_NEXT:0 "Next"
+ SZSE_PG_HELP:0 "12 companies per page. Select a company for details; listings are managed on the Companies tab. Changing pages preserves your selection."
+ SZSE_PG_COMPANIES:0 "[Add_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)1')]/[Add_int32(Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'), '(int32)1')]"
+ SZSE_PG_ORDERS:0 "[Add_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)1')]/[Add_int32(Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0'), '(int32)1')]"

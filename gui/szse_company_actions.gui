@@ -1,0 +1,60 @@
+﻿types szse_company_actions_types {
+type szse_company_actions_company = flowcontainer { direction = vertical spacing = 6
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3')]"
+    szse_heading = { text = "SZSE_CA_TITLE" }
+    szse_text = { text = "SZSE_CA_LOT_CURRENT" }
+    flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 124 30 } text = "SZSE_CA_LOT_100"
+        tooltip = "SZSE_CA_LOT_TT"
+        enabled = "[GetScriptedGui('szse_ca_lot_100').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_lot_100').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 30 } text = "SZSE_CA_LOT_1000"
+        tooltip = "SZSE_CA_LOT_TT"
+        enabled = "[GetScriptedGui('szse_ca_lot_1000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_lot_1000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 30 } text = "SZSE_CA_LOT_10000"
+        tooltip = "SZSE_CA_LOT_TT"
+        enabled = "[GetScriptedGui('szse_ca_lot_10000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_lot_10000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 30 } text = "SZSE_CA_LOT_1000000"
+        tooltip = "SZSE_CA_LOT_TT"
+        enabled = "[GetScriptedGui('szse_ca_lot_1000000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_lot_1000000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+}
+
+    szse_text = { text = "SZSE_CA_ISSUE_TERMS" }
+    button = { using = default_button size = { 508 34 } text = "SZSE_CA_ISSUE"
+        tooltip = "SZSE_CA_ISSUE_TT"
+        enabled = "[GetScriptedGui('szse_ca_issue').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_issue').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)2')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_3" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)3')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_4" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)4')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_5" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)5')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_6" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)6')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_7" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)7')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_8" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)8')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_9" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)9')]" }
+ szse_text = { text = "SZSE_CA_REASON_ISSUE_10" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_issue_reason_display'), '(CFixedPoint)10')]" }
+    szse_text = { text = "SZSE_CA_CASH_COMPACT" tooltip = "SZSE_CA_EXPANSION" }
+    szse_text = { text = "SZSE_AF_STATUS" tooltip = "SZSE_AF_STATUS_TT" }
+    szse_text = { text = "SZSE_CA_OWNERSHIP" }
+    button = { using = default_button size = { 508 34 } text = "SZSE_CA_TENDER"
+        tooltip = "SZSE_CA_TENDER_TT"
+        enabled = "[GetScriptedGui('szse_ca_tender').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+        onclick = "[GetScriptedGui('szse_ca_tender').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_1" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)1')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_2" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)2')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_3" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)3')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_4" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)4')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_5" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)5')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_6" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)6')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_7" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)7')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_8" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)8')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_9" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)9')]" }
+ szse_text = { text = "SZSE_CA_REASON_TENDER_10" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ca_tender_reason_display'), '(CFixedPoint)10')]" }
+ szse_ext_company_control_block = {}
+}
+}
+# Reserve safety and readable tables v1

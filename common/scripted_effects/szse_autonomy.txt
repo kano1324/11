@@ -1,0 +1,342 @@
+﻿# Country scope: book a completed non-native-income pool credit.
+# Called only after its real native cash leg; reversals are not income.
+szse_auto_record_pool_credit_effect = {
+ if = { limit = { NOT = { has_variable = szse_pool_credit_total } }
+  set_variable = { name = szse_pool_credit_total value = 0 } }
+ change_variable = { name = szse_pool_credit_total add = $AMOUNT$ }
+}
+# Country scope: preserve every existing cash/share balance and legacy
+# Treasury principal. Old monthly switches become inert compatibility fields.
+szse_auto_initialize_effect = {
+ if = { limit = { has_variable = szse_schema_version has_variable = szse_macro_schema NOT = { has_variable = szse_auto_schema } }
+  szse_pool_funding_initialize_effect = yes
+set_variable = { name = szse_auto_schema value = 1 }
+set_variable = { name = szse_auto_week value = -1 }
+set_variable = { name = szse_auto_month value = szse_fin_month_key }
+set_variable = { name = szse_auto_health value = 50 }
+set_variable = { name = szse_auto_profit value = 0 }
+set_variable = { name = szse_auto_assets value = 0 }
+set_variable = { name = szse_auto_source_previous value = investment_pool }
+set_variable = { name = szse_auto_source_trend value = 0 }
+set_variable = { name = szse_auto_company_mood value = 50 }
+set_variable = { name = szse_auto_household_mood value = 50 }
+set_variable = { name = szse_auto_company_noise value = 0 }
+set_variable = { name = szse_auto_household_noise value = 0 }
+set_variable = { name = szse_auto_return_now value = 0 }
+set_variable = { name = szse_auto_return_sum value = 0 }
+set_variable = { name = szse_auto_count value = 0 }
+set_variable = { name = szse_auto_lag_1 value = 0 }
+set_variable = { name = szse_auto_lag_2 value = 0 }
+set_variable = { name = szse_auto_lag_3 value = 0 }
+set_variable = { name = szse_auto_cursor value = 0 }
+set_variable = { name = szse_auto_company_net value = 0 }
+set_variable = { name = szse_auto_household_net value = 0 }
+set_variable = { name = szse_auto_household_inflow value = 0 }
+set_variable = { name = szse_auto_household_outflow value = 0 }
+  remove_variable = szse_pool_company_standing
+  remove_variable = szse_pool_household_standing
+  szse_auto_fundamentals_effect = yes
+ }
+ # Flow-policy migration preserves all assets and begins observing TODAY.
+ if = { limit = { has_variable = szse_auto_schema NOT = { has_variable = szse_auto_flow_schema } }
+  set_variable = { name = szse_auto_flow_schema value = 1 }
+  set_variable = { name = szse_auto_source_previous value = investment_pool }
+  set_variable = { name = szse_auto_credits_previous value = szse_auto_pool_credits }
+  set_variable = { name = szse_auto_participation value = 25 }
+  set_variable = { name = szse_auto_surplus_snapshot value = 0 }
+  set_variable = { name = szse_auto_source_available value = investment_pool }
+  set_variable = { name = szse_auto_company_principal_snapshot value = szse_auto_company_principal }
+  set_variable = { name = szse_auto_household_principal_snapshot value = szse_auto_household_principal }
+  set_variable = { name = szse_auto_month_budget value = 0 }
+  set_variable = { name = szse_auto_reserve_snapshot value = szse_auto_construction_reserve }
+  set_variable = { name = szse_auto_month value = szse_fin_month_key }
+ }
+
+ szse_pd_initialize_effect = yes
+}
+# One monthly scan of cached company operations, before dividends/funding.
+szse_auto_fundamentals_effect = {
+ set_variable = { name = szse_auto_profit value = 0 }
+ set_variable = { name = szse_auto_assets value = 0 }
+ set_variable = { name = szse_pd_weight_sum value = 0 }
+ every_company = { limit = { has_variable = szse_fin_weekly has_variable = szse_fin_owned }
+ if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { szse_pd_weight_effect = yes } }
+  owner = {
+   change_variable = { name = szse_auto_profit add = prev.var:szse_fin_weekly }
+   change_variable = { name = szse_auto_assets add = { value = prev.var:szse_fin_owned multiply = 10000 } }
+  }
+ }
+ set_variable = { name = szse_auto_health value = szse_auto_profit_score }
+ set_variable = { name = szse_auto_source_trend value = szse_auto_source_change }
+}
+szse_auto_company_in_effect = {
+ if = { limit = { var:szse_auto_company_in_plan > 0 investment_pool >= var:szse_auto_company_in_plan szse_auto_source_above_reserve >= var:szse_auto_company_in_plan }
+  set_variable = { name = szse_auto_before value = investment_pool }
+  set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_company_in_plan multiply = -1 } }
+  add_investment_pool = var:szse_auto_transfer
+  set_variable = { name = szse_auto_actual value = { value = var:szse_auto_before subtract = investment_pool } }
+  if = { limit = { var:szse_auto_actual = var:szse_auto_company_in_plan }
+   change_variable = { name = szse_company_cash add = var:szse_auto_actual }
+   change_variable = { name = szse_company_source_inflow add = var:szse_auto_actual }
+   change_variable = { name = szse_auto_company_net add = var:szse_auto_actual }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+  else = {
+   set_variable = { name = szse_auto_reverse value = { value = var:szse_auto_actual multiply = 1 } }
+   add_investment_pool = var:szse_auto_reverse
+   set_variable = { name = szse_auto_source_error value = 1 }
+  }
+ }
+}
+szse_auto_company_out_effect = {
+ if = { limit = { var:szse_auto_company_out_plan > 0 var:szse_company_cash >= var:szse_auto_company_out_plan }
+  set_variable = { name = szse_auto_before value = investment_pool }
+  set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_company_out_plan multiply = 1 } }
+  add_investment_pool = var:szse_auto_transfer
+  set_variable = { name = szse_auto_actual value = { value = investment_pool subtract = var:szse_auto_before } }
+  if = { limit = { var:szse_auto_actual = var:szse_auto_company_out_plan }
+   change_variable = { name = szse_company_cash subtract = var:szse_auto_actual }
+   change_variable = { name = szse_company_source_outflow add = var:szse_auto_actual }
+   change_variable = { name = szse_auto_company_net subtract = var:szse_auto_actual }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+  else = {
+   set_variable = { name = szse_auto_reverse value = { value = var:szse_auto_actual multiply = -1 } }
+   add_investment_pool = var:szse_auto_reverse
+   set_variable = { name = szse_auto_source_error value = 1 }
+  }
+ }
+}
+szse_auto_household_in_effect = {
+ if = { limit = { var:szse_auto_household_in_plan > 0 investment_pool >= var:szse_auto_household_in_plan szse_auto_source_above_reserve >= var:szse_auto_household_in_plan }
+  set_variable = { name = szse_auto_before value = investment_pool }
+  set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_household_in_plan multiply = -1 } }
+  add_investment_pool = var:szse_auto_transfer
+  set_variable = { name = szse_auto_actual value = { value = var:szse_auto_before subtract = investment_pool } }
+  if = { limit = { var:szse_auto_actual = var:szse_auto_household_in_plan }
+   change_variable = { name = szse_household_cash add = var:szse_auto_actual }
+   change_variable = { name = szse_auto_household_inflow add = var:szse_auto_actual }
+   change_variable = { name = szse_auto_household_net add = var:szse_auto_actual }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+  else = {
+   set_variable = { name = szse_auto_reverse value = { value = var:szse_auto_actual multiply = 1 } }
+   add_investment_pool = var:szse_auto_reverse
+   set_variable = { name = szse_auto_source_error value = 1 }
+  }
+ }
+}
+szse_auto_household_out_effect = {
+ if = { limit = { var:szse_auto_household_out_plan > 0 var:szse_household_cash >= var:szse_auto_household_out_plan }
+  set_variable = { name = szse_auto_before value = investment_pool }
+  set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_household_out_plan multiply = 1 } }
+  add_investment_pool = var:szse_auto_transfer
+  set_variable = { name = szse_auto_actual value = { value = investment_pool subtract = var:szse_auto_before } }
+  if = { limit = { var:szse_auto_actual = var:szse_auto_household_out_plan }
+   change_variable = { name = szse_household_cash subtract = var:szse_auto_actual }
+   change_variable = { name = szse_auto_household_outflow add = var:szse_auto_actual }
+   change_variable = { name = szse_auto_household_net subtract = var:szse_auto_actual }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+  else = {
+   set_variable = { name = szse_auto_reverse value = { value = var:szse_auto_actual multiply = -1 } }
+   add_investment_pool = var:szse_auto_reverse
+   set_variable = { name = szse_auto_source_error value = 1 }
+  }
+ }
+}
+# Called only by calendar timers. Upgrade waits until the next month;
+# no backfill, no automatic Treasury subsidy, no withdrawal of frozen orders.
+szse_auto_month_effect = {
+ szse_auto_initialize_effect = yes
+ if = { limit = { has_variable = szse_auto_schema var:szse_auto_month < szse_fin_month_key }
+  set_variable = { name = szse_auto_month value = szse_fin_month_key }
+  szse_gr_country_month_effect = yes
+  szse_auto_fundamentals_effect = yes
+  set_variable = { name = szse_auto_company_net value = 0 }
+  set_variable = { name = szse_auto_household_net value = 0 }
+  set_variable = { name = szse_auto_source_error value = 0 }
+  # Retire old Treasury pilot principal along its ORIGINAL checked channel.
+  szse_household_grant_return_effect = yes
+  szse_bond_reconcile_effect = yes
+  set_variable = { name = szse_auto_source_available value = szse_auto_source_live }
+  set_variable = { name = szse_auto_surplus_snapshot value = szse_auto_observed_surplus }
+  set_variable = { name = szse_auto_reserve_snapshot value = szse_auto_construction_reserve }
+  szse_div_country_month_effect = yes
+  set_variable = { name = szse_auto_company_principal_snapshot value = szse_auto_company_principal }
+  set_variable = { name = szse_auto_household_principal_snapshot value = szse_auto_household_principal }
+set_variable = { name = szse_auto_company_assets_snapshot value = szse_mkt_company_assets }
+set_variable = { name = szse_auto_company_free_snapshot value = szse_auto_company_fundable_cash }
+set_variable = { name = szse_auto_household_assets_snapshot value = szse_mkt_household_assets }
+set_variable = { name = szse_auto_household_free_snapshot value = szse_auto_household_fundable_cash }
+set_variable = { name = szse_auto_company_in_plan value = szse_auto_company_in }
+set_variable = { name = szse_auto_company_out_plan value = szse_auto_company_out }
+set_variable = { name = szse_auto_household_in_plan value = szse_auto_household_in }
+set_variable = { name = szse_auto_household_out_plan value = szse_auto_household_out }
+set_variable = { name = szse_auto_month_budget value = szse_auto_total_in }
+szse_auto_company_in_effect = yes
+szse_auto_company_out_effect = yes
+szse_auto_household_in_effect = yes
+szse_auto_household_out_effect = yes
+  # Store the source AFTER our debits: next trend measures external change.
+  set_variable = { name = szse_auto_source_previous value = investment_pool }
+  set_variable = { name = szse_auto_credits_previous value = szse_auto_pool_credits }
+  # After prior-month dividends and the current source transfer, eligible
+  # profitable companies can sell new stock to the corporate pool for cash.
+  szse_af_country_month_effect = yes
+ }
+}
+# Existing published quotes only. Mechanical ex-dividend/dilution changes
+# reset the comparison and cannot masquerade as a panic price signal.
+szse_auto_observe_effect = {
+ var:szse_reg_issuer = { change_variable = { name = szse_auto_listed_count add = 1 } }
+ if = { limit = { has_variable = szse_auto_price var:szse_auto_price > 0
+                  var:szse_auto_price_revision = szse_auto_revision }
+  var:szse_reg_issuer = {
+   change_variable = { name = szse_auto_return_sum add = prev.szse_auto_market_return }
+   change_variable = { name = szse_auto_count add = 1 }
+  }
+ }
+ set_variable = { name = szse_auto_price value = var:szse_cap_price }
+ set_variable = { name = szse_auto_price_revision value = szse_auto_revision }
+ # Stable round robin: choose lowest live serial greater than previous cursor.
+ var:szse_reg_issuer = {
+  # Prefer the player's offered stock when a private buyer slot is free.
+  if = { limit = { NOT = { exists = var:szse_auto_sell_target }
+       prev = { has_variable = szse_tr_state_side var:szse_tr_state_side = 2
+        OR = { var:szse_tr_company_side = 0 var:szse_tr_household_side = 0 } } }
+   set_variable = { name = szse_auto_sell_target value = prev }
+  }
+  if = { limit = { OR = { NOT = { exists = var:szse_auto_first }
+                         prev.var:szse_reg_serial < var:szse_auto_first.var:szse_reg_serial } }
+   set_variable = { name = szse_auto_first value = prev }
+  }
+  if = { limit = { prev.var:szse_reg_serial > var:szse_auto_cursor
+       OR = { NOT = { exists = var:szse_auto_target }
+              prev.var:szse_reg_serial < var:szse_auto_target.var:szse_reg_serial } }
+   set_variable = { name = szse_auto_target value = prev }
+  }
+ }
+}
+szse_auto_orders_effect = {
+szse_sc_auto_orders_effect = yes
+ # Registry scope. Preserve the player's selected quantity and active slots.
+ if = { limit = { szse_tr_can_open = yes }
+  if = { limit = { has_variable = szse_tr_selected_lot }
+   set_variable = { name = szse_auto_saved_lot value = var:szse_tr_selected_lot } }
+  # Valuation-disciplined & two-way liquidity: profit-taking/rebalancing sell precedes blind chasing!
+  if = { limit = { szse_auto_company_liquidity_sell_lot >= 100 }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_company_liquidity_sell_lot }
+   szse_tr_order_company_sell_effect = yes
+  }
+  else_if = { limit = { szse_auto_company_buy_lot >= 100 szse_auto_valuation_ratio < 1.20 }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_company_buy_lot }
+   szse_tr_order_company_buy_effect = yes
+  }
+  # Household pool alternates/supplies into institutional/state demand or takes profit on spikes.
+  if = { limit = { szse_auto_household_liquidity_sell_lot >= 100 }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_household_liquidity_sell_lot }
+   szse_tr_order_household_sell_effect = yes
+  }
+  else_if = { limit = { szse_auto_household_buy_lot >= 100 szse_auto_valuation_ratio < 1.35 }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_household_buy_lot }
+   szse_tr_order_household_buy_effect = yes
+  }
+  # A founder can recycle prior sale proceeds; never credit new cash.
+  if = { limit = { szse_auto_founder_buyback >= 100
+       szse_tr_buy_limit <= szse_auto_buyback_ceiling }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_founder_buyback }
+   szse_tr_order_founder_buy_effect = yes
+  }
+  # Match existing funded demand with existing founder stock, retaining 50%.
+  if = { limit = { szse_auto_founder_supply >= 10
+       NOT = { AND = { has_variable = szse_tr_state_side var:szse_tr_state_side = 2 } } }
+   set_variable = { name = szse_tr_selected_lot value = szse_auto_founder_supply }
+   szse_tr_order_founder_sell_effect = yes
+  }
+  if = { limit = { has_variable = szse_auto_saved_lot }
+   set_variable = { name = szse_tr_selected_lot value = var:szse_auto_saved_lot }
+   remove_variable = szse_auto_saved_lot
+  }
+  else = { remove_variable = szse_tr_selected_lot }
+ }
+}
+szse_auto_week_effect = {
+ szse_auto_initialize_effect = yes
+ if = { limit = { has_variable = szse_auto_schema var:szse_auto_week < var:szse_macro_weeks }
+  # Persist the guard BEFORE RNG/order admission, including on cold reload.
+  set_variable = { name = szse_auto_week value = var:szse_macro_weeks }
+  set_variable = { name = szse_auto_return_sum value = 0 }
+  set_variable = { name = szse_auto_count value = 0 }
+  set_variable = { name = szse_auto_listed_count value = 0 }
+  remove_variable = szse_auto_first
+  remove_variable = szse_auto_target
+  remove_variable = szse_auto_sell_target
+  if = { limit = { has_variable = szse_reg_schema }
+   every_in_list = { variable = szse_reg_entries
+    limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price > 0 }
+    szse_auto_observe_effect = yes
+   }
+  }
+  set_variable = { name = szse_auto_return_now value = szse_auto_return }
+random_list = {
+10 = { set_variable = { name = szse_auto_company_noise value = -4 }
+}
+20 = { set_variable = { name = szse_auto_company_noise value = -2 }
+}
+40 = { set_variable = { name = szse_auto_company_noise value = 0 }
+}
+20 = { set_variable = { name = szse_auto_company_noise value = 2 }
+}
+10 = { set_variable = { name = szse_auto_company_noise value = 4 }
+}
+}
+random_list = {
+10 = { set_variable = { name = szse_auto_household_noise value = -14 }
+}
+20 = { set_variable = { name = szse_auto_household_noise value = -7 }
+}
+40 = { set_variable = { name = szse_auto_household_noise value = 0 }
+}
+20 = { set_variable = { name = szse_auto_household_noise value = 7 }
+}
+10 = { set_variable = { name = szse_auto_household_noise value = 14 }
+}
+}
+  set_variable = { name = szse_auto_company_mood value = szse_auto_company_next }
+  set_variable = { name = szse_auto_household_mood value = szse_auto_household_next }
+  set_variable = { name = szse_auto_lag_3 value = var:szse_auto_lag_2 }
+  set_variable = { name = szse_auto_lag_2 value = var:szse_auto_lag_1 }
+  set_variable = { name = szse_auto_lag_1 value = var:szse_auto_return_now }
+  if = { limit = { NOT = { exists = var:szse_auto_target } exists = var:szse_auto_first }
+   set_variable = { name = szse_auto_target value = var:szse_auto_first } }
+  if = { limit = { exists = var:szse_auto_target }
+   szse_as_begin_effect = yes
+   set_variable = { name = szse_auto_cursor value = var:szse_auto_target.var:szse_reg_serial }
+   var:szse_auto_target = { szse_auto_orders_effect = yes }
+   # Process every other live issuer, wrapping around the rotating first slot.
+   # Per-security budgets prevent the first company consuming the whole wallet.
+   every_in_list = { variable = szse_reg_entries
+    limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1
+     var:szse_cap_price > 0 var:szse_reg_serial > prev.var:szse_auto_cursor }
+    szse_auto_orders_effect = yes
+   }
+   every_in_list = { variable = szse_reg_entries
+    limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1
+     var:szse_cap_price > 0 var:szse_reg_serial < prev.var:szse_auto_cursor }
+    szse_auto_orders_effect = yes
+   }
+  
+   szse_as_end_effect = yes
+  }
+  remove_variable = szse_auto_first
+  remove_variable = szse_auto_target
+  remove_variable = szse_auto_sell_target
+ }
+}
+
+# Securities credit adapter v1
+# Automatic-order asset snapshot adapter v1
+
+# Credit flow adapter v1
+# Pooled owner-profit distribution adapter v2

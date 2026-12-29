@@ -1,0 +1,158 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Modules 11, 12 & 6-Finish Values:
+# - Global Hot Money & Interest Rate Spillover
+# - 5-Channel Bilateral Exposure Contagion Index
+# - Financial Regulation (4 tiers), Monetary Standard / Gold Standard (4 tiers), Stamp Tax (3 tiers)
+# - Dynamic World Financial Center Score & Rank
+# - Tech Sector Mania & Compact 3-Scalar Short Selling / Short Squeeze
+# Zero new containers, zero new lists!
+# ==============================================================================
+
+# --- Module 12: Financial Regulation, Monetary Standard & Stamp Tax ---
+# szse_ext_reg_law: 0 = Laissez-Faire, 1 = Self-Regulated (default), 2 = Prudential, 3 = State-Controlled
+szse_ext_reg_law = {
+	value = 1
+	if = { limit = { has_variable = szse_ext_reg_law } value = var:szse_ext_reg_law }
+}
+
+# szse_ext_monetary_std: 0 = Free Banking, 1 = Classical Gold Standard, 2 = Independent Central Bank, 3 = Fiat Credit
+szse_ext_monetary_std = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_monetary_std } value = var:szse_ext_monetary_std }
+}
+
+# szse_ext_stamp_tax: 0 = 0% Tax-Free, 1 = 1% Standard, 2 = 3% Wartime Levy
+szse_ext_stamp_tax = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_stamp_tax } value = var:szse_ext_stamp_tax }
+}
+
+szse_ext_last_stamp_revenue = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_last_stamp_revenue } value = var:szse_ext_last_stamp_revenue }
+}
+
+# --- Module 11: Global Interest Rate Spillover, 5-Channel Contagion & WFC Score ---
+szse_ext_global_avg_rate = {
+	value = 4.5
+	if = { limit = { has_variable = szse_ext_global_avg_rate } value = var:szse_ext_global_avg_rate }
+}
+
+# Positive = we offer higher yield/safety attracting hot money; Negative = foreign rate hikes draining us
+szse_ext_rate_differential = {
+	value = szse_ext_bond_rate_1y
+	subtract = szse_ext_global_avg_rate
+	if = { limit = { szse_ext_monetary_std = 1 } add = 0.75 }
+	if = { limit = { szse_ext_capital_controls_active = 1 } value = 0 }
+}
+
+# 5-Channel Bilateral Contagion Index (0..100, strictly driven by real bilateral exposures!)
+szse_ext_contagion_index = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_contagion_index } value = var:szse_ext_contagion_index }
+}
+
+# Dynamic World Financial Center Score (0..100)
+szse_ext_wfc_score = {
+	value = 0
+	if = { limit = { has_variable = szse_banking_schema } add = { value = szse_banking_total_reserves max = 625000 divide = 25000 max = 25 } }
+	add = { value = szse_ext_total_foreign_exposure max = 2500000 divide = 100000 max = 25 }
+	add = { value = szse_fex_adr_listed_count multiply = 4 max = 20 }
+	add = szse_v10_exchange_wfc_bonus
+	if = { limit = { szse_ext_free_zone_count > 0 } add = 10 }
+	if = { limit = { szse_ext_monetary_std = 1 } add = 10 }
+	else_if = { limit = { szse_ext_monetary_std = 2 } add = 8 }
+	if = { limit = { szse_bond_arrears = 0 szse_ext_perm_expropriation_risk = 0 } add = 10 }
+	if = { limit = { szse_ext_capital_controls_active = 1 } subtract = 25 }
+	if = { limit = { is_at_war = yes } subtract = 10 }
+	subtract = { value = szse_ext_sanction_count multiply = 8 max = 32 }
+	min = 0
+	max = 100
+}
+
+szse_ext_wfc_throne = {
+	value = 0
+	if = { limit = { szse_ext_wfc_score >= 70 szse_bond_arrears = 0 szse_ext_capital_controls_active = 0 } value = 1 }
+}
+
+# --- Module 6-Finish: Era Tech Sector Mania & Compact 3-Scalar Short Selling ---
+szse_ext_tech_mania_factor = {
+	value = 0
+	if = { limit = { has_technology_researched = railways } add = 0.015 }
+	if = { limit = { has_technology_researched = bessemer_process } add = 0.015 }
+	if = { limit = { has_technology_researched = electrical_generation } add = 0.02 }
+	if = { limit = { has_technology_researched = combustion_engine } add = 0.02 }
+	if = { limit = { has_technology_researched = radio } add = 0.02 }
+	# Regulation & stamp tax discipline on market valuation
+	if = { limit = { szse_ext_reg_law = 0 } add = 0.04 }
+	else_if = { limit = { szse_ext_reg_law = 3 } subtract = 0.06 }
+	if = { limit = { szse_ext_stamp_tax = 1 } subtract = 0.015 }
+	else_if = { limit = { szse_ext_stamp_tax = 2 } subtract = 0.05 }
+	min = -0.10
+	max = 0.12
+}
+
+# Compact 3-Scalar Short Book on Country Scope (0 containers!)
+# Tracks a £50,000 short position against the domestic market bubble/valuation index with £25,000 real cash margin.
+szse_ext_short_active = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_short_margin var:szse_ext_short_margin > 0 } value = 1 }
+}
+
+szse_ext_short_margin = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_short_margin } value = var:szse_ext_short_margin }
+}
+
+# Live proxy index for short settlement: 100 + bubble_pressure + (cycle_optimism * 0.5)
+szse_ext_market_index_now = {
+	value = 100
+	add = szse_fr_bubble
+	if = { limit = { szse_fe_bubble_days > 0 } subtract = 18 }
+	if = { limit = { szse_fe_debt_days > 0 } subtract = 15 }
+	min = 40
+	max = 220
+}
+
+# Estimated PnL on active short position: (entry_index - current_index) / entry_index * 50,000, clamped to [-25,000, +25,000]
+szse_ext_short_pnl = {
+	value = 0
+	if = {
+		limit = { szse_ext_short_active = 1 has_variable = szse_ext_short_entry var:szse_ext_short_entry > 0 }
+		value = var:szse_ext_short_entry
+		subtract = szse_ext_market_index_now
+		divide = var:szse_ext_short_entry
+		multiply = 50000
+		min = -25000
+		max = 25000
+		floor = yes
+	}
+}
+
+szse_ext_short_can_open = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_schema_version
+			has_variable = szse_state_cash
+			var:szse_state_cash >= 25000
+			szse_ext_short_active = 0
+			OR = { szse_ext_reg_law = 0 szse_ext_reg_law = 1 }
+			szse_cycle_count_display >= 1
+		}
+		value = 1
+	}
+}
+
+# Live listed domestic company count (Country scope, zero RAM)
+szse_story_listed_count = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_reg_schema }
+		every_in_list = {
+			variable = szse_reg_entries
+			limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 }
+			add = 1
+		}
+	}
+}

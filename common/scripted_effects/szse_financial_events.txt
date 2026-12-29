@@ -1,0 +1,243 @@
+﻿szse_fe_initialize_effect = { if = { limit = { has_variable = szse_schema_version NOT = { has_variable = szse_fe_schema } }
+set_variable = { name = szse_fe_schema value = 1 }
+set_variable = { name = szse_fe_credit_base value = 0 }
+set_variable = { name = szse_fe_loss_pending value = 0 }
+set_variable = { name = szse_fe_last_bubble value = 0 }
+set_variable = { name = szse_fe_armed_bubble value = 0 }
+set_variable = { name = szse_fe_boom_ready value = 1 }
+set_variable = { name = szse_fe_boom_cooldown value = 0 }
+set_variable = { name = szse_fe_debt_ready value = 1 }
+set_variable = { name = szse_fe_debt_recovery value = 0 }
+set_variable = { name = szse_fe_bubble_ready value = 1 }
+set_variable = { name = szse_fe_bubble_recovery value = 0 }
+set_variable = { name = szse_fe_valuation_ready value = 1 }
+set_variable = { name = szse_fe_valuation_recovery value = 0 }
+set_variable = { name = szse_fe_valuation_streak value = 0 }
+set_variable = { name = szse_fe_arrears_streak value = 0 }
+set_variable = { name = szse_fe_decline_streak value = 0 }
+set_variable = { name = szse_fe_real_streak value = 0 }
+set_variable = { name = szse_fe_paper_streak value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_h_0_clean value = 0 }
+set_variable = { name = szse_fe_h_1_clean value = 0 }
+set_variable = { name = szse_fe_h_2_clean value = 0 }
+} }
+szse_fe_policy_before_effect = { szse_fe_initialize_effect = yes
+set_variable = { name = szse_fe_old_rate value = szse_banking_policy_rate }
+set_variable = { name = szse_fe_old_reserve value = szse_banking_reserve_policy }
+set_variable = { name = szse_fe_old_risk value = szse_banking_risk_policy }
+set_variable = { name = szse_fe_old_auto value = szse_banking_auto_display }
+}
+szse_fe_policy_after_effect = {
+set_variable = { name = szse_fe_delta_rate value = szse_fe_delta_rate_source }
+set_variable = { name = szse_fe_delta_reserve value = szse_fe_delta_reserve_source }
+set_variable = { name = szse_fe_delta_risk value = szse_fe_delta_risk_source }
+set_variable = { name = szse_fe_delta_auto value = szse_fe_delta_auto_source }
+if = { limit = { OR = { var:szse_fe_delta_rate != 0 var:szse_fe_delta_reserve != 0 var:szse_fe_delta_risk != 0 var:szse_fe_delta_auto != 0 } }
+set_variable = { name = szse_fe_r value = szse_fe_r_source }
+set_variable = { name = szse_fe_q value = szse_fe_q_source }
+set_variable = { name = szse_fe_p value = szse_fe_p_source }
+set_variable = { name = szse_fe_a value = szse_fe_a_source }
+set_variable = { name = szse_fe_direction value = szse_fe_direction_source }
+set_variable = { name = szse_fe_strength value = szse_fe_strength_source }
+set_variable = { name = szse_fe_policy_start value = game_date }
+set_variable = { name = szse_fe_policy_duration value = szse_fe_policy_duration_source }
+set_variable = { name = szse_fe_policy_until value = { value = game_date add = var:szse_fe_policy_duration } }
+set_variable = { name = szse_fe_policy_quote value = szse_fe_policy_quote_source }
+set_variable = { name = szse_fe_policy_equity value = szse_fe_policy_equity_source }
+set_variable = { name = szse_fe_policy_deposit value = { value = var:szse_fe_q multiply = -5 } }
+if = { limit = { var:szse_fe_direction > 0.025 } set_variable = { name = szse_fe_last_event value = 1 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.1 } }
+}
+else_if = { limit = { var:szse_fe_direction < -0.025 } set_variable = { name = szse_fe_last_event value = 2 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.2 } }
+}
+else = { set_variable = { name = szse_fe_last_event value = 3 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.3 } }
+}
+} }
+szse_fe_record_loss_effect = { if = { limit = { has_variable = szse_fe_schema has_variable = szse_fe_receipt_loss var:szse_fe_receipt_loss > 0 } change_variable = { name = szse_fe_loss_pending add = var:szse_fe_receipt_loss }
+ } remove_variable = szse_fe_receipt_loss }
+szse_fe_activate_debt_effect = {
+set_variable = { name = szse_fe_u value = szse_fe_debt_strength }
+set_variable = { name = szse_fe_debt_start value = game_date }
+set_variable = { name = szse_fe_debt_duration value = szse_fe_crisis_duration }
+set_variable = { name = szse_fe_debt_until value = { value = game_date add = var:szse_fe_debt_duration } }
+set_variable = { name = szse_fe_debt_quote value = szse_fe_debt_quote_source }
+set_variable = { name = szse_fe_debt_equity value = szse_fe_debt_equity_source }
+set_variable = { name = szse_fe_debt_spread value = szse_fe_debt_spread_source }
+set_variable = { name = szse_fe_debt_flow value = szse_fe_debt_flow_source }
+set_variable = { name = szse_fe_debt_ready value = 0 }
+set_variable = { name = szse_fe_debt_recovery value = 0 }
+set_variable = { name = szse_fe_boom_until value = game_date }
+set_variable = { name = szse_fe_boom_ready value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_boom_cooldown value = { value = game_date add = 180 } }
+set_variable = { name = szse_fe_last_event value = 10 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.10 } }
+}
+szse_fe_activate_bubble_effect = {
+set_variable = { name = szse_fe_u value = szse_fe_bubble_strength }
+set_variable = { name = szse_fe_bubble_start value = game_date }
+set_variable = { name = szse_fe_bubble_duration value = szse_fe_crisis_duration }
+set_variable = { name = szse_fe_bubble_until value = { value = game_date add = var:szse_fe_bubble_duration } }
+set_variable = { name = szse_fe_bubble_quote value = szse_fe_bubble_quote_source }
+set_variable = { name = szse_fe_bubble_equity value = szse_fe_bubble_equity_source }
+set_variable = { name = szse_fe_bubble_spread value = szse_fe_bubble_spread_source }
+set_variable = { name = szse_fe_bubble_flow value = szse_fe_bubble_flow_source }
+set_variable = { name = szse_fe_bubble_ready value = 0 }
+set_variable = { name = szse_fe_bubble_recovery value = 0 }
+set_variable = { name = szse_fe_boom_until value = game_date }
+set_variable = { name = szse_fe_boom_ready value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_boom_cooldown value = { value = game_date add = 180 } }
+set_variable = { name = szse_fe_last_event value = 11 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.11 } }
+}
+szse_fe_activate_valuation_effect = {
+set_variable = { name = szse_fe_u value = szse_fe_valuation_strength }
+set_variable = { name = szse_fe_valuation_start value = game_date }
+set_variable = { name = szse_fe_valuation_duration value = szse_fe_crisis_duration }
+set_variable = { name = szse_fe_valuation_until value = { value = game_date add = var:szse_fe_valuation_duration } }
+set_variable = { name = szse_fe_valuation_quote value = szse_fe_valuation_quote_source }
+set_variable = { name = szse_fe_valuation_equity value = szse_fe_valuation_equity_source }
+set_variable = { name = szse_fe_valuation_spread value = szse_fe_valuation_spread_source }
+set_variable = { name = szse_fe_valuation_flow value = szse_fe_valuation_flow_source }
+set_variable = { name = szse_fe_valuation_ready value = 0 }
+set_variable = { name = szse_fe_valuation_recovery value = 0 }
+set_variable = { name = szse_fe_boom_until value = game_date }
+set_variable = { name = szse_fe_boom_ready value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_boom_cooldown value = { value = game_date add = 180 } }
+set_variable = { name = szse_fe_last_event value = 12 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.12 } }
+}
+szse_fe_activate_real_effect = {
+set_variable = { name = szse_fe_u value = szse_fe_real_strength }
+set_variable = { name = szse_fe_boom_start value = game_date }
+set_variable = { name = szse_fe_boom_duration value = szse_fe_real_duration }
+set_variable = { name = szse_fe_boom_until value = { value = game_date add = var:szse_fe_boom_duration } }
+set_variable = { name = szse_fe_boom_quote value = szse_fe_real_quote_source }
+set_variable = { name = szse_fe_boom_equity value = szse_fe_real_equity_source }
+set_variable = { name = szse_fe_boom_spread value = szse_fe_real_spread_source }
+set_variable = { name = szse_fe_boom_flow value = szse_fe_real_flow_source }
+set_variable = { name = szse_fe_boom_kind value = 20 }
+set_variable = { name = szse_fe_boom_bubble value = 0 }
+set_variable = { name = szse_fe_boom_ready value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_boom_cooldown value = { value = var:szse_fe_boom_until add = 180 } }
+set_variable = { name = szse_fe_last_event value = 20 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.20 } }
+}
+szse_fe_activate_paper_effect = {
+set_variable = { name = szse_fe_u value = szse_fe_paper_strength }
+set_variable = { name = szse_fe_boom_start value = game_date }
+set_variable = { name = szse_fe_boom_duration value = szse_fe_paper_duration }
+set_variable = { name = szse_fe_boom_until value = { value = game_date add = var:szse_fe_boom_duration } }
+set_variable = { name = szse_fe_boom_quote value = szse_fe_paper_quote_source }
+set_variable = { name = szse_fe_boom_equity value = szse_fe_paper_equity_source }
+set_variable = { name = szse_fe_boom_spread value = szse_fe_paper_spread_source }
+set_variable = { name = szse_fe_boom_flow value = szse_fe_paper_flow_source }
+set_variable = { name = szse_fe_boom_kind value = 21 }
+set_variable = { name = szse_fe_boom_bubble value = szse_fe_paper_bubble_source }
+set_variable = { name = szse_fe_boom_ready value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_boom_cooldown value = { value = var:szse_fe_boom_until add = 180 } }
+set_variable = { name = szse_fe_last_event value = 21 }
+if = { limit = { is_ai = no } trigger_event = { id = szse_financial_events.21 } }
+}
+szse_fe_month_effect = {
+ szse_fe_initialize_effect = yes
+ if = { limit = { has_variable = szse_fe_schema has_variable = szse_cycle_month
+ var:szse_cycle_month = szse_fin_month_key
+ OR = { NOT = { has_variable = szse_fe_month } var:szse_fe_month < szse_fin_month_key } }
+if = { limit = { OR = { NOT = { has_variable = szse_fe_month } szse_fe_previous_month != szse_fe_month_key } }
+set_variable = { name = szse_fe_valuation_streak value = 0 }
+set_variable = { name = szse_fe_arrears_streak value = 0 }
+set_variable = { name = szse_fe_decline_streak value = 0 }
+set_variable = { name = szse_fe_real_streak value = 0 }
+set_variable = { name = szse_fe_paper_streak value = 0 }
+set_variable = { name = szse_fe_debt_recovery value = 0 }
+set_variable = { name = szse_fe_bubble_recovery value = 0 }
+set_variable = { name = szse_fe_valuation_recovery value = 0 }
+set_variable = { name = szse_fe_boom_recovery value = 0 }
+set_variable = { name = szse_fe_credit_base value = 0 }
+set_variable = { name = szse_fe_armed_bubble value = 0 }
+set_variable = { name = szse_fe_h_0_clean value = 0 }
+set_variable = { name = szse_fe_h_1_clean value = 0 }
+set_variable = { name = szse_fe_h_2_clean value = 0 }
+}
+set_variable = { name = szse_fe_credit_observed value = szse_fe_credit_source }
+set_variable = { name = szse_fe_arrears_observed value = szse_fe_arrears_source }
+set_variable = { name = szse_fe_loss_rate value = 0 }
+set_variable = { name = szse_fe_arrears_rate value = 0 }
+set_variable = { name = szse_fe_credit_valid value = 0 }
+if = { limit = { var:szse_fe_credit_base > 0 szse_fe_ledgers_observed = yes } set_variable = { name = szse_fe_loss_rate value = szse_fe_loss_rate_source }
+set_variable = { name = szse_fe_arrears_rate value = szse_fe_arrears_rate_source }
+set_variable = { name = szse_fe_credit_valid value = 1 }
+}
+set_variable = { name = szse_fe_profit_ready value = 0 }
+set_variable = { name = szse_fe_profit_growth value = 0 }
+if = { limit = { var:szse_fe_profit_count > 0 var:szse_fe_profit_previous > 0 } set_variable = { name = szse_fe_profit_ready value = 1 }
+set_variable = { name = szse_fe_profit_growth value = szse_fe_profit_growth_source }
+}
+set_variable = { name = szse_fe_h_2_clean value = var:szse_fe_h_1_clean }
+set_variable = { name = szse_fe_h_1_clean value = var:szse_fe_h_0_clean }
+set_variable = { name = szse_fe_h_0_clean value = 0 }
+if = { limit = { has_variable = szse_fe_index_clean var:szse_fe_index_clean = 1 } set_variable = { name = szse_fe_h_0_clean value = 1 }
+}
+set_variable = { name = szse_fe_drawdown value = 0 }
+if = { limit = { szse_tr_count_display >= 3 var:szse_fe_h_0_clean = 1 var:szse_fe_h_1_clean = 1 var:szse_fe_h_2_clean = 1 var:szse_tr_h_0_index_valid = 1 var:szse_tr_h_1_index_valid = 1 var:szse_tr_h_2_index_valid = 1 var:szse_tr_h_0_month = szse_fin_month_key var:szse_tr_h_1_month = szse_fe_prior_month_key var:szse_tr_h_2_month = szse_fe_two_months_ago szse_fe_peak_source > 0 } set_variable = { name = szse_fe_drawdown value = szse_fe_drawdown_source }
+}
+if = { limit = { var:szse_cycle_pe_count > 0 var:szse_cycle_overvaluation > 0.50 } change_variable = { name = szse_fe_valuation_streak add = 1 }
+ } else = { set_variable = { name = szse_fe_valuation_streak value = 0 }
+ }
+if = { limit = { var:szse_fe_credit_valid = 1 var:szse_fe_arrears_rate >= 0.02 } change_variable = { name = szse_fe_arrears_streak add = 1 }
+ } else = { set_variable = { name = szse_fe_arrears_streak value = 0 }
+ }
+if = { limit = { var:szse_fe_profit_ready = 1 var:szse_fe_profit_growth <= -0.05 } change_variable = { name = szse_fe_decline_streak add = 1 }
+ } else = { set_variable = { name = szse_fe_decline_streak value = 0 }
+ }
+if = { limit = { var:szse_fe_credit_valid = 1 var:szse_fe_loss_rate < 0.01 var:szse_fe_arrears_rate < 0.005 } change_variable = { name = szse_fe_debt_recovery add = 1 }
+ } else = { set_variable = { name = szse_fe_debt_recovery value = 0 }
+ }
+if = { limit = { var:szse_cycle_count > 0 var:szse_cycle_bubble < 40 var:szse_fe_drawdown < 0.10 var:szse_fe_decline_streak = 0 } change_variable = { name = szse_fe_bubble_recovery add = 1 }
+ } else = { set_variable = { name = szse_fe_bubble_recovery value = 0 }
+ }
+if = { limit = { var:szse_cycle_pe_count > 0 var:szse_cycle_overvaluation < 0.25 } change_variable = { name = szse_fe_valuation_recovery add = 1 }
+ } else = { set_variable = { name = szse_fe_valuation_recovery value = 0 }
+ }
+if = { limit = { var:szse_fe_debt_recovery >= 3 szse_fe_debt_days = 0 } set_variable = { name = szse_fe_debt_ready value = 1 }
+}
+if = { limit = { var:szse_fe_bubble_recovery >= 3 szse_fe_bubble_days = 0 } set_variable = { name = szse_fe_bubble_ready value = 1 }
+}
+if = { limit = { var:szse_fe_valuation_recovery >= 3 szse_fe_valuation_days = 0 } set_variable = { name = szse_fe_valuation_ready value = 1 }
+}
+if = { limit = { szse_fe_real_conditions = yes } change_variable = { name = szse_fe_real_streak add = 1 }
+ } else = { set_variable = { name = szse_fe_real_streak value = 0 }
+ }
+if = { limit = { szse_fe_paper_conditions = yes } change_variable = { name = szse_fe_paper_streak add = 1 }
+ } else = { set_variable = { name = szse_fe_paper_streak value = 0 }
+ }
+if = { limit = { szse_fe_boom_sources_ready = yes szse_fe_real_conditions = no szse_fe_paper_conditions = no } change_variable = { name = szse_fe_boom_recovery add = 1 }
+ } else = { set_variable = { name = szse_fe_boom_recovery value = 0 }
+ }
+if = { limit = { szse_fe_today >= var:szse_fe_boom_cooldown var:szse_fe_boom_recovery >= 3 szse_fe_boom_days = 0 } set_variable = { name = szse_fe_boom_ready value = 1 }
+}
+if = { limit = { var:szse_fe_debt_ready = 1 var:szse_fe_credit_valid = 1
+ OR = { var:szse_fe_loss_rate >= 0.03 var:szse_fe_arrears_streak >= 2 } } szse_fe_activate_debt_effect = yes }
+else_if = { limit = { var:szse_fe_bubble_ready = 1 var:szse_fe_armed_bubble = 1
+ var:szse_cycle_count > 0 OR = { var:szse_fe_drawdown >= 0.10 var:szse_fe_decline_streak >= 2 } } szse_fe_activate_bubble_effect = yes }
+else_if = { limit = { var:szse_fe_valuation_ready = 1 var:szse_fe_valuation_streak >= 2 } szse_fe_activate_valuation_effect = yes }
+else_if = { limit = { szse_fe_crisis_active = no szse_fe_boom_days = 0 var:szse_fe_boom_ready = 1 szse_fe_today >= var:szse_fe_boom_cooldown }
+ if = { limit = { var:szse_fe_real_streak >= 3 } szse_fe_activate_real_effect = yes }
+ else_if = { limit = { var:szse_fe_paper_streak >= 2 } szse_fe_activate_paper_effect = yes } }
+if = { limit = { var:szse_cycle_count > 0 var:szse_cycle_bubble >= 60 } set_variable = { name = szse_fe_armed_bubble value = 1 }
+}
+else_if = { limit = { var:szse_fe_bubble_recovery >= 3 } set_variable = { name = szse_fe_armed_bubble value = 0 }
+}
+set_variable = { name = szse_fe_last_bubble value = var:szse_cycle_bubble }
+set_variable = { name = szse_fe_credit_base value = var:szse_fe_credit_observed }
+set_variable = { name = szse_fe_loss_pending value = 0 }
+set_variable = { name = szse_fe_month value = szse_fin_month_key }
+} }

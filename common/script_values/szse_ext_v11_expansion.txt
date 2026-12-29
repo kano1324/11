@@ -1,0 +1,179 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Script Values
+# Modules A (FX & Monetary Union), B (Campaign Finance / Syndicate),
+# C (Global Financial Hegemony Race & Seigniorage), D (Difficulty & Smart SWF)
+# Strictly zero self-recursion, zero new containers!
+# ==============================================================================
+
+# --- Module A: Exchange Rate Policy & Currency Strength Index ---
+# 0 = Market Parity (default), 1 = Competitive Devaluation, 2 = Strong Reserve Currency
+szse_v11_fx_policy = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_fx_policy } value = var:szse_v11_fx_policy }
+}
+
+# Currency Exchange Index (50..145, 100 = Gold Parity)
+szse_v11_fx_index = {
+	value = szse_cb_currency_backing
+	if = { limit = { szse_ext_credit_rating = 5 } add = 8 }
+	else_if = { limit = { szse_ext_credit_rating = 4 } add = 4 }
+	else_if = { limit = { szse_ext_credit_rating = 2 } subtract = 10 }
+	else_if = { limit = { szse_ext_credit_rating = 1 } subtract = 22 }
+	if = { limit = { szse_v11_fx_policy = 1 } subtract = 16 }
+	else_if = { limit = { szse_v11_fx_policy = 2 } add = 14 }
+	if = { limit = { szse_bond_arrears > 0 } subtract = 18 }
+	min = 50
+	max = 145
+}
+
+# Whether Power Bloc Monetary Union is active for this country (leader toggled or member of active union)
+szse_v11_monetary_union_on = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_monetary_union_on } value = var:szse_v11_monetary_union_on }
+}
+
+szse_v11_monetary_union_status = {
+	value = 0
+	if = {
+		limit = { is_in_power_bloc = yes }
+		if = {
+			limit = { is_power_bloc_leader = yes szse_v11_monetary_union_on = 1 }
+			value = 2
+		}
+		else_if = {
+			limit = { power_bloc.power_bloc_leader ?= { has_variable = szse_v11_monetary_union_on var:szse_v11_monetary_union_on = 1 } }
+			value = 1
+		}
+	}
+}
+
+# --- Module B: Financial Magnates, Syndicate Lock & Campaign Finance ---
+szse_v11_reg_locked = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_reg_locked_t } value = 1 }
+}
+
+szse_v11_campaign_active = {
+	value = 0
+	if = { limit = { has_modifier = szse_ext_v11_campaign_finance } value = 1 }
+}
+
+szse_v11_capital_strike_active = {
+	value = 0
+	if = { limit = { has_modifier = szse_ext_v11_capital_strike } value = 1 }
+}
+
+szse_v11_syndicate_active = {
+	value = 0
+	if = { limit = { has_modifier = szse_ext_v11_syndicate_pact } value = 1 }
+}
+
+# O(1) Cached Active Financial Magnate Trait Presence (Refreshed Monthly, Zero UI Character Loop!)
+szse_v11_has_banking_dynasty = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_has_banking_dynasty } value = var:szse_v11_has_banking_dynasty }
+}
+
+szse_v11_has_railway_tycoon = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_has_railway_tycoon } value = var:szse_v11_has_railway_tycoon }
+}
+
+szse_v11_has_market_speculator = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_has_market_speculator } value = var:szse_v11_has_market_speculator }
+}
+
+szse_v11_has_central_banker = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_has_central_banker } value = var:szse_v11_has_central_banker }
+}
+
+# --- Module C: Global Financial Hegemony Race (Multi-Power Score & Share %) ---
+# Fair symmetric formula for Player & AI:
+#   Hegemony Score = Capital Base (GDP in £M + Banking/Cross-Border/Investment Depth)
+#                  * Financial Quality Multiplier (Credit, Recognition, Gold/Currency, Exchanges, Openness, Peace)
+szse_v11_hegemony_score_live = {
+	value = 0
+	# 1. Capital Base: Real Economic Scale (1 pt per £1M GDP, multiply-first to avoid >=922M divide overflow!)
+	add = { value = gdp multiply = 0.001 divide = 1000 min = 1 max = 10000 }
+	# 2. Financial Asset & Cross-Border Custody Depth (pre-capped before divide!)
+	if = {
+		limit = { is_ai = no }
+		if = { limit = { has_variable = szse_banking_schema } add = { value = szse_banking_total_reserves max = 100000000 divide = 200000 min = 0 max = 500 } }
+		add = { value = szse_ext_total_foreign_exposure max = 160000000 divide = 200000 min = 0 max = 800 }
+		add = { value = szse_bond_foreign max = 100000000 divide = 200000 min = 0 max = 500 }
+	}
+	else = {
+		add = { value = investment_pool max = 60000000 divide = 500000 min = 0 max = 120 }
+	}
+	if = { limit = { scaled_gold_reserves >= 0.05 } add = { value = scaled_gold_reserves multiply = 15 max = 15 } }
+
+	# 3. Recognition & Sovereign Creditworthiness Multiplier (Symmetric!)
+	if = { limit = { is_country_type = unrecognized } multiply = 0.45 }
+	if = { limit = { szse_ext_credit_rating = 5 } multiply = 1.25 }
+	else_if = { limit = { szse_ext_credit_rating = 4 } multiply = 1.12 }
+	else_if = { limit = { szse_ext_credit_rating = 2 } multiply = 0.70 }
+	else_if = { limit = { szse_ext_credit_rating = 1 } multiply = 0.35 }
+
+	# 4. Stock Exchanges, Historic Financial Hubs, Monetary Anchor & Magnates Multiplier
+	if = {
+		limit = { is_ai = no }
+		if = { limit = { szse_ext_monetary_std = 1 } multiply = 1.12 }
+		else_if = { limit = { szse_ext_monetary_std = 2 } multiply = 1.08 }
+		if = { limit = { szse_cb_currency_backing < 55 } multiply = 0.65 }
+		else_if = { limit = { szse_cb_currency_backing < 75 } multiply = 0.85 }
+		if = { limit = { szse_v10_exchange_levels >= 3 } multiply = 1.16 }
+		else_if = { limit = { szse_v10_exchange_levels >= 1 } multiply = 1.08 }
+		if = { limit = { szse_v10_landmark_count >= 2 } multiply = 1.16 }
+		else_if = { limit = { szse_v10_landmark_count >= 1 } multiply = 1.08 }
+	}
+	else = {
+		if = { limit = { any_scope_state = { state_region = s:STATE_HOME_COUNTIES } } multiply = 1.15 }
+		else_if = { limit = { any_scope_state = { OR = { state_region = s:STATE_NEW_YORK state_region = s:STATE_ILE_DE_FRANCE } } } multiply = 1.12 }
+		else_if = { limit = { any_scope_state = { OR = { state_region = s:STATE_BRANDENBURG state_region = s:STATE_HOLLAND state_region = s:STATE_AUSTRIA state_region = s:STATE_SUZHOU state_region = s:STATE_KANTO } } } multiply = 1.08 }
+	}
+	if = { limit = { szse_v11_monetary_union_status = 2 } multiply = 1.12 }
+	if = { limit = { szse_v11_has_banking_dynasty = 1 } multiply = 1.10 }
+
+	# 5. War, Capital Controls & Sovereign Default Penalties (Symmetric!)
+	if = { limit = { is_at_war = yes } multiply = 0.80 }
+	if = { limit = { is_ai = no szse_ext_capital_controls_active = 1 } multiply = 0.55 }
+	if = { limit = { OR = { szse_bond_arrears > 0 in_default = yes } } multiply = 0.25 }
+
+	min = 1
+	max = 50000
+	floor = yes
+}
+
+# Cached display values updated monthly on every contender (O(1) UI read!)
+szse_v11_hegemony_score_disp = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_heg_score } value = var:szse_v11_heg_score }
+}
+
+szse_v11_hegemony_share_disp = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_heg_share } value = var:szse_v11_heg_share }
+}
+
+szse_v11_hegemony_rank_disp = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_heg_rank } value = var:szse_v11_heg_rank }
+}
+
+szse_v11_is_global_hegemon = {
+	value = 0
+	if = { limit = { has_modifier = szse_ext_v11_reserve_hegemon } value = 1 }
+}
+
+szse_v11_last_clearing_fee = {
+	value = 0
+	if = { limit = { has_variable = szse_v11_last_clearing_fee } value = var:szse_v11_last_clearing_fee }
+}
+
+# --- Module D: Difficulty Preset (0 = Casual, 1 = Standard, 2 = Hardcore) ---
+szse_v11_difficulty = {
+	value = 1
+	if = { limit = { has_variable = szse_v11_difficulty } value = var:szse_v11_difficulty }
+}

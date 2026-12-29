@@ -1,0 +1,29 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.3.0 - Static Modifiers
+# 1. Commercial Bank Insolvency Resolution (Nationalization / Syndicate / Liquidation)
+#    NOTE: Removed free-minting NPL workout buff; NPL buyout now transfers real bonds!
+# All modifier keys verified against Victoria 3 1.15.3 modifier_type_definitions.
+# ==============================================================================
+
+szse_ext_v13_bank_nationalized = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_approval_add = -4
+	interest_group_ig_petty_bourgeoisie_approval_add = -2
+	country_loan_interest_rate_add = 0.01
+	state_capitalists_investment_pool_efficiency_mult = -0.08
+}
+
+szse_ext_v13_syndicate_takeover = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	interest_group_ig_industrialists_pol_str_mult = 0.15
+	interest_group_ig_industrialists_approval_add = 3
+	country_minting_mult = -0.05
+	country_loan_interest_rate_add = -0.005
+}
+
+szse_ext_v13_bank_liquidation_shock = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.025
+	state_radicals_from_political_movements_mult = 0.22
+	state_capitalists_investment_pool_efficiency_mult = -0.15
+}

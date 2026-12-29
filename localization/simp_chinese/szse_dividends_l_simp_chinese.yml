@@ -1,0 +1,7 @@
+﻿l_simp_chinese:
+ SZSE_DIV_TITLE:0 "$SZSE_PD_TITLE$"
+ SZSE_DIV_PROPOSAL:0 "$SZSE_PD_PROPOSAL$"
+ SZSE_DIV_PAY:0 "$SZSE_PD_PAY$"
+ SZSE_DIV_PAY_TT:0 "$SZSE_PD_MODE$\n\n$SZSE_PD_RULE$"
+ SZSE_DIV_PAID:0 "$SZSE_PD_PAID$"
+# Pooled owner-profit distribution adapter v2

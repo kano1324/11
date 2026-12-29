@@ -1,0 +1,6 @@
+﻿namespace = szse_macro
+szse_macro.1 = {
+    type = country_event
+    hidden = yes
+    immediate = { szse_macro_ensure_effect = yes }
+}

@@ -1,0 +1,96 @@
+﻿# Called only inside the once-per-calendar-month growth guard. Missing reports
+# affect valuation, not the ability to start an eligible and paid construction.
+szse_dn_age_effect = {
+ if = { limit = { var:szse_reg_restricted >= 1000 }
+  set_variable = { name = szse_dn_wait value = { value = szse_dn_wait add = 1 max = 3 } }
+ } else = { set_variable = { name = szse_dn_wait value = 0 } }
+}
+szse_dn_refresh_effect = {
+ set_variable = { name = szse_dn_active_count value = 0 }
+ if = { limit = { has_variable = szse_dn_active_1 var:szse_dn_active_1 = 1 }
+  if = { limit = { exists = var:szse_dn_target_1 var:szse_dn_target_1 = { is_under_construction = yes } }
+   change_variable = { name = szse_dn_active_count add = 1 }
+  }
+  else = { set_variable = { name = szse_dn_active_1 value = 0 } }
+ }
+ if = { limit = { has_variable = szse_dn_active_2 var:szse_dn_active_2 = 1 }
+  if = { limit = { exists = var:szse_dn_target_2 var:szse_dn_target_2 = { is_under_construction = yes } }
+   change_variable = { name = szse_dn_active_count add = 1 }
+  }
+  else = { set_variable = { name = szse_dn_active_2 value = 0 } }
+ }
+ if = { limit = { has_variable = szse_dn_active_3 var:szse_dn_active_3 = 1 }
+  if = { limit = { exists = var:szse_dn_target_3 var:szse_dn_target_3 = { is_under_construction = yes } }
+   change_variable = { name = szse_dn_active_count add = 1 }
+  }
+  else = { set_variable = { name = szse_dn_active_3 value = 0 } }
+ }
+}
+szse_dn_deploy_effect = {
+ if = { limit = { szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1 szse_pj_active = no }
+  save_scope_as = szse_dn_entry
+  var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+  var:szse_reg_issuer = { save_temporary_scope_as = szse_eval_country }
+  set_variable = { name = szse_dn_started value = 0 }
+  set_variable = { name = szse_dn_total value = szse_dn_total }
+  set_variable = { name = szse_ni_contributed value = szse_ni_contributed }
+  set_variable = { name = szse_gr_status value = 8 }
+  if = { limit = { szse_dn_company_binding_supported = no }
+   set_variable = { name = szse_gr_status value = 13 }
+  }
+  else = {
+  if = { limit = { exists = var:szse_xp_target_1 }
+   set_variable = { name = szse_dn_candidate value = var:szse_xp_target_1 }
+   if = { limit = { var:szse_dn_candidate = { szse_xp_candidate = yes } }
+    set_variable = { name = szse_gr_status value = 9 }
+    if = { limit = { szse_dn_available >= szse_dn_budget NOT = { has_variable = szse_dn_quarantined } }
+     szse_dn_select_slot_effect = yes
+    }
+   }
+  }
+  if = { limit = { exists = var:szse_xp_target_2 }
+   set_variable = { name = szse_dn_candidate value = var:szse_xp_target_2 }
+   if = { limit = { var:szse_dn_candidate = { szse_xp_candidate = yes } }
+    set_variable = { name = szse_gr_status value = 9 }
+    if = { limit = { szse_dn_available >= szse_dn_budget NOT = { has_variable = szse_dn_quarantined } }
+     szse_dn_select_slot_effect = yes
+    }
+   }
+  }
+  if = { limit = { exists = var:szse_xp_target_3 }
+   set_variable = { name = szse_dn_candidate value = var:szse_xp_target_3 }
+   if = { limit = { var:szse_dn_candidate = { szse_xp_candidate = yes } }
+    set_variable = { name = szse_gr_status value = 9 }
+    if = { limit = { szse_dn_available >= szse_dn_budget NOT = { has_variable = szse_dn_quarantined } }
+     szse_dn_select_slot_effect = yes
+    }
+   }
+  }
+  if = { limit = { var:szse_dn_active_count >= 3 } set_variable = { name = szse_gr_status value = 10 } }
+  if = { limit = { var:szse_dn_started > 0 } set_variable = { name = szse_gr_status value = 7 } }
+  if = { limit = { has_variable = szse_dn_quarantined } set_variable = { name = szse_gr_status value = 12 } }
+  }
+  if = { limit = { szse_nq_phase > 0 szse_nq_phase < 4 } set_variable = { name = szse_gr_status value = 14 } }
+ }
+}
+szse_dn_select_slot_effect = {
+ if = { limit = { OR = { NOT = { has_variable = szse_dn_active_1 } var:szse_dn_active_1 = 0 } }
+  szse_dn_start_slot_effect = { SLOT = 1 }
+ }
+ else_if = { limit = { OR = { NOT = { has_variable = szse_dn_active_2 } var:szse_dn_active_2 = 0 } }
+  szse_dn_start_slot_effect = { SLOT = 2 }
+ }
+ else_if = { limit = { OR = { NOT = { has_variable = szse_dn_active_3 } var:szse_dn_active_3 = 0 } }
+  szse_dn_start_slot_effect = { SLOT = 3 }
+ }
+ else = { set_variable = { name = szse_gr_status value = 10 } }
+}
+# A request is not a payment. The GUI command bridge verifies the real investor.
+szse_dn_start_slot_effect = {
+ if = { limit = { szse_dn_company_binding_supported = yes }
+  szse_nq_request_effect = { SLOT = $SLOT$ }
+ }
+ else = { set_variable = { name = szse_gr_status value = 13 } }
+}
+# Retired scalar entry point: it cannot choose a company investor.
+szse_dn_native_start_effect = { }

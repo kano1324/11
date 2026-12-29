@@ -1,0 +1,416 @@
+﻿# Pure arithmetic effect: scratch fields only. All outputs reset every call.
+szse_primary_plan_effect = {
+    set_variable = { name = szse_cp_ok value = 0 }
+    set_variable = { name = szse_cp_funded value = 0 }
+    set_variable = { name = szse_cp_proceeds value = 0 }
+    set_variable = { name = szse_cp_shares value = 0 }
+    if = { limit = { szse_cp_inputs_valid = yes }
+        set_variable = { name = szse_cp_ok value = 1 }
+set_variable = { name = szse_ap_budget value = var:szse_cp_state_cents }
+set_variable = { name = szse_ap_request value = 1 }
+set_variable = { name = szse_ap_total value = var:szse_cp_price }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_state_raw value = var:szse_ap_result }
+set_variable = { name = szse_ap_budget value = var:szse_cp_company_cents }
+set_variable = { name = szse_ap_request value = 1 }
+set_variable = { name = szse_ap_total value = var:szse_cp_price }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_company_raw value = var:szse_ap_result }
+set_variable = { name = szse_ap_budget value = var:szse_cp_household_cents }
+set_variable = { name = szse_ap_request value = 1 }
+set_variable = { name = szse_ap_total value = var:szse_cp_price }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_household_raw value = var:szse_ap_result }
+set_variable = { name = szse_cp_volume value = { value = szse_cp_raw_total max = var:szse_cp_maximum } }
+set_variable = { name = szse_cp_state_fill value = 0 }
+if = { limit = { szse_cp_raw_total > 0 }
+set_variable = { name = szse_ap_budget value = var:szse_cp_volume }
+set_variable = { name = szse_ap_request value = var:szse_cp_state_raw }
+set_variable = { name = szse_ap_total value = szse_cp_raw_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_state_fill value = var:szse_ap_result }
+}
+set_variable = { name = szse_ap_budget value = var:szse_cp_state_fill }
+set_variable = { name = szse_ap_request value = var:szse_cp_price }
+szse_ap_multiply_effect = yes
+set_variable = { name = szse_cp_state_pay value = var:szse_ap_result }
+set_variable = { name = szse_cp_state_refund value = { value = var:szse_cp_state_cents subtract = var:szse_cp_state_pay } }
+change_variable = { name = szse_cp_proceeds add = var:szse_cp_state_pay }
+change_variable = { name = szse_cp_shares add = var:szse_cp_state_fill }
+set_variable = { name = szse_cp_company_fill value = 0 }
+if = { limit = { szse_cp_raw_total > 0 }
+set_variable = { name = szse_ap_budget value = var:szse_cp_volume }
+set_variable = { name = szse_ap_request value = var:szse_cp_company_raw }
+set_variable = { name = szse_ap_total value = szse_cp_raw_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_company_fill value = var:szse_ap_result }
+}
+set_variable = { name = szse_ap_budget value = var:szse_cp_company_fill }
+set_variable = { name = szse_ap_request value = var:szse_cp_price }
+szse_ap_multiply_effect = yes
+set_variable = { name = szse_cp_company_pay value = var:szse_ap_result }
+set_variable = { name = szse_cp_company_refund value = { value = var:szse_cp_company_cents subtract = var:szse_cp_company_pay } }
+change_variable = { name = szse_cp_proceeds add = var:szse_cp_company_pay }
+change_variable = { name = szse_cp_shares add = var:szse_cp_company_fill }
+set_variable = { name = szse_cp_household_fill value = 0 }
+if = { limit = { szse_cp_raw_total > 0 }
+set_variable = { name = szse_ap_budget value = var:szse_cp_volume }
+set_variable = { name = szse_ap_request value = var:szse_cp_household_raw }
+set_variable = { name = szse_ap_total value = szse_cp_raw_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cp_household_fill value = var:szse_ap_result }
+}
+set_variable = { name = szse_ap_budget value = var:szse_cp_household_fill }
+set_variable = { name = szse_ap_request value = var:szse_cp_price }
+szse_ap_multiply_effect = yes
+set_variable = { name = szse_cp_household_pay value = var:szse_ap_result }
+set_variable = { name = szse_cp_household_refund value = { value = var:szse_cp_household_cents subtract = var:szse_cp_household_pay } }
+change_variable = { name = szse_cp_proceeds add = var:szse_cp_household_pay }
+change_variable = { name = szse_cp_shares add = var:szse_cp_household_fill }
+        if = { limit = { var:szse_cp_proceeds >= var:szse_cp_minimum } set_variable = { name = szse_cp_funded value = 1 } }
+    }
+}
+# Country root; caller supplies a bounded draft contract and already reserved
+# shared receipts. On refusal, caller must retain/refund its own receipts.
+# This opens a clearing plan, never an issuance/payment authorization.
+szse_primary_bind_effect = {
+    if = { limit = { szse_primary_country_locked = 0 szse_offer_country_locked = 0
+        exists = scope:szse_primary_contract
+        scope:szse_primary_contract = {
+            var:szse_pc_schema = 1 var:szse_pc_status = 0 var:szse_pc_owner = root
+            szse_pc_receipts_valid = yes exists = var:szse_pc_record
+            var:szse_pc_record = { szse_offer_matches = yes var:szse_offer_status = 1 var:szse_offer_domain = 0 var:szse_reg_issuer = root }
+        }
+    }
+        scope:szse_primary_contract = {
+            szse_primary_load_inputs_effect = yes
+            if = { limit = { szse_cp_inputs_valid = yes }
+                set_variable = { name = szse_pc_company value = var:szse_pc_record.var:szse_reg_company }
+                set_variable = { name = szse_pc_security value = var:szse_pc_record.var:szse_reg_serial }
+set_variable = { name = szse_pc_serial value = var:szse_pc_record.var:szse_offer_serial }
+set_variable = { name = szse_pc_generation value = var:szse_pc_record.var:szse_offer_generation }
+set_variable = { name = szse_pc_rolls value = var:szse_pc_record.var:szse_offer_rolls }
+set_variable = { name = szse_pc_failures value = var:szse_pc_record.var:szse_offer_failures }
+set_variable = { name = szse_pc_public_share value = var:szse_pc_record.var:szse_offer_public_share }
+set_variable = { name = szse_pc_discount value = var:szse_pc_record.var:szse_offer_discount }
+set_variable = { name = szse_pc_expansion_share value = var:szse_pc_record.var:szse_offer_expansion_share }
+set_variable = { name = szse_pc_guarantee_required value = var:szse_pc_record.var:szse_offer_guarantee_required }
+set_variable = { name = szse_pc_redisclosure_required value = var:szse_pc_record.var:szse_offer_redisclosure_required }
+set_variable = { name = szse_pc_state_amount value = var:szse_pc_state_receipt.var:szse_cr_amount }
+set_variable = { name = szse_pc_state_revision value = var:szse_pc_state_receipt.var:szse_cr_revision }
+set_variable = { name = szse_pc_company_amount value = var:szse_pc_company_receipt.var:szse_cr_amount }
+set_variable = { name = szse_pc_company_revision value = var:szse_pc_company_receipt.var:szse_cr_revision }
+set_variable = { name = szse_pc_household_amount value = var:szse_pc_household_receipt.var:szse_cr_amount }
+set_variable = { name = szse_pc_household_revision value = var:szse_pc_household_receipt.var:szse_cr_revision }
+                set_variable = { name = szse_pc_status value = 1 }
+                set_variable = { name = szse_pc_due value = szse_pc_new_due }
+                set_variable = { name = szse_pc_created value = game_date }
+                set_variable = { name = szse_pc_evaluations value = 0 }
+                set_variable = { name = szse_pc_fault value = 0 }
+                set_variable = { name = szse_pc_reason value = 0 }
+                var:szse_pc_record = {
+                    set_variable = { name = szse_primary_contract value = scope:szse_primary_contract }
+                    set_variable = { name = szse_offer_status value = 2 }
+                    set_variable = { name = szse_offer_domain value = 2 }
+                }
+                root = { set_variable = { name = szse_primary_current value = scope:szse_primary_contract } szse_primary_watch_effect = yes }
+            }
+        }
+    }
+}
+# Contract context. Locked terms and amounts are copied into arithmetic scratch.
+szse_primary_load_inputs_effect = {
+set_variable = { name = szse_cp_price value = var:szse_pc_price }
+set_variable = { name = szse_cp_minimum value = var:szse_pc_minimum }
+set_variable = { name = szse_cp_maximum value = var:szse_pc_maximum }
+set_variable = { name = szse_cp_state_cents value = var:szse_pc_state_receipt.szse_cr_amount_cents }
+set_variable = { name = szse_cp_company_cents value = var:szse_pc_company_receipt.szse_cr_amount_cents }
+set_variable = { name = szse_cp_household_cents value = var:szse_pc_household_receipt.szse_cr_amount_cents }
+}
+# Country root, contract scope. Caller checked the full book before releasing.
+szse_primary_release_effect = {
+    scope:szse_primary_contract.var:szse_pc_state_receipt = { save_scope_as = szse_commit_receipt }
+    szse_commit_state_cancel_effect = yes
+    scope:szse_primary_contract.var:szse_pc_company_receipt = { save_scope_as = szse_commit_receipt }
+    szse_commit_company_cancel_effect = yes
+    scope:szse_primary_contract.var:szse_pc_household_receipt = { save_scope_as = szse_commit_receipt }
+    szse_commit_household_cancel_effect = yes
+}
+# No payout effect exists: state 2 means planned/frozen, NOT issued.
+# A changed company/owner/application refunds immediately, even before day 7.
+# Damaged cash books stay frozen with fault=1 for repair; never guess a refund.
+szse_primary_check_effect = {
+    if = { limit = { exists = scope:szse_primary_contract scope:szse_primary_contract = {
+        var:szse_pc_schema = 1 var:szse_pc_owner = root OR = { var:szse_pc_status = 1 var:szse_pc_status = 2 }
+    } }
+        scope:szse_primary_contract = { set_variable = { name = szse_pc_fault value = 1 } }
+        if = { limit = { scope:szse_primary_contract = { szse_pc_receipts_valid = yes } }
+            scope:szse_primary_contract = { set_variable = { name = szse_pc_fault value = 0 } }
+            if = { limit = { scope:szse_primary_contract = { NOT = { szse_pc_identity_valid = yes } } }
+                scope:szse_primary_contract = {
+                    set_variable = { name = szse_pc_status value = 4 }
+                    set_variable = { name = szse_pc_reason value = 2 }
+                }
+                szse_primary_release_effect = yes szse_primary_close_record_effect = yes
+            }
+            else_if = { limit = { scope:szse_primary_contract = { var:szse_pc_status = 1 szse_pc_today >= var:szse_pc_due } }
+                scope:szse_primary_contract = {
+                    szse_primary_load_inputs_effect = yes szse_primary_plan_effect = yes
+                    if = { limit = { var:szse_cp_ok = 1 }
+                        # Barrier before resource effects or IPO consequences.
+                        set_variable = { name = szse_pc_status value = 2 }
+                        change_variable = { name = szse_pc_evaluations add = 1 }
+                        set_variable = { name = szse_pc_proceeds value = var:szse_cp_proceeds }
+                        set_variable = { name = szse_pc_shares value = var:szse_cp_shares }
+                        set_variable = { name = szse_pc_refunds value = 0 }
+set_variable = { name = szse_pc_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_state_pay value = var:szse_cp_state_pay }
+set_variable = { name = szse_pc_state_refund value = var:szse_cp_state_refund }
+change_variable = { name = szse_pc_refunds add = var:szse_cp_state_refund }
+set_variable = { name = szse_pc_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_company_pay value = var:szse_cp_company_pay }
+set_variable = { name = szse_pc_company_refund value = var:szse_cp_company_refund }
+change_variable = { name = szse_pc_refunds add = var:szse_cp_company_refund }
+set_variable = { name = szse_pc_household_fill value = var:szse_cp_household_fill }
+set_variable = { name = szse_pc_household_pay value = var:szse_cp_household_pay }
+set_variable = { name = szse_pc_household_refund value = var:szse_cp_household_refund }
+change_variable = { name = szse_pc_refunds add = var:szse_cp_household_refund }
+                        if = { limit = { var:szse_cp_funded = 0 }
+                            set_variable = { name = szse_pc_status value = 3 }
+                            set_variable = { name = szse_pc_reason value = 1 }
+                            root = { szse_primary_release_effect = yes }
+                            # Fully refunded, same application, once only.
+                            var:szse_pc_company = { szse_ipo_funding_shortfall_effect = yes }
+                            root = { szse_primary_close_record_effect = yes }
+                        }
+                    }
+                    else = { set_variable = { name = szse_pc_fault value = 1 } }
+                }
+            }
+        }
+    }
+}
+szse_primary_cancel_effect = {
+    if = { limit = { exists = scope:szse_primary_contract scope:szse_primary_contract = {
+        var:szse_pc_schema = 1 var:szse_pc_owner = root szse_pc_receipts_valid = yes
+        OR = { var:szse_pc_status = 1 var:szse_pc_status = 2 }
+    } }
+        scope:szse_primary_contract = {
+            set_variable = { name = szse_pc_status value = 5 }
+            set_variable = { name = szse_pc_reason value = 3 }
+        }
+        szse_primary_release_effect = yes szse_primary_close_record_effect = yes
+    }
+}
+szse_primary_close_record_effect = {
+    scope:szse_primary_contract = {
+        set_variable = { name = szse_pc_closed value = game_date }
+        if = { limit = { exists = var:szse_pc_record }
+            var:szse_pc_record = {
+                if = { limit = { var:szse_primary_contract = scope:szse_primary_contract
+                    var:szse_offer_serial = scope:szse_primary_contract.var:szse_pc_serial var:szse_offer_domain = 2
+                }
+                    set_variable = { name = szse_offer_status value = 5 }
+                    if = { limit = { scope:szse_primary_contract = { var:szse_pc_reason = 1 } } set_variable = { name = szse_offer_status value = 4 } }
+                    set_variable = { name = szse_offer_reason value = scope:szse_primary_contract.var:szse_pc_reason }
+                    set_variable = { name = szse_offer_closed value = game_date }
+                }
+            }
+        }
+    }
+}
+# One active issuer per country in the current IPO adapter, no global scans.
+szse_primary_watch_effect = {
+    if = { limit = { szse_primary_country_locked = 1 NOT = { has_variable = szse_primary_scheduled } }
+        set_variable = szse_primary_scheduled
+        set_variable = { name = szse_primary_next value = szse_ipo_tomorrow }
+        trigger_event = { id = szse_primary.1 days = 1 }
+    }
+}
+szse_primary_probe_start_effect = {
+    if = { limit = { is_ai = no NOT = { has_variable = szse_primary_current } NOT = { has_variable = szse_primary_draft }
+        szse_offer_country_locked = 0 szse_schema_version_display = 1 var:szse_exchange_open = 1
+        exists = var:szse_ipo_company var:szse_ipo_company = { szse_reg_usable = 1 }
+        var:szse_state_cash >= 112 var:szse_state_frozen = 0 var:szse_company_frozen = 0 var:szse_household_frozen = 0
+    }
+        szse_macro_start_effect = yes szse_macro_ensure_effect = yes szse_commit_initialize_effect = yes
+        if = { limit = { szse_commit_ready = 1 szse_budget_state_usable >= 112 }
+            # ISOLATED SAVE readiness fixture, not natural three-stage completion.
+            var:szse_ipo_company = {
+                set_variable = { name = szse_ipo_status value = 2 }
+                set_variable = { name = szse_ipo_stage value = 4 }
+                set_variable = { name = szse_ipo_choice_pending value = 0 }
+                save_scope_as = szse_offer_target
+            }
+            szse_offer_prepare_effect = yes
+            if = { limit = { var:szse_ipo_company = { var:szse_registry_entry = { szse_offer_matches = yes var:szse_offer_status = 1 } } }
+                create_container = { parent = root save_scope_as = szse_primary_contract on_created = {
+                    set_variable = { name = szse_pc_schema value = 1 }
+                    set_variable = { name = szse_pc_status value = 0 }
+                    set_variable = { name = szse_pc_owner value = parent }
+                    set_variable = { name = szse_pc_price value = 700 }
+                    set_variable = { name = szse_pc_minimum value = 10500 }
+                    set_variable = { name = szse_pc_maximum value = 15 }
+                    set_variable = { name = szse_pc_math_passes value = 0 }
+                    set_variable = { name = szse_pc_floor_probe value = { value = 100000000000 floor = yes } }
+                } }
+                set_variable = { name = szse_primary_draft value = scope:szse_primary_contract }
+                scope:szse_primary_contract = { set_variable = { name = szse_pc_record value = root.var:szse_ipo_company.var:szse_registry_entry } }
+create_container = { parent = root save_scope_as = szse_primary_receipt on_created = {
+set_variable = { name = szse_cr_schema value = 1 }
+set_variable = { name = szse_cr_owner value = parent }
+set_variable = { name = szse_cr_pool value = 1 }
+set_variable = { name = szse_cr_kind value = 1 }
+set_variable = { name = szse_cr_status value = 0 }
+set_variable = { name = szse_cr_amount value = 112 }
+set_variable = { name = szse_cr_revision value = 0 }
+} }
+scope:szse_primary_receipt = { set_variable = { name = szse_pr_contract value = root.var:szse_primary_draft }
+ }
+scope:szse_primary_contract = { set_variable = { name = szse_pc_state_receipt value = scope:szse_primary_receipt }
+ }
+scope:szse_primary_receipt = { save_scope_as = szse_commit_receipt }
+szse_commit_state_reserve_effect = yes
+create_container = { parent = root save_scope_as = szse_primary_receipt on_created = {
+set_variable = { name = szse_cr_schema value = 1 }
+set_variable = { name = szse_cr_owner value = parent }
+set_variable = { name = szse_cr_pool value = 2 }
+set_variable = { name = szse_cr_kind value = 1 }
+set_variable = { name = szse_cr_status value = 0 }
+set_variable = { name = szse_cr_amount value = 0 }
+set_variable = { name = szse_cr_revision value = 0 }
+} }
+scope:szse_primary_receipt = { set_variable = { name = szse_pr_contract value = root.var:szse_primary_draft }
+ }
+scope:szse_primary_contract = { set_variable = { name = szse_pc_company_receipt value = scope:szse_primary_receipt }
+ }
+scope:szse_primary_receipt = { save_scope_as = szse_commit_receipt }
+szse_commit_company_reserve_effect = yes
+create_container = { parent = root save_scope_as = szse_primary_receipt on_created = {
+set_variable = { name = szse_cr_schema value = 1 }
+set_variable = { name = szse_cr_owner value = parent }
+set_variable = { name = szse_cr_pool value = 3 }
+set_variable = { name = szse_cr_kind value = 1 }
+set_variable = { name = szse_cr_status value = 0 }
+set_variable = { name = szse_cr_amount value = 0 }
+set_variable = { name = szse_cr_revision value = 0 }
+} }
+scope:szse_primary_receipt = { set_variable = { name = szse_pr_contract value = root.var:szse_primary_draft }
+ }
+scope:szse_primary_contract = { set_variable = { name = szse_pc_household_receipt value = scope:szse_primary_receipt }
+ }
+scope:szse_primary_receipt = { save_scope_as = szse_commit_receipt }
+szse_commit_household_reserve_effect = yes
+scope:szse_primary_contract = {
+set_variable = { name = szse_cp_price value = 700 }
+set_variable = { name = szse_cp_minimum value = 11200 }
+set_variable = { name = szse_cp_maximum value = 16 }
+set_variable = { name = szse_cp_state_cents value = 7000 }
+set_variable = { name = szse_cp_company_cents value = 3500 }
+set_variable = { name = szse_cp_household_cents value = 700 }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_0_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_0_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_0_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_0_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_0_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_0_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 11200 var:szse_cp_shares = 16 var:szse_cp_funded = 1 var:szse_cp_state_fill = 10 var:szse_cp_state_pay = 7000 var:szse_cp_state_refund = 0 var:szse_cp_company_fill = 5 var:szse_cp_company_pay = 3500 var:szse_cp_company_refund = 0 var:szse_cp_household_fill = 1 var:szse_cp_household_pay = 700 var:szse_cp_household_refund = 0  } change_variable = { name = szse_pc_math_passes add = 1 } }
+set_variable = { name = szse_cp_price value = 700 }
+set_variable = { name = szse_cp_minimum value = 11201 }
+set_variable = { name = szse_cp_maximum value = 16 }
+set_variable = { name = szse_cp_state_cents value = 7001 }
+set_variable = { name = szse_cp_company_cents value = 3501 }
+set_variable = { name = szse_cp_household_cents value = 701 }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_1_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_1_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_1_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_1_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_1_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_1_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 11200 var:szse_cp_shares = 16 var:szse_cp_funded = 0 var:szse_cp_state_fill = 10 var:szse_cp_state_pay = 7000 var:szse_cp_state_refund = 1 var:szse_cp_company_fill = 5 var:szse_cp_company_pay = 3500 var:szse_cp_company_refund = 1 var:szse_cp_household_fill = 1 var:szse_cp_household_pay = 700 var:szse_cp_household_refund = 1  } change_variable = { name = szse_pc_math_passes add = 1 } }
+set_variable = { name = szse_cp_price value = 700 }
+set_variable = { name = szse_cp_minimum value = 700 }
+set_variable = { name = szse_cp_maximum value = 2 }
+set_variable = { name = szse_cp_state_cents value = 699 }
+set_variable = { name = szse_cp_company_cents value = 699 }
+set_variable = { name = szse_cp_household_cents value = 2 }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_2_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_2_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_2_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_2_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_2_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_2_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 0 var:szse_cp_shares = 0 var:szse_cp_funded = 0 var:szse_cp_state_fill = 0 var:szse_cp_state_pay = 0 var:szse_cp_state_refund = 699 var:szse_cp_company_fill = 0 var:szse_cp_company_pay = 0 var:szse_cp_company_refund = 699 var:szse_cp_household_fill = 0 var:szse_cp_household_pay = 0 var:szse_cp_household_refund = 2  } change_variable = { name = szse_pc_math_passes add = 1 } }
+set_variable = { name = szse_cp_price value = 800 }
+set_variable = { name = szse_cp_minimum value = 320000 }
+set_variable = { name = szse_cp_maximum value = 500 }
+set_variable = { name = szse_cp_state_cents value = 480000 }
+set_variable = { name = szse_cp_company_cents value = 240000 }
+set_variable = { name = szse_cp_household_cents value = 80000 }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_3_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_3_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_3_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_3_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_3_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_3_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 400000 var:szse_cp_shares = 500 var:szse_cp_funded = 1 var:szse_cp_state_fill = 300 var:szse_cp_state_pay = 240000 var:szse_cp_state_refund = 240000 var:szse_cp_company_fill = 150 var:szse_cp_company_pay = 120000 var:szse_cp_company_refund = 120000 var:szse_cp_household_fill = 50 var:szse_cp_household_pay = 40000 var:szse_cp_household_refund = 40000  } change_variable = { name = szse_pc_math_passes add = 1 } }
+set_variable = { name = szse_cp_price value = 700 }
+set_variable = { name = szse_cp_minimum value = 1 }
+set_variable = { name = szse_cp_maximum value = 15 }
+set_variable = { name = szse_cp_state_cents value = 7000 }
+set_variable = { name = szse_cp_company_cents value = 3500 }
+set_variable = { name = szse_cp_household_cents value = 700 }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_4_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_4_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_4_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_4_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_4_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_4_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 9100 var:szse_cp_shares = 13 var:szse_cp_funded = 1 var:szse_cp_state_fill = 9 var:szse_cp_state_pay = 6300 var:szse_cp_state_refund = 700 var:szse_cp_company_fill = 4 var:szse_cp_company_pay = 2800 var:szse_cp_company_refund = 700 var:szse_cp_household_fill = 0 var:szse_cp_household_pay = 0 var:szse_cp_household_refund = 700  } change_variable = { name = szse_pc_math_passes add = 1 } }
+set_variable = { name = szse_cp_price value = 1 }
+set_variable = { name = szse_cp_minimum value = 100000000000 }
+set_variable = { name = szse_cp_maximum value = 100000000000 }
+set_variable = { name = szse_cp_state_cents value = 100000000000 }
+set_variable = { name = szse_cp_company_cents value = 0 }
+set_variable = { name = szse_cp_household_cents value = 0 }
+set_variable = { name = szse_pc_floor_split_probe value = szse_cp_integer_maximum }
+szse_primary_plan_effect = yes
+set_variable = { name = szse_pc_math_5_proceeds value = var:szse_cp_proceeds }
+set_variable = { name = szse_pc_math_5_shares value = var:szse_cp_shares }
+set_variable = { name = szse_pc_math_5_funded value = var:szse_cp_funded }
+set_variable = { name = szse_pc_math_5_state_fill value = var:szse_cp_state_fill }
+set_variable = { name = szse_pc_math_5_company_fill value = var:szse_cp_company_fill }
+set_variable = { name = szse_pc_math_5_household_fill value = var:szse_cp_household_fill }
+if = { limit = { var:szse_cp_ok = 1 var:szse_cp_proceeds = 100000000000 var:szse_cp_shares = 100000000000 var:szse_cp_funded = 1 var:szse_cp_state_fill = 100000000000 var:szse_cp_state_pay = 100000000000 var:szse_cp_state_refund = 0 var:szse_cp_company_fill = 0 var:szse_cp_company_pay = 0 var:szse_cp_company_refund = 0 var:szse_cp_household_fill = 0 var:szse_cp_household_pay = 0 var:szse_cp_household_refund = 0  } change_variable = { name = szse_pc_math_passes add = 1 } }
+                }
+                szse_primary_bind_effect = yes
+                # A failed bind must not strand the fixture's reservations.
+                if = { limit = { scope:szse_primary_contract = { var:szse_pc_status = 0 } } szse_primary_release_effect = yes }
+            }
+        }
+    }
+}
+szse_primary_probe_invalidate_effect = {
+    if = { limit = { exists = var:szse_primary_current var:szse_primary_current = { var:szse_pc_status = 2 } }
+        var:szse_ipo_company = { change_variable = { name = szse_ipo_generation add = 1 } }
+        var:szse_primary_current = { save_scope_as = szse_primary_contract }
+        szse_primary_check_effect = yes
+    }
+}
+szse_primary_probe_check_effect = {
+    if = { limit = { exists = var:szse_primary_current }
+        var:szse_primary_current = { save_scope_as = szse_primary_contract }
+        szse_primary_check_effect = yes
+    }
+}
+szse_primary_probe_cancel_effect = {
+    if = { limit = { exists = var:szse_primary_current }
+        var:szse_primary_current = { save_scope_as = szse_primary_contract }
+        szse_primary_cancel_effect = yes
+    }
+}

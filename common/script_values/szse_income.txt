@@ -1,0 +1,8 @@
+﻿szse_income_treasury_total_display = { value = 0 if = { limit = { has_variable = szse_income_treasury_total } value = var:szse_income_treasury_total } }
+szse_income_pending_display = { value = 0 if = { limit = { has_variable = szse_income_pending } value = var:szse_income_pending } }
+szse_income_treasury_month_display = { value = 0 if = { limit = { has_variable = szse_income_treasury_month var:szse_income_month = szse_fin_month_key } if = { limit = { var:szse_income_treasury_month <= 8000000 } value = { value = var:szse_income_treasury_month multiply = 100 add = 0.5 floor = yes divide = 100 } } else = { value = var:szse_income_treasury_month floor = yes } } }
+szse_income_company_month_display = { value = 0 if = { limit = { has_variable = szse_income_company_month var:szse_income_month = szse_fin_month_key } value = var:szse_income_company_month } }
+szse_income_household_month_display = { value = 0 if = { limit = { has_variable = szse_income_household_month var:szse_income_month = szse_fin_month_key } value = var:szse_income_household_month } }
+szse_income_received_month_display = { value = 0 if = { limit = { has_variable = szse_income_received_month var:szse_income_month = szse_fin_month_key } value = var:szse_income_received_month } }
+szse_income_loss_total_display = { value = 0 if = { limit = { has_variable = szse_income_loss_total } value = var:szse_income_loss_total } }
+szse_income_loss_month_display = { value = 0 if = { limit = { has_variable = szse_income_loss_month var:szse_income_month = szse_fin_month_key } value = var:szse_income_loss_month } }

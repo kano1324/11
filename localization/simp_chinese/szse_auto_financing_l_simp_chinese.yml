@@ -1,0 +1,3 @@
+﻿l_simp_chinese:
+ SZSE_AF_STATUS:0 "企业池本月实付募资 @money![Company.MakeScope.ScriptValue('szse_af_last_paid_display')|2] · 累计 @money![Company.MakeScope.ScriptValue('szse_af_raised_display')|2]"
+ SZSE_AF_STATUS_TT:0 "企业资本池按月评估盈利和财报，按候选项目预算及资产规模计算未获资金覆盖的工作资本需求；最多每月一次，以100股为单位实付认购，单次不超过原股本10%或10,000股。数量受公司现金、扩张专款缺口及企业池真实可用周额度约束。每股按参考价九八折，70%划为扩张专款；不会凭空增加现金。"

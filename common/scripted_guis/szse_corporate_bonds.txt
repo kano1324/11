@@ -1,0 +1,80 @@
+﻿szse_cb_b1_state_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b1_state_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b1_state_subscribe_effect = yes } } } } }
+szse_cb_b1_company_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b1_company_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b1_company_subscribe_effect = yes } } } } }
+szse_cb_b1_household_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b1_household_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b1_household_subscribe_effect = yes } } } } }
+szse_cb_b2_state_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b2_state_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b2_state_subscribe_effect = yes } } } } }
+szse_cb_b2_company_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b2_company_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b2_company_subscribe_effect = yes } } } } }
+szse_cb_b2_household_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b2_household_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b2_household_subscribe_effect = yes } } } } }
+szse_cb_b3_state_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b3_state_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b3_state_subscribe_effect = yes } } } } }
+szse_cb_b3_company_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b3_company_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b3_company_subscribe_effect = yes } } } } }
+szse_cb_b3_household_subscribe = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_b3_household_can_subscribe = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_b3_household_subscribe_effect = yes } } } } }
+szse_cb_repay = { scope = country saved_scopes = { szse_cb_target }
+ is_valid = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_cb_can_repay = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_cb_target
+ scope:szse_cb_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root } } }
+ scope:szse_cb_target = { var:szse_registry_entry = { szse_cb_repay_effect = yes } } } } }

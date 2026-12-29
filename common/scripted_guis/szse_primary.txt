@@ -1,0 +1,4 @@
+﻿szse_primary_probe_start = { scope = country is_valid = { is_ai = no NOT = { has_variable = szse_primary_current } NOT = { has_variable = szse_primary_draft } } effect = { szse_primary_probe_start_effect = yes } }
+szse_primary_probe_check = { scope = country is_valid = { is_ai = no exists = var:szse_primary_current } effect = { szse_primary_probe_check_effect = yes } }
+szse_primary_probe_invalidate = { scope = country is_valid = { is_ai = no exists = var:szse_primary_current } effect = { szse_primary_probe_invalidate_effect = yes } }
+szse_primary_probe_cancel = { scope = country is_valid = { is_ai = no exists = var:szse_primary_current } effect = { szse_primary_probe_cancel_effect = yes } }

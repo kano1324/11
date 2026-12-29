@@ -1,0 +1,2 @@
+﻿namespace = szse_halt
+szse_halt.1 = { type = country_event hidden = yes immediate = { szse_halt_tick_effect = yes } }

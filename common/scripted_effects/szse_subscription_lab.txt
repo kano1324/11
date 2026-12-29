@@ -1,0 +1,195 @@
+﻿# ISOLATED TEST ECONOMY. No treasury, real company or production pool writes.
+szse_sub_init_effect = {
+    if = { limit = { is_ai = no NOT = { has_variable = szse_sub_schema } }
+        set_variable = { name = szse_sub_schema value = 1 }
+        set_variable = { name = szse_sub_serial value = 0 }
+        set_variable = { name = szse_sub_status value = 0 }
+        set_variable = { name = szse_sub_issuer_cash value = 0 }
+        set_variable = { name = szse_sub_founder value = 1000 }
+        set_variable = { name = szse_sub_total value = 1000 }
+        set_variable = { name = szse_sub_issued value = 0 }
+        set_variable = { name = szse_sub_settlements value = 0 }
+        set_variable = { name = szse_sub_last_proceeds value = 0 }
+        set_variable = { name = szse_sub_last_volume value = 0 }
+        set_variable = { name = szse_sub_ok value = 1 }
+        set_variable = { name = szse_sub_state_cash value = 6000 }
+        set_variable = { name = szse_sub_state_frozen value = 0 }
+        set_variable = { name = szse_sub_state_shares value = 0 }
+        set_variable = { name = szse_sub_state_request value = 0 }
+        set_variable = { name = szse_sub_state_fill value = 0 }
+        set_variable = { name = szse_sub_corp_cash value = 3000 }
+        set_variable = { name = szse_sub_corp_frozen value = 0 }
+        set_variable = { name = szse_sub_corp_shares value = 0 }
+        set_variable = { name = szse_sub_corp_request value = 0 }
+        set_variable = { name = szse_sub_corp_fill value = 0 }
+        set_variable = { name = szse_sub_hh_cash value = 1000 }
+        set_variable = { name = szse_sub_hh_frozen value = 0 }
+        set_variable = { name = szse_sub_hh_shares value = 0 }
+        set_variable = { name = szse_sub_hh_request value = 0 }
+        set_variable = { name = szse_sub_hh_fill value = 0 }
+    }
+}
+szse_sub_audit_effect = {
+    set_variable = { name = szse_sub_ok value = 0 }
+    if = { limit = { var:szse_sub_schema = 1 }
+        set_variable = { name = szse_sub_ok value = 1 }
+        if = { limit = { OR = {
+            szse_sub_cash_total != 10000
+            var:szse_sub_founder != 1000
+            var:szse_sub_total != szse_sub_share_total
+            var:szse_sub_total != szse_sub_expected_shares
+            var:szse_sub_issuer_cash < 0 var:szse_sub_issued < 0
+            NOT = { OR = { var:szse_sub_status = 0 var:szse_sub_status = 1 var:szse_sub_status = 2 var:szse_sub_status = 3 } }
+        } } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { OR = {
+            var:szse_sub_state_cash < 0 var:szse_sub_state_frozen < 0
+            var:szse_sub_state_shares < 0 var:szse_sub_state_shares != szse_sub_state_shares_integer
+            var:szse_sub_state_request < 0 var:szse_sub_state_request > 1000
+            var:szse_sub_state_request != szse_sub_state_request_integer
+        } } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { var:szse_sub_status = 1 }
+            if = { limit = { var:szse_sub_state_frozen != szse_sub_state_cost } set_variable = { name = szse_sub_ok value = 0 } }
+        }
+        else_if = { limit = { var:szse_sub_state_frozen != 0 } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { OR = {
+            var:szse_sub_corp_cash < 0 var:szse_sub_corp_frozen < 0
+            var:szse_sub_corp_shares < 0 var:szse_sub_corp_shares != szse_sub_corp_shares_integer
+            var:szse_sub_corp_request < 0 var:szse_sub_corp_request > 1000
+            var:szse_sub_corp_request != szse_sub_corp_request_integer
+        } } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { var:szse_sub_status = 1 }
+            if = { limit = { var:szse_sub_corp_frozen != szse_sub_corp_cost } set_variable = { name = szse_sub_ok value = 0 } }
+        }
+        else_if = { limit = { var:szse_sub_corp_frozen != 0 } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { OR = {
+            var:szse_sub_hh_cash < 0 var:szse_sub_hh_frozen < 0
+            var:szse_sub_hh_shares < 0 var:szse_sub_hh_shares != szse_sub_hh_shares_integer
+            var:szse_sub_hh_request < 0 var:szse_sub_hh_request > 1000
+            var:szse_sub_hh_request != szse_sub_hh_request_integer
+        } } set_variable = { name = szse_sub_ok value = 0 } }
+        if = { limit = { var:szse_sub_status = 1 }
+            if = { limit = { var:szse_sub_hh_frozen != szse_sub_hh_cost } set_variable = { name = szse_sub_ok value = 0 } }
+        }
+        else_if = { limit = { var:szse_sub_hh_frozen != 0 } set_variable = { name = szse_sub_ok value = 0 } }
+    }
+}
+szse_sub_oversubscribed_effect = {
+    if = { limit = { is_ai = no var:szse_sub_schema = 1 var:szse_sub_serial = 0 NOT = { var:szse_sub_status = 1 } }
+        szse_sub_audit_effect = yes
+        if = { limit = { var:szse_sub_ok = 1
+            var:szse_sub_state_cash >= 4800
+            var:szse_sub_corp_cash >= 2400
+            var:szse_sub_hh_cash >= 800
+        }
+            change_variable = { name = szse_sub_serial add = 1 }
+            set_variable = { name = szse_sub_bound value = 0 }
+            set_variable = { name = szse_sub_status value = 1 }
+            set_variable = { name = szse_sub_due value = szse_sub_due_new }
+            set_variable = { name = szse_sub_last_proceeds value = 0 }
+            set_variable = { name = szse_sub_last_volume value = 0 }
+            set_variable = { name = szse_sub_state_request value = 600 }
+            set_variable = { name = szse_sub_state_fill value = 0 }
+            change_variable = { name = szse_sub_state_cash subtract = 4800 }
+            set_variable = { name = szse_sub_state_frozen value = 4800 }
+            set_variable = { name = szse_sub_corp_request value = 300 }
+            set_variable = { name = szse_sub_corp_fill value = 0 }
+            change_variable = { name = szse_sub_corp_cash subtract = 2400 }
+            set_variable = { name = szse_sub_corp_frozen value = 2400 }
+            set_variable = { name = szse_sub_hh_request value = 100 }
+            set_variable = { name = szse_sub_hh_fill value = 0 }
+            change_variable = { name = szse_sub_hh_cash subtract = 800 }
+            set_variable = { name = szse_sub_hh_frozen value = 800 }
+            trigger_event = { id = szse_sub.1 days = 7 }
+            szse_sub_audit_effect = yes
+        }
+    }
+}
+szse_sub_shortfall_effect = {
+    if = { limit = { is_ai = no var:szse_sub_schema = 1 var:szse_sub_serial = 1 NOT = { var:szse_sub_status = 1 } }
+        szse_sub_audit_effect = yes
+        if = { limit = { var:szse_sub_ok = 1
+            var:szse_sub_state_cash >= 800
+            var:szse_sub_corp_cash >= 1600
+            var:szse_sub_hh_cash >= 0
+        }
+            change_variable = { name = szse_sub_serial add = 1 }
+            set_variable = { name = szse_sub_bound value = 0 }
+            set_variable = { name = szse_sub_status value = 1 }
+            set_variable = { name = szse_sub_due value = szse_sub_due_new }
+            set_variable = { name = szse_sub_last_proceeds value = 0 }
+            set_variable = { name = szse_sub_last_volume value = 0 }
+            set_variable = { name = szse_sub_state_request value = 100 }
+            set_variable = { name = szse_sub_state_fill value = 0 }
+            change_variable = { name = szse_sub_state_cash subtract = 800 }
+            set_variable = { name = szse_sub_state_frozen value = 800 }
+            set_variable = { name = szse_sub_corp_request value = 200 }
+            set_variable = { name = szse_sub_corp_fill value = 0 }
+            change_variable = { name = szse_sub_corp_cash subtract = 1600 }
+            set_variable = { name = szse_sub_corp_frozen value = 1600 }
+            set_variable = { name = szse_sub_hh_request value = 0 }
+            set_variable = { name = szse_sub_hh_fill value = 0 }
+            change_variable = { name = szse_sub_hh_cash subtract = 0 }
+            set_variable = { name = szse_sub_hh_frozen value = 0 }
+            trigger_event = { id = szse_sub.1 days = 7 }
+            szse_sub_audit_effect = yes
+        }
+    }
+}
+szse_sub_settle_effect = {
+    if = { limit = { var:szse_sub_schema = 1 var:szse_sub_status = 1
+        OR = { szse_sub_today >= var:szse_sub_due AND = { szse_sub_bound_display = 1 szse_offer_bound_usable = 0 } }
+    }
+        szse_sub_audit_effect = yes
+        if = { limit = { var:szse_sub_ok = 1 }
+            # Capture identity BEFORE closing the book; invalid bindings refund
+            # even before the deadline and never charge a new IPO generation.
+            set_variable = { name = szse_sub_eligible value = 1 }
+            if = { limit = { szse_sub_bound_display = 1 szse_offer_bound_usable = 0 }
+                set_variable = { name = szse_sub_eligible value = 0 }
+            }
+            # Commit barrier before touching frozen resources.
+            set_variable = { name = szse_sub_status value = 4 }
+            set_variable = { name = szse_sub_volume value = 0 }
+            if = { limit = { var:szse_sub_eligible = 1 szse_sub_request_total >= 400 }
+                set_variable = { name = szse_sub_volume value = { value = szse_sub_request_total max = 500 } }
+                set_variable = { name = szse_sub_state_fill value = szse_sub_state_allocation }
+                set_variable = { name = szse_sub_corp_fill value = szse_sub_corp_allocation }
+                set_variable = { name = szse_sub_hh_fill value = szse_sub_hh_allocation }
+                set_variable = { name = szse_sub_remainder value = { value = var:szse_sub_volume subtract = szse_sub_fill_total } }
+                if = { limit = { var:szse_sub_remainder > 0 var:szse_sub_state_fill < var:szse_sub_state_request }
+                    change_variable = { name = szse_sub_state_fill add = 1 }
+                    change_variable = { name = szse_sub_remainder subtract = 1 }
+                }
+                if = { limit = { var:szse_sub_remainder > 0 var:szse_sub_corp_fill < var:szse_sub_corp_request }
+                    change_variable = { name = szse_sub_corp_fill add = 1 }
+                    change_variable = { name = szse_sub_remainder subtract = 1 }
+                }
+                if = { limit = { var:szse_sub_remainder > 0 var:szse_sub_hh_fill < var:szse_sub_hh_request }
+                    change_variable = { name = szse_sub_hh_fill add = 1 }
+                    change_variable = { name = szse_sub_remainder subtract = 1 }
+                }
+            }
+            change_variable = { name = szse_sub_state_cash add = szse_sub_state_refund }
+            set_variable = { name = szse_sub_state_frozen value = 0 }
+            change_variable = { name = szse_sub_state_shares add = var:szse_sub_state_fill }
+            change_variable = { name = szse_sub_issuer_cash add = szse_sub_state_payment }
+            change_variable = { name = szse_sub_corp_cash add = szse_sub_corp_refund }
+            set_variable = { name = szse_sub_corp_frozen value = 0 }
+            change_variable = { name = szse_sub_corp_shares add = var:szse_sub_corp_fill }
+            change_variable = { name = szse_sub_issuer_cash add = szse_sub_corp_payment }
+            change_variable = { name = szse_sub_hh_cash add = szse_sub_hh_refund }
+            set_variable = { name = szse_sub_hh_frozen value = 0 }
+            change_variable = { name = szse_sub_hh_shares add = var:szse_sub_hh_fill }
+            change_variable = { name = szse_sub_issuer_cash add = szse_sub_hh_payment }
+            set_variable = { name = szse_sub_last_volume value = szse_sub_fill_total }
+            set_variable = { name = szse_sub_last_proceeds value = { value = szse_sub_fill_total multiply = 8 } }
+            change_variable = { name = szse_sub_total add = var:szse_sub_last_volume }
+            change_variable = { name = szse_sub_issued add = var:szse_sub_last_volume }
+            change_variable = { name = szse_sub_settlements add = 1 }
+            set_variable = { name = szse_sub_status value = 3 }
+            if = { limit = { var:szse_sub_last_volume > 0 } set_variable = { name = szse_sub_status value = 2 } }
+            szse_sub_audit_effect = yes
+            szse_offer_lab_finish_effect = yes
+        }
+    }
+}

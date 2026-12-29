@@ -1,0 +1,122 @@
+﻿szse_cb_country_ready = { has_variable = szse_cb_schema var:szse_cb_schema = 1
+ has_variable = szse_schema_version var:szse_schema_version = 1 }
+szse_cb_record_ready = { szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1
+ var:szse_reg_issuer_cash <= 1000000000
+ szse_pj_reserved_total >= 0 szse_pj_reserved_total <= var:szse_reg_issuer_cash
+ exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_cb_country_ready = yes }
+ OR = { NOT = { exists = var:szse_cb_latest } var:szse_cb_latest = { var:szse_cb_status != 1 } } }
+# Identity loss defaults the OLD retained claim, never the replacement company.
+szse_cb_contract_live = { exists = var:szse_cb_owner exists = var:szse_cb_record exists = var:szse_cb_company
+ save_temporary_scope_as = szse_cb_identity
+ var:szse_cb_record = { var:szse_reg_schema = 1 exists = var:szse_reg_company
+ save_temporary_scope_as = szse_cb_identity_record
+ var:szse_reg_company = { szse_reg_company_is_current = yes
+ owner = scope:szse_cb_identity.var:szse_cb_owner
+ var:szse_registry_entry = scope:szse_cb_identity_record }
+ var:szse_reg_company = scope:szse_cb_identity.var:szse_cb_company
+ var:szse_reg_issuer = scope:szse_cb_identity.var:szse_cb_owner
+ var:szse_reg_serial = scope:szse_cb_identity.var:szse_cb_security
+ var:szse_reg_status = 1 } }
+szse_cb_contract_valid = { var:szse_cb_schema = 1 var:szse_cb_funded = 1 var:szse_cb_status = 1
+ exists = var:szse_cb_owner var:szse_cb_owner = { szse_cb_country_ready = yes }
+ var:szse_cb_face >= 0.01 var:szse_cb_face <= 100000
+ var:szse_cb_principal >= 0 var:szse_cb_principal <= var:szse_cb_face
+ var:szse_cb_rate >= 1 var:szse_cb_rate <= 30 var:szse_cb_owed >= 0 var:szse_cb_owed <= 1000000000
+ OR = { var:szse_cb_bank = 1 var:szse_cb_bank = 2 var:szse_cb_bank = 3 }
+ OR = { var:szse_cb_sector = 1 var:szse_cb_sector = 2 var:szse_cb_sector = 3 } }
+szse_cb_payment_ready = { szse_cb_contract_valid = yes szse_cb_contract_live = yes
+ var:szse_cb_record = { szse_cap_book_valid = yes
+ var:szse_reg_issuer_cash <= 1000000000 szse_pj_reserved_total >= 0
+ szse_pj_reserved_total <= var:szse_reg_issuer_cash }
+ save_temporary_scope_as = szse_cb_holder_check
+ var:szse_cb_owner = { OR = {
+AND = { scope:szse_cb_holder_check.var:szse_cb_sector = 1
+ has_variable = szse_state_cash var:szse_state_cash >= 0 var:szse_state_cash <= 1000000000 }
+AND = { scope:szse_cb_holder_check.var:szse_cb_sector = 2
+ has_variable = szse_company_cash var:szse_company_cash >= 0 var:szse_company_cash <= 1000000000 }
+AND = { scope:szse_cb_holder_check.var:szse_cb_sector = 3
+ has_variable = szse_household_cash var:szse_household_cash >= 0 var:szse_household_cash <= 1000000000 }
+} } }
+szse_cb_b1_state_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b1_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b1_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_state_cash var:szse_state_cash >= szse_cb_amount var:szse_state_cash <= 1000000000
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b1_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b1_company_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b1_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b1_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_company_cash var:szse_company_cash >= szse_cb_amount var:szse_company_cash <= 1000000000
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b1_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b1_household_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b1_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b1_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_household_cash var:szse_household_cash >= szse_cb_amount var:szse_household_cash <= 1000000000
+ var:szse_banking_b1_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b1_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b2_state_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b2_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b2_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_state_cash var:szse_state_cash >= szse_cb_amount var:szse_state_cash <= 1000000000
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b2_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b2_company_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b2_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b2_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_company_cash var:szse_company_cash >= szse_cb_amount var:szse_company_cash <= 1000000000
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b2_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b2_household_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b2_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b2_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_household_cash var:szse_household_cash >= szse_cb_amount var:szse_household_cash <= 1000000000
+ var:szse_banking_b2_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b2_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b3_state_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b3_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b3_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_state_cash var:szse_state_cash >= szse_cb_amount var:szse_state_cash <= 1000000000
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b3_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b3_company_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b3_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b3_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_company_cash var:szse_company_cash >= szse_cb_amount var:szse_company_cash <= 1000000000
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b3_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_b3_household_can_subscribe = { szse_cb_record_ready = yes
+ var:szse_reg_issuer_cash <= { value = 1000000000 subtract = var:szse_reg_issuer.szse_cb_net }
+ var:szse_reg_issuer = { szse_cb_country_ready = yes szse_banking_b3_valid = yes
+ szse_bank_facility_present = yes var:szse_banking_b3_equity > 0
+ var:szse_cb_history_count >= 0 var:szse_cb_history_count < 1000000 szse_cb_active < 64
+ szse_cb_amount >= 1000 szse_cb_amount <= 100000
+ has_variable = szse_household_cash var:szse_household_cash >= szse_cb_amount var:szse_household_cash <= 1000000000
+ var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_cb_fee }
+ var:szse_banking_b3_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
+szse_cb_can_repay = { szse_cap_live = yes exists = var:szse_cb_latest
+ var:szse_cb_latest = { szse_cb_payment_ready = yes } }

@@ -1,0 +1,2 @@
+﻿on_monthly_pulse_country = { on_actions = { szse_bonds_monthly } }
+szse_bonds_monthly = { trigger = { has_variable = szse_bond_schema } effect = { szse_bond_month_effect = yes } }

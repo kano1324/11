@@ -1,0 +1,136 @@
+﻿types szse_ipo_outliner_types {
+    type szse_ipo_outliner = flowcontainer {
+        direction = vertical
+        visible = "[GetPlayer.IsValid]"
+        datamodel = "[DataModelFirst(AccessPlayer.GetCompanies, Select_int32(GetPlayer.IsValid, '(int32)64', '(int32)0'))]"
+        item = {
+            widget = {
+                size = { 350 164 }
+                visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_operational_status'), '(CFixedPoint)1')]"
+                button = {
+                    size = { 350 132 }
+                    using = default_button_primary
+                    tooltip = "SZSE_IPO_HUD_TT"
+                    onclick = "[InformationPanelBar.ClosePanel]"
+                    onclick = "[MapListPanelManager.CloseCurrentPanel]"
+                    onclick = "[MapListPanelManager.ResetActiveMapInteraction]"
+                    onclick = "[GetVariableSystem.Set('szse_ui_tab', 'companies')]"
+                    onclick = "[GetScriptedGui('szse_pg_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_pg_company', Company.MakeScope).End)]"
+ onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+                    onclick = "[GetVariableSystem.Set('szse_ui_company_page', 'overview')]"
+                    onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]"
+                    onclick = "[GetVariableSystem.Set('szse_ui_open', 'yes')]"
+                    icon = {
+                        position = { 10 9 } size = { 48 48 }
+                        texture = "gfx/interface/backgrounds/round_button_bg.dds"
+                        icon = {
+                            size = { 36 36 } parentanchor = center
+                            texture = "[Company.GetCompanyType.GetIcon]"
+                        }
+                    }
+                    textbox = {
+                        position = { 66 8 } size = { 274 24 }
+                        fontsize = 18 fontsize_min = 14 elide = right
+                        align = center|nobaseline text = "SZSE_IPO_HUD_TITLE"
+                    }
+                    textbox = {
+                        position = { 66 34 } size = { 274 22 }
+                        fontsize = 18 align = center|nobaseline
+                        text = "SZSE_IPO_HUD_TIMER"
+                        visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_choice_pending_display'), '(CFixedPoint)0')]"
+                    }
+                    textbox = {
+                        position = { 66 34 } size = { 274 22 }
+                        fontsize = 18 align = center|nobaseline
+                        text = "SZSE_IPO_HUD_PENDING"
+                        visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_choice_pending_display'), '(CFixedPoint)1')]"
+                    }
+                    gold_progressbar_horizontal = {
+                        position = { 12 60 } size = { 326 16 }
+                        blockoverride "values" {
+                            min = 0 max = 1
+                            value = "[FixedPointToFloat(Company.MakeScope.ScriptValue('szse_ipo_progress'))]"
+                        }
+                    }
+                    widget = {
+                        position = { 10 86 } size = { 108 32 }
+                        background = { using = default_header_bg }
+                        icon = {
+                            using = highlighted_active_square_selection
+                            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)1')]"
+                        }
+                        textbox = {
+                            size = { 108 32 } align = center|nobaseline fontsize = 18
+                            alpha = "[Select_float(GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)1'), '(float)1.0', '(float)0.4')]"
+                            text = "SZSE_IPO_HUD_STAGE_1"
+                        }
+                    }
+                    widget = {
+                        position = { 121 86 } size = { 108 32 }
+                        background = { using = default_header_bg }
+                        icon = {
+                            using = highlighted_active_square_selection
+                            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)2')]"
+                        }
+                        textbox = {
+                            size = { 108 32 } align = center|nobaseline fontsize = 18
+                            alpha = "[Select_float(GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)2'), '(float)1.0', '(float)0.4')]"
+                            text = "SZSE_IPO_HUD_STAGE_2"
+                        }
+                    }
+                    widget = {
+                        position = { 232 86 } size = { 108 32 }
+                        background = { using = default_header_bg }
+                        icon = {
+                            using = highlighted_active_square_selection
+                            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)3')]"
+                        }
+                        textbox = {
+                            size = { 108 32 } align = center|nobaseline fontsize = 18
+                            alpha = "[Select_float(GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)3'), '(float)1.0', '(float)0.4')]"
+                            text = "SZSE_IPO_HUD_STAGE_3"
+                        }
+                    }
+                }
+                widget = {
+                    position = { 10 132 } size = { 330 30 }
+                    background = { using = entry_bg_simple_solid }
+                    textbox = {
+                        position = { 8 1 } size = { 182 28 }
+                        fontsize = 18 align = left|nobaseline text = "SZSE_IPO_HUD_SETBACKS"
+                    }
+                    enactment_setback = {
+                        visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failure_limit'), '(CFixedPoint)1')]"
+                        position = { 194 2 }
+                        blockoverride "has_setback_visibility" {
+                            visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failures_display'), '(CFixedPoint)1')]"
+                        }
+                    }
+                    enactment_setback = {
+                        visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failure_limit'), '(CFixedPoint)2')]"
+                        position = { 223 2 }
+                        blockoverride "has_setback_visibility" {
+                            visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failures_display'), '(CFixedPoint)2')]"
+                        }
+                    }
+                    enactment_setback = {
+                        visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failure_limit'), '(CFixedPoint)3')]"
+                        position = { 252 2 }
+                        blockoverride "has_setback_visibility" {
+                            visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failures_display'), '(CFixedPoint)3')]"
+                        }
+                    }
+                    enactment_setback = {
+                        visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failure_limit'), '(CFixedPoint)4')]"
+                        position = { 281 2 }
+                        blockoverride "has_setback_visibility" {
+                            visible = "[GreaterThanOrEqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_failures_display'), '(CFixedPoint)4')]"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+# Reserve safety and readable tables v1
+# Bounded finance page models v3

@@ -1,0 +1,71 @@
+# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Exchange Trading Floor Production Methods
+# Real services output + real capitalists/clerks/bureaucrats + national influence/yield perks!
+# ==============================================================================
+
+pm_szse_exchange_curb = {
+	texture = "gfx/interface/icons/production_method_icons/horizontal_drawer_cabinets.dds"
+	unlocking_technologies = { stock_exchange }
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 15
+			goods_output_services_add = 75
+		}
+		level_scaled = {
+			building_employment_clerks_add = 3500
+			building_employment_capitalists_add = 1000
+			building_employment_bureaucrats_add = 500
+		}
+	}
+	country_modifiers = {
+		workforce_scaled = {
+			country_influence_mult = 0.02
+		}
+	}
+}
+
+pm_szse_exchange_ticker = {
+	texture = "gfx/interface/icons/production_method_icons/vertical_filing_cabinets.dds"
+	unlocking_technologies = { electric_telegraph }
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 25
+			goods_output_services_add = 115
+		}
+		level_scaled = {
+			building_employment_clerks_add = 3500
+			building_employment_capitalists_add = 1200
+			building_employment_bureaucrats_add = 300
+		}
+	}
+	country_modifiers = {
+		workforce_scaled = {
+			country_influence_mult = 0.03
+			country_prestige_mult = 0.02
+		}
+	}
+}
+
+pm_szse_exchange_clearing = {
+	texture = "gfx/interface/icons/production_method_icons/telephone_switchboards.dds"
+	unlocking_technologies = { telephone mutual_funds }
+	building_modifiers = {
+		workforce_scaled = {
+			goods_input_paper_add = 30
+			goods_input_telephones_add = 6
+			goods_output_services_add = 160
+		}
+		level_scaled = {
+			building_employment_clerks_add = 3400
+			building_employment_capitalists_add = 1400
+			building_employment_bureaucrats_add = 200
+		}
+	}
+	country_modifiers = {
+		workforce_scaled = {
+			country_influence_mult = 0.05
+			country_prestige_mult = 0.03
+			country_loan_interest_rate_add = -0.004
+		}
+	}
+}

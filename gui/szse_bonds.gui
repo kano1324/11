@@ -1,0 +1,138 @@
+﻿types szse_bonds_types {
+type szse_bond_controls = flowcontainer { direction = vertical spacing = 10
+szse_card = {
+szse_heading = { text = "SZSE_BOND_TITLE" }
+szse_text = { text = "SZSE_BOND_SUMMARY" tooltip = "SZSE_BOND_METHOD" }
+szse_text = { text = "SZSE_BOND_LIMIT" tooltip = "SZSE_BOND_METHOD" }
+}
+szse_card = {
+szse_heading = { text = "SZSE_BOND_ISSUE" }
+szse_text = { text = "SZSE_BOND_QUOTE"  }
+flowcontainer = { direction = horizontal spacing = 8
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_TERM_1"
+  tooltip = "SZSE_BOND_TERM_1"
+ enabled = "[GetScriptedGui('szse_bond_term_1').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_term_1').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_TERM_5"
+  tooltip = "SZSE_BOND_TERM_5"
+ enabled = "[GetScriptedGui('szse_bond_term_5').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_term_5').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_TERM_10"
+  tooltip = "SZSE_BOND_TERM_10"
+ enabled = "[GetScriptedGui('szse_bond_term_10').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_term_10').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_TERM_30"
+  tooltip = "SZSE_BOND_TERM_30"
+ enabled = "[GetScriptedGui('szse_bond_term_30').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_term_30').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+}
+szse_text = { text = "SZSE_BOND_AMOUNT"  }
+flowcontainer = { direction = horizontal spacing = 8
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_AMOUNT_1000"
+  tooltip = "SZSE_BOND_AMOUNT_1000"
+ enabled = "[GetScriptedGui('szse_bond_amount_1000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_amount_1000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_AMOUNT_10000"
+  tooltip = "SZSE_BOND_AMOUNT_10000"
+ enabled = "[GetScriptedGui('szse_bond_amount_10000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_amount_10000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_AMOUNT_1000000"
+  tooltip = "SZSE_BOND_AMOUNT_1000000"
+ enabled = "[GetScriptedGui('szse_bond_amount_1000000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_amount_1000000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 121 34 } text = "SZSE_BOND_AMOUNT_10000000"
+  tooltip = "SZSE_BOND_AMOUNT_10000000"
+ enabled = "[GetScriptedGui('szse_bond_amount_10000000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_amount_10000000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+}
+szse_text = { text = "SZSE_BOND_ALLOCATION" tooltip = "SZSE_BOND_ALLOCATION_TT" }
+button = { using = default_button size = { 508 34 } text = "SZSE_BOND_OPEN"
+  tooltip = "SZSE_BOND_OPEN"
+ enabled = "[GetScriptedGui('szse_bond_open').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_BOND_CANCEL"
+  tooltip = "SZSE_BOND_CANCEL"
+ enabled = "[GetScriptedGui('szse_bond_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+szse_text = { text = "SZSE_BOND_ARREARS" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_bond_arrears'), '(CFixedPoint)0')]" }
+button = { using = default_button size = { 508 34 } text = "SZSE_BOND_PAY"
+  tooltip = "SZSE_BOND_PAY"
+ enabled = "[GetScriptedGui('szse_bond_pay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_bond_pay').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"  fontsize = 18 }
+}
+szse_ext_bond_controls = {}
+szse_bond_foreign_card = {}
+}
+type szse_bond_records = flowcontainer { direction = vertical spacing = 10
+szse_card = {
+szse_heading = { text = "SZSE_BOND_TITLE" }
+szse_text = { text = "SZSE_BOND_OFFER"  }
+szse_text = { text = "SZSE_BOND_CASH"  }
+}
+szse_card = {
+szse_heading = { text = "SZSE_BOND_BANKS" }
+szse_text = { text = "SZSE_BOND_BANKS_NOTE"  }
+}
+szse_card = {
+szse_heading = { text = "SZSE_BOND_GOODS" }
+szse_text = { text = "SZSE_BOND_GOODS_NOTE"  }
+button = { using = default_button size = { 508 28 } text = "SZSE_BOND_GOODS_1"
+ onclick = "[InformationPanelBar.OpenGoodsPanel(GetPlayer.GetMarket.Self, GetGoods('szse_bond_1y').Self)]"  fontsize = 18 }
+button = { using = default_button size = { 508 28 } text = "SZSE_BOND_GOODS_5"
+ onclick = "[InformationPanelBar.OpenGoodsPanel(GetPlayer.GetMarket.Self, GetGoods('szse_bond_5y').Self)]"  fontsize = 18 }
+button = { using = default_button size = { 508 28 } text = "SZSE_BOND_GOODS_10"
+ onclick = "[InformationPanelBar.OpenGoodsPanel(GetPlayer.GetMarket.Self, GetGoods('szse_bond_10y').Self)]"  fontsize = 18 }
+button = { using = default_button size = { 508 28 } text = "SZSE_BOND_GOODS_30"
+ onclick = "[InformationPanelBar.OpenGoodsPanel(GetPlayer.GetMarket.Self, GetGoods('szse_bond_30y').Self)]"  fontsize = 18 }
+}
+szse_card = {
+szse_heading = { text = "SZSE_BOND_DEBT_LOTS" }
+szse_text = { text = "SZSE_BOND_LOTS_NOTE"  }
+szse_rt_bond_header = {}
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)64', '(int32)0'))]" item = { szse_bond_lot = {} } }
+}
+szse_card = {
+szse_heading = { text = "SZSE_BOND_HOLDINGS" }
+szse_text = { text = "SZSE_BOND_ASSETS"  }
+szse_rt_bond_header = {}
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_holdings'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)64', '(int32)0'))]" item = { szse_bond_lot = {} } }
+}
+szse_bond_foreign_card = {}
+}
+type szse_bond_foreign_card = szse_card {
+szse_heading = { text = "SZSE_BOND_FOREIGN" }
+button = { using = default_button size = { 508 30 } text = "SZSE_EXT_BTN_REFRESH_INTL"
+ tooltip = "SZSE_EXT_BTN_REFRESH_INTL_TT"
+ enabled = "[GetScriptedGui('szse_ext_refresh_global_markets').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_ext_refresh_global_markets').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 }
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetGlobalList('szse_bond_issuers'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)32', '(int32)0'))]" item = { szse_bond_foreign_offer = {} } }
+}
+type szse_bonds_panel = flowcontainer { direction = vertical spacing = 10
+szse_bond_controls = {}
+szse_bond_records = {}
+}
+type szse_bond_lot = flowcontainer { direction = vertical datacontext = "[Scope.GetScriptContainer]"
+ visible = "[And(Scope.IsSet, GetScriptedGui('szse_bond_lot_visible').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_row', ScriptContainer.MakeScope).End))]"
+ szse_rt_bond = {}
+}
+type szse_bond_foreign_offer = flowcontainer { direction = vertical spacing = 4
+ datacontext = "[Scope.GetCountry]"
+ visible = "[And(Scope.IsSet, GetScriptedGui('szse_ext_foreign_bond_visible').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End))]"
+ szse_text = { text = "SZSE_BOND_FOREIGN_OFFER" }
+ flowcontainer = { direction = horizontal spacing = 6
+  button = { using = default_button size = { 164 32 } text = "SZSE_EXT_FOREIGN_BUY_1K"
+   tooltip = "SZSE_BOND_BUY_FOREIGN"
+   enabled = "[And(Scope.IsSet, GetScriptedGui('szse_bond_buy_foreign').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End))]"
+   onclick = "[GetScriptedGui('szse_bond_buy_foreign').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End)]" fontsize = 15 }
+  button = { using = default_button size = { 164 32 } text = "SZSE_EXT_FOREIGN_BUY_100K"
+   tooltip = "SZSE_EXT_FOREIGN_BUY_100K_TT"
+   enabled = "[And(Scope.IsSet, GetScriptedGui('szse_bond_buy_foreign_100k').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End))]"
+   onclick = "[GetScriptedGui('szse_bond_buy_foreign_100k').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End)]" fontsize = 15 }
+  button = { using = default_button size = { 168 32 } text = "SZSE_EXT_FOREIGN_BUY_1M"
+   tooltip = "SZSE_EXT_FOREIGN_BUY_1M_TT"
+   enabled = "[And(Scope.IsSet, GetScriptedGui('szse_bond_buy_foreign_1m').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End))]"
+   onclick = "[GetScriptedGui('szse_bond_buy_foreign_1m').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_bond_target', Country.MakeScope).End)]" fontsize = 15 }
+ }
+}
+}
+# Reserve safety and readable tables v1

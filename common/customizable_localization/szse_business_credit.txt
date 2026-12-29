@@ -1,0 +1,15 @@
+﻿szse_credit_outcome = { type = container random_valid = no
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 1 } localization_key = SZSE_BANKING_CREDIT_RESULT_1 }
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 2 } localization_key = SZSE_BANKING_CREDIT_RESULT_2 }
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 3 } localization_key = SZSE_BANKING_CREDIT_RESULT_3 }
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 4 } localization_key = SZSE_BANKING_CREDIT_RESULT_4 }
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 5 } localization_key = SZSE_BANKING_CREDIT_RESULT_5 }
+text = { trigger = { has_variable = szse_credit_reason var:szse_credit_reason = 6 } localization_key = SZSE_BANKING_CREDIT_RESULT_6 }
+text = { localization_key = SZSE_BANKING_CREDIT_RESULT_0 }
+}
+szse_credit_contract_status = { type = container random_valid = no
+text = { trigger = { var:szse_banking_status = 1 } localization_key = SZSE_BANKING_CONTRACT_STATE_1 }
+text = { trigger = { var:szse_banking_status = 2 } localization_key = SZSE_BANKING_CONTRACT_STATE_2 }
+text = { trigger = { var:szse_banking_status = 3 } localization_key = SZSE_BANKING_CONTRACT_STATE_3 }
+text = { localization_key = SZSE_BANKING_CONTRACT_STATE_0 }
+}

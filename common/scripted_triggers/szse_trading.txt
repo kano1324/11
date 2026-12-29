@@ -1,0 +1,53 @@
+﻿szse_tr_can_open = {
+    var:szse_reg_issuer = { szse_halt_market_open = yes }
+    szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price >= 0.02 var:szse_cap_price <= 100000
+    OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_order_schema = 2 }
+    # Each account can submit on any day when its own bounded slot is empty.
+}
+szse_tr_funds_valid = {
+    has_variable = szse_tr_order_schema
+    OR = { var:szse_tr_order_schema = 1 var:szse_tr_order_schema = 2 }
+    var:szse_tr_order_status = 1
+    save_temporary_scope_as = szse_tr_check
+var:szse_tr_founder_escrow >= 0 var:szse_tr_founder_escrow <= 105000000000
+var:szse_tr_founder_escrow = szse_tr_founder_escrow_cent var:szse_cap_founder_frozen >= var:szse_tr_founder_escrow
+OR = { szse_tr_founder_quantity = 10 szse_tr_founder_quantity = 50
+ AND = { szse_tr_founder_quantity >= 100 szse_tr_founder_quantity <= 1000000 szse_tr_founder_quantity = szse_tr_founder_whole_lots } }
+OR = {
+AND = { var:szse_tr_founder_side = 0 var:szse_tr_founder_escrow = 0 }
+AND = { var:szse_tr_founder_side = 1 var:szse_tr_founder_limit > 0 var:szse_tr_founder_escrow = szse_tr_founder_expected_escrow }
+AND = { var:szse_tr_founder_side = 2 var:szse_tr_founder_escrow = 0 var:szse_tr_founder_limit > 0 var:szse_reg_frozen_founder >= szse_tr_founder_quantity var:szse_reg_founder >= szse_tr_founder_quantity }
+}
+var:szse_tr_state_escrow >= 0 var:szse_tr_state_escrow <= 105000000000
+var:szse_tr_state_escrow = szse_tr_state_escrow_cent var:szse_reg_issuer.var:szse_state_frozen >= var:szse_tr_state_escrow
+OR = { szse_tr_state_quantity = 10 szse_tr_state_quantity = 50
+ AND = { has_variable = szse_sc_state_liquidation var:szse_sc_state_liquidation = 1 szse_tr_state_quantity >= 1 szse_tr_state_quantity <= 1000000 szse_tr_state_quantity = { value = szse_tr_state_quantity floor = yes } }
+ AND = { szse_tr_state_quantity >= 100 szse_tr_state_quantity <= 1000000 szse_tr_state_quantity = szse_tr_state_whole_lots } }
+OR = {
+AND = { var:szse_tr_state_side = 0 var:szse_tr_state_escrow = 0 }
+AND = { var:szse_tr_state_side = 1 var:szse_tr_state_limit > 0 szse_sc_state_effective_escrow = szse_tr_state_expected_escrow }
+AND = { var:szse_tr_state_side = 2 var:szse_tr_state_escrow = 0 var:szse_tr_state_limit > 0 var:szse_reg_frozen_state >= szse_tr_state_quantity var:szse_reg_state >= szse_tr_state_quantity }
+}
+var:szse_tr_company_escrow >= 0 var:szse_tr_company_escrow <= 105000000000
+var:szse_tr_company_escrow = szse_tr_company_escrow_cent var:szse_reg_issuer.var:szse_company_frozen >= var:szse_tr_company_escrow
+OR = { szse_tr_company_quantity = 10 szse_tr_company_quantity = 50
+ AND = { has_variable = szse_sc_company_liquidation var:szse_sc_company_liquidation = 1 szse_tr_company_quantity >= 1 szse_tr_company_quantity <= 1000000 szse_tr_company_quantity = { value = szse_tr_company_quantity floor = yes } }
+ AND = { szse_tr_company_quantity >= 100 szse_tr_company_quantity <= 1000000 szse_tr_company_quantity = szse_tr_company_whole_lots } }
+OR = {
+AND = { var:szse_tr_company_side = 0 var:szse_tr_company_escrow = 0 }
+AND = { var:szse_tr_company_side = 1 var:szse_tr_company_limit > 0 szse_sc_company_effective_escrow = szse_tr_company_expected_escrow }
+AND = { var:szse_tr_company_side = 2 var:szse_tr_company_escrow = 0 var:szse_tr_company_limit > 0 var:szse_reg_frozen_company >= szse_tr_company_quantity var:szse_reg_company_shares >= szse_tr_company_quantity }
+}
+var:szse_tr_household_escrow >= 0 var:szse_tr_household_escrow <= 105000000000
+var:szse_tr_household_escrow = szse_tr_household_escrow_cent var:szse_reg_issuer.var:szse_household_frozen >= var:szse_tr_household_escrow
+OR = { szse_tr_household_quantity = 10 szse_tr_household_quantity = 50
+ AND = { has_variable = szse_sc_household_liquidation var:szse_sc_household_liquidation = 1 szse_tr_household_quantity >= 1 szse_tr_household_quantity <= 1000000 szse_tr_household_quantity = { value = szse_tr_household_quantity floor = yes } }
+ AND = { szse_tr_household_quantity >= 100 szse_tr_household_quantity <= 1000000 szse_tr_household_quantity = szse_tr_household_whole_lots } }
+OR = {
+AND = { var:szse_tr_household_side = 0 var:szse_tr_household_escrow = 0 }
+AND = { var:szse_tr_household_side = 1 var:szse_tr_household_limit > 0 szse_sc_household_effective_escrow = szse_tr_household_expected_escrow }
+AND = { var:szse_tr_household_side = 2 var:szse_tr_household_escrow = 0 var:szse_tr_household_limit > 0 var:szse_reg_frozen_household >= szse_tr_household_quantity var:szse_reg_household >= szse_tr_household_quantity }
+}
+}
+
+# Securities credit adapter v1

@@ -1,0 +1,13 @@
+﻿l_simp_chinese:
+ SZSE_SUB_TITLE:0 "开发测试：新股认购"
+ SZSE_SUB_NOTICE:0 "隔离测试经济：初始测试现金£10,000、创始股1,000。与国库、真实公司、三池和证券指数无关。固定发行价£8，最多500股，最低400股。7天后核验；这不是正式IPO。"
+ SZSE_SUB_START:0 "初始化隔离认购账本（仅一次）"
+ SZSE_SUB_OVERSUBSCRIBED:0 "测试①：600／300／100股超额认购"
+ SZSE_SUB_SHORTFALL:0 "测试②：100／200／0股认购不足"
+ SZSE_SUB_REPEAT:0 "测试：尝试结算／重复回调"
+ SZSE_SUB_STATUS:0 "合同 [GetPlayer.MakeScope.ScriptValue('szse_sub_serial_display')|0]　状态 [GetPlayer.MakeScope.ScriptValue('szse_sub_status_display')|0]（0空闲／1冻结／2发行／3退款）\n剩余 [GetPlayer.MakeScope.ScriptValue('szse_sub_days')|0] 天　结算次数 [GetPlayer.MakeScope.ScriptValue('szse_sub_settlements_display')|0]"
+ SZSE_SUB_ISSUER:0 "发行人现金 £[GetPlayer.MakeScope.ScriptValue('szse_sub_issuer_cash_display')|0]　总股数 [GetPlayer.MakeScope.ScriptValue('szse_sub_total_display')|0]　创始股 [GetPlayer.MakeScope.ScriptValue('szse_sub_founder_display')|0]\n本合同新增 [GetPlayer.MakeScope.ScriptValue('szse_sub_last_volume_display')|0] 股／到账 £[GetPlayer.MakeScope.ScriptValue('szse_sub_last_proceeds_display')|0]"
+ SZSE_SUB_AUDIT:0 "对账 [GetPlayer.MakeScope.ScriptValue('szse_sub_ok_display')|0]（1通过）　总测试现金 £[GetPlayer.MakeScope.ScriptValue('szse_sub_cash_total_display')|0]"
+ SZSE_SUB_STATE:0 "国家：可用 £[GetPlayer.MakeScope.ScriptValue('szse_sub_state_cash_display')|0]／冻结 £[GetPlayer.MakeScope.ScriptValue('szse_sub_state_frozen_display')|0]／持股 [GetPlayer.MakeScope.ScriptValue('szse_sub_state_shares_display')|0]"
+ SZSE_SUB_CORP:0 "企业：可用 £[GetPlayer.MakeScope.ScriptValue('szse_sub_corp_cash_display')|0]／冻结 £[GetPlayer.MakeScope.ScriptValue('szse_sub_corp_frozen_display')|0]／持股 [GetPlayer.MakeScope.ScriptValue('szse_sub_corp_shares_display')|0]"
+ SZSE_SUB_HH:0 "居民：可用 £[GetPlayer.MakeScope.ScriptValue('szse_sub_hh_cash_display')|0]／冻结 £[GetPlayer.MakeScope.ScriptValue('szse_sub_hh_frozen_display')|0]／持股 [GetPlayer.MakeScope.ScriptValue('szse_sub_hh_shares_display')|0]"

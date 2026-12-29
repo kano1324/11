@@ -1,0 +1,4 @@
+﻿namespace = szse_sc
+# Compatibility stub for margin notices already queued in existing saves.
+szse_sc.1 = { type = country_event hidden = yes
+}

@@ -1,0 +1,111 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.2.0 - Scripted GUIs
+# 1. Global Secondary Sovereign Bond Matching Desk (Ask Mode & Execute Match)
+# 2. Central Bank Yield Curve Control (YCC - 10Y Peg Stance 0/1/2)
+# ==============================================================================
+
+# --- Global Secondary Bond Ask Pricing Mode (0=Market Bid, 1=Fair Par, 2=Overpriced Test) ---
+szse_ext_v12_sec_ask_0 = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes }
+	effect = { set_variable = { name = szse_v12_sec_ask_mode value = 0 } }
+}
+
+szse_ext_v12_sec_ask_1 = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes }
+	effect = { set_variable = { name = szse_v12_sec_ask_mode value = 1 } }
+}
+
+szse_ext_v12_sec_ask_2 = {
+	scope = country
+	is_valid = { is_ai = no szse_bond_country_live = yes }
+	effect = { set_variable = { name = szse_v12_sec_ask_mode value = 2 } }
+}
+
+# --- Execute Global Secondary Match Sale to Real Foreign AI Counterparty ---
+szse_ext_v12_sec_sell = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		szse_bond_country_live = yes
+		szse_v12_has_secondary_match = 1
+	}
+	effect = {
+		if = {
+			limit = { is_ai = no }
+			szse_ext_v12_secondary_sell_effect = yes
+		}
+	}
+}
+
+# --- Central Bank Yield Curve Control (YCC - 10Y Benchmark Peg) ---
+# Disengaging YCC requires either a 90-day minimum commitment OR genuine distress
+# (backing < 45% or QE room < £10k) — prevents same-day "enable YCC -> lock 30Y -> disable YCC"!
+szse_ext_v12_ycc_set_0 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { szse_v12_ycc_mode = 0 }
+		OR = {
+			NOT = { has_variable = szse_v12_ycc_exit_cd_t }
+			szse_cb_currency_backing < 45
+			szse_cb_qe_room < 10000
+		}
+	}
+	effect = {
+		set_variable = { name = szse_v12_ycc_mode value = 0 }
+		set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		remove_modifier = szse_ext_v12_ycc_active_mod
+		remove_variable = szse_v12_ycc_exit_cd_t
+		set_variable = { name = szse_v12_ycc_cd_date value = { value = game_date add = 180 } }
+		szse_ext_v10_sync_inflation_effect = yes
+	}
+}
+
+szse_ext_v12_ycc_set_1 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { szse_v12_ycc_mode = 1 }
+		szse_cb_qe_allowed = 1
+		NOT = { has_modifier = szse_ext_v12_ycc_collapse }
+		szse_cb_qe_room >= 10000
+		szse_v12_ycc_cd_days = 0
+	}
+	effect = {
+		set_variable = { name = szse_v12_ycc_mode value = 1 }
+		set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		remove_modifier = szse_ext_v12_ycc_active_mod
+		add_modifier = { name = szse_ext_v12_ycc_active_mod months = 2 }
+		set_variable = { name = szse_v12_ycc_cd_date value = { value = game_date add = 180 } }
+		set_variable = { name = szse_v12_ycc_exit_cd_t value = 1 days = 90 }
+		# Immediate first-month real bond purchase -> sets achieved_ratio (0 bonds bought = 0 suppression!)
+		szse_ext_v12_ycc_defend_effect = yes
+	}
+}
+
+szse_ext_v12_ycc_set_2 = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { szse_v12_ycc_mode = 2 }
+		szse_cb_qe_allowed = 1
+		NOT = { has_modifier = szse_ext_v12_ycc_collapse }
+		szse_cb_qe_room >= 10000
+		szse_v12_ycc_cd_days = 0
+	}
+	effect = {
+		set_variable = { name = szse_v12_ycc_mode value = 2 }
+		set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		remove_modifier = szse_ext_v12_ycc_active_mod
+		add_modifier = { name = szse_ext_v12_ycc_active_mod months = 2 }
+		set_variable = { name = szse_v12_ycc_cd_date value = { value = game_date add = 180 } }
+		set_variable = { name = szse_v12_ycc_exit_cd_t value = 1 days = 90 }
+		# Immediate first-month real bond purchase -> sets achieved_ratio (0 bonds bought = 0 suppression!)
+		szse_ext_v12_ycc_defend_effect = yes
+	}
+}

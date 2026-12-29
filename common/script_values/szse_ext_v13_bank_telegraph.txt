@@ -1,0 +1,443 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.3.0 - Script Values
+# 1. Commercial Bank Insolvency Detection, 12-Month Legacy Save Grace Guard & NPL Desk
+# 2. Electric Telegraph Price Discovery, Lagged Foreign Reference & Contagion Speed
+# Zero new script_containers, zero new persistent lists.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Part 1: Commercial Bank Insolvency & Legacy Save 12-Month Grace Guard
+# ------------------------------------------------------------------------------
+
+# Currently pending insolvent bank ID (0=none, 1=Local Commercial, 2=Industrial, 3=Merchant)
+szse_v13_insolvent_bank = {
+	value = 0
+	if = { limit = { has_variable = szse_v13_insolvent_bank } value = var:szse_v13_insolvent_bank }
+}
+
+# Legacy save grace days remaining (0 = grace expired or not applicable)
+szse_v13_b1_grace_days = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_v13_b1_grace_until var:szse_v13_b1_grace_until > game_date }
+		value = var:szse_v13_b1_grace_until
+		subtract = game_date
+		min = 0
+	}
+}
+
+szse_v13_b2_grace_days = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_v13_b2_grace_until var:szse_v13_b2_grace_until > game_date }
+		value = var:szse_v13_b2_grace_until
+		subtract = game_date
+		min = 0
+	}
+}
+
+szse_v13_b3_grace_days = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_v13_b3_grace_until var:szse_v13_b3_grace_until > game_date }
+		value = var:szse_v13_b3_grace_until
+		subtract = game_date
+		min = 0
+	}
+}
+
+# Max grace days across all 3 banks (for compact UI warning banner)
+szse_v13_any_grace_days = {
+	value = szse_v13_b1_grace_days
+	min = szse_v13_b2_grace_days
+	min = szse_v13_b3_grace_days
+}
+
+# Individual bank true insolvency check: NEVER misclassify an unopened shell bank (equity=0, assets=0, deposits=0, units=0) as bankrupt!
+szse_v13_b1_is_insolvent = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			var:szse_banking_schema = 1
+			OR = {
+				var:szse_banking_b1_equity < 0
+				AND = {
+					var:szse_banking_b1_equity <= 0
+					OR = {
+						szse_banking_b1_assets > 0
+						szse_banking_b1_deposits > 0
+						szse_banking_b1_units > 0
+					}
+				}
+			}
+		}
+		value = 1
+	}
+}
+
+szse_v13_b2_is_insolvent = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			var:szse_banking_schema = 1
+			OR = {
+				var:szse_banking_b2_equity < 0
+				AND = {
+					var:szse_banking_b2_equity <= 0
+					OR = {
+						szse_banking_b2_assets > 0
+						szse_banking_b2_deposits > 0
+						szse_banking_b2_units > 0
+					}
+				}
+			}
+		}
+		value = 1
+	}
+}
+
+szse_v13_b3_is_insolvent = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			var:szse_banking_schema = 1
+			OR = {
+				var:szse_banking_b3_equity < 0
+				AND = {
+					var:szse_banking_b3_equity <= 0
+					OR = {
+						szse_banking_b3_assets > 0
+						szse_banking_b3_deposits > 0
+						szse_banking_b3_units > 0
+					}
+				}
+			}
+		}
+		value = 1
+	}
+}
+
+# Individual bank reserve-ratio stress thresholds (8% of deposits, standalone for clean V3 limit comparisons)
+szse_v13_b1_stress_floor = {
+	value = szse_banking_b1_deposits
+	multiply = 0.08
+}
+
+szse_v13_b2_stress_floor = {
+	value = szse_banking_b2_deposits
+	multiply = 0.08
+}
+
+szse_v13_b3_stress_floor = {
+	value = szse_banking_b3_deposits
+	multiply = 0.08
+}
+
+# Individual bank reserve-ratio stress flags (reserves < 8% of deposits while deposits >= £10,000)
+szse_v13_b1_low_res_now = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			szse_banking_b1_deposits >= 10000
+			var:szse_banking_b1_reserves < szse_v13_b1_stress_floor
+		}
+		value = 1
+	}
+}
+
+szse_v13_b2_low_res_now = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			szse_banking_b2_deposits >= 10000
+			var:szse_banking_b2_reserves < szse_v13_b2_stress_floor
+		}
+		value = 1
+	}
+}
+
+szse_v13_b3_low_res_now = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			szse_banking_b3_deposits >= 10000
+			var:szse_banking_b3_reserves < szse_v13_b3_stress_floor
+		}
+		value = 1
+	}
+}
+
+# Capital gap required to restore the targeted insolvent bank to +£25,000 positive equity
+szse_v13_insolvent_gap = {
+	value = 25000
+	if = {
+		limit = { has_variable = szse_banking_schema }
+		if = {
+			limit = { szse_v13_insolvent_bank = 1 }
+			value = 25000
+			subtract = var:szse_banking_b1_equity
+		}
+		else_if = {
+			limit = { szse_v13_insolvent_bank = 2 }
+			value = 25000
+			subtract = var:szse_banking_b2_equity
+		}
+		else_if = {
+			limit = { szse_v13_insolvent_bank = 3 }
+			value = 25000
+			subtract = var:szse_banking_b3_equity
+		}
+	}
+	min = 20000
+	max = 500000
+	floor = yes
+}
+
+# Whether a healthy sibling bank (with transferable liquidity) or Banking Dynasty magnate can run Syndicate Takeover (Option B)
+szse_v13_has_syndicate_rescuer = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_banking_schema }
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						OR = { szse_v11_has_banking_dynasty = 1 szse_v11_has_central_banker = 1 }
+						OR = {
+							szse_cb_qe_allowed = 1
+							AND = { has_variable = szse_company_cash var:szse_company_cash >= 20000 }
+							AND = { has_variable = szse_state_cash var:szse_state_cash >= 20000 }
+						}
+					}
+					AND = {
+						NOT = { szse_v13_insolvent_bank = 1 }
+						var:szse_banking_b1_equity >= 40000
+						var:szse_banking_b1_reserves >= 30000
+					}
+					AND = {
+						NOT = { szse_v13_insolvent_bank = 2 }
+						var:szse_banking_b2_equity >= 40000
+						var:szse_banking_b2_reserves >= 30000
+					}
+					AND = {
+						NOT = { szse_v13_insolvent_bank = 3 }
+						var:szse_banking_b3_equity >= 40000
+						var:szse_banking_b3_reserves >= 30000
+					}
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Distressed Bank Non-Performing Loan (NPL) Real Bond Asset Buyout (30% face, NO fake equity units, NO free minting!)
+szse_v13_npl_face = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_v13_npl_face
+			has_variable = szse_v13_npl_expire
+			var:szse_v13_npl_expire > game_date
+		}
+		value = var:szse_v13_npl_face
+	}
+	min = 0
+}
+
+szse_v13_npl_buy_cost = {
+	value = szse_v13_npl_face
+	multiply = 0.30
+	floor = yes
+	min = 0
+}
+
+szse_v13_npl_days_left = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_v13_npl_expire var:szse_v13_npl_expire > game_date szse_v13_npl_face > 0 }
+		value = var:szse_v13_npl_expire
+		subtract = game_date
+		min = 0
+	}
+}
+
+# Country scope: bond account number (5/6/7) of the distressed bank offering NPL bonds
+szse_v13_npl_target_account = {
+	value = 0
+	if = { limit = { has_variable = szse_v13_npl_bank var:szse_v13_npl_bank = 1 } value = 5 }
+	else_if = { limit = { has_variable = szse_v13_npl_bank var:szse_v13_npl_bank = 2 } value = 6 }
+	else_if = { limit = { has_variable = szse_v13_npl_bank var:szse_v13_npl_bank = 3 } value = 7 }
+}
+
+# Lot scope: strict 30%-face buyout ONLY for defaulted sovereign bonds (arrears > 0);
+# performing bonds settle at 95% of dirty bid price to prevent zero-risk bail-in/NPL farming loops!
+szse_v13_npl_lot_pay = {
+	value = szse_ext_bond_lot_sell_dirty
+	multiply = 0.95
+	floor = yes
+	min = 1
+	if = {
+		limit = { exists = var:szse_bond_issuer var:szse_bond_issuer = { szse_bond_arrears > 0 } }
+		value = var:szse_bond_principal
+		multiply = 0.30
+		floor = yes
+		min = 1
+	}
+}
+
+szse_v13_npl_bank_res_cap = {
+	value = 1000000000
+	subtract = szse_v13_npl_lot_pay
+	min = 0
+}
+
+szse_v13_npl_bank_res_ok = {
+	value = 0
+	if = {
+		limit = {
+			exists = var:szse_bond_buyer
+			OR = {
+				AND = { var:szse_bond_account = 5 var:szse_bond_buyer.var:szse_banking_b1_reserves <= szse_v13_npl_bank_res_cap }
+				AND = { var:szse_bond_account = 6 var:szse_bond_buyer.var:szse_banking_b2_reserves <= szse_v13_npl_bank_res_cap }
+				AND = { var:szse_bond_account = 7 var:szse_bond_buyer.var:szse_banking_b3_reserves <= szse_v13_npl_bank_res_cap }
+			}
+		}
+		value = 1
+	}
+}
+
+# Country scope: STRICT pre-flight check — button is ONLY valid if the distressed bank actually holds >= 1 buyable bond lot!
+szse_v13_can_buy_npl = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			has_variable = szse_state_cash
+			has_variable = szse_scan_sv_schema
+			szse_v13_npl_face >= 100
+			szse_v13_npl_buy_cost >= 1
+			szse_v13_npl_target_account >= 5
+		}
+		save_temporary_scope_as = v13_npl_chk_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_holdings
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_buyer = scope:v13_npl_chk_owner
+					var:szse_bond_account = scope:v13_npl_chk_owner.szse_v13_npl_target_account
+					var:szse_bond_principal >= 100
+					var:szse_bond_principal <= scope:v13_npl_chk_owner.szse_v13_npl_face
+					scope:v13_npl_chk_owner.var:szse_state_cash >= szse_v13_npl_lot_pay
+					szse_v13_npl_bank_res_ok = 1
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Part 2: Electric Telegraph Price Discovery & Crisis Contagion Speed
+# ------------------------------------------------------------------------------
+
+# Country scope: 1 if Electric Telegraph researched, else 0
+szse_v13_has_telegraph = {
+	value = 0
+	if = {
+		limit = { has_technology_researched = electric_telegraph }
+		value = 1
+	}
+}
+
+# Country scope: Information lag in months (0 = instant telegraph; 2 = pre-telegraph sailing mail lag)
+szse_v13_info_lag_months = {
+	value = 2
+	if = { limit = { szse_v13_has_telegraph = 1 } value = 0 }
+}
+
+# Country scope: Lagged 10Y benchmark yield observed by pre-telegraph foreign buyers (2-month stale snapshot)
+szse_v13_yield_10y_lagged = {
+	value = szse_ext_bond_rate_10y_natural
+	if = {
+		limit = { has_variable = szse_v13_yield_10y_lag2 }
+		value = var:szse_v13_yield_10y_lag2
+	}
+	else_if = {
+		limit = { has_variable = szse_v13_yield_10y_lag1 }
+		value = var:szse_v13_yield_10y_lag1
+	}
+	min = 2.0
+	max = 20.0
+}
+
+# Lot scope: Foreign lagged natural yield seen by a PRE-TELEGRAPH AI buyer
+# When seller has telegraph (1) and foreign AI lacks telegraph (0), AI evaluates issuer risk on 2-month stale yield!
+szse_v13_lot_lagged_yield = {
+	value = szse_v12_lot_natural_yield
+	if = {
+		limit = { exists = var:szse_bond_issuer }
+		if = {
+			limit = { has_variable = szse_bond_perpetual var:szse_bond_perpetual = 1 }
+			value = var:szse_bond_issuer.szse_v13_yield_10y_lagged
+			add = 0.85
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 1.5 }
+			value = var:szse_bond_issuer.szse_ext_bond_rate_1y
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 7 }
+			value = var:szse_bond_issuer.szse_v13_yield_10y_lagged
+			subtract = 0.40
+		}
+		else_if = {
+			limit = { szse_bond_lot_years <= 20 }
+			value = var:szse_bond_issuer.szse_v13_yield_10y_lagged
+		}
+		else = {
+			value = var:szse_bond_issuer.szse_v13_yield_10y_lagged
+			add = 0.85
+		}
+	}
+	min = 1.5
+	max = 20.0
+}
+
+# Lot scope: Effective lagged yield (NEVER bypasses YCC anti-arbitrage when issuer has active YCC!)
+szse_v13_lot_eff_lag_yield = {
+	value = szse_v13_lot_lagged_yield
+	if = {
+		limit = { exists = var:szse_bond_issuer var:szse_bond_issuer = { szse_v12_ycc_active = 1 } }
+		value = szse_v12_lot_natural_yield
+	}
+}
+
+# Contract scope: Elapsed days since bank loan / corp bond closed (for clean GC without inline trigger arithmetic)
+szse_ext_bank_loan_closed_days = {
+	value = game_date
+	subtract = var:szse_banking_close_day
+	min = 0
+}
+
+szse_ext_cb_closed_days = {
+	value = game_date
+	subtract = var:szse_cb_close_day
+	min = 0
+}
+
+# Country scope: Display percentage of contagion transmission speed (60% pre-telegraph vs 125% telegraph era)
+szse_v13_contagion_speed_pct = {
+	value = 60
+	if = { limit = { szse_v13_has_telegraph = 1 } value = 125 }
+}

@@ -1,0 +1,25 @@
+﻿# Dissolved companies retain their object and owner in 1.13.11.
+# Compare object identity in the owner's current list, never company type/name.
+szse_reg_company_is_current = {
+    exists = owner
+    # Trigger-local binding only: no persistent variable or game-state write.
+    save_temporary_scope_as = szse_reg_membership_target
+    owner = { any_company = { this = scope:szse_reg_membership_target } }
+}
+szse_reg_record_valid = {
+    var:szse_reg_schema = 1
+    var:szse_reg_serial >= 1 var:szse_reg_serial = szse_reg_serial_integer
+    exists = var:szse_reg_issuer
+    var:szse_reg_serial < var:szse_reg_issuer.var:szse_reg_next
+    var:szse_reg_shares = szse_reg_owned_sum
+    OR = {
+    szse_cap_book_valid = yes
+    AND = {
+    NOT = { has_variable = szse_cap_schema }
+    var:szse_reg_shares = 0 var:szse_reg_issuer_cash = 0 var:szse_reg_restricted = 0
+    var:szse_reg_listed = 0
+    var:szse_reg_founder = 0 var:szse_reg_frozen_founder = 0
+    var:szse_reg_state = 0 var:szse_reg_frozen_state = 0
+    var:szse_reg_company_shares = 0 var:szse_reg_frozen_company = 0
+    var:szse_reg_household = 0 var:szse_reg_frozen_household = 0
+} } }

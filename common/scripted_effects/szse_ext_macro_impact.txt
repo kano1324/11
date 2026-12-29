@@ -1,0 +1,550 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 1: Macro Impact & Decree Coupling (Effects)
+# Runs once per month inside szse_calendar.1 (O(states), zero daily scans).
+# ==============================================================================
+
+szse_ext_macro_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		# Cache bond competitiveness once per month so 60-FPS Yield Curve UI stays O(1)!
+		set_variable = { name = szse_ext_cached_comp value = szse_bond_competitiveness }
+
+		# 1. Count active financial state decrees
+		set_variable = { name = szse_ext_free_zone_count value = 0 }
+		set_variable = { name = szse_ext_audit_count value = 0 }
+		set_variable = { name = szse_ext_bond_drive_count value = 0 }
+		set_variable = { name = szse_ext_ringfence_count value = 0 }
+		set_variable = { name = szse_ext_charter_count value = 0 }
+		set_variable = { name = szse_ext_discount_count value = 0 }
+		set_variable = { name = szse_ext_infra_guarantee_count value = 0 }
+
+		every_scope_state = {
+			limit = { is_incorporated = yes }
+			if = { limit = { has_decree = decree_szse_financial_free_zone } owner = { change_variable = { name = szse_ext_free_zone_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_exchange_audit } owner = { change_variable = { name = szse_ext_audit_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_patriotic_bond_drive } owner = { change_variable = { name = szse_ext_bond_drive_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_strategic_ringfence } owner = { change_variable = { name = szse_ext_ringfence_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_foreign_capital_charter } owner = { change_variable = { name = szse_ext_charter_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_liquidity_discount_window } owner = { change_variable = { name = szse_ext_discount_count add = 1 } } }
+			if = { limit = { has_decree = decree_szse_municipal_infra_guarantee } owner = { change_variable = { name = szse_ext_infra_guarantee_count add = 1 } } }
+		}
+
+		# 2. Apply decree-driven bubble cooling & per-listed-company workforce dividends ONLY
+		if = {
+			limit = { has_variable = szse_reg_schema }
+			save_scope_as = szse_ext_div_owner
+			every_in_list = {
+				variable = szse_reg_entries
+				if = {
+					limit = { scope:szse_ext_div_owner.var:szse_ext_audit_count > 0 has_variable = szse_cycle_bubble var:szse_cycle_bubble > 0 }
+					change_variable = { name = szse_cycle_bubble subtract = 3 }
+					clamp_variable = { name = szse_cycle_bubble min = 0 max = 100 }
+				}
+				if = {
+					limit = { exists = var:szse_reg_company }
+					if = {
+						limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 scope:szse_ext_div_owner = { szse_fe_debt_days = 0 } }
+						var:szse_reg_company = {
+							if = {
+								limit = { exists = var:szse_fin_hq }
+								var:szse_fin_hq = {
+									remove_modifier = szse_ext_listed_worker_dividends
+									add_modifier = { name = szse_ext_listed_worker_dividends months = 2 }
+								}
+							}
+							every_scope_regional_hqs = {
+								remove_modifier = szse_ext_listed_worker_dividends
+								add_modifier = { name = szse_ext_listed_worker_dividends months = 2 }
+							}
+						}
+					}
+					else = {
+						var:szse_reg_company = {
+							if = { limit = { exists = var:szse_fin_hq } var:szse_fin_hq = { remove_modifier = szse_ext_listed_worker_dividends } }
+							every_scope_regional_hqs = { remove_modifier = szse_ext_listed_worker_dividends }
+						}
+					}
+				}
+			}
+		}
+
+		# 3. Sync vanilla macro coupling modifiers (clear old regime modifiers first)
+		remove_modifier = szse_ext_capital_boom_t1
+		remove_modifier = szse_ext_capital_boom_t2
+		remove_modifier = szse_ext_credit_crunch_t1
+		remove_modifier = szse_ext_credit_crunch_t2
+		set_variable = { name = szse_ext_macro_regime value = 0 }
+
+		# Severe credit crunch / debt chain break takes priority
+		if = {
+			limit = {
+				OR = {
+					szse_fe_debt_days > 0
+					szse_fr_fragility >= 0.45
+					AND = { szse_fe_bubble_days > 0 szse_fr_fragility >= 0.25 }
+				}
+			}
+			add_modifier = { name = szse_ext_credit_crunch_t2 }
+			set_variable = { name = szse_ext_macro_regime value = -2 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					szse_fe_bubble_days > 0
+					szse_fr_fragility >= 0.25
+					szse_bond_arrears > 0
+				}
+			}
+			add_modifier = { name = szse_ext_credit_crunch_t1 }
+			set_variable = { name = szse_ext_macro_regime value = -1 }
+		}
+		else_if = {
+			limit = {
+				szse_cycle_count_display >= 2
+				szse_banking_total_reserves >= 250000
+				szse_fr_fragility < 0.15
+				szse_fr_bubble < 55
+			}
+			add_modifier = { name = szse_ext_capital_boom_t2 }
+			set_variable = { name = szse_ext_macro_regime value = 2 }
+		}
+		else_if = {
+			limit = {
+				szse_cycle_count_display >= 1
+				szse_banking_total_reserves >= 50000
+				szse_fr_fragility < 0.20
+			}
+			add_modifier = { name = szse_ext_capital_boom_t1 }
+			set_variable = { name = szse_ext_macro_regime value = 1 }
+		}
+
+		# 4. Sync War Bond & Infrastructure Bond vanilla effects
+		remove_modifier = szse_ext_war_bond_mobilization
+		if = {
+			limit = {
+				szse_ext_bond_mode_display = 1
+				OR = { is_at_war = yes is_diplomatic_play_committed_participant = yes }
+				szse_bond_outstanding > 0
+			}
+			add_modifier = { name = szse_ext_war_bond_mobilization }
+		}
+
+		remove_modifier = szse_ext_infra_bond_boost
+		if = {
+			limit = {
+				szse_ext_bond_mode_display = 3
+				szse_bond_outstanding > 0
+				szse_bond_arrears = 0
+			}
+			add_modifier = { name = szse_ext_infra_bond_boost }
+		}
+
+		# 5. Sync Capital Controls & Permanent Expropriation Stigma modifiers
+		remove_modifier = szse_ext_capital_controls_mod
+		if = {
+			limit = { szse_ext_capital_controls_active = 1 }
+			add_modifier = { name = szse_ext_capital_controls_mod }
+		}
+
+		remove_modifier = szse_ext_expropriation_stigma
+		if = {
+			limit = { szse_ext_perm_expropriation_risk > 0 }
+			add_modifier = { name = szse_ext_expropriation_stigma }
+		}
+
+		# 5B. Household Account Wealth Effect & Real-Cash Surplus Sweep to Real Economy (100% Double-Entry Conserved!)
+		remove_modifier = szse_ext_hh_wealth_boom_t1
+		remove_modifier = szse_ext_hh_wealth_boom_t2
+		remove_modifier = szse_ext_hh_wealth_bust
+		set_variable = { name = szse_ext_hh_wealth_tier value = 0 }
+		set_variable = { name = szse_ext_hh_last_payout value = 0 }
+		set_variable = { name = szse_ext_hh_month_return value = 0 }
+		if = {
+			limit = { has_variable = szse_household_cash }
+			save_temporary_scope_value_as = { name = hh_nav_now value = szse_mkt_household_assets }
+			if = {
+				limit = { has_variable = szse_ext_hh_prev_nav var:szse_ext_hh_prev_nav >= 10000 }
+				set_variable = {
+					name = szse_ext_hh_month_return
+					value = { value = scope:hh_nav_now subtract = var:szse_ext_hh_prev_nav multiply = 0.001 divide = { value = var:szse_ext_hh_prev_nav multiply = 0.001 min = 0.001 } multiply = 100 min = -50 max = 50 }
+				}
+			}
+			# Real-cash profit distribution: sweep 5% of idle excess Household cash (>40% cash share) back into real investment_pool (max £5M/mo)
+			if = {
+				limit = {
+					var:szse_household_cash >= 250000
+					szse_viz_household_cash_percent > 40
+					szse_banking_household_eligible_cash >= 100000
+				}
+				save_temporary_scope_value_as = {
+					name = hh_sweep
+					value = {
+						value = szse_banking_household_eligible_cash
+						multiply = 0.05
+						max = 5000000
+						divide = 1000
+						floor = yes
+						multiply = 1000
+						min = 0
+					}
+				}
+				if = {
+					limit = { scope:hh_sweep >= 1000 var:szse_household_cash >= scope:hh_sweep }
+					set_variable = { name = szse_auto_before value = investment_pool }
+					add_investment_pool = scope:hh_sweep
+					save_temporary_scope_value_as = { name = hh_sweep_act value = { value = investment_pool subtract = var:szse_auto_before min = 0 } }
+					if = {
+						limit = { scope:hh_sweep_act >= 1 }
+						change_variable = { name = szse_household_cash subtract = scope:hh_sweep_act }
+						if = { limit = { var:szse_household_cash < 0 } set_variable = { name = szse_household_cash value = 0 } }
+						if = { limit = { NOT = { has_variable = szse_auto_household_outflow } } set_variable = { name = szse_auto_household_outflow value = 0 } }
+						change_variable = { name = szse_auto_household_outflow add = scope:hh_sweep_act }
+						set_variable = { name = szse_ext_hh_last_payout value = scope:hh_sweep_act }
+					}
+				}
+			}
+			# Evaluate Household Wealth Effect tier (Bull Market Prosperity vs Retail Bear-Market Backlash)
+			if = {
+				limit = {
+					OR = {
+						var:szse_ext_hh_month_return <= -2.5
+						AND = { szse_fe_debt_days > 0 szse_mkt_household_securities >= 50000 }
+						AND = { szse_fe_bubble_days > 0 szse_mkt_household_securities >= 50000 }
+					}
+				}
+				add_modifier = { name = szse_ext_hh_wealth_bust }
+				set_variable = { name = szse_ext_hh_wealth_tier value = -1 }
+			}
+			else_if = {
+				limit = {
+					szse_fe_debt_days = 0
+					szse_fe_bubble_days = 0
+					OR = {
+						AND = { var:szse_ext_hh_month_return >= 2.0 scope:hh_nav_now >= 100000 }
+						var:szse_ext_hh_last_payout >= 100000
+					}
+				}
+				add_modifier = { name = szse_ext_hh_wealth_boom_t2 }
+				set_variable = { name = szse_ext_hh_wealth_tier value = 2 }
+			}
+			else_if = {
+				limit = {
+					szse_fe_debt_days = 0
+					OR = {
+						AND = { var:szse_ext_hh_month_return >= 0.3 scope:hh_nav_now >= 50000 }
+						AND = { szse_mkt_household_securities >= 100000 var:szse_ext_hh_month_return >= -0.5 }
+						var:szse_ext_hh_last_payout >= 10000
+					}
+				}
+				add_modifier = { name = szse_ext_hh_wealth_boom_t1 }
+				set_variable = { name = szse_ext_hh_wealth_tier value = 1 }
+			}
+			set_variable = { name = szse_ext_hh_prev_nav value = szse_mkt_household_assets }
+		}
+
+		# 6. Ensure Era Financial Journal Entries activate cleanly even on existing mid-game saves
+		if = {
+			limit = { is_player = yes }
+			if = {
+				limit = {
+					NOT = { has_variable = szse_je_modern_exchange_done }
+					NOT = { has_journal_entry = je_szse_modern_exchange }
+					has_technology_researched = stock_exchange
+				}
+				add_journal_entry = { type = je_szse_modern_exchange }
+			}
+			if = {
+				limit = {
+					NOT = { has_variable = szse_je_wfc_done }
+					NOT = { has_journal_entry = je_szse_world_financial_center }
+					has_technology_researched = central_banking
+					country_rank >= rank_value:major_power
+				}
+				add_journal_entry = { type = je_szse_world_financial_center }
+			}
+			if = {
+				limit = {
+					NOT = { has_journal_entry = je_szse_great_panic }
+					OR = {
+						szse_fe_debt_days > 0
+						szse_fe_bubble_days > 0
+						szse_fr_fragility >= 0.35
+						szse_fr_bubble >= 65
+					}
+				}
+				add_journal_entry = { type = je_szse_great_panic }
+			}
+		}
+
+		# 7. Monthly Container Garbage Collector (Bank Loans, Corporate Bonds, Sovereign Bonds, Dissolved Companies & Project Pools)
+		szse_ext_memory_gc_month_effect = yes
+	}
+}
+
+# ==============================================================================
+# Monthly Memory & Save-Size Garbage Collector (Zero Accounting Drift!)
+# Safely detaches & destroys settled bank loan, corporate bond, sovereign bond,
+# and idle/dissolved project containers using two-phase staging lists.
+# ==============================================================================
+szse_ext_memory_gc_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_scope_as = szse_gc_country
+		if = { limit = { NOT = { has_variable = szse_ext_gc_bank_pruned } } set_variable = { name = szse_ext_gc_bank_pruned value = 0 } }
+		if = { limit = { NOT = { has_variable = szse_ext_gc_cb_pruned } } set_variable = { name = szse_ext_gc_cb_pruned value = 0 } }
+
+		# --- Phase 1: Registry Records (Dissolved company cleanup + Active project UI index + Expired closed-slot pointer release) ---
+		if = {
+			limit = { has_variable = szse_reg_schema }
+			every_in_list = {
+				variable = szse_reg_entries
+				save_scope_as = szse_gc_rec
+				if = {
+					limit = { var:szse_reg_status = 2 }
+					if = { limit = { has_variable = szse_reg_company } remove_variable = szse_reg_company }
+					if = { limit = { exists = var:szse_banking_loan_1 var:szse_banking_loan_1 = { var:szse_banking_status != 1 szse_bh_needs_service = no } } remove_variable = szse_banking_loan_1 }
+					if = { limit = { exists = var:szse_banking_loan_2 var:szse_banking_loan_2 = { var:szse_banking_status != 1 szse_bh_needs_service = no } } remove_variable = szse_banking_loan_2 }
+					if = { limit = { exists = var:szse_banking_loan_3 var:szse_banking_loan_3 = { var:szse_banking_status != 1 szse_bh_needs_service = no } } remove_variable = szse_banking_loan_3 }
+					if = { limit = { exists = var:szse_cb_latest var:szse_cb_latest = { var:szse_cb_status != 1 } } remove_variable = szse_cb_latest }
+					# Liquidate residual issuer cash pro-rata back to shareholder accounts once all loans & corporate bonds are cleared (0 stranded cash!)
+					if = {
+						limit = {
+							NOT = { exists = var:szse_banking_loan_1 }
+							NOT = { exists = var:szse_banking_loan_2 }
+							NOT = { exists = var:szse_banking_loan_3 }
+							NOT = { exists = var:szse_cb_latest }
+							has_variable = szse_reg_issuer_cash
+							var:szse_reg_issuer_cash >= 1
+							has_variable = szse_reg_shares
+							var:szse_reg_shares > 0
+							exists = var:szse_reg_issuer
+						}
+						save_temporary_scope_value_as = { name = liq_cash value = { value = var:szse_reg_issuer_cash floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_sh_k value = { value = var:szse_reg_shares multiply = 0.001 min = 0.001 } }
+						save_temporary_scope_value_as = { name = liq_st value = { value = var:szse_reg_state multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_co value = { value = var:szse_reg_company_shares multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_hh value = { value = var:szse_reg_household multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_fd value = { value = scope:liq_cash subtract = scope:liq_st subtract = scope:liq_co subtract = scope:liq_hh min = 0 } }
+						set_variable = { name = szse_reg_issuer_cash value = 0 }
+						set_variable = { name = szse_reg_restricted value = 0 }
+						if = { limit = { scope:liq_fd >= 1 has_variable = szse_cap_founder_cash } change_variable = { name = szse_cap_founder_cash add = scope:liq_fd } }
+						var:szse_reg_issuer = {
+							if = { limit = { scope:liq_st >= 1 has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:liq_st } }
+							if = { limit = { scope:liq_co >= 1 has_variable = szse_company_cash } change_variable = { name = szse_company_cash add = scope:liq_co } }
+							if = { limit = { scope:liq_hh >= 1 has_variable = szse_household_cash } change_variable = { name = szse_household_cash add = scope:liq_hh } }
+						}
+					}
+					clear_variable_list = szse_scan_pj_active
+					clear_variable_list = szse_ext_pj_gc
+					every_in_list = {
+						variable = szse_pj_projects
+						limit = { exists = this }
+						save_temporary_scope_as = szse_gc_pj_dead
+						scope:szse_gc_rec = { add_to_variable_list = { name = szse_ext_pj_gc target = scope:szse_gc_pj_dead } }
+					}
+					every_in_list = {
+						variable = szse_ext_pj_gc
+						save_temporary_scope_as = szse_gc_pj_drop
+						scope:szse_gc_rec = { remove_list_variable = { name = szse_pj_projects target = scope:szse_gc_pj_drop } }
+						destroy_container = yes
+					}
+					clear_variable_list = szse_ext_pj_gc
+				}
+				else = {
+					# Release ancient settled pointers on live companies so closed contracts don't stay pinned forever
+					if = {
+						limit = {
+							exists = var:szse_banking_loan_1
+							var:szse_banking_loan_1 = {
+								szse_bh_needs_service = no
+								has_variable = szse_banking_close_day
+								OR = {
+									AND = { var:szse_banking_status = 2 szse_ext_bank_loan_closed_days >= 90 }
+									AND = { var:szse_banking_status = 3 szse_ext_bank_loan_closed_days >= 185 }
+								}
+							}
+						}
+						remove_variable = szse_banking_loan_1
+					}
+					if = {
+						limit = {
+							exists = var:szse_banking_loan_2
+							var:szse_banking_loan_2 = {
+								szse_bh_needs_service = no
+								has_variable = szse_banking_close_day
+								OR = {
+									AND = { var:szse_banking_status = 2 szse_ext_bank_loan_closed_days >= 90 }
+									AND = { var:szse_banking_status = 3 szse_ext_bank_loan_closed_days >= 185 }
+								}
+							}
+						}
+						remove_variable = szse_banking_loan_2
+					}
+					if = {
+						limit = {
+							exists = var:szse_banking_loan_3
+							var:szse_banking_loan_3 = {
+								szse_bh_needs_service = no
+								has_variable = szse_banking_close_day
+								OR = {
+									AND = { var:szse_banking_status = 2 szse_ext_bank_loan_closed_days >= 90 }
+									AND = { var:szse_banking_status = 3 szse_ext_bank_loan_closed_days >= 185 }
+								}
+							}
+						}
+						remove_variable = szse_banking_loan_3
+					}
+					if = {
+						limit = {
+							exists = var:szse_cb_latest
+							var:szse_cb_latest = {
+								var:szse_cb_status >= 2
+								has_variable = szse_cb_close_day
+								szse_ext_cb_closed_days >= 90
+							}
+						}
+						remove_variable = szse_cb_latest
+					}
+
+					# Rebuild active project UI list & destroy idle reusable project containers
+					clear_variable_list = szse_scan_pj_active
+					clear_variable_list = szse_ext_pj_gc
+					every_in_list = {
+						variable = szse_pj_projects
+						limit = { exists = this }
+						save_temporary_scope_as = szse_gc_pj_item
+						if = {
+							limit = { OR = { szse_pj_status = 1 szse_pj_status = 2 szse_pj_status = 5 } }
+							scope:szse_gc_rec = { add_to_variable_list = { name = szse_scan_pj_active target = scope:szse_gc_pj_item } }
+						}
+						else_if = {
+							limit = { szse_pj_slot_reusable = yes }
+							scope:szse_gc_rec = { add_to_variable_list = { name = szse_ext_pj_gc target = scope:szse_gc_pj_item } }
+						}
+					}
+					every_in_list = {
+						variable = szse_ext_pj_gc
+						save_temporary_scope_as = szse_gc_pj_drop
+						scope:szse_gc_rec = { remove_list_variable = { name = szse_pj_projects target = scope:szse_gc_pj_drop } }
+						destroy_container = yes
+					}
+					clear_variable_list = szse_ext_pj_gc
+				}
+			}
+		}
+
+		# --- Phase 2: Bank Loan Archive GC (szse_banking_contracts) ---
+		if = {
+			limit = { has_variable_list = szse_banking_contracts }
+			clear_variable_list = szse_ext_gc_stage
+			every_in_list = {
+				variable = szse_banking_contracts
+				limit = {
+					exists = this
+					has_variable = szse_banking_status
+					var:szse_banking_status != 1
+					szse_bh_needs_service = no
+				}
+				save_temporary_scope_as = szse_gc_bk_cand
+				if = {
+					limit = {
+						OR = {
+							NOT = { exists = var:szse_banking_record }
+							var:szse_banking_record = {
+								NOT = { AND = { exists = var:szse_banking_loan_1 var:szse_banking_loan_1 = scope:szse_gc_bk_cand } }
+								NOT = { AND = { exists = var:szse_banking_loan_2 var:szse_banking_loan_2 = scope:szse_gc_bk_cand } }
+								NOT = { AND = { exists = var:szse_banking_loan_3 var:szse_banking_loan_3 = scope:szse_gc_bk_cand } }
+							}
+						}
+					}
+					scope:szse_gc_country = { add_to_variable_list = { name = szse_ext_gc_stage target = scope:szse_gc_bk_cand } }
+				}
+			}
+			every_in_list = {
+				variable = szse_ext_gc_stage
+				save_temporary_scope_as = szse_gc_bk_drop
+				scope:szse_gc_country = {
+					change_variable = { name = szse_ext_gc_bank_pruned add = 1 }
+					if = { limit = { has_variable_list = szse_bh_active } remove_list_variable = { name = szse_bh_active target = scope:szse_gc_bk_drop } }
+					if = { limit = { has_variable_list = szse_bh_service } remove_list_variable = { name = szse_bh_service target = scope:szse_gc_bk_drop } }
+					remove_list_variable = { name = szse_banking_contracts target = scope:szse_gc_bk_drop }
+				}
+				destroy_container = yes
+			}
+			clear_variable_list = szse_ext_gc_stage
+		}
+
+		# --- Phase 3: Corporate Bond Archive GC (szse_cb_contracts) ---
+		if = {
+			limit = { has_variable_list = szse_cb_contracts }
+			clear_variable_list = szse_ext_gc_stage
+			every_in_list = {
+				variable = szse_cb_contracts
+				limit = {
+					exists = this
+					has_variable = szse_cb_status
+					var:szse_cb_status != 1
+				}
+				save_temporary_scope_as = szse_gc_cb_cand
+				if = {
+					limit = {
+						OR = {
+							NOT = { exists = var:szse_cb_record }
+							var:szse_cb_record = {
+								NOT = { AND = { exists = var:szse_cb_latest var:szse_cb_latest = scope:szse_gc_cb_cand } }
+							}
+						}
+					}
+					scope:szse_gc_country = { add_to_variable_list = { name = szse_ext_gc_stage target = scope:szse_gc_cb_cand } }
+				}
+			}
+			every_in_list = {
+				variable = szse_ext_gc_stage
+				save_temporary_scope_as = szse_gc_cb_drop
+				scope:szse_gc_country = {
+					change_variable = { name = szse_ext_gc_cb_pruned add = 1 }
+					if = { limit = { has_variable_list = szse_scan_cb_active } remove_list_variable = { name = szse_scan_cb_active target = scope:szse_gc_cb_drop } }
+					remove_list_variable = { name = szse_cb_contracts target = scope:szse_gc_cb_drop }
+				}
+				destroy_container = yes
+			}
+			clear_variable_list = szse_ext_gc_stage
+		}
+
+		# --- Phase 4: Legacy Player Sovereign Bond Archive GC (szse_bond_lots / szse_bond_holdings) ---
+		clear_variable_list = szse_ext_gc_stage
+		if = {
+			limit = { has_variable_list = szse_bond_lots }
+			every_in_list = {
+				variable = szse_bond_lots
+				limit = { exists = this has_variable = szse_bond_status var:szse_bond_status >= 3 }
+				save_temporary_scope_as = szse_gc_sv_cand
+				scope:szse_gc_country = {
+					if = {
+						limit = { NOT = { any_in_list = { variable = szse_ext_gc_stage this = scope:szse_gc_sv_cand } } }
+						add_to_variable_list = { name = szse_ext_gc_stage target = scope:szse_gc_sv_cand }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { has_variable_list = szse_bond_holdings }
+			every_in_list = {
+				variable = szse_bond_holdings
+				limit = { exists = this has_variable = szse_bond_status var:szse_bond_status >= 3 }
+				save_temporary_scope_as = szse_gc_sv_cand
+				scope:szse_gc_country = {
+					if = {
+						limit = { NOT = { any_in_list = { variable = szse_ext_gc_stage this = scope:szse_gc_sv_cand } } }
+						add_to_variable_list = { name = szse_ext_gc_stage target = scope:szse_gc_sv_cand }
+					}
+				}
+			}
+		}
+		every_in_list = {
+			variable = szse_ext_gc_stage
+			szse_scan_sv_detach_effect = yes
+		}
+		clear_variable_list = szse_ext_gc_stage
+	}
+}

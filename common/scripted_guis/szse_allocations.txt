@@ -1,0 +1,5 @@
+﻿szse_allocation_probe_start_0 = { scope = country is_valid = { is_ai = no NOT = { has_variable = szse_allocation_probe } } effect = { szse_allocation_probe_start_0_effect = yes } }
+szse_allocation_probe_start_1 = { scope = country is_valid = { is_ai = no NOT = { has_variable = szse_allocation_probe } } effect = { szse_allocation_probe_start_1_effect = yes } }
+szse_allocation_probe_admit = { scope = country is_valid = { is_ai = no exists = var:szse_allocation_probe } effect = { szse_allocation_probe_admit_effect = yes } }
+szse_allocation_probe_evaluate = { scope = country is_valid = { is_ai = no exists = var:szse_allocation_probe } effect = { szse_allocation_probe_evaluate_effect = yes } }
+szse_allocation_probe_cancel = { scope = country is_valid = { is_ai = no exists = var:szse_allocation_probe } effect = { szse_allocation_probe_cancel_effect = yes } }

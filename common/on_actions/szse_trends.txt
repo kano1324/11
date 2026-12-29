@@ -1,0 +1,2 @@
+﻿on_monthly_pulse_country = { on_actions = { szse_tr_monthly } }
+szse_tr_monthly = { trigger = { has_variable = szse_schema_version } effect = { szse_calendar_ensure_effect = yes } }

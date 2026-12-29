@@ -1,0 +1,90 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Historic Financial Landmarks & Central Bank QE/Inflation
+# Every modifier key verified against Victoria 3 1.15.3 (Ivan-Chai) modifier_type_definitions.
+# ==============================================================================
+
+# --- 8 Iconic Historic Stock Exchange Landmarks (Applied to State with months = 2 auto-expiry!) ---
+szse_ext_v10_landmark_lse = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_trade_center_throughput_add = 0.12
+	building_group_bg_service_throughput_add = 0.08
+	state_migration_pull_mult = 0.10
+}
+
+szse_ext_v10_landmark_paris = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_trade_center_throughput_add = 0.10
+	building_group_bg_service_throughput_add = 0.08
+	state_migration_pull_mult = 0.08
+}
+
+szse_ext_v10_landmark_nyse = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_trade_center_throughput_add = 0.12
+	building_construction_sector_throughput_add = 0.06
+	state_migration_pull_mult = 0.12
+}
+
+szse_ext_v10_landmark_shanghai = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_trade_center_throughput_add = 0.12
+	building_group_bg_light_industry_throughput_add = 0.06
+	state_migration_pull_mult = 0.10
+}
+
+szse_ext_v10_landmark_berlin = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_heavy_industry_throughput_add = 0.06
+	building_trade_center_throughput_add = 0.08
+	state_migration_pull_mult = 0.08
+}
+
+szse_ext_v10_landmark_vienna = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_group_bg_service_throughput_add = 0.08
+	building_trade_center_throughput_add = 0.08
+	state_migration_pull_mult = 0.08
+}
+
+szse_ext_v10_landmark_tokyo = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.06
+	building_trade_center_throughput_add = 0.08
+	state_migration_pull_mult = 0.08
+}
+
+szse_ext_v10_landmark_amsterdam = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_trade_center_throughput_add = 0.12
+	building_group_bg_service_throughput_add = 0.06
+	state_migration_pull_mult = 0.08
+}
+
+# --- Central Bank QE Currency Depreciation / Inflation Tiers (Based on Gold-Backing Index) ---
+# Mild QE Depreciation (75-89% backing): modest export lift, slight SoL/rate pressure
+szse_ext_v10_infl_t1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_trade_center_throughput_add = 0.04
+	state_expected_sol_mult = 0.05
+	country_loan_interest_rate_add = 0.01
+}
+
+# Significant Inflation (55-74% backing): middle-class savings eroded, yields rise
+szse_ext_v10_infl_t2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	state_expected_sol_mult = 0.12
+	country_loan_interest_rate_add = 0.03
+	state_radicals_and_loyalists_from_sol_change_mult = 0.15
+	interest_group_ig_petty_bourgeoisie_approval_add = -3
+}
+
+# Runaway Monetary Debasement (<55% backing): severe inflation crisis & credit hit
+szse_ext_v10_infl_t3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	state_expected_sol_mult = 0.25
+	country_loan_interest_rate_add = 0.06
+	state_radicals_and_loyalists_from_sol_change_mult = 0.35
+	country_prestige_mult = -0.10
+	interest_group_ig_petty_bourgeoisie_approval_add = -6
+	interest_group_ig_trade_unions_approval_add = -4
+}

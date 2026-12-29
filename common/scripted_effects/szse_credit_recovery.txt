@@ -1,0 +1,294 @@
+﻿szse_cr_record_initialize_effect = {
+if = { limit = { NOT = { has_variable = szse_cr_service_cash } } set_variable = { name = szse_cr_service_cash value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_loss_period } } set_variable = { name = szse_cr_loss_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_loss_total } } set_variable = { name = szse_cr_loss_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_recovery_period } } set_variable = { name = szse_cr_recovery_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_recovery_total } } set_variable = { name = szse_cr_recovery_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_interest_received } } set_variable = { name = szse_cr_interest_received value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_interest_total } } set_variable = { name = szse_cr_interest_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_arrears } } set_variable = { name = szse_cr_arrears value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_cash_gap } } set_variable = { name = szse_cr_cash_gap value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_overdue_days } } set_variable = { name = szse_cr_overdue_days value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_risk_raw } } set_variable = { name = szse_cr_risk_raw value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_risk_exposure } } set_variable = { name = szse_cr_risk_exposure value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_loss_recent } } set_variable = { name = szse_cr_loss_recent value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_principal_source_ready } } set_variable = { name = szse_cr_principal_source_ready value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_quarantine_count } } set_variable = { name = szse_cr_quarantine_count value = 0 }
+ }
+set_variable = { name = szse_cr_schema value = 1 }
+}
+szse_cr_country_initialize_effect = {
+if = { limit = { NOT = { has_variable = szse_cr_b1_loss_period } } set_variable = { name = szse_cr_b1_loss_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b1_recovery_period } } set_variable = { name = szse_cr_b1_recovery_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b1_recovery_total } } set_variable = { name = szse_cr_b1_recovery_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b1_interest_received } } set_variable = { name = szse_cr_b1_interest_received value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b1_interest_total } } set_variable = { name = szse_cr_b1_interest_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b1_arrears } } set_variable = { name = szse_cr_b1_arrears value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_loss_period } } set_variable = { name = szse_cr_b2_loss_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_recovery_period } } set_variable = { name = szse_cr_b2_recovery_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_recovery_total } } set_variable = { name = szse_cr_b2_recovery_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_interest_received } } set_variable = { name = szse_cr_b2_interest_received value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_interest_total } } set_variable = { name = szse_cr_b2_interest_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b2_arrears } } set_variable = { name = szse_cr_b2_arrears value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_loss_period } } set_variable = { name = szse_cr_b3_loss_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_recovery_period } } set_variable = { name = szse_cr_b3_recovery_period value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_recovery_total } } set_variable = { name = szse_cr_b3_recovery_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_interest_received } } set_variable = { name = szse_cr_b3_interest_received value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_interest_total } } set_variable = { name = szse_cr_b3_interest_total value = 0 }
+ }
+if = { limit = { NOT = { has_variable = szse_cr_b3_arrears } } set_variable = { name = szse_cr_b3_arrears value = 0 }
+ }
+if = { limit = { OR = { NOT = { has_variable = szse_cr_diagnostic_month } var:szse_cr_diagnostic_month < szse_fin_month_key } }
+set_variable = { name = szse_cr_b1_loss_period value = 0 }
+set_variable = { name = szse_cr_b1_recovery_period value = 0 }
+set_variable = { name = szse_cr_b1_interest_received value = 0 }
+set_variable = { name = szse_cr_b2_loss_period value = 0 }
+set_variable = { name = szse_cr_b2_recovery_period value = 0 }
+set_variable = { name = szse_cr_b2_interest_received value = 0 }
+set_variable = { name = szse_cr_b3_loss_period value = 0 }
+set_variable = { name = szse_cr_b3_recovery_period value = 0 }
+set_variable = { name = szse_cr_b3_interest_received value = 0 }
+set_variable = { name = szse_cr_diagnostic_month value = szse_fin_month_key }
+}
+set_variable = { name = szse_cr_orphan_exposure value = 0 }
+set_variable = { name = szse_cr_bank_capital_shortfall value = { value = szse_banking_b1_equity_display max = 0 multiply = -1 add = { value = szse_banking_b2_equity_display max = 0 multiply = -1 } add = { value = szse_banking_b3_equity_display max = 0 multiply = -1 } } }
+}
+# Existing registry maintenance loop prepares snapshots before the contract loop.
+szse_cr_record_week_begin_effect = {
+ szse_cr_record_initialize_effect = yes
+set_variable = { name = szse_cr_loss_recent value = 0 }
+set_variable = { name = szse_cr_quarantine_count value = 0 }
+set_variable = { name = szse_cr_arrears value = 0 }
+if = { limit = { OR = { NOT = { has_variable = szse_cr_diagnostic_month } var:szse_cr_diagnostic_month < szse_fin_month_key } }
+set_variable = { name = szse_cr_loss_period value = 0 }
+set_variable = { name = szse_cr_recovery_period value = 0 }
+set_variable = { name = szse_cr_interest_received value = 0 }
+set_variable = { name = szse_cr_diagnostic_month value = szse_fin_month_key }
+} }
+szse_cr_legacy_migrate_effect = { szse_bh_ensure_effect = yes }
+# Old reserve descriptors do not prove retained real cash. No migration credits.
+szse_cr_contract_initialize_effect = { if = { limit = { NOT = { has_variable = szse_cr_schema } }
+set_variable = { name = szse_cr_service_cash value = 0 }
+set_variable = { name = szse_cr_stage value = 0 }
+set_variable = { name = szse_cr_quarantine value = 0 }
+set_variable = { name = szse_cr_recovery_complete value = 0 }
+set_variable = { name = szse_cr_recovered_after_loss value = 0 }
+set_variable = { name = szse_cr_last_service_day value = var:szse_banking_last_day }
+set_variable = { name = szse_cr_schema value = 1 }
+save_temporary_scope_as = szse_cr_migrating
+ if = { limit = { exists = var:szse_banking_record } var:szse_banking_record = {
+ szse_cr_record_initialize_effect = yes
+ change_variable = { name = szse_cr_interest_total add = scope:szse_cr_migrating.var:szse_banking_interest_paid }
+ change_variable = { name = szse_cr_loss_total add = scope:szse_cr_migrating.var:szse_banking_loss }
+ if = { limit = { scope:szse_cr_migrating.var:szse_banking_loss > 0 }
+ set_variable = { name = szse_cr_last_default value = { value = 0 if = { limit = { has_variable = szse_cr_last_default } value = var:szse_cr_last_default } min = scope:szse_cr_migrating.var:szse_banking_close_day } }
+ }
+ } }
+ if = { limit = { exists = var:szse_banking_owner } var:szse_banking_owner = {
+if = { limit = { scope:szse_cr_migrating.var:szse_banking_bank = 1 } change_variable = { name = szse_cr_b1_interest_total add = scope:szse_cr_migrating.var:szse_banking_interest_paid }
+ }
+if = { limit = { scope:szse_cr_migrating.var:szse_banking_bank = 2 } change_variable = { name = szse_cr_b2_interest_total add = scope:szse_cr_migrating.var:szse_banking_interest_paid }
+ }
+if = { limit = { scope:szse_cr_migrating.var:szse_banking_bank = 3 } change_variable = { name = szse_cr_b3_interest_total add = scope:szse_cr_migrating.var:szse_banking_interest_paid }
+ }
+} }
+if = { limit = { var:szse_banking_status = 3 } set_variable = { name = szse_cr_stage value = 3 } }
+} }
+szse_cr_new_contract_effect = {
+ szse_cr_contract_initialize_effect = yes
+ set_variable = { name = szse_cr_service_cash value = var:szse_banking_interest_reserve }
+ save_temporary_scope_as = szse_cr_new_contract
+ var:szse_banking_record = { szse_cr_record_initialize_effect = yes
+ change_variable = { name = szse_cr_service_cash add = scope:szse_cr_new_contract.var:szse_cr_service_cash }
+ set_variable = { name = szse_cr_principal_source_ready value = var:szse_cr_pending_principal_ready } }
+}
+szse_cr_after_payment_effect = {
+ set_variable = { name = szse_cr_service_used value = szse_cr_contract_service_use }
+ change_variable = { name = szse_cr_service_cash subtract = var:szse_cr_service_used }
+ save_temporary_scope_as = szse_cr_paid
+ var:szse_banking_record = {
+ change_variable = { name = szse_cr_service_cash subtract = scope:szse_cr_paid.var:szse_cr_service_used }
+ change_variable = { name = szse_cr_interest_received add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+ change_variable = { name = szse_cr_interest_total add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+ if = { limit = { scope:szse_cr_paid.var:szse_cr_stage = 2 }
+ change_variable = { name = szse_cr_recovery_period add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+ change_variable = { name = szse_cr_recovery_total add = scope:szse_cr_paid.var:szse_banking_principal_payment } } }
+ var:szse_banking_owner = {
+if = { limit = { scope:szse_cr_paid.var:szse_banking_bank = 1 }
+change_variable = { name = szse_cr_b1_interest_received add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+change_variable = { name = szse_cr_b1_interest_total add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+if = { limit = { scope:szse_cr_paid.var:szse_cr_stage = 2 }
+change_variable = { name = szse_cr_b1_recovery_period add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+change_variable = { name = szse_cr_b1_recovery_total add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+} }
+if = { limit = { scope:szse_cr_paid.var:szse_banking_bank = 2 }
+change_variable = { name = szse_cr_b2_interest_received add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+change_variable = { name = szse_cr_b2_interest_total add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+if = { limit = { scope:szse_cr_paid.var:szse_cr_stage = 2 }
+change_variable = { name = szse_cr_b2_recovery_period add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+change_variable = { name = szse_cr_b2_recovery_total add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+} }
+if = { limit = { scope:szse_cr_paid.var:szse_banking_bank = 3 }
+change_variable = { name = szse_cr_b3_interest_received add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+change_variable = { name = szse_cr_b3_interest_total add = scope:szse_cr_paid.var:szse_banking_interest_payment }
+if = { limit = { scope:szse_cr_paid.var:szse_cr_stage = 2 }
+change_variable = { name = szse_cr_b3_recovery_period add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+change_variable = { name = szse_cr_b3_recovery_total add = scope:szse_cr_paid.var:szse_banking_principal_payment }
+} }
+} }
+szse_cr_release_service_effect = { if = { limit = { szse_cr_service_cash > 0 exists = var:szse_banking_record }
+ save_temporary_scope_as = szse_cr_releasing
+ var:szse_banking_record = { change_variable = { name = szse_cr_service_cash subtract = scope:szse_cr_releasing.var:szse_cr_service_cash } }
+ set_variable = { name = szse_cr_service_cash value = 0 }
+} }
+szse_cr_record_loss_effect = {
+ save_temporary_scope_as = szse_cr_loss_contract
+ var:szse_banking_record = {
+ set_variable = { name = szse_cr_last_default value = game_date }
+ change_variable = { name = szse_cr_loss_period add = scope:szse_cr_loss_contract.var:szse_banking_principal }
+ change_variable = { name = szse_cr_loss_total add = scope:szse_cr_loss_contract.var:szse_banking_principal }
+ }
+ var:szse_banking_owner = {
+if = { limit = { scope:szse_cr_loss_contract.var:szse_banking_bank = 1 } change_variable = { name = szse_cr_b1_loss_period add = scope:szse_cr_loss_contract.var:szse_banking_principal }
+ }
+if = { limit = { scope:szse_cr_loss_contract.var:szse_banking_bank = 2 } change_variable = { name = szse_cr_b2_loss_period add = scope:szse_cr_loss_contract.var:szse_banking_principal }
+ }
+if = { limit = { scope:szse_cr_loss_contract.var:szse_banking_bank = 3 } change_variable = { name = szse_cr_b3_loss_period add = scope:szse_cr_loss_contract.var:szse_banking_principal }
+ }
+}
+set_variable = { name = szse_cr_stage value = 3 }
+szse_cr_release_service_effect = yes
+}
+# One existing bounded history loop: retained default dates drive cooldown and 12-month weights.
+szse_cr_contract_history_effect = {
+ szse_cr_contract_initialize_effect = yes
+ save_temporary_scope_as = szse_cr_history_contract
+ if = { limit = { exists = var:szse_banking_record var:szse_banking_record = { szse_banking_record_maintenance = yes var:szse_reg_issuer = scope:szse_cr_history_contract.var:szse_banking_owner } } var:szse_banking_record = {
+ szse_cr_record_initialize_effect = yes
+ if = { limit = { scope:szse_cr_history_contract.var:szse_banking_loss > 0 }
+ set_variable = { name = szse_cr_last_default value = { value = 0 if = { limit = { has_variable = szse_cr_last_default } value = var:szse_cr_last_default } min = scope:szse_cr_history_contract.var:szse_banking_close_day } }
+ change_variable = { name = szse_cr_loss_recent add = scope:szse_cr_history_contract.szse_cr_loss_weight }
+ }
+ if = { limit = { scope:szse_cr_history_contract.var:szse_banking_status = 1 }
+ change_variable = { name = szse_cr_arrears add = scope:szse_cr_history_contract.szse_banking_owed_cents }
+ if = { limit = { scope:szse_cr_history_contract.var:szse_cr_quarantine = 1 }
+ change_variable = { name = szse_cr_quarantine_count add = 1 } }
+ }
+ } }
+ else_if = { limit = { var:szse_banking_loss > 0 exists = var:szse_banking_owner } var:szse_banking_owner = {
+ change_variable = { name = szse_cr_orphan_exposure add = scope:szse_cr_history_contract.szse_cr_loss_weight }
+ } }
+ if = { limit = { var:szse_banking_status = 1 exists = var:szse_banking_owner } var:szse_banking_owner = {
+if = { limit = { scope:szse_cr_history_contract.var:szse_banking_bank = 1 } change_variable = { name = szse_cr_b1_arrears add = scope:szse_cr_history_contract.szse_banking_owed_cents }
+ }
+if = { limit = { scope:szse_cr_history_contract.var:szse_banking_bank = 2 } change_variable = { name = szse_cr_b2_arrears add = scope:szse_cr_history_contract.szse_banking_owed_cents }
+ }
+if = { limit = { scope:szse_cr_history_contract.var:szse_banking_bank = 3 } change_variable = { name = szse_cr_b3_arrears add = scope:szse_cr_history_contract.szse_banking_owed_cents }
+ }
+} }
+}
+szse_cr_update_stage_effect = {
+ if = { limit = { OR = { szse_banking_owed_cents >= 0.01 AND = { szse_cap_today >= var:szse_banking_due var:szse_banking_principal > 0 } } }
+ if = { limit = { NOT = { has_variable = szse_cr_first_unpaid } } set_variable = { name = szse_cr_first_unpaid value = game_date } }
+ set_variable = { name = szse_cr_stage value = 0 }
+ if = { limit = { szse_cr_days_late >= 30 } set_variable = { name = szse_cr_stage value = 1 } }
+ if = { limit = { szse_cr_days_late >= 90 }
+ set_variable = { name = szse_cr_stage value = 2 }
+ # Execute only cash that already exists. Construction escrow is never unlocked here.
+ set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
+ szse_banking_pay_effect = yes
+ set_variable = { name = szse_cr_recovery_complete value = 1 }
+ if = { limit = { has_variable = szse_cr_pending_liquidation var:szse_cr_pending_liquidation = 1 }
+ set_variable = { name = szse_cr_recovery_complete value = 0 } }
+ }
+ if = { limit = { szse_cr_can_writeoff = yes } szse_banking_default_effect = yes }
+ }
+ else = { remove_variable = szse_cr_first_unpaid set_variable = { name = szse_cr_stage value = 0 } set_variable = { name = szse_cr_recovery_complete value = 0 } }
+}
+szse_cr_company_risk_effect = {
+ szse_cr_record_initialize_effect = yes
+ set_variable = { name = szse_cr_cash_gap value = { value = szse_cr_due90 subtract = szse_banking_issuer_free subtract = szse_cr_service_cash min = 0 } }
+ set_variable = { name = szse_cr_overdue_days value = szse_cr_days_late_record }
+ set_variable = { name = szse_cr_risk_exposure value = { value = var:szse_cycle_debt add = var:szse_cycle_arrears add = szse_cr_loss_recent } }
+ set_variable = { name = szse_cr_risk_raw value = szse_cr_fragility_source }
+ set_variable = { name = szse_cycle_fragility value = szse_cr_risk_raw }
+ set_variable = { name = szse_cycle_risk_ready value = 1 }
+ set_variable = { name = szse_cr_basis_updated value = 1 }
+}
+szse_cr_country_smooth_effect = {
+ set_variable = { name = szse_cr_risk_raw value = var:szse_cycle_fragility }
+ if = { limit = { NOT = { has_variable = szse_cr_smoothed } } set_variable = { name = szse_cr_smoothed value = var:szse_cr_risk_raw } }
+ else = { set_variable = { name = szse_cr_smoothed value = { value = var:szse_cr_smoothed multiply = 0.65 add = { value = var:szse_cr_risk_raw multiply = 0.35 } } } }
+ set_variable = { name = szse_cycle_fragility value = var:szse_cr_smoothed }
+ set_variable = { name = szse_cr_basis_updated value = 1 }
+}
+szse_cr_recover_written_off_effect = { if = { limit = { var:szse_banking_status = 3 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes
+ OR = { NOT = { has_variable = szse_cr_recovery_day } var:szse_cr_recovery_day < game_date } }
+ set_variable = { name = szse_cr_recovery_payment value = szse_cr_recovery_payable }
+ if = { limit = { var:szse_cr_recovery_payment >= 0.01 }
+ save_temporary_scope_as = szse_cr_recovering
+ var:szse_banking_record = {
+ set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+change_variable = { name = szse_reg_issuer_cash subtract = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ szse_pd_cash_spent_effect = yes
+ change_variable = { name = szse_cr_recovery_period add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_cr_recovery_total add = scope:szse_cr_recovering.var:szse_cr_recovery_payment } }
+ var:szse_banking_owner = {
+if = { limit = { scope:szse_cr_recovering.var:szse_banking_bank = 1 }
+ change_variable = { name = szse_banking_b1_reserves add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_banking_b1_equity add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_cr_b1_recovery_period add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+change_variable = { name = szse_cr_b1_recovery_total add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ }
+if = { limit = { scope:szse_cr_recovering.var:szse_banking_bank = 2 }
+ change_variable = { name = szse_banking_b2_reserves add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_banking_b2_equity add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_cr_b2_recovery_period add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+change_variable = { name = szse_cr_b2_recovery_total add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ }
+if = { limit = { scope:szse_cr_recovering.var:szse_banking_bank = 3 }
+ change_variable = { name = szse_banking_b3_reserves add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_banking_b3_equity add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ change_variable = { name = szse_cr_b3_recovery_period add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+change_variable = { name = szse_cr_b3_recovery_total add = scope:szse_cr_recovering.var:szse_cr_recovery_payment }
+ }
+}
+change_variable = { name = szse_cr_recovered_after_loss add = var:szse_cr_recovery_payment }
+set_variable = { name = szse_cr_recovery_day value = game_date }
+} } 
+szse_bh_sync_effect = yes
+}
+# Business lending adapter v2
+# Bank history adapter v1
+# Pooled owner-profit distribution adapter v2
+# Numeric saved-day comparisons v1

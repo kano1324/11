@@ -1,0 +1,3002 @@
+﻿# Company registry schedules independent project containers. Country-wide cap: 60.
+szse_pj_start_one_effect = {
+ save_temporary_scope_as = szse_eval_record
+ szse_fp_prepare_effect = yes
+ if = { limit = { szse_pj_can_start = yes }
+  save_scope_as = szse_pj_company_record
+  remove_variable = szse_pj_slot
+  every_in_list = { variable = szse_pj_projects limit = { szse_pj_slot_reusable = yes }
+   save_scope_as = szse_pj_reusable
+   scope:szse_pj_company_record = {
+    if = { limit = { NOT = { exists = var:szse_pj_slot } }
+     set_variable = { name = szse_pj_slot value = scope:szse_pj_reusable } }
+   }
+  }
+  if = { limit = { NOT = { exists = var:szse_pj_slot } szse_pj_slot_count < 60 }
+   # on_created starts a fresh context; only its persistent parent is available.
+   clear_saved_scope = szse_pj_new
+   create_container = { parent = scope:szse_pj_company_record save_scope_as = szse_pj_new
+    on_created = { set_variable = { name = szse_pj_owner value = parent } } }
+   if = { limit = { exists = scope:szse_pj_new
+    scope:szse_pj_new = { exists = var:szse_pj_owner var:szse_pj_owner = scope:szse_pj_company_record } }
+    set_variable = { name = szse_pj_slot value = scope:szse_pj_new }
+    add_to_variable_list = { name = szse_pj_projects target = scope:szse_pj_new }
+   }
+  }
+  if = { limit = { exists = var:szse_pj_slot
+   var:szse_pj_slot = { exists = var:szse_pj_owner var:szse_pj_owner = scope:szse_pj_company_record } }
+   var:szse_pj_slot = { szse_pj_initialize_item_effect = yes }
+   set_variable = { name = szse_gr_status value = 3 }
+   set_variable = { name = szse_gr_idle value = 0 }
+  }
+  remove_variable = szse_pj_slot
+ }
+}
+szse_pj_initialize_item_effect = {
+  set_variable = { name = szse_pj_status value = 1 }
+  save_temporary_scope_as = szse_pj_act_item
+  var:szse_pj_owner = {
+   if = { limit = { NOT = { any_in_list = { variable = szse_scan_pj_active this = scope:szse_pj_act_item } } }
+    add_to_variable_list = { name = szse_scan_pj_active target = scope:szse_pj_act_item }
+   }
+  }
+  var:szse_pj_owner.var:szse_reg_issuer = { szse_scan_pj_count_add_effect = yes }
+  set_variable = { name = szse_pj_reason value = 0 }
+  set_variable = { name = szse_pj_target value = var:szse_pj_owner.var:szse_pj_candidate }
+  set_variable = { name = szse_pj_state value = var:szse_pj_target.state }
+  set_variable = { name = szse_pj_budget value = var:szse_pj_owner.szse_pj_budget_next }
+  set_variable = { name = szse_pj_days value = var:szse_pj_owner.szse_pj_days_next }
+  set_variable = { name = szse_pj_reserved value = var:szse_pj_budget }
+  set_variable = { name = szse_pj_spent value = 0 }
+  set_variable = { name = szse_pj_elapsed value = 0 }
+  set_variable = { name = szse_pj_tick value = game_date }
+  set_variable = { name = szse_pj_started value = game_date }
+  remove_variable = szse_pj_last_work
+  remove_variable = szse_pj_pause_since
+  set_variable = { name = szse_pj_year value = year }
+  set_variable = { name = szse_pj_month value = szse_fin_month_number }
+  set_variable = { name = szse_pj_day value = szse_fin_day_in_month }
+  remove_variable = szse_pj_cooldown
+  szse_fp_commit_effect = yes
+}
+# Project reservations are queried in the country's registry; buildings cannot hold variables.
+szse_pj_cancel_effect = {
+ if = { limit = { szse_pj_item_active = yes }
+  # Unspent reservation never left issuer cash. Release it, do not credit again.
+  set_variable = { name = szse_pj_status value = 4 }
+  save_temporary_scope_as = szse_pj_act_item
+  if = { limit = { exists = var:szse_pj_owner }
+   var:szse_pj_owner = {
+    if = { limit = { has_variable_list = szse_scan_pj_active }
+     remove_list_variable = { name = szse_scan_pj_active target = scope:szse_pj_act_item }
+    }
+   }
+  }
+  var:szse_pj_owner.var:szse_reg_issuer = { szse_scan_pj_count_remove_effect = yes }
+  set_variable = { name = szse_pj_released value = var:szse_pj_reserved }
+  set_variable = { name = szse_pj_reserved value = 0 }
+  set_variable = { name = szse_pj_cooldown value = { value = game_date add = 30 } }
+  szse_fp_invalidate_effect = yes
+ }
+}
+szse_pj_seed_pause_effect = {
+ if = { limit = { szse_pj_status = 2 NOT = { has_variable = szse_pj_pause_since } }
+  # Old progressed contracts have no reliable last-work date: start now.
+  set_variable = { name = szse_pj_pause_since value = game_date }
+  if = { limit = { var:szse_pj_elapsed = 0 var:szse_pj_spent = 0 }
+   set_variable = { name = szse_pj_pause_since value = szse_pj_started_day }
+  }
+  else_if = { limit = { has_variable = szse_pj_last_work }
+   set_variable = { name = szse_pj_pause_since value = { value = var:szse_pj_last_work max = game_date } }
+  }
+ }
+}
+szse_pj_expire_pause_effect = {
+ if = { limit = { szse_pj_status = 2 szse_pj_paused_days >= 180 }
+  set_variable = { name = szse_pj_reason value = 6 }
+  szse_pj_cancel_effect = yes
+ }
+}
+szse_pj_deliver_effect = {
+ if = { limit = { szse_pj_item_active = yes szse_pj_book_valid = yes szse_pj_item_live = yes
+                  szse_pj_can_work = yes var:szse_pj_elapsed >= var:szse_pj_days
+                  var:szse_pj_spent = var:szse_pj_budget var:szse_pj_reserved = 0 }
+  # Commit before the native mutation. A failed postcheck quarantines, never retries.
+  set_variable = { name = szse_pj_status value = 5 }
+  var:szse_pj_owner.var:szse_reg_issuer = { szse_scan_pj_count_remove_effect = yes }
+  set_variable = { name = szse_pj_reason value = 5 }
+  save_scope_as = szse_pj_record
+  var:szse_pj_owner.var:szse_reg_issuer = { save_scope_as = szse_pj_issuer }
+  set_variable = { name = szse_pj_level_before value = var:szse_pj_target.level }
+  set_variable = { name = szse_pj_owned_before value = var:szse_pj_owner.var:szse_reg_company.company_owned_levels }
+  szse_pj_native_title_effect = yes
+  szse_fp_invalidate_effect = yes
+  if = { limit = { var:szse_pj_target = { level = scope:szse_pj_record.szse_pj_level_next }
+                   var:szse_pj_owner.var:szse_reg_company = { company_owned_levels = scope:szse_pj_record.szse_pj_owned_next } }
+   set_variable = { name = szse_pj_status value = 3 }
+   set_variable = { name = szse_pj_reason value = 0 }
+   save_temporary_scope_as = szse_pj_act_item
+   var:szse_pj_owner = {
+    change_variable = { name = szse_pj_completed add = 1 }
+    if = { limit = { has_variable_list = szse_scan_pj_active }
+     remove_list_variable = { name = szse_scan_pj_active target = scope:szse_pj_act_item }
+    }
+   }
+   set_variable = { name = szse_pj_completed_date value = game_date }
+   remove_variable = szse_pj_cooldown
+   }
+ }
+}
+szse_pj_tick_entry_effect = {
+ if = { limit = { szse_pj_item_active = yes var:szse_pj_tick < game_date }
+  szse_pj_seed_pause_effect = yes
+  # Expire before any resumed payment or native delivery can occur.
+  if = { limit = { szse_pj_status = 2 szse_pj_paused_days >= 180 }
+   szse_pj_expire_pause_effect = yes
+  }
+  else_if = { limit = { szse_pj_item_live = no }
+   set_variable = { name = szse_pj_reason value = 1 } szse_pj_cancel_effect = yes
+  }
+  else_if = { limit = { szse_pj_book_valid = no }
+   set_variable = { name = szse_pj_status value = 2 }
+   set_variable = { name = szse_pj_reason value = 2 }
+  }
+  else_if = { limit = { szse_pj_site_valid = no }
+   set_variable = { name = szse_pj_reason value = 3 } szse_pj_cancel_effect = yes
+  }
+  else_if = { limit = { szse_pj_can_work = no }
+   set_variable = { name = szse_pj_status value = 2 }
+   set_variable = { name = szse_pj_reason value = 4 }
+  }
+  else = {
+   set_variable = { name = szse_pj_status value = 1 }
+   set_variable = { name = szse_pj_reason value = 0 }
+   remove_variable = szse_pj_pause_since
+   set_variable = { name = szse_pj_last_work value = game_date }
+   set_variable = { name = szse_pj_payment value = szse_pj_due }
+   set_variable = { name = szse_pj_elapsed value = szse_pj_elapsed_next }
+   save_scope_as = szse_pj_paying
+   var:szse_pj_owner = {
+    set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+change_variable = { name = szse_reg_issuer_cash subtract = scope:szse_pj_paying.var:szse_pj_payment }
+ szse_pd_cash_spent_effect = yes
+    change_variable = { name = szse_reg_restricted subtract = scope:szse_pj_paying.var:szse_pj_payment }
+    change_variable = { name = szse_pj_expense_total add = scope:szse_pj_paying.var:szse_pj_payment }
+    change_variable = { name = szse_gr_last_spend add = scope:szse_pj_paying.var:szse_pj_payment }
+    set_variable = { name = szse_banking_project_payment value = scope:szse_pj_paying.var:szse_pj_payment }
+    szse_banking_consume_project_earmark_effect = yes
+    remove_variable = szse_banking_project_payment
+   }
+   change_variable = { name = szse_pj_reserved subtract = var:szse_pj_payment }
+   change_variable = { name = szse_pj_spent add = var:szse_pj_payment }
+   szse_pj_deliver_effect = yes
+  }
+  # Also seed a newly detected pause; a never-started legacy job can already be old.
+  szse_pj_seed_pause_effect = yes
+  szse_pj_expire_pause_effect = yes
+  # Paused intervals do not accrue progress or deferred charges.
+  set_variable = { name = szse_pj_tick value = game_date }
+ }
+}
+szse_pj_country_tick_effect = {
+ if = { limit = { has_variable = szse_reg_schema }
+  szse_scan_pj_count_begin_effect = yes
+  # Only unchanged work is daily guarded. New paid-in cash can still start jobs.
+  if = { limit = { NOT = { has_variable = szse_scan_pj_work_day } }
+   set_variable = { name = szse_scan_pj_work_day value = -1 } }
+  if = { limit = { NOT = { has_variable = szse_scan_pj_work_month } }
+   set_variable = { name = szse_scan_pj_work_month value = -1 } }
+  if = { limit = { OR = { var:szse_scan_pj_work_day != game_date
+   var:szse_scan_pj_work_month != szse_fin_month_key } }
+   set_variable = { name = szse_scan_pj_work_day value = game_date }
+   set_variable = { name = szse_scan_pj_work_month value = szse_fin_month_key }
+   szse_scan_pj_work_stage_effect = yes
+  }
+  every_in_list = { variable = szse_reg_entries
+   limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 }
+    # Newly listed companies still receive their first monthly survey/allocation.
+    szse_xp_plan_effect = yes
+    szse_gr_month_entry_effect = yes
+    szse_pj_start_effect = yes
+  }
+  szse_scan_pj_count_end_effect = yes
+ }
+}
+szse_scan_pj_work_stage_effect = {
+ if = { limit = { has_variable = szse_reg_schema }
+  every_in_list = { variable = szse_reg_entries szse_pj_migrate_effect = yes }
+  # Roll monthly counters before this week's payments, including month changes.
+  every_in_list = { variable = szse_reg_entries
+   limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 }
+   szse_xp_plan_effect = yes
+   szse_gr_month_entry_effect = yes
+  }
+  every_in_list = { variable = szse_reg_entries
+   every_in_list = { variable = szse_pj_projects limit = { szse_pj_item_active = yes }
+    szse_pj_tick_entry_effect = yes } }
+
+ }
+}
+szse_pj_native_title_effect = {
+ if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_a_markwald_and_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_a_markwald_and_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_a_markwald_and_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_aker_mek } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_aker_mek }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_aker_mek }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_allatini_mills } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rye_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rye_farm COMPANY = company_allatini_mills }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_allatini_mills }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_altos_hornos_de_vizcaya } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_altos_hornos_de_vizcaya }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_altos_hornos_de_vizcaya }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_anglo_persian_oil } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_anglo_persian_oil }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_anglo_sicilian_sulphur_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_anglo_sicilian_sulphur_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ansaldo } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_ansaldo }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_ansaldo }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_ansaldo }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ap_moller } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_ap_moller }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_argentinian_wine } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_argentinian_wine }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_armstrong_whitworth } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_armstrong_whitworth }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_armstrong_whitworth }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_armstrong_whitworth }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_assam_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_assam_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_b_grimm } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_b_grimm }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bacardi } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_bacardi }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_bacardi }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basf } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_basf }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_synthetics_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_synthetics_plant COMPANY = company_basf }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_agriculture_1 } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rye_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rye_farm COMPANY = company_basic_agriculture_1 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_basic_agriculture_1 }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_agriculture_2 } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_maize_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_maize_farm COMPANY = company_basic_agriculture_2 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_millet_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_millet_farm COMPANY = company_basic_agriculture_2 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_basic_agriculture_2 }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_chemicals } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_basic_chemicals }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_synthetics_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_synthetics_plant COMPANY = company_basic_chemicals }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_colonial_plantations_1 } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_opium_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_opium_plantation COMPANY = company_basic_colonial_plantations_1 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_basic_colonial_plantations_1 }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_colonial_plantations_2 } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coffee_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coffee_plantation COMPANY = company_basic_colonial_plantations_2 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sugar_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sugar_plantation COMPANY = company_basic_colonial_plantations_2 }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_basic_colonial_plantations_2 }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_electrics } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_basic_electrics }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_fabrics } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_basic_fabrics }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_livestock_ranch } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_livestock_ranch COMPANY = company_basic_fabrics }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_fishing } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_fishing_wharf } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_fishing_wharf COMPANY = company_basic_fishing }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_whaling_station } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_whaling_station COMPANY = company_basic_fishing }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_food } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_basic_food }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_forestry } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_basic_forestry }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rubber_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rubber_plantation COMPANY = company_basic_forestry }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_gold_mining } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_gold_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_gold_mine COMPANY = company_basic_gold_mining }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_home_goods } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_furniture_manufactory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_furniture_manufactory COMPANY = company_basic_home_goods }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_basic_home_goods }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_metal_mining } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_basic_metal_mining }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_lead_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_lead_mine COMPANY = company_basic_metal_mining }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_metalworks } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_basic_metalworks }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_mineral_mining } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_basic_mineral_mining }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_basic_mineral_mining }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_motors } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_basic_motors }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_basic_motors }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_munitions } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_explosives_factory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_explosives_factory COMPANY = company_basic_munitions }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_basic_munitions }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_oil } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_basic_oil }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_paper } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_paper_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_paper_mill COMPANY = company_basic_paper }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_shipyards } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_basic_shipyards }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_silk_and_dye } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_dye_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_dye_plantation COMPANY = company_basic_silk_and_dye }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_basic_silk_and_dye }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_steel } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_basic_steel }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_textiles } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_basic_textiles }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_weapons } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_basic_weapons }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_basic_weapons }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basic_wine_and_fruit } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_banana_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_banana_plantation COMPANY = company_basic_wine_and_fruit }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_basic_wine_and_fruit }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_basileiades } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_basileiades }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_basileiades }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bengal_coal_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_bengal_coal_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bolckow_vaughan } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_bolckow_vaughan }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_bolckow_vaughan }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_bolckow_vaughan }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bombay_burmah_trading_corporation } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_bombay_burmah_trading_corporation }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rubber_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rubber_plantation COMPANY = company_bombay_burmah_trading_corporation }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bombay_dyeing_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_bombay_dyeing_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_branobel } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_branobel }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_broken_hill_proprietary_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_gold_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_gold_mine COMPANY = company_broken_hill_proprietary_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_lead_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_lead_mine COMPANY = company_broken_hill_proprietary_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_bunge_born } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_bunge_born }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_maize_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_maize_farm COMPANY = company_bunge_born }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_bunge_born }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_calcutta_electric } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_calcutta_electric }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_caribbean_petroleum } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_caribbean_petroleum }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ccci } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_ccci }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_ccci }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rubber_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rubber_plantation COMPANY = company_ccci }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_cfr } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_cfr }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_cgv } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_cgv }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_chr_hansens } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_chr_hansens }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_chr_hansens }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_colt_firearms } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_colt_firearms }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_compania_sansinena_de_carnes_congeladas }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_livestock_ranch } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_livestock_ranch COMPANY = company_compania_sansinena_de_carnes_congeladas }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_construction_power_bloc } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_construction_power_bloc }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_construction_power_bloc }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_construction_power_bloc }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_cordoba_railway } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_cordoba_railway }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_csfa } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_csfa }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_csfa }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_da_afghan_nassaji_sherkat } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_da_afghan_nassaji_sherkat }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_david_sassoon } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_david_sassoon }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_opium_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_opium_plantation COMPANY = company_david_sassoon }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_de_beers } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_gold_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_gold_mine COMPANY = company_de_beers }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_dmc } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_dmc }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_dmc }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_douro_wine_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_douro_wine_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_douro_wine_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_duro_y_compania } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_duro_y_compania }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_duro_y_compania }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_duro_y_compania }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_east_india_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_opium_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_opium_plantation COMPANY = company_east_india_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_east_india_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_east_india_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_eea } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_eea }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_egyptian_rail } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_egyptian_rail }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_el_aguila } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_el_aguila }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_electricidad_de_caracas } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_electricidad_de_caracas }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_elso_budapesti_gozmalom } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_elso_budapesti_gozmalom }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_elso_budapesti_gozmalom }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ericsson } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_ericsson }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_erste_brunner } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_erste_brunner }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_erste_brunner }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_espana_industrial } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_espana_industrial }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_espana_industrial }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_estaleiro_maua } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_estaleiro_maua }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_estaleiro_maua }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_estanifera_llallagua } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_lead_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_lead_mine COMPANY = company_estanifera_llallagua }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_famae } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_famae }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_famae }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_famae }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_fcm } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_fcm }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_fcm }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ferranti_ltd } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_ferranti_ltd }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_ferranti_ltd }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_fiat } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_fiat }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_fiat }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_foochow_arsenal } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_foochow_arsenal }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_foochow_arsenal }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ford_motor } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_ford_motor }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_ford_motor }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_franco_belge } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_franco_belge }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_franco_belge }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_fundicao_ipanema } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_fundicao_ipanema }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_fundicao_ipanema }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_fundidora_monterrey } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_fundidora_monterrey }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_fundidora_monterrey }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_galician_carpathian_oil } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_galician_carpathian_oil }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_gebruder_thonet } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_furniture_manufactory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_furniture_manufactory COMPANY = company_gebruder_thonet }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_general_electric } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_general_electric }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_general_electric }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_getzner_mutter } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_getzner_mutter }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_getzner_mutter }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_gotaverken } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_gotaverken }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_gotaverken }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_gotaverken }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_gran_azucarera } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_livestock_ranch } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_livestock_ranch COMPANY = company_gran_azucarera }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_gran_azucarera }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sugar_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sugar_plantation COMPANY = company_gran_azucarera }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_great_indian_railway } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_great_indian_railway }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_guinness } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_guinness }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_guthrie } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coffee_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coffee_plantation COMPANY = company_guthrie }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_guthrie }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_gwr } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_gwr }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_hanseong_jeongi_hoesa } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_hanseong_jeongi_hoesa }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_hanyang_arsenal } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_hanyang_arsenal }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_hanyang_arsenal }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_hanyang_arsenal }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_hbc } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_fishing_wharf } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_fishing_wharf COMPANY = company_hbc }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_hbc }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_hispano_suiza } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_hispano_suiza }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_hispano_suiza }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ilva } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_ilva }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_ilva }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_imperial_arsenal } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_imperial_arsenal }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_imperial_arsenal }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_imperial_ethiopian_railways } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_imperial_ethiopian_railways }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_imperial_tobacco } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_imperial_tobacco }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ingolstadt_electrical_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_ingolstadt_electrical_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_iranian_state_railway } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_iranian_state_railway }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_izhevsk_arms_plant } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_izhevsk_arms_plant }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_izhevsk_arms_plant }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_j_p_coats } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_j_p_coats }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_jakub_klein } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_jakub_klein }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_paper_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_paper_mill COMPANY = company_jakub_klein }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_jiangnan_weaving_bureaus } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_jiangnan_weaving_bureaus }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_jiangnan_weaving_bureaus }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_jingdezhen } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_jingdezhen }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_john_brown } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_john_brown }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_john_brown }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_john_cockerill } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_john_cockerill }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_john_cockerill }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_john_cockerill }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_john_holt } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_john_holt }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_john_holt }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rubber_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rubber_plantation COMPANY = company_john_holt }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_john_hughes } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_john_hughes }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_john_hughes }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_john_hughes }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_kablin } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_kablin }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_paper_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_paper_mill COMPANY = company_kablin }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_kaiping_mining } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_kaiping_mining }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_kaiping_mining }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_kinkozan_sobei } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_kinkozan_sobei }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_kirgizian_mining_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_kirgizian_mining_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_klanicko_drustvo } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_klanicko_drustvo }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_livestock_ranch } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_livestock_ranch COMPANY = company_klanicko_drustvo }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_konigliche_porzellan_manufaktur_meissen } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_konigliche_porzellan_manufaktur_meissen }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_kouppas } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_kouppas }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_kouppas }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_krupp } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_krupp }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_krupp }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_krupp }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_la_rosada } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_la_rosada }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_la_rosada }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_la_rosada }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_lanfang_kongsi } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_gold_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_gold_mine COMPANY = company_lanfang_kongsi }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_lanfang_kongsi }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_lee_wilson } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_lee_wilson }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_lee_wilson }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_lee_wilson }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_lilpop } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_lilpop }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_lilpop }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_lilpop }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_lkab } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_lkab }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ludwig_moser_and_sons } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_ludwig_moser_and_sons }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_madura_mills } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_madura_mills }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_maison_worth } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_maison_worth }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_manfred_weiss } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_automotive_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_automotive_industry COMPANY = company_manfred_weiss }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_manfred_weiss }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_manfred_weiss }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mantero_seta } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_mantero_seta }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_mantero_seta }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mantetsu } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_mantetsu }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_glassworks } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_glassworks COMPANY = company_mantetsu }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_mantetsu }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_maple_and_co } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_furniture_manufactory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_furniture_manufactory COMPANY = company_maple_and_co }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_maschinenfabrik_oerlikon } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_maschinenfabrik_oerlikon }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_maschinenfabrik_oerlikon }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_massey_harris } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_massey_harris }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_massey_harris }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mate_gavrilovic } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_mate_gavrilovic }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mav } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_mav }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_mav }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mines_anzin } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_mines_anzin }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_misr } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_misr }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_misr }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mitsubishi } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_mitsubishi }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_paper_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_paper_mill COMPANY = company_mitsubishi }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_mitsubishi }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mitsui } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_dye_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_dye_plantation COMPANY = company_mitsui }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_mitsui }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_mitsui }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_moscow_irrigation_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_moscow_irrigation_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_moscow_irrigation_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_mozambique_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_mozambique_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_millet_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_millet_farm COMPANY = company_mozambique_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_mozambique_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_nam_dinh } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_nam_dinh }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_national_iranian_oil } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_national_iranian_oil }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_nederlandse_petroleum } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_nederlandse_petroleum }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_nhm } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coffee_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coffee_plantation COMPANY = company_nhm }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_dye_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_dye_plantation COMPANY = company_nhm }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sugar_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sugar_plantation COMPANY = company_nhm }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_nicolas_portalis } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_nicolas_portalis }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_noda_shoyu } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_noda_shoyu }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_nokia } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_nokia }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_paper_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_paper_mill COMPANY = company_nokia }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_nokia }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_norsk_hydro } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_norsk_hydro }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_norsk_hydro }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_oesterreichisch_alpine_montangesellschaft } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_oesterreichisch_alpine_montangesellschaft }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_oesterreichisch_alpine_montangesellschaft }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_oevg } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_oevg }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_oevg }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_office_cherifien_des_phosphates } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_office_cherifien_des_phosphates }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_office_cherifien_des_phosphates }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ong_lung_sheng_tea_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tea_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tea_plantation COMPANY = company_ong_lung_sheng_tea_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_opium_export_monopoly } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_opium_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_opium_plantation COMPANY = company_opium_export_monopoly }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_orient_express } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_orient_express }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_oriental_consolidated_mining } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_gold_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_gold_mine COMPANY = company_oriental_consolidated_mining }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_oriental_consolidated_mining }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_oriental_development_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_millet_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_millet_farm COMPANY = company_oriental_development_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_oriental_development_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_oriental_development_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ottoman_tobacco_regie } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_ottoman_tobacco_regie }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_panama_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_panama_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_trade_center } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_trade_center COMPANY = company_panama_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_paradox } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_art_academy } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_art_academy COMPANY = company_paradox }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_paradox }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_pedro_domecq } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_pedro_domecq }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_pedro_domecq }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_pernambuco_textiles } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_pernambuco_textiles }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_perskhlopok } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_perskhlopok }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_persshelk } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_silk_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_silk_plantation COMPANY = company_persshelk }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_peruvian_amazon } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rubber_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rubber_plantation COMPANY = company_peruvian_amazon }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_philips } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_philips }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_prussian_state_railways } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_prussian_state_railways }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_putilov_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_putilov_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_putilov_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_putilov_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ralli_brothers } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_ralli_brothers }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_ralli_brothers }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ramirez } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_fishing_wharf } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_fishing_wharf COMPANY = company_ramirez }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_ramirez }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_rheinmetall } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_rheinmetall }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_explosives_factory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_explosives_factory COMPANY = company_rheinmetall }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_rheinmetall }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ricordi } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_art_academy } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_art_academy COMPANY = company_ricordi }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_rodriguez_arguelles_y_cia } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_rodriguez_arguelles_y_cia }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_romanian_star } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_romanian_star }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_rossi } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_rossi }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_rossi }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_russian_american_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_russian_american_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_russian_american_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_whaling_station } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_whaling_station COMPANY = company_russian_american_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_saint_etienne } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_saint_etienne }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_saint_etienne }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_saint_etienne }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_san_miguel } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_san_miguel }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sao_paulo_railway } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_sao_paulo_railway }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_savva_morozov } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_savva_morozov }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_schichau } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_schichau }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_schichau }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_schneider_creusot } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_schneider_creusot }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_schneider_creusot }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_schneider_creusot }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_secn } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_secn }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_secn }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sherkat_shemali } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_cotton_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_cotton_plantation COMPANY = company_sherkat_shemali }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sherkate_eslamiya } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_sherkate_eslamiya }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_siam_electrical_company_limited } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_siam_electrical_company_limited }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_siemens_and_halske } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_electrics_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_electrics_industry COMPANY = company_siemens_and_halske }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_skoda } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_skoda }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_skoda }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_skoda }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_societe_francaise_charbonnages_du_tonkin } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_societe_francaise_charbonnages_du_tonkin }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_logging_camp } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_logging_camp COMPANY = company_societe_francaise_charbonnages_du_tonkin }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_societe_mokta_el_hadid } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_societe_mokta_el_hadid }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_societe_mokta_el_hadid }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_stabilimento_tecnico_di_fiume } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_explosives_factory } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_explosives_factory COMPANY = company_stabilimento_tecnico_di_fiume }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_stabilimento_tecnico_di_fiume }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_standard_oil } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_standard_oil }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_standard_oil }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_steel_brothers } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_steel_brothers }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_steel_brothers }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_stt } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_stt }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_stt }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sudamericana_de_vapores } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_sudamericana_de_vapores }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_suez_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_suez_company }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_trade_center } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_trade_center COMPANY = company_suez_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sumitomo } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_sumitomo }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_lead_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_lead_mine COMPANY = company_sumitomo }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_sumitomo }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_sunhwaguk } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_rice_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_rice_farm COMPANY = company_sunhwaguk }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_sunhwaguk }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_tashkent_railroad } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_tashkent_railroad }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_tata } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_tata }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_textile_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_textile_mill COMPANY = company_tata }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_tokyo_electric_light_company } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_power_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_power_plant COMPANY = company_tokyo_electric_light_company }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_trubia } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_trubia }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_trubia }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_turkish_petroleum } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_turkish_petroleum }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_uniao_fabril } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_chemical_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_chemical_plant COMPANY = company_uniao_fabril }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_uniao_fabril }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_wheat_farm } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_wheat_farm COMPANY = company_uniao_fabril }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_united_fruit } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_banana_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_banana_plantation COMPANY = company_united_fruit }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sugar_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sugar_plantation COMPANY = company_united_fruit }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_united_tobacco_factories } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_tobacco_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tobacco_plantation COMPANY = company_united_tobacco_factories }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ursus } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_ursus }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_us_steel } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_us_steel }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_us_steel }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_us_steel }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_van_vlissingen_en_dudok_van_heel } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_van_vlissingen_en_dudok_van_heel }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_van_vlissingen_en_dudok_van_heel }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_tooling_workshop } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_tooling_workshop COMPANY = company_van_vlissingen_en_dudok_van_heel }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_vodka_monopoly } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_vodka_monopoly }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_vineyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_vineyard COMPANY = company_vodka_monopoly }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_wadia_shipbuilders } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_artillery_foundry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_artillery_foundry COMPANY = company_wadia_shipbuilders }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_wadia_shipbuilders }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_west_ural_petroleum } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_oil_rig } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_oil_rig COMPANY = company_west_ural_petroleum }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_white_star_line } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_white_star_line }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_william_cramp } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_motor_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_motor_industry COMPANY = company_william_cramp }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_shipyard } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_shipyard COMPANY = company_william_cramp }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_william_sandford } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_steel_mill } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_steel_mill COMPANY = company_william_sandford }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_witkowitzer_bergbau_und_huttengewerkschaft } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_coal_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_coal_mine COMPANY = company_witkowitzer_bergbau_und_huttengewerkschaft }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_iron_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_iron_mine COMPANY = company_witkowitzer_bergbau_und_huttengewerkschaft }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_yasuda } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_yasuda }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_railway } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_railway COMPANY = company_yasuda }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sulfur_mine } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sulfur_mine COMPANY = company_yasuda }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_ynchausti_y_compania } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_food_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_food_industry COMPANY = company_ynchausti_y_compania }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_port } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_port COMPANY = company_ynchausti_y_compania }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_sugar_plantation } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_sugar_plantation COMPANY = company_ynchausti_y_compania }
+  }
+ }
+ else_if = { limit = { var:szse_pj_owner.var:szse_reg_company = { is_company_type = company_type:company_zastava } }
+  if = { limit = { var:szse_pj_target = { is_building_type = building_arms_industry } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_arms_industry COMPANY = company_zastava }
+  }
+  else_if = { limit = { var:szse_pj_target = { is_building_type = building_munition_plant } }
+   szse_pj_title_ceiling_effect = { INDUSTRY = building_munition_plant COMPANY = company_zastava }
+  }
+ }
+}
+szse_pj_title_ceiling_effect = {
+ set_variable = { name = szse_pj_title_amount value = { value = var:szse_pj_level_before add = 1 } }
+ szse_pj_title_literal_effect = { INDUSTRY = $INDUSTRY$ COMPANY = $COMPANY$ }
+ set_variable = { name = szse_pj_title_amount value = { value = var:szse_pj_level_before multiply = 2 add = 2 subtract = var:szse_pj_target.level } }
+ szse_pj_title_literal_effect = { INDUSTRY = $INDUSTRY$ COMPANY = $COMPANY$ }
+}
+szse_pj_title_literal_effect = {
+ if = { limit = { var:szse_pj_title_amount = 1 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 1 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 2 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 2 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 3 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 3 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 4 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 4 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 5 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 5 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 6 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 6 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 7 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 7 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 8 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 8 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 9 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 9 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 10 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 10 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 11 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 11 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 12 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 12 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 13 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 13 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 14 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 14 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 15 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 15 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 16 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 16 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 17 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 17 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 18 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 18 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 19 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 19 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 20 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 20 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 21 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 21 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 22 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 22 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 23 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 23 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 24 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 24 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 25 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 25 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 26 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 26 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 27 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 27 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 28 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 28 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 29 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 29 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 30 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 30 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 31 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 31 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 32 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 32 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 33 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 33 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 34 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 34 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 35 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 35 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 36 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 36 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 37 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 37 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 38 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 38 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 39 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 39 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 40 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 40 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 41 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 41 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 42 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 42 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 43 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 43 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 44 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 44 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 45 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 45 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 46 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 46 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 47 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 47 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 48 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 48 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 49 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 49 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 50 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 50 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 51 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 51 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 52 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 52 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 53 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 53 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 54 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 54 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 55 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 55 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 56 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 56 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 57 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 57 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 58 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 58 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 59 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 59 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 60 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 60 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 61 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 61 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 62 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 62 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 63 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 63 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 64 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 64 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 65 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 65 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 66 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 66 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 67 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 67 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 68 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 68 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 69 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 69 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 70 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 70 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 71 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 71 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 72 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 72 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 73 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 73 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 74 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 74 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 75 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 75 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 76 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 76 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 77 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 77 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 78 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 78 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 79 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 79 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 80 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 80 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 81 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 81 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 82 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 82 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 83 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 83 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 84 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 84 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 85 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 85 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 86 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 86 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 87 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 87 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 88 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 88 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 89 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 89 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 90 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 90 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 91 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 91 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 92 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 92 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 93 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 93 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 94 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 94 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 95 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 95 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 96 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 96 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 97 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 97 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 98 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 98 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 99 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 99 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 100 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 100 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 101 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 101 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 102 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 102 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 103 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 103 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 104 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 104 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 105 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 105 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 106 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 106 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 107 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 107 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 108 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 108 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 109 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 109 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 110 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 110 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 111 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 111 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 112 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 112 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 113 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 113 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 114 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 114 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 115 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 115 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 116 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 116 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 117 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 117 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 118 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 118 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 119 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 119 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 120 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 120 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 121 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 121 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 122 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 122 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 123 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 123 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 124 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 124 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 125 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 125 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 126 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 126 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 127 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 127 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 128 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 128 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 129 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 129 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 130 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 130 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 131 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 131 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 132 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 132 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 133 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 133 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 134 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 134 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 135 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 135 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 136 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 136 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 137 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 137 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 138 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 138 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 139 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 139 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 140 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 140 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 141 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 141 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 142 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 142 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 143 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 143 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 144 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 144 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 145 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 145 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 146 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 146 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 147 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 147 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 148 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 148 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 149 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 149 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 150 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 150 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 151 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 151 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 152 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 152 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 153 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 153 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 154 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 154 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 155 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 155 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 156 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 156 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 157 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 157 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 158 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 158 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 159 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 159 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 160 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 160 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 161 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 161 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 162 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 162 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 163 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 163 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 164 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 164 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 165 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 165 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 166 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 166 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 167 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 167 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 168 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 168 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 169 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 169 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 170 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 170 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 171 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 171 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 172 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 172 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 173 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 173 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 174 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 174 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 175 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 175 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 176 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 176 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 177 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 177 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 178 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 178 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 179 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 179 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 180 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 180 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 181 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 181 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 182 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 182 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 183 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 183 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 184 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 184 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 185 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 185 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 186 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 186 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 187 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 187 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 188 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 188 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 189 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 189 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 190 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 190 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 191 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 191 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 192 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 192 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 193 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 193 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 194 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 194 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 195 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 195 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 196 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 196 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 197 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 197 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 198 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 198 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 199 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 199 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 200 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 200 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 201 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 201 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 202 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 202 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 203 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 203 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 204 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 204 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 205 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 205 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 206 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 206 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 207 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 207 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 208 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 208 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 209 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 209 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 210 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 210 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 211 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 211 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 212 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 212 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 213 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 213 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 214 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 214 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 215 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 215 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 216 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 216 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 217 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 217 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 218 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 218 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 219 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 219 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 220 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 220 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 221 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 221 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 222 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 222 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 223 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 223 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 224 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 224 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 225 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 225 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 226 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 226 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 227 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 227 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 228 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 228 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 229 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 229 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 230 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 230 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 231 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 231 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 232 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 232 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 233 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 233 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 234 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 234 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 235 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 235 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 236 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 236 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 237 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 237 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 238 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 238 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 239 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 239 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 240 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 240 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 241 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 241 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 242 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 242 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 243 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 243 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 244 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 244 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 245 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 245 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 246 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 246 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 247 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 247 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 248 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 248 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 249 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 249 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 250 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 250 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 251 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 251 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 252 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 252 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 253 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 253 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 254 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 254 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 255 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 255 } } } }
+ }
+ else_if = { limit = { var:szse_pj_title_amount = 256 }
+  var:szse_pj_state = { create_building = { building = $INDUSTRY$ reserves = 0
+   add_ownership = { company = { type = $COMPANY$ country = scope:szse_pj_issuer levels = 256 } } } }
+ }
+}
+# A legacy record is moved exactly once; this effect cannot spend or deliver.
+szse_pj_migrate_effect = {
+ if = { limit = { NOT = { has_variable = szse_pj_parallel_schema } }
+  save_scope_as = szse_pj_company_record
+  if = { limit = { has_variable = szse_pj_status var:szse_pj_status > 0 }
+   # No saved scopes from the caller are read inside on_created.
+   create_container = { parent = scope:szse_pj_company_record save_scope_as = szse_pj_migrated
+    on_created = {
+     set_variable = { name = szse_pj_owner value = parent }
+     if = { limit = { parent = { has_variable = szse_pj_status } }
+      set_variable = { name = szse_pj_status value = parent.var:szse_pj_status } }
+     if = { limit = { parent = { has_variable = szse_pj_reason } }
+      set_variable = { name = szse_pj_reason value = parent.var:szse_pj_reason } }
+     if = { limit = { parent = { has_variable = szse_pj_target } }
+      set_variable = { name = szse_pj_target value = parent.var:szse_pj_target } }
+     if = { limit = { parent = { has_variable = szse_pj_state } }
+      set_variable = { name = szse_pj_state value = parent.var:szse_pj_state } }
+     if = { limit = { parent = { has_variable = szse_pj_budget } }
+      set_variable = { name = szse_pj_budget value = parent.var:szse_pj_budget } }
+     if = { limit = { parent = { has_variable = szse_pj_days } }
+      set_variable = { name = szse_pj_days value = parent.var:szse_pj_days } }
+     if = { limit = { parent = { has_variable = szse_pj_reserved } }
+      set_variable = { name = szse_pj_reserved value = parent.var:szse_pj_reserved } }
+     if = { limit = { parent = { has_variable = szse_pj_spent } }
+      set_variable = { name = szse_pj_spent value = parent.var:szse_pj_spent } }
+     if = { limit = { parent = { has_variable = szse_pj_elapsed } }
+      set_variable = { name = szse_pj_elapsed value = parent.var:szse_pj_elapsed } }
+     if = { limit = { parent = { has_variable = szse_pj_tick } }
+      set_variable = { name = szse_pj_tick value = parent.var:szse_pj_tick } }
+     if = { limit = { parent = { has_variable = szse_pj_year } }
+      set_variable = { name = szse_pj_year value = parent.var:szse_pj_year } }
+     if = { limit = { parent = { has_variable = szse_pj_month } }
+      set_variable = { name = szse_pj_month value = parent.var:szse_pj_month } }
+     if = { limit = { parent = { has_variable = szse_pj_day } }
+      set_variable = { name = szse_pj_day value = parent.var:szse_pj_day } }
+     if = { limit = { parent = { has_variable = szse_pj_cooldown } }
+      set_variable = { name = szse_pj_cooldown value = parent.var:szse_pj_cooldown } }
+     if = { limit = { parent = { has_variable = szse_pj_level_before } }
+      set_variable = { name = szse_pj_level_before value = parent.var:szse_pj_level_before } }
+     if = { limit = { parent = { has_variable = szse_pj_owned_before } }
+      set_variable = { name = szse_pj_owned_before value = parent.var:szse_pj_owned_before } }
+     if = { limit = { parent = { has_variable = szse_pj_title_amount } }
+      set_variable = { name = szse_pj_title_amount value = parent.var:szse_pj_title_amount } }
+     if = { limit = { parent = { has_variable = szse_pj_released } }
+      set_variable = { name = szse_pj_released value = parent.var:szse_pj_released } }
+     if = { limit = { parent = { has_variable = szse_pj_payment } }
+      set_variable = { name = szse_pj_payment value = parent.var:szse_pj_payment } }
+     if = { limit = { parent = { has_variable = szse_pj_completed_date } }
+      set_variable = { name = szse_pj_completed_date value = parent.var:szse_pj_completed_date } }
+     if = { limit = { parent = { has_variable = szse_pj_started } }
+      set_variable = { name = szse_pj_started value = parent.var:szse_pj_started } }
+     if = { limit = { parent = { has_variable = szse_pj_last_work } }
+      set_variable = { name = szse_pj_last_work value = parent.var:szse_pj_last_work } }
+     if = { limit = { parent = { has_variable = szse_pj_pause_since } }
+      set_variable = { name = szse_pj_pause_since value = parent.var:szse_pj_pause_since } }
+    }
+   }
+   add_to_variable_list = { name = szse_pj_projects target = scope:szse_pj_migrated }
+  }
+  set_variable = { name = szse_pj_parallel_schema value = 2 }
+  set_variable = { name = szse_pj_expense_total value = szse_pj_expense_total }
+  if = { limit = { NOT = { has_variable = szse_pj_completed } } set_variable = { name = szse_pj_completed value = 0 } }
+  remove_variable = szse_pj_status
+  remove_variable = szse_pj_reason
+  remove_variable = szse_pj_target
+  remove_variable = szse_pj_state
+  remove_variable = szse_pj_budget
+  remove_variable = szse_pj_days
+  remove_variable = szse_pj_reserved
+  remove_variable = szse_pj_spent
+  remove_variable = szse_pj_elapsed
+  remove_variable = szse_pj_tick
+  remove_variable = szse_pj_year
+  remove_variable = szse_pj_month
+  remove_variable = szse_pj_day
+  remove_variable = szse_pj_cooldown
+  remove_variable = szse_pj_level_before
+  remove_variable = szse_pj_owned_before
+  remove_variable = szse_pj_title_amount
+  remove_variable = szse_pj_released
+  remove_variable = szse_pj_payment
+  remove_variable = szse_pj_completed_date
+  remove_variable = szse_pj_started
+  remove_variable = szse_pj_last_work
+  remove_variable = szse_pj_pause_since
+ }
+}
+szse_pj_start_effect = {
+ if = { limit = { szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1 }
+  szse_pj_migrate_effect = yes
+  save_scope_as = szse_pj_scheduler
+  save_temporary_scope_as = szse_eval_record
+  var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+  var:szse_reg_issuer = { save_temporary_scope_as = szse_eval_country }
+ if = { limit = { exists = var:szse_xp_target_1 }
+  set_variable = { name = szse_pj_candidate value = var:szse_xp_target_1 }
+  szse_pj_start_one_effect = yes
+ }
+ if = { limit = { exists = var:szse_xp_target_2 }
+  set_variable = { name = szse_pj_candidate value = var:szse_xp_target_2 }
+  szse_pj_start_one_effect = yes
+ }
+ if = { limit = { exists = var:szse_xp_target_3 }
+  set_variable = { name = szse_pj_candidate value = var:szse_xp_target_3 }
+  szse_pj_start_one_effect = yes
+ }
+  # The top-three display is only a shortlist, never the scheduling limit.
+  if = { limit = { szse_pj_available >= 500 var:szse_reg_issuer = { szse_pj_country_active_count < 60 } }
+   var:szse_reg_issuer = { every_scope_building = {
+    limit = { szse_xp_physical_candidate = yes scope:szse_eval_country = { szse_pj_country_active_count < 60 } }
+    save_scope_as = szse_pj_scanned_building
+    scope:szse_pj_scheduler = {
+     set_variable = { name = szse_pj_candidate value = scope:szse_pj_scanned_building }
+     szse_pj_start_one_effect = yes
+    }
+   } }
+  }
+  remove_variable = szse_pj_candidate
+ }
+}
+# Finance scan adapter v2
+# Pooled owner-profit distribution adapter v2

@@ -1,0 +1,165 @@
+﻿# Generated. Old months are never backfilled; annual comparisons require
+# observed month-start endpoints exactly twelve months apart.
+szse_macro_sample_effect = {
+    if = { limit = { has_variable = szse_macro_schema OR = { NOT = { has_variable = szse_macro_month } var:szse_macro_month < szse_fin_month_key } }
+if = { limit = { var:szse_macro_count >= 12 }
+set_variable = { name = szse_macro_h_12_month value = var:szse_macro_h_11_month }
+set_variable = { name = szse_macro_h_12_dom value = var:szse_macro_h_11_dom }
+set_variable = { name = szse_macro_h_12_gdp value = var:szse_macro_h_11_gdp }
+set_variable = { name = szse_macro_h_12_sol value = var:szse_macro_h_11_sol }
+}
+if = { limit = { var:szse_macro_count >= 11 }
+set_variable = { name = szse_macro_h_11_month value = var:szse_macro_h_10_month }
+set_variable = { name = szse_macro_h_11_dom value = var:szse_macro_h_10_dom }
+set_variable = { name = szse_macro_h_11_gdp value = var:szse_macro_h_10_gdp }
+set_variable = { name = szse_macro_h_11_sol value = var:szse_macro_h_10_sol }
+}
+if = { limit = { var:szse_macro_count >= 10 }
+set_variable = { name = szse_macro_h_10_month value = var:szse_macro_h_9_month }
+set_variable = { name = szse_macro_h_10_dom value = var:szse_macro_h_9_dom }
+set_variable = { name = szse_macro_h_10_gdp value = var:szse_macro_h_9_gdp }
+set_variable = { name = szse_macro_h_10_sol value = var:szse_macro_h_9_sol }
+}
+if = { limit = { var:szse_macro_count >= 9 }
+set_variable = { name = szse_macro_h_9_month value = var:szse_macro_h_8_month }
+set_variable = { name = szse_macro_h_9_dom value = var:szse_macro_h_8_dom }
+set_variable = { name = szse_macro_h_9_gdp value = var:szse_macro_h_8_gdp }
+set_variable = { name = szse_macro_h_9_sol value = var:szse_macro_h_8_sol }
+}
+if = { limit = { var:szse_macro_count >= 8 }
+set_variable = { name = szse_macro_h_8_month value = var:szse_macro_h_7_month }
+set_variable = { name = szse_macro_h_8_dom value = var:szse_macro_h_7_dom }
+set_variable = { name = szse_macro_h_8_gdp value = var:szse_macro_h_7_gdp }
+set_variable = { name = szse_macro_h_8_sol value = var:szse_macro_h_7_sol }
+}
+if = { limit = { var:szse_macro_count >= 7 }
+set_variable = { name = szse_macro_h_7_month value = var:szse_macro_h_6_month }
+set_variable = { name = szse_macro_h_7_dom value = var:szse_macro_h_6_dom }
+set_variable = { name = szse_macro_h_7_gdp value = var:szse_macro_h_6_gdp }
+set_variable = { name = szse_macro_h_7_sol value = var:szse_macro_h_6_sol }
+}
+if = { limit = { var:szse_macro_count >= 6 }
+set_variable = { name = szse_macro_h_6_month value = var:szse_macro_h_5_month }
+set_variable = { name = szse_macro_h_6_dom value = var:szse_macro_h_5_dom }
+set_variable = { name = szse_macro_h_6_gdp value = var:szse_macro_h_5_gdp }
+set_variable = { name = szse_macro_h_6_sol value = var:szse_macro_h_5_sol }
+}
+if = { limit = { var:szse_macro_count >= 5 }
+set_variable = { name = szse_macro_h_5_month value = var:szse_macro_h_4_month }
+set_variable = { name = szse_macro_h_5_dom value = var:szse_macro_h_4_dom }
+set_variable = { name = szse_macro_h_5_gdp value = var:szse_macro_h_4_gdp }
+set_variable = { name = szse_macro_h_5_sol value = var:szse_macro_h_4_sol }
+}
+if = { limit = { var:szse_macro_count >= 4 }
+set_variable = { name = szse_macro_h_4_month value = var:szse_macro_h_3_month }
+set_variable = { name = szse_macro_h_4_dom value = var:szse_macro_h_3_dom }
+set_variable = { name = szse_macro_h_4_gdp value = var:szse_macro_h_3_gdp }
+set_variable = { name = szse_macro_h_4_sol value = var:szse_macro_h_3_sol }
+}
+if = { limit = { var:szse_macro_count >= 3 }
+set_variable = { name = szse_macro_h_3_month value = var:szse_macro_h_2_month }
+set_variable = { name = szse_macro_h_3_dom value = var:szse_macro_h_2_dom }
+set_variable = { name = szse_macro_h_3_gdp value = var:szse_macro_h_2_gdp }
+set_variable = { name = szse_macro_h_3_sol value = var:szse_macro_h_2_sol }
+}
+if = { limit = { var:szse_macro_count >= 2 }
+set_variable = { name = szse_macro_h_2_month value = var:szse_macro_h_1_month }
+set_variable = { name = szse_macro_h_2_dom value = var:szse_macro_h_1_dom }
+set_variable = { name = szse_macro_h_2_gdp value = var:szse_macro_h_1_gdp }
+set_variable = { name = szse_macro_h_2_sol value = var:szse_macro_h_1_sol }
+}
+if = { limit = { var:szse_macro_count >= 1 }
+set_variable = { name = szse_macro_h_1_month value = var:szse_macro_h_0_month }
+set_variable = { name = szse_macro_h_1_dom value = var:szse_macro_h_0_dom }
+set_variable = { name = szse_macro_h_1_gdp value = var:szse_macro_h_0_gdp }
+set_variable = { name = szse_macro_h_1_sol value = var:szse_macro_h_0_sol }
+}
+set_variable = { name = szse_macro_h_0_month value = szse_fin_month_key }
+set_variable = { name = szse_macro_h_0_dom value = szse_fin_day_in_month }
+set_variable = { name = szse_macro_h_0_gdp value = szse_macro_gdp_source }
+set_variable = { name = szse_macro_h_0_sol value = szse_macro_sol_source }
+
+        change_variable = { name = szse_macro_count add = 1 }
+        clamp_variable = { name = szse_macro_count max = 13 min = 0 }
+set_variable = { name = szse_macro_growth_ready value = 0 }
+set_variable = { name = szse_macro_trend_ready value = 0 }
+set_variable = { name = szse_macro_growth_rate value = 0 }
+set_variable = { name = szse_macro_sol_delta value = 0 }
+set_variable = { name = szse_macro_growth value = 50 }
+set_variable = { name = szse_macro_trend value = 50 }
+
+        if = { limit = { var:szse_macro_count = 13 var:szse_macro_h_12_month = szse_macro_year_ago var:szse_macro_h_0_dom = 1 var:szse_macro_h_12_dom = 1 }
+            if = { limit = { var:szse_macro_h_0_gdp > 0 var:szse_macro_h_12_gdp > 0 }
+                set_variable = { name = szse_macro_growth_ready value = 1 }
+                set_variable = { name = szse_macro_growth_rate value = szse_macro_gdp_change }
+                set_variable = { name = szse_macro_growth value = szse_macro_growth_score }
+            }
+            if = { limit = { var:szse_macro_h_0_sol > 0 var:szse_macro_h_12_sol > 0 }
+                set_variable = { name = szse_macro_trend_ready value = 1 }
+                set_variable = { name = szse_macro_sol_delta value = szse_macro_sol_change }
+                set_variable = { name = szse_macro_trend value = szse_macro_trend_score }
+            }
+        }
+set_variable = { name = szse_macro_household value = szse_macro_household_score }
+set_variable = { name = szse_macro_confidence value = szse_macro_confidence_next }
+set_variable = { name = szse_macro_month value = szse_fin_month_key }
+set_variable = { name = szse_macro_year value = year }
+set_variable = { name = szse_macro_month_number value = szse_fin_month_number }
+set_variable = { name = szse_macro_dom value = szse_fin_day_in_month }
+
+    }
+}
+szse_macro_week_effect = {
+    # Consume at most one observed weekly step, then move the watermark forward.
+    szse_macro_sample_effect = yes
+    szse_bond_reconcile_banks_effect = yes
+    szse_banking_tick_effect = yes
+    szse_cb_country_tick_effect = yes
+    if = { limit = { OR = { NOT = { has_variable = szse_cycle_month } var:szse_cycle_month < szse_fin_month_key } }
+        if = { limit = { has_variable = szse_fin_enabled } szse_fin_sample_country_effect = yes }
+        szse_cycle_country_tick_effect = yes
+    }
+    set_variable = { name = szse_macro_ease value = szse_macro_ease_next }
+    set_variable = { name = szse_macro_market value = szse_macro_market_next }
+    change_variable = { name = szse_macro_weeks add = 1 }
+    szse_cap_quote_country_effect = yes
+    szse_ext_subject_quotes_week_effect = yes
+}
+szse_macro_ensure_effect = {
+    szse_halt_cleanup_effect = yes
+    szse_banking_initialize_effect = yes
+    if = { limit = { var:szse_schema_version = 1 NOT = { has_variable = szse_exchange_open } }
+        set_variable = { name = szse_exchange_open value = 1 }
+    }
+    if = { limit = { has_variable = szse_macro_schema }
+        if = { limit = { has_variable = szse_macro_next szse_fin_today >= var:szse_macro_next }
+            szse_macro_week_effect = yes
+            remove_variable = szse_macro_next
+        }
+        if = { limit = { NOT = { has_variable = szse_macro_next } }
+            set_variable = { name = szse_macro_next value = szse_macro_due }
+            trigger_event = { id = szse_macro.1 days = 7 }
+        }
+        szse_budget_refresh_effect = yes
+        szse_mkt_week_effect = yes
+        szse_auto_week_effect = yes
+        szse_pj_country_tick_effect = yes
+        szse_halt_tick_effect = yes
+        szse_cap_schedule_effect = yes
+        szse_tr_order_schedule_effect = yes
+    }
+}
+szse_macro_start_effect = {
+    if = { limit = { has_variable = szse_schema_version NOT = { has_variable = szse_macro_schema } }
+set_variable = { name = szse_macro_schema value = 1 }
+set_variable = { name = szse_macro_count value = 0 }
+set_variable = { name = szse_macro_weeks value = 0 }
+set_variable = { name = szse_macro_ease value = 50 }
+set_variable = { name = szse_macro_market value = 1 }
+set_variable = { name = szse_macro_confidence value = 50 }
+
+        szse_macro_sample_effect = yes
+        szse_macro_ensure_effect = yes
+        szse_calendar_ensure_effect = yes
+    }
+}

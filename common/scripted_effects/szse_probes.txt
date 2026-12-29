@@ -1,0 +1,103 @@
+﻿# Explicit developer harness, invoked only by a debug-mode button.
+szse_probe_accounts_effect = {
+    debug_log = "SZSE_PROBE BEGIN accounts_v1"
+    set_variable = { name = szse_probe_end value = 0 }
+    set_variable = { name = szse_probe_pass_company value = 0 }
+    set_variable = { name = szse_probe_pass_container value = 0 }
+    szse_initialize_accounts_effect = yes
+    if = {
+        limit = {
+            var:szse_schema_version = 1
+            var:szse_state_cash >= 0
+            var:szse_company_cash = 0
+            var:szse_household_cash = 0
+        }
+        set_variable = { name = szse_probe_pass_initialization value = 1 }
+        debug_log = "SZSE_PROBE PASS initialization"
+    }
+    else = { set_variable = { name = szse_probe_pass_initialization value = 0 } debug_log = "SZSE_PROBE FAIL initialization" }
+
+    set_variable = { name = szse_probe_gold_before value = gold_reserves }
+    set_variable = { name = szse_probe_cash_before value = var:szse_state_cash }
+    szse_state_deposit_effect = yes
+    set_variable = { name = szse_probe_gold_delta value = { value = var:szse_probe_gold_before subtract = gold_reserves } }
+    set_variable = { name = szse_probe_cash_delta value = { value = var:szse_state_cash subtract = var:szse_probe_cash_before } }
+    if = {
+        limit = {
+            var:szse_probe_gold_delta = szse_state_transfer_amount
+            var:szse_probe_cash_delta = szse_state_transfer_amount
+        }
+        set_variable = { name = szse_probe_pass_deposit value = 1 }
+        debug_log = "SZSE_PROBE PASS deposit"
+    }
+    else = { set_variable = { name = szse_probe_pass_deposit value = 0 } debug_log = "SZSE_PROBE FAIL deposit" }
+
+    szse_initialize_accounts_effect = yes
+    set_variable = { name = szse_probe_cash_expected value = { value = var:szse_probe_cash_before add = szse_state_transfer_amount } }
+    if = {
+        limit = { var:szse_state_cash = var:szse_probe_cash_expected }
+        set_variable = { name = szse_probe_pass_idempotency value = 1 }
+        debug_log = "SZSE_PROBE PASS idempotency"
+    }
+    else = { set_variable = { name = szse_probe_pass_idempotency value = 0 } debug_log = "SZSE_PROBE FAIL idempotency" }
+    szse_state_withdraw_effect = yes
+    if = {
+        limit = { gold_reserves = var:szse_probe_gold_before var:szse_state_cash = var:szse_probe_cash_before }
+        set_variable = { name = szse_probe_pass_withdrawal value = 1 }
+        debug_log = "SZSE_PROBE PASS withdrawal"
+    }
+    else = { set_variable = { name = szse_probe_pass_withdrawal value = 0 } debug_log = "SZSE_PROBE FAIL withdrawal" }
+
+    ordered_company = {
+        order_by = company_owned_levels
+        max = 1
+        save_scope_as = szse_probe_company
+        set_variable = { name = szse_probe_identity value = 12345 }
+    }
+    if = {
+        limit = { exists = scope:szse_probe_company }
+        set_variable = { name = szse_probe_company_ref value = scope:szse_probe_company }
+        var:szse_probe_company_ref = {
+            if = {
+                limit = { var:szse_probe_identity = 12345 }
+                root = { set_variable = { name = szse_probe_pass_company value = 1 } }
+                debug_log = "SZSE_PROBE PASS company"
+            }
+            else = { debug_log = "SZSE_PROBE FAIL company" }
+        }
+    }
+    else = { debug_log = "SZSE_PROBE FAIL company no_company_in_country" }
+
+    if = {
+        limit = { NOT = { has_variable = szse_probe_registry } }
+        create_container = {
+            parent = root
+            save_scope_as = szse_probe_container
+            on_created = { set_variable = { name = szse_probe_balance value = 987 } }
+        }
+        set_variable = { name = szse_probe_registry value = scope:szse_probe_container }
+    }
+    var:szse_probe_registry = {
+        if = {
+            limit = { var:szse_probe_balance = 987 }
+            root = { set_variable = { name = szse_probe_pass_container value = 1 } }
+                debug_log = "SZSE_PROBE PASS container"
+        }
+        else = { debug_log = "SZSE_PROBE FAIL container" }
+    }
+    if = {
+        limit = { NOT = { has_variable = szse_probe_calendar_scheduled } }
+        set_variable = { name = szse_probe_day_start value = game_date }
+        debug_log = "SZSE_PROBE DATE sampled"
+        set_variable = szse_probe_calendar_scheduled
+        set_variable = { name = szse_probe_pass_seven_days value = 0 }
+        set_variable = { name = szse_probe_pass_cross_month value = 0 }
+        trigger_event = { id = szse_probe.1 days = 7 }
+        trigger_event = { id = szse_probe.2 days = 35 }
+    }
+    set_variable = { name = szse_probe_end value = 1 }
+    set_variable = { name = szse_probe_calendar value = game_date }
+    set_variable = { name = szse_probe_year value = year }
+    set_variable = { name = szse_probe_month value = month }
+    debug_log = "SZSE_PROBE END accounts_v1"
+}

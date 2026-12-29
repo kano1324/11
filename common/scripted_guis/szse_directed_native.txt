@@ -1,0 +1,13 @@
+﻿szse_dn_queue_site = {
+ scope = company saved_scopes = { szse_dn_building }
+ is_shown = { exists = scope:szse_dn_building exists = var:szse_registry_entry
+  var:szse_registry_entry = { OR = {
+   AND = { has_variable = szse_dn_active_1 var:szse_dn_active_1 = 1
+    exists = var:szse_dn_target_1 var:szse_dn_target_1 = scope:szse_dn_building }
+   AND = { has_variable = szse_dn_active_2 var:szse_dn_active_2 = 1
+    exists = var:szse_dn_target_2 var:szse_dn_target_2 = scope:szse_dn_building }
+   AND = { has_variable = szse_dn_active_3 var:szse_dn_active_3 = 1
+    exists = var:szse_dn_target_3 var:szse_dn_target_3 = scope:szse_dn_building }
+  } }
+ }
+}

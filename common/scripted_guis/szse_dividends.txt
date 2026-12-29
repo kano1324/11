@@ -1,0 +1,8 @@
+﻿szse_div_pay = { scope = country saved_scopes = { szse_cap_target }
+    is_valid = { is_ai = no exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry
+            var:szse_registry_entry = { szse_div_can_pay = yes } } }
+    effect = { if = { limit = { exists = scope:szse_cap_target
+        scope:szse_cap_target = { owner = root exists = var:szse_registry_entry } }
+        scope:szse_cap_target = { var:szse_registry_entry = { szse_div_pay_effect = yes } } } }
+}

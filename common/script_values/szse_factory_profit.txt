@@ -1,0 +1,195 @@
+﻿# Building scope unless marked country or issuer registry. Read-only queries.
+szse_fp_profit_per_level = { value = 0 if = { limit = { level > 0 } value = weekly_profit divide = level } }
+# Country scope. New opportunity cost follows current quotes, never old fixed debt rates.
+szse_fp_finance_rate = { value = szse_banking_policy_rate add = szse_banking_risk_policy
+ if = { limit = { szse_banking_country_ready = yes }
+  value = szse_banking_b1_rate max = szse_banking_b2_rate max = szse_banking_b3_rate }
+ min = 1 max = 30 }
+# Registry scope. Shared earmarks cannot use a cheaper quote than live fixed debt.
+# Registry scope. Only a matching synchronous survey may reuse its quote.
+szse_pj_effective_finance_rate = { value = 0
+ if = { limit = { exists = scope:szse_fp_plan_rate_record
+  scope:szse_fp_plan_rate_record = this }
+  value = scope:szse_fp_plan_rate_value }
+ else = { value = szse_pj_effective_finance_rate_live }
+}
+
+szse_pj_effective_finance_rate_live = { value = var:szse_reg_issuer.szse_fp_finance_rate
+ save_temporary_scope_as = szse_fp_rate_record
+ if = { limit = { exists = var:szse_banking_loan_1 }
+  var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 var:szse_banking_principal > 0 } min = var:szse_banking_rate } } }
+ if = { limit = { exists = var:szse_banking_loan_2 }
+  var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 var:szse_banking_principal > 0 } min = var:szse_banking_rate } } }
+ if = { limit = { exists = var:szse_banking_loan_3 }
+  var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 var:szse_banking_principal > 0 } min = var:szse_banking_rate } } }
+ var:szse_reg_issuer = { if = { limit = { has_variable = szse_cb_schema }
+  if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active
+   limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_principal > 0
+    var:szse_cb_record = scope:szse_fp_rate_record }
+   min = var:szse_cb_rate }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts
+   limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_principal > 0
+    var:szse_cb_record = scope:szse_fp_rate_record }
+   min = var:szse_cb_rate }
+ }
+ } }
+ min = 1 max = 30 }
+# Country scope; the same current quote used by szse_pj_material_index.
+szse_fp_material_index = { value = 9
+ if = { limit = { exists = market } market = {
+  mg:wood = {
+   if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+    if = { limit = { market_goods_pricier > 0 } add = { value = market_goods_pricier multiply = 2 } }
+    else_if = { limit = { market_goods_cheaper > 0 } subtract = { value = market_goods_cheaper multiply = 2 } }
+   }
+  }
+  mg:fabric = {
+   if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+    if = { limit = { market_goods_pricier > 0 } add = { value = market_goods_pricier multiply = 1 } }
+    else_if = { limit = { market_goods_cheaper > 0 } subtract = { value = market_goods_cheaper multiply = 1 } }
+   }
+  }
+  mg:iron = {
+   if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+    if = { limit = { market_goods_pricier > 0 } add = { value = market_goods_pricier multiply = 5 } }
+    else_if = { limit = { market_goods_cheaper > 0 } subtract = { value = market_goods_cheaper multiply = 5 } }
+   }
+  }
+  mg:tools = {
+   if = { limit = { OR = { market_goods_buy_orders > 0 market_goods_sell_orders > 0 } }
+    if = { limit = { market_goods_pricier > 0 } add = { value = market_goods_pricier multiply = 1 } }
+    else_if = { limit = { market_goods_cheaper > 0 } subtract = { value = market_goods_cheaper multiply = 1 } }
+   }
+  }
+ } }
+ divide = 9 min = 0.5 max = 1.5 }
+szse_fp_budget = { value = type.required_construction multiply = 50 multiply = state.owner.szse_fp_material_index min = 500 ceiling = yes }
+szse_fp_min_profit = { value = 0 if = { limit = { exists = scope:szse_eval_record }
+ value = szse_fp_budget divide = 100 multiply = scope:szse_eval_record.szse_pj_effective_finance_rate divide = 52 } }
+szse_fp_capacity = { value = 0
+ if = { limit = { is_building_type = building_arms_industry } market.owner = { if = { limit = { has_variable = szse_fp_levels_0 } value = var:szse_fp_levels_0 } } }
+ else_if = { limit = { is_building_type = building_art_academy } market.owner = { if = { limit = { has_variable = szse_fp_levels_1 } value = var:szse_fp_levels_1 } } }
+ else_if = { limit = { is_building_type = building_artillery_foundry } market.owner = { if = { limit = { has_variable = szse_fp_levels_2 } value = var:szse_fp_levels_2 } } }
+ else_if = { limit = { is_building_type = building_automotive_industry } market.owner = { if = { limit = { has_variable = szse_fp_levels_3 } value = var:szse_fp_levels_3 } } }
+ else_if = { limit = { is_building_type = building_banana_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_4 } value = var:szse_fp_levels_4 } } }
+ else_if = { limit = { is_building_type = building_chemical_plant } market.owner = { if = { limit = { has_variable = szse_fp_levels_5 } value = var:szse_fp_levels_5 } } }
+ else_if = { limit = { is_building_type = building_coal_mine } market.owner = { if = { limit = { has_variable = szse_fp_levels_6 } value = var:szse_fp_levels_6 } } }
+ else_if = { limit = { is_building_type = building_coffee_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_7 } value = var:szse_fp_levels_7 } } }
+ else_if = { limit = { is_building_type = building_cotton_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_8 } value = var:szse_fp_levels_8 } } }
+ else_if = { limit = { is_building_type = building_dye_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_9 } value = var:szse_fp_levels_9 } } }
+ else_if = { limit = { is_building_type = building_electrics_industry } market.owner = { if = { limit = { has_variable = szse_fp_levels_10 } value = var:szse_fp_levels_10 } } }
+ else_if = { limit = { is_building_type = building_explosives_factory } market.owner = { if = { limit = { has_variable = szse_fp_levels_11 } value = var:szse_fp_levels_11 } } }
+ else_if = { limit = { is_building_type = building_fishing_wharf } market.owner = { if = { limit = { has_variable = szse_fp_levels_12 } value = var:szse_fp_levels_12 } } }
+ else_if = { limit = { is_building_type = building_food_industry } market.owner = { if = { limit = { has_variable = szse_fp_levels_13 } value = var:szse_fp_levels_13 } } }
+ else_if = { limit = { is_building_type = building_furniture_manufactory } market.owner = { if = { limit = { has_variable = szse_fp_levels_14 } value = var:szse_fp_levels_14 } } }
+ else_if = { limit = { is_building_type = building_glassworks } market.owner = { if = { limit = { has_variable = szse_fp_levels_15 } value = var:szse_fp_levels_15 } } }
+ else_if = { limit = { is_building_type = building_gold_mine } market.owner = { if = { limit = { has_variable = szse_fp_levels_16 } value = var:szse_fp_levels_16 } } }
+ else_if = { limit = { is_building_type = building_iron_mine } market.owner = { if = { limit = { has_variable = szse_fp_levels_17 } value = var:szse_fp_levels_17 } } }
+ else_if = { limit = { is_building_type = building_lead_mine } market.owner = { if = { limit = { has_variable = szse_fp_levels_18 } value = var:szse_fp_levels_18 } } }
+ else_if = { limit = { is_building_type = building_livestock_ranch } market.owner = { if = { limit = { has_variable = szse_fp_levels_19 } value = var:szse_fp_levels_19 } } }
+ else_if = { limit = { is_building_type = building_logging_camp } market.owner = { if = { limit = { has_variable = szse_fp_levels_20 } value = var:szse_fp_levels_20 } } }
+ else_if = { limit = { is_building_type = building_maize_farm } market.owner = { if = { limit = { has_variable = szse_fp_levels_21 } value = var:szse_fp_levels_21 } } }
+ else_if = { limit = { is_building_type = building_millet_farm } market.owner = { if = { limit = { has_variable = szse_fp_levels_22 } value = var:szse_fp_levels_22 } } }
+ else_if = { limit = { is_building_type = building_motor_industry } market.owner = { if = { limit = { has_variable = szse_fp_levels_23 } value = var:szse_fp_levels_23 } } }
+ else_if = { limit = { is_building_type = building_munition_plant } market.owner = { if = { limit = { has_variable = szse_fp_levels_24 } value = var:szse_fp_levels_24 } } }
+ else_if = { limit = { is_building_type = building_oil_rig } market.owner = { if = { limit = { has_variable = szse_fp_levels_25 } value = var:szse_fp_levels_25 } } }
+ else_if = { limit = { is_building_type = building_opium_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_26 } value = var:szse_fp_levels_26 } } }
+ else_if = { limit = { is_building_type = building_paper_mill } market.owner = { if = { limit = { has_variable = szse_fp_levels_27 } value = var:szse_fp_levels_27 } } }
+ else_if = { limit = { is_building_type = building_port } market.owner = { if = { limit = { has_variable = szse_fp_levels_28 } value = var:szse_fp_levels_28 } } }
+ else_if = { limit = { is_building_type = building_power_plant } market.owner = { if = { limit = { has_variable = szse_fp_levels_29 } value = var:szse_fp_levels_29 } } }
+ else_if = { limit = { is_building_type = building_railway } market.owner = { if = { limit = { has_variable = szse_fp_levels_30 } value = var:szse_fp_levels_30 } } }
+ else_if = { limit = { is_building_type = building_rice_farm } market.owner = { if = { limit = { has_variable = szse_fp_levels_31 } value = var:szse_fp_levels_31 } } }
+ else_if = { limit = { is_building_type = building_rubber_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_32 } value = var:szse_fp_levels_32 } } }
+ else_if = { limit = { is_building_type = building_rye_farm } market.owner = { if = { limit = { has_variable = szse_fp_levels_33 } value = var:szse_fp_levels_33 } } }
+ else_if = { limit = { is_building_type = building_shipyard } market.owner = { if = { limit = { has_variable = szse_fp_levels_34 } value = var:szse_fp_levels_34 } } }
+ else_if = { limit = { is_building_type = building_silk_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_35 } value = var:szse_fp_levels_35 } } }
+ else_if = { limit = { is_building_type = building_steel_mill } market.owner = { if = { limit = { has_variable = szse_fp_levels_36 } value = var:szse_fp_levels_36 } } }
+ else_if = { limit = { is_building_type = building_sugar_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_37 } value = var:szse_fp_levels_37 } } }
+ else_if = { limit = { is_building_type = building_sulfur_mine } market.owner = { if = { limit = { has_variable = szse_fp_levels_38 } value = var:szse_fp_levels_38 } } }
+ else_if = { limit = { is_building_type = building_synthetics_plant } market.owner = { if = { limit = { has_variable = szse_fp_levels_39 } value = var:szse_fp_levels_39 } } }
+ else_if = { limit = { is_building_type = building_tea_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_40 } value = var:szse_fp_levels_40 } } }
+ else_if = { limit = { is_building_type = building_textile_mill } market.owner = { if = { limit = { has_variable = szse_fp_levels_41 } value = var:szse_fp_levels_41 } } }
+ else_if = { limit = { is_building_type = building_tobacco_plantation } market.owner = { if = { limit = { has_variable = szse_fp_levels_42 } value = var:szse_fp_levels_42 } } }
+ else_if = { limit = { is_building_type = building_tooling_workshop } market.owner = { if = { limit = { has_variable = szse_fp_levels_43 } value = var:szse_fp_levels_43 } } }
+ else_if = { limit = { is_building_type = building_trade_center } market.owner = { if = { limit = { has_variable = szse_fp_levels_44 } value = var:szse_fp_levels_44 } } }
+ else_if = { limit = { is_building_type = building_vineyard } market.owner = { if = { limit = { has_variable = szse_fp_levels_45 } value = var:szse_fp_levels_45 } } }
+ else_if = { limit = { is_building_type = building_whaling_station } market.owner = { if = { limit = { has_variable = szse_fp_levels_46 } value = var:szse_fp_levels_46 } } }
+ else_if = { limit = { is_building_type = building_wheat_farm } market.owner = { if = { limit = { has_variable = szse_fp_levels_47 } value = var:szse_fp_levels_47 } } }
+}
+szse_fp_pending = { value = 0
+ if = { limit = { is_building_type = building_arms_industry } market.owner = { if = { limit = { has_variable = szse_fp_pending_0 } value = var:szse_fp_pending_0 } } }
+ else_if = { limit = { is_building_type = building_art_academy } market.owner = { if = { limit = { has_variable = szse_fp_pending_1 } value = var:szse_fp_pending_1 } } }
+ else_if = { limit = { is_building_type = building_artillery_foundry } market.owner = { if = { limit = { has_variable = szse_fp_pending_2 } value = var:szse_fp_pending_2 } } }
+ else_if = { limit = { is_building_type = building_automotive_industry } market.owner = { if = { limit = { has_variable = szse_fp_pending_3 } value = var:szse_fp_pending_3 } } }
+ else_if = { limit = { is_building_type = building_banana_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_4 } value = var:szse_fp_pending_4 } } }
+ else_if = { limit = { is_building_type = building_chemical_plant } market.owner = { if = { limit = { has_variable = szse_fp_pending_5 } value = var:szse_fp_pending_5 } } }
+ else_if = { limit = { is_building_type = building_coal_mine } market.owner = { if = { limit = { has_variable = szse_fp_pending_6 } value = var:szse_fp_pending_6 } } }
+ else_if = { limit = { is_building_type = building_coffee_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_7 } value = var:szse_fp_pending_7 } } }
+ else_if = { limit = { is_building_type = building_cotton_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_8 } value = var:szse_fp_pending_8 } } }
+ else_if = { limit = { is_building_type = building_dye_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_9 } value = var:szse_fp_pending_9 } } }
+ else_if = { limit = { is_building_type = building_electrics_industry } market.owner = { if = { limit = { has_variable = szse_fp_pending_10 } value = var:szse_fp_pending_10 } } }
+ else_if = { limit = { is_building_type = building_explosives_factory } market.owner = { if = { limit = { has_variable = szse_fp_pending_11 } value = var:szse_fp_pending_11 } } }
+ else_if = { limit = { is_building_type = building_fishing_wharf } market.owner = { if = { limit = { has_variable = szse_fp_pending_12 } value = var:szse_fp_pending_12 } } }
+ else_if = { limit = { is_building_type = building_food_industry } market.owner = { if = { limit = { has_variable = szse_fp_pending_13 } value = var:szse_fp_pending_13 } } }
+ else_if = { limit = { is_building_type = building_furniture_manufactory } market.owner = { if = { limit = { has_variable = szse_fp_pending_14 } value = var:szse_fp_pending_14 } } }
+ else_if = { limit = { is_building_type = building_glassworks } market.owner = { if = { limit = { has_variable = szse_fp_pending_15 } value = var:szse_fp_pending_15 } } }
+ else_if = { limit = { is_building_type = building_gold_mine } market.owner = { if = { limit = { has_variable = szse_fp_pending_16 } value = var:szse_fp_pending_16 } } }
+ else_if = { limit = { is_building_type = building_iron_mine } market.owner = { if = { limit = { has_variable = szse_fp_pending_17 } value = var:szse_fp_pending_17 } } }
+ else_if = { limit = { is_building_type = building_lead_mine } market.owner = { if = { limit = { has_variable = szse_fp_pending_18 } value = var:szse_fp_pending_18 } } }
+ else_if = { limit = { is_building_type = building_livestock_ranch } market.owner = { if = { limit = { has_variable = szse_fp_pending_19 } value = var:szse_fp_pending_19 } } }
+ else_if = { limit = { is_building_type = building_logging_camp } market.owner = { if = { limit = { has_variable = szse_fp_pending_20 } value = var:szse_fp_pending_20 } } }
+ else_if = { limit = { is_building_type = building_maize_farm } market.owner = { if = { limit = { has_variable = szse_fp_pending_21 } value = var:szse_fp_pending_21 } } }
+ else_if = { limit = { is_building_type = building_millet_farm } market.owner = { if = { limit = { has_variable = szse_fp_pending_22 } value = var:szse_fp_pending_22 } } }
+ else_if = { limit = { is_building_type = building_motor_industry } market.owner = { if = { limit = { has_variable = szse_fp_pending_23 } value = var:szse_fp_pending_23 } } }
+ else_if = { limit = { is_building_type = building_munition_plant } market.owner = { if = { limit = { has_variable = szse_fp_pending_24 } value = var:szse_fp_pending_24 } } }
+ else_if = { limit = { is_building_type = building_oil_rig } market.owner = { if = { limit = { has_variable = szse_fp_pending_25 } value = var:szse_fp_pending_25 } } }
+ else_if = { limit = { is_building_type = building_opium_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_26 } value = var:szse_fp_pending_26 } } }
+ else_if = { limit = { is_building_type = building_paper_mill } market.owner = { if = { limit = { has_variable = szse_fp_pending_27 } value = var:szse_fp_pending_27 } } }
+ else_if = { limit = { is_building_type = building_port } market.owner = { if = { limit = { has_variable = szse_fp_pending_28 } value = var:szse_fp_pending_28 } } }
+ else_if = { limit = { is_building_type = building_power_plant } market.owner = { if = { limit = { has_variable = szse_fp_pending_29 } value = var:szse_fp_pending_29 } } }
+ else_if = { limit = { is_building_type = building_railway } market.owner = { if = { limit = { has_variable = szse_fp_pending_30 } value = var:szse_fp_pending_30 } } }
+ else_if = { limit = { is_building_type = building_rice_farm } market.owner = { if = { limit = { has_variable = szse_fp_pending_31 } value = var:szse_fp_pending_31 } } }
+ else_if = { limit = { is_building_type = building_rubber_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_32 } value = var:szse_fp_pending_32 } } }
+ else_if = { limit = { is_building_type = building_rye_farm } market.owner = { if = { limit = { has_variable = szse_fp_pending_33 } value = var:szse_fp_pending_33 } } }
+ else_if = { limit = { is_building_type = building_shipyard } market.owner = { if = { limit = { has_variable = szse_fp_pending_34 } value = var:szse_fp_pending_34 } } }
+ else_if = { limit = { is_building_type = building_silk_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_35 } value = var:szse_fp_pending_35 } } }
+ else_if = { limit = { is_building_type = building_steel_mill } market.owner = { if = { limit = { has_variable = szse_fp_pending_36 } value = var:szse_fp_pending_36 } } }
+ else_if = { limit = { is_building_type = building_sugar_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_37 } value = var:szse_fp_pending_37 } } }
+ else_if = { limit = { is_building_type = building_sulfur_mine } market.owner = { if = { limit = { has_variable = szse_fp_pending_38 } value = var:szse_fp_pending_38 } } }
+ else_if = { limit = { is_building_type = building_synthetics_plant } market.owner = { if = { limit = { has_variable = szse_fp_pending_39 } value = var:szse_fp_pending_39 } } }
+ else_if = { limit = { is_building_type = building_tea_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_40 } value = var:szse_fp_pending_40 } } }
+ else_if = { limit = { is_building_type = building_textile_mill } market.owner = { if = { limit = { has_variable = szse_fp_pending_41 } value = var:szse_fp_pending_41 } } }
+ else_if = { limit = { is_building_type = building_tobacco_plantation } market.owner = { if = { limit = { has_variable = szse_fp_pending_42 } value = var:szse_fp_pending_42 } } }
+ else_if = { limit = { is_building_type = building_tooling_workshop } market.owner = { if = { limit = { has_variable = szse_fp_pending_43 } value = var:szse_fp_pending_43 } } }
+ else_if = { limit = { is_building_type = building_trade_center } market.owner = { if = { limit = { has_variable = szse_fp_pending_44 } value = var:szse_fp_pending_44 } } }
+ else_if = { limit = { is_building_type = building_vineyard } market.owner = { if = { limit = { has_variable = szse_fp_pending_45 } value = var:szse_fp_pending_45 } } }
+ else_if = { limit = { is_building_type = building_whaling_station } market.owner = { if = { limit = { has_variable = szse_fp_pending_46 } value = var:szse_fp_pending_46 } } }
+ else_if = { limit = { is_building_type = building_wheat_farm } market.owner = { if = { limit = { has_variable = szse_fp_pending_47 } value = var:szse_fp_pending_47 } } }
+}
+# Divide capacity first to keep the intermediate inside fixed-point limits.
+szse_fp_factor = { value = 0 if = { limit = { szse_fp_cache_current = yes szse_fp_capacity > 0 }
+ value = szse_fp_capacity divide = { value = szse_fp_capacity add = szse_fp_pending add = 1 } } min = 0 max = 1 }
+szse_fp_profit_after = { value = szse_fp_factor multiply = szse_fp_profit_per_level }
+# Issuer registry. A missing/stale or newly locked target has no credit demand.
+szse_pj_credit_budget = { value = 0
+ save_temporary_scope_as = szse_eval_record
+ if = { limit = { has_variable = szse_fp_credit_day var:szse_fp_credit_day = game_date
+  exists = var:szse_fp_credit_target
+  szse_pj_site_eligible = { TARGET = var:szse_fp_credit_target }
+  var:szse_fp_credit_target = { szse_fp_profit_viable = yes szse_fp_budget <= 1000000 } }
+  value = var:szse_fp_credit_target.szse_fp_budget }
+}
+szse_pj_credit_profit = { value = 0 save_temporary_scope_as = szse_eval_record
+ if = { limit = { szse_pj_credit_budget > 0 }
+ value = var:szse_fp_credit_target.szse_fp_profit_after } }
+szse_pj_credit_demand = { value = 0 if = { limit = { szse_pj_credit_budget > 0 }
+ value = szse_pj_credit_budget subtract = szse_pj_available min = szse_credit_mixed_request min = 0 } }
+szse_pj_credit_return_rate = { value = 0 if = { limit = { szse_pj_credit_budget > 0 }
+ # Clamp before scaling: budgets <= 1,000,000 keep the product <= 100,000,000.
+ # 5200% is equivalent for eligibility against bank rates bounded to 30%.
+ value = szse_pj_credit_profit max = szse_pj_credit_budget multiply = 100 divide = szse_pj_credit_budget multiply = 52 } }
+# Finance scan adapter v2

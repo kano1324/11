@@ -1,0 +1,34 @@
+﻿types szse_company_projects_types {
+ type szse_company_project = flowcontainer { direction = vertical spacing = 5
+  szse_heading = { text = "SZSE_PJ_TITLE" }
+  szse_text = { text = "SZSE_PJ_METHOD" tooltip = "SZSE_PJ_METHOD_TT" }
+  szse_text = { text = "SZSE_PJ_SUMMARY" tooltip = "SZSE_PJ_COST_TT" }
+  szse_text = { text = "SZSE_PJ_STATUS_0" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_pj_active_count_display'), '(CFixedPoint)0')]" }
+  flowcontainer = { direction = vertical spacing = 8
+   datamodel = "[DataModelFirst(Company.MakeScope.Var('szse_registry_entry').GetList('szse_scan_pj_active'), Select_int32(GetVariableSystem.Exists('szse_ui_open'), '(int32)60', '(int32)0'))]"
+   item = { szse_company_project_item = {} }
+  }
+  szse_text = { text = "SZSE_PJ_TOTAL" }
+ }
+ type szse_company_project_item = flowcontainer { direction = vertical spacing = 5
+  datacontext = "[Scope.GetScriptContainer]"
+  visible = "[And(Scope.IsSet, And(Not(EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)3')), Not(EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)4'))))]"
+  szse_text = { text = "SZSE_PJ_STATUS_1" visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)1')]" }
+  szse_text = { text = "SZSE_PJ_STATUS_2" visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)2')]" }
+  szse_text = { text = "SZSE_PJ_STATUS_3" visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)3')]" }
+  szse_text = { text = "SZSE_PJ_STATUS_4" visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)4')]" }
+  szse_text = { text = "SZSE_PJ_STATUS_5" visible = "[EqualTo_CFixedPoint(Scope.ScriptValue('szse_pj_status'), '(CFixedPoint)5')]" }
+  flowcontainer = { direction = vertical spacing = 5
+   visible = "[GreaterThan_CFixedPoint(Scope.ScriptValue('szse_pj_has_target'), '(CFixedPoint)0')]"
+   szse_text = { text = "SZSE_PJ_SITE" }
+   szse_text = { text = "SZSE_PJ_PROGRESS" }
+   default_progressbar_horizontal = { size = { 500 8 }
+    blockoverride "values" { value = "[Scope.ScriptValue('szse_pj_progress')]" min = 0 max = 100 } }
+   szse_text = { text = "SZSE_PJ_MONEY" tooltip = "SZSE_PJ_COST_TT" }
+   button = { using = default_button size = { 488 30 } text = "SZSE_PJ_CANCEL" tooltip = "SZSE_PJ_CANCEL_TT"
+    visible = "[And(Scope.IsSet, GreaterThan_CFixedPoint(Scope.ScriptValue('szse_pj_cancel_visible'), '(CFixedPoint)0'))]"
+    onclick = "[GetScriptedGui('szse_pj_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_pj_project', ScriptContainer.MakeScope).End)]"  fontsize = 18 }
+  }
+ }
+}
+# Reserve safety and readable tables v1

@@ -1,0 +1,11 @@
+﻿szse_dn_wait = { value = 0 if = { limit = { has_variable = szse_dn_wait } value = var:szse_dn_wait } }
+szse_dn_total = { value = 0 if = { limit = { has_variable = szse_dn_total } value = var:szse_dn_total } }
+# Budget contribution, NOT a claim to predict the engine's final goods bill.
+szse_dn_building_budget = { value = type.required_construction multiply = 50 min = 1000 ceiling = yes }
+szse_dn_budget = { value = var:szse_dn_candidate.szse_dn_building_budget }
+szse_dn_available = { value = szse_gr_spend max = { value = 1000000 subtract = var:szse_gr_last_spend min = 0 } }
+szse_dn_queue_next = { value = var:szse_reg_issuer.var:szse_dn_queue_before add = 1 }
+szse_dn_wait_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_dn_wait } } }
+szse_dn_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_dn_total } } }

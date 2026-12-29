@@ -1,0 +1,12 @@
+﻿szse_bl_observation_ready = {
+ exists = var:szse_reg_company
+ var:szse_reg_company = { has_variable = szse_fin_source_ready var:szse_fin_source_ready = 1
+ has_variable = szse_fin_ema_samples var:szse_fin_ema_samples >= 2
+ has_variable = szse_fin_month var:szse_fin_month = szse_fin_month_key }
+}
+szse_bl_working_eligible = {
+ szse_bl_observation_ready = yes
+ szse_credit_weekly > 0 szse_bl_earnings > 0 szse_credit_working_request >= 1000
+ OR = { NOT = { has_variable = szse_credit_working_day }
+ szse_banking_today >= { value = var:szse_credit_working_day add = 182 } }
+}

@@ -1,0 +1,39 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Central Bank QE/QT & Bond Refund All GUIs
+# ==============================================================================
+
+szse_ext_v10_qe_100k = {
+	scope = country
+	is_valid = { is_ai = no szse_cb_qe_allowed = 1 szse_cb_qe_room >= 100000 }
+	effect = { szse_ext_v10_qe_issue_100k_effect = yes }
+}
+
+szse_ext_v10_qe_1m = {
+	scope = country
+	is_valid = { is_ai = no szse_cb_qe_allowed = 1 szse_cb_qe_room >= 1000000 }
+	effect = { szse_ext_v10_qe_issue_1m_effect = yes }
+}
+
+szse_ext_v10_qe_banks = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version szse_cb_qe_allowed = 1 szse_cb_qe_room >= 100000 has_variable = szse_banking_schema }
+	effect = { szse_ext_v10_qe_rescue_banks_effect = yes }
+}
+
+szse_ext_v10_qt_100k = {
+	scope = country
+	is_valid = { is_ai = no szse_cb_qe_balance >= 1 has_variable = szse_state_cash var:szse_state_cash >= 1000 }
+	effect = { szse_ext_v10_qt_refund_100k_effect = yes }
+}
+
+szse_ext_v10_qt_all = {
+	scope = country
+	is_valid = { is_ai = no szse_cb_qe_balance >= 1 has_variable = szse_state_cash var:szse_state_cash >= 1 }
+	effect = { szse_ext_v10_qt_refund_all_effect = yes }
+}
+
+szse_ext_v10_bond_buyback_all = {
+	scope = country
+	is_valid = { is_ai = no szse_ext_has_buyback_candidate = 1 }
+	effect = { szse_ext_v10_bond_buyback_all_effect = yes }
+}

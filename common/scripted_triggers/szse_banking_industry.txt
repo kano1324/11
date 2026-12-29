@@ -1,0 +1,47 @@
+﻿# Country scope, read-only. Use for new business only, never debt repayment.
+# Same owned state must have completed facilities and real employed workforce.
+# Native services/title stay outside the ledger.
+szse_bank_facility_live = {
+    any_scope_state = {
+      OR = {
+        AND = {
+          state_has_building_type_levels = { target = bt:building_financial_district value >= 1 }
+          any_scope_pop = {
+            is_employed = yes
+            pop_employment_building = building_financial_district
+            workforce > 0
+          }
+        }
+        AND = {
+        state_has_building_type_levels = {
+            target = bt:building_szse_commercial_bank
+            value >= 1
+        }
+        any_scope_building = {
+            is_building_type = building_szse_commercial_bank
+            OR = {
+                has_active_production_method = pm_szse_mercantile_banking
+                has_active_production_method = pm_szse_clearing_houses
+                has_active_production_method = pm_szse_modern_accounting
+            }
+        }
+        any_scope_pop = {
+            is_employed = yes
+            is_pop_type = clerks
+            pop_employment_building = building_szse_commercial_bank
+            workforce > 0
+        }
+        }
+      }
+    }
+}
+# Reuse only within a synchronous banking settlement for this exact country.
+# Hand operations and later effects must perform the original live check.
+szse_bank_facility_present = {
+ trigger_if = { limit = { exists = scope:szse_bank_facility_batch_country }
+  trigger_if = { limit = { scope:szse_bank_facility_batch_country = this }
+   scope:szse_bank_facility_batch_ready = 1 }
+  trigger_else = { szse_bank_facility_live = yes }
+ }
+ trigger_else = { szse_bank_facility_live = yes }
+}

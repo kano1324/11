@@ -1,0 +1,6 @@
+﻿szse_halt_close = { scope = country
+ is_valid = { is_ai = no szse_halt_can_close = yes }
+ effect = { szse_halt_close_effect = yes } }
+szse_halt_reopen = { scope = country
+ is_valid = { is_ai = no has_variable = szse_halt_active var:szse_halt_active = 1 }
+ effect = { szse_halt_reopen_effect = yes } }

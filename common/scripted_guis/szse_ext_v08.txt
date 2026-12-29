@@ -1,0 +1,30 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.8.0 - Scripted GUIs (War Financing & Sanctions)
+# ==============================================================================
+
+szse_ext_war_fin_set_0 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version is_at_war = yes }
+	effect = {
+		set_variable = { name = szse_ext_war_fin_mode value = 0 }
+		szse_ext_sync_v08_regime_ig_effect = yes
+	}
+}
+
+szse_ext_war_fin_set_1 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version is_at_war = yes }
+	effect = {
+		set_variable = { name = szse_ext_war_fin_mode value = 1 }
+		szse_ext_sync_v08_regime_ig_effect = yes
+	}
+}
+
+szse_ext_war_fin_set_2 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version is_at_war = yes }
+	effect = {
+		set_variable = { name = szse_ext_war_fin_mode value = 2 }
+		szse_ext_sync_v08_regime_ig_effect = yes
+	}
+}

@@ -1,0 +1,11 @@
+﻿l_simp_chinese:
+ SZSE_COMMIT_PROBE_TITLE:0 "开发验证：共同预算与冻结"
+ SZSE_COMMIT_PROBE_NOTICE:0 "仅供独立测试存档。实际冻结现有国家池现金，不发股、不向公司付款。A 为认购 £70，B 为买单 £40，C 为认购 £20。撤销只退款，不恢复本周新增承诺额度。"
+ SZSE_COMMIT_PROBE_STATUS:0 "状态 0待提交／1冻结／2撤销；现金／冻结；期数／额度／已承诺／可用；接纳／撤销次数\nA [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_a_status')|0] / B [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_b_status')|0] / C [GetPlayer.MakeScope.ScriptValue('szse_commit_probe_c_status')|0]\n@money![GetPlayer.MakeScope.ScriptValue('szse_state_cash_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_state_frozen_display')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_commit_revision_display')|0] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_limit_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_committed_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_usable')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_commit_accepted_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_commit_cancelled_display')|0]"
+ SZSE_COMMIT_PROBE_START:0 "建立三个测试回执（不入金）"
+ SZSE_COMMIT_PROBE_RESERVE_A:0 "提交 A：认购 £70"
+ SZSE_COMMIT_PROBE_CANCEL_A:0 "撤销 A"
+ SZSE_COMMIT_PROBE_RESERVE_B:0 "提交 B：买单 £40"
+ SZSE_COMMIT_PROBE_CANCEL_B:0 "撤销 B"
+ SZSE_COMMIT_PROBE_RESERVE_C:0 "提交 C：认购 £20"
+ SZSE_COMMIT_PROBE_CANCEL_C:0 "撤销 C"

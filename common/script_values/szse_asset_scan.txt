@@ -1,0 +1,87 @@
+﻿# Runtime-only dispatch; fallback reads original authoritative live values.
+szse_as_company_assets = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_company_assets }
+   value = scope:szse_as_company_assets
+  }
+  else = { value = szse_mkt_company_assets }
+ }
+ else = { value = szse_mkt_company_assets }
+}
+szse_as_company_securities = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_company_securities }
+   value = scope:szse_as_company_securities
+  }
+  else = { value = szse_mkt_company_securities }
+ }
+ else = { value = szse_mkt_company_securities }
+}
+szse_as_company_sovereign = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_company_sovereign }
+   value = scope:szse_as_company_sovereign
+  }
+  else = { value = szse_bond_company_assets }
+ }
+ else = { value = szse_bond_company_assets }
+}
+szse_as_company_corporate = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_company_corporate }
+   value = scope:szse_as_company_corporate
+  }
+  else = { value = szse_cb_company_assets }
+ }
+ else = { value = szse_cb_company_assets }
+}
+szse_as_household_assets = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_household_assets }
+   value = scope:szse_as_household_assets
+  }
+  else = { value = szse_mkt_household_assets }
+ }
+ else = { value = szse_mkt_household_assets }
+}
+szse_as_household_securities = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_household_securities }
+   value = scope:szse_as_household_securities
+  }
+  else = { value = szse_mkt_household_securities }
+ }
+ else = { value = szse_mkt_household_securities }
+}
+szse_as_household_sovereign = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_household_sovereign }
+   value = scope:szse_as_household_sovereign
+  }
+  else = { value = szse_bond_household_assets }
+ }
+ else = { value = szse_bond_household_assets }
+}
+szse_as_household_corporate = {
+ value = 0
+ if = { limit = { exists = scope:szse_as_country }
+  if = { limit = { this = scope:szse_as_country exists = scope:szse_as_household_corporate }
+   value = scope:szse_as_household_corporate
+  }
+  else = { value = szse_cb_household_assets }
+ }
+ else = { value = szse_cb_household_assets }
+}
+szse_as_company_assets_source = { value = szse_company_cash_display add = szse_company_frozen_display add = scope:szse_as_company_securities add = scope:szse_as_company_sovereign add = szse_banking_company_assets add = scope:szse_as_company_corporate 
+if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_company_buffer subtract = szse_sc_company_principal subtract = szse_sc_company_owed }
+}
+szse_as_household_assets_source = { value = szse_household_cash_display add = szse_household_frozen_display add = scope:szse_as_household_securities add = scope:szse_as_household_sovereign add = szse_banking_household_assets add = scope:szse_as_household_corporate 
+if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_household_buffer subtract = szse_sc_household_principal subtract = szse_sc_household_owed }
+}

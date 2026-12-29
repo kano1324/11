@@ -1,0 +1,7 @@
+﻿szse_commit_probe_start = { scope = country is_valid = { is_ai = no NOT = { has_variable = szse_commit_probe_schema } } effect = { szse_commit_probe_start_effect = yes } }
+szse_commit_probe_reserve_a = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_reserve_a_effect = yes } }
+szse_commit_probe_cancel_a = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_cancel_a_effect = yes } }
+szse_commit_probe_reserve_b = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_reserve_b_effect = yes } }
+szse_commit_probe_cancel_b = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_cancel_b_effect = yes } }
+szse_commit_probe_reserve_c = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_reserve_c_effect = yes } }
+szse_commit_probe_cancel_c = { scope = country is_valid = { is_ai = no szse_commit_probe_schema_display = 1 } effect = { szse_commit_probe_cancel_c_effect = yes } }

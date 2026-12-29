@@ -1,0 +1,439 @@
+﻿# Registry scope. Once per market per day; buildings cannot hold variables.
+szse_fp_prepare_effect = {
+ if = { limit = { exists = var:szse_pj_candidate exists = var:szse_pj_candidate.market.owner }
+  var:szse_pj_candidate.market = { save_scope_as = szse_fp_market }
+  var:szse_pj_candidate.market.owner = { save_scope_as = szse_fp_cache }
+  if = { limit = { var:szse_pj_candidate = { szse_fp_cache_current = no } }
+   scope:szse_fp_cache = {
+    remove_variable = szse_fp_cache_day
+    set_variable = { name = szse_fp_levels_0 value = 0 }
+    set_variable = { name = szse_fp_pending_0 value = 0 }
+    set_variable = { name = szse_fp_levels_1 value = 0 }
+    set_variable = { name = szse_fp_pending_1 value = 0 }
+    set_variable = { name = szse_fp_levels_2 value = 0 }
+    set_variable = { name = szse_fp_pending_2 value = 0 }
+    set_variable = { name = szse_fp_levels_3 value = 0 }
+    set_variable = { name = szse_fp_pending_3 value = 0 }
+    set_variable = { name = szse_fp_levels_4 value = 0 }
+    set_variable = { name = szse_fp_pending_4 value = 0 }
+    set_variable = { name = szse_fp_levels_5 value = 0 }
+    set_variable = { name = szse_fp_pending_5 value = 0 }
+    set_variable = { name = szse_fp_levels_6 value = 0 }
+    set_variable = { name = szse_fp_pending_6 value = 0 }
+    set_variable = { name = szse_fp_levels_7 value = 0 }
+    set_variable = { name = szse_fp_pending_7 value = 0 }
+    set_variable = { name = szse_fp_levels_8 value = 0 }
+    set_variable = { name = szse_fp_pending_8 value = 0 }
+    set_variable = { name = szse_fp_levels_9 value = 0 }
+    set_variable = { name = szse_fp_pending_9 value = 0 }
+    set_variable = { name = szse_fp_levels_10 value = 0 }
+    set_variable = { name = szse_fp_pending_10 value = 0 }
+    set_variable = { name = szse_fp_levels_11 value = 0 }
+    set_variable = { name = szse_fp_pending_11 value = 0 }
+    set_variable = { name = szse_fp_levels_12 value = 0 }
+    set_variable = { name = szse_fp_pending_12 value = 0 }
+    set_variable = { name = szse_fp_levels_13 value = 0 }
+    set_variable = { name = szse_fp_pending_13 value = 0 }
+    set_variable = { name = szse_fp_levels_14 value = 0 }
+    set_variable = { name = szse_fp_pending_14 value = 0 }
+    set_variable = { name = szse_fp_levels_15 value = 0 }
+    set_variable = { name = szse_fp_pending_15 value = 0 }
+    set_variable = { name = szse_fp_levels_16 value = 0 }
+    set_variable = { name = szse_fp_pending_16 value = 0 }
+    set_variable = { name = szse_fp_levels_17 value = 0 }
+    set_variable = { name = szse_fp_pending_17 value = 0 }
+    set_variable = { name = szse_fp_levels_18 value = 0 }
+    set_variable = { name = szse_fp_pending_18 value = 0 }
+    set_variable = { name = szse_fp_levels_19 value = 0 }
+    set_variable = { name = szse_fp_pending_19 value = 0 }
+    set_variable = { name = szse_fp_levels_20 value = 0 }
+    set_variable = { name = szse_fp_pending_20 value = 0 }
+    set_variable = { name = szse_fp_levels_21 value = 0 }
+    set_variable = { name = szse_fp_pending_21 value = 0 }
+    set_variable = { name = szse_fp_levels_22 value = 0 }
+    set_variable = { name = szse_fp_pending_22 value = 0 }
+    set_variable = { name = szse_fp_levels_23 value = 0 }
+    set_variable = { name = szse_fp_pending_23 value = 0 }
+    set_variable = { name = szse_fp_levels_24 value = 0 }
+    set_variable = { name = szse_fp_pending_24 value = 0 }
+    set_variable = { name = szse_fp_levels_25 value = 0 }
+    set_variable = { name = szse_fp_pending_25 value = 0 }
+    set_variable = { name = szse_fp_levels_26 value = 0 }
+    set_variable = { name = szse_fp_pending_26 value = 0 }
+    set_variable = { name = szse_fp_levels_27 value = 0 }
+    set_variable = { name = szse_fp_pending_27 value = 0 }
+    set_variable = { name = szse_fp_levels_28 value = 0 }
+    set_variable = { name = szse_fp_pending_28 value = 0 }
+    set_variable = { name = szse_fp_levels_29 value = 0 }
+    set_variable = { name = szse_fp_pending_29 value = 0 }
+    set_variable = { name = szse_fp_levels_30 value = 0 }
+    set_variable = { name = szse_fp_pending_30 value = 0 }
+    set_variable = { name = szse_fp_levels_31 value = 0 }
+    set_variable = { name = szse_fp_pending_31 value = 0 }
+    set_variable = { name = szse_fp_levels_32 value = 0 }
+    set_variable = { name = szse_fp_pending_32 value = 0 }
+    set_variable = { name = szse_fp_levels_33 value = 0 }
+    set_variable = { name = szse_fp_pending_33 value = 0 }
+    set_variable = { name = szse_fp_levels_34 value = 0 }
+    set_variable = { name = szse_fp_pending_34 value = 0 }
+    set_variable = { name = szse_fp_levels_35 value = 0 }
+    set_variable = { name = szse_fp_pending_35 value = 0 }
+    set_variable = { name = szse_fp_levels_36 value = 0 }
+    set_variable = { name = szse_fp_pending_36 value = 0 }
+    set_variable = { name = szse_fp_levels_37 value = 0 }
+    set_variable = { name = szse_fp_pending_37 value = 0 }
+    set_variable = { name = szse_fp_levels_38 value = 0 }
+    set_variable = { name = szse_fp_pending_38 value = 0 }
+    set_variable = { name = szse_fp_levels_39 value = 0 }
+    set_variable = { name = szse_fp_pending_39 value = 0 }
+    set_variable = { name = szse_fp_levels_40 value = 0 }
+    set_variable = { name = szse_fp_pending_40 value = 0 }
+    set_variable = { name = szse_fp_levels_41 value = 0 }
+    set_variable = { name = szse_fp_pending_41 value = 0 }
+    set_variable = { name = szse_fp_levels_42 value = 0 }
+    set_variable = { name = szse_fp_pending_42 value = 0 }
+    set_variable = { name = szse_fp_levels_43 value = 0 }
+    set_variable = { name = szse_fp_pending_43 value = 0 }
+    set_variable = { name = szse_fp_levels_44 value = 0 }
+    set_variable = { name = szse_fp_pending_44 value = 0 }
+    set_variable = { name = szse_fp_levels_45 value = 0 }
+    set_variable = { name = szse_fp_pending_45 value = 0 }
+    set_variable = { name = szse_fp_levels_46 value = 0 }
+    set_variable = { name = szse_fp_pending_46 value = 0 }
+    set_variable = { name = szse_fp_levels_47 value = 0 }
+    set_variable = { name = szse_fp_pending_47 value = 0 }
+   }
+   scope:szse_fp_market = { every_scope_country = {
+    save_scope_as = szse_fp_survey_country
+    every_scope_building = {
+     # Zero-level greenfield buildings can still carry native queued levels.
+     limit = { market = scope:szse_fp_market state = { owner = scope:szse_fp_survey_country } }
+     save_scope_as = szse_fp_survey_building
+     scope:szse_fp_cache = {
+      if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_arms_industry } }
+       change_variable = { name = szse_fp_levels_0 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_0 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_art_academy } }
+       change_variable = { name = szse_fp_levels_1 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_1 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_artillery_foundry } }
+       change_variable = { name = szse_fp_levels_2 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_2 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_automotive_industry } }
+       change_variable = { name = szse_fp_levels_3 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_3 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_banana_plantation } }
+       change_variable = { name = szse_fp_levels_4 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_4 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_chemical_plant } }
+       change_variable = { name = szse_fp_levels_5 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_5 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_coal_mine } }
+       change_variable = { name = szse_fp_levels_6 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_6 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_coffee_plantation } }
+       change_variable = { name = szse_fp_levels_7 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_7 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_cotton_plantation } }
+       change_variable = { name = szse_fp_levels_8 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_8 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_dye_plantation } }
+       change_variable = { name = szse_fp_levels_9 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_9 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_electrics_industry } }
+       change_variable = { name = szse_fp_levels_10 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_10 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_explosives_factory } }
+       change_variable = { name = szse_fp_levels_11 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_11 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_fishing_wharf } }
+       change_variable = { name = szse_fp_levels_12 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_12 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_food_industry } }
+       change_variable = { name = szse_fp_levels_13 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_13 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_furniture_manufactory } }
+       change_variable = { name = szse_fp_levels_14 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_14 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_glassworks } }
+       change_variable = { name = szse_fp_levels_15 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_15 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_gold_mine } }
+       change_variable = { name = szse_fp_levels_16 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_16 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_iron_mine } }
+       change_variable = { name = szse_fp_levels_17 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_17 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_lead_mine } }
+       change_variable = { name = szse_fp_levels_18 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_18 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_livestock_ranch } }
+       change_variable = { name = szse_fp_levels_19 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_19 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_logging_camp } }
+       change_variable = { name = szse_fp_levels_20 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_20 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_maize_farm } }
+       change_variable = { name = szse_fp_levels_21 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_21 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_millet_farm } }
+       change_variable = { name = szse_fp_levels_22 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_22 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_motor_industry } }
+       change_variable = { name = szse_fp_levels_23 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_23 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_munition_plant } }
+       change_variable = { name = szse_fp_levels_24 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_24 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_oil_rig } }
+       change_variable = { name = szse_fp_levels_25 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_25 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_opium_plantation } }
+       change_variable = { name = szse_fp_levels_26 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_26 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_paper_mill } }
+       change_variable = { name = szse_fp_levels_27 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_27 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_port } }
+       change_variable = { name = szse_fp_levels_28 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_28 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_power_plant } }
+       change_variable = { name = szse_fp_levels_29 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_29 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_railway } }
+       change_variable = { name = szse_fp_levels_30 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_30 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_rice_farm } }
+       change_variable = { name = szse_fp_levels_31 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_31 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_rubber_plantation } }
+       change_variable = { name = szse_fp_levels_32 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_32 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_rye_farm } }
+       change_variable = { name = szse_fp_levels_33 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_33 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_shipyard } }
+       change_variable = { name = szse_fp_levels_34 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_34 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_silk_plantation } }
+       change_variable = { name = szse_fp_levels_35 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_35 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_steel_mill } }
+       change_variable = { name = szse_fp_levels_36 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_36 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_sugar_plantation } }
+       change_variable = { name = szse_fp_levels_37 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_37 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_sulfur_mine } }
+       change_variable = { name = szse_fp_levels_38 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_38 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_synthetics_plant } }
+       change_variable = { name = szse_fp_levels_39 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_39 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_tea_plantation } }
+       change_variable = { name = szse_fp_levels_40 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_40 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_textile_mill } }
+       change_variable = { name = szse_fp_levels_41 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_41 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_tobacco_plantation } }
+       change_variable = { name = szse_fp_levels_42 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_42 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_tooling_workshop } }
+       change_variable = { name = szse_fp_levels_43 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_43 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_trade_center } }
+       change_variable = { name = szse_fp_levels_44 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_44 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_vineyard } }
+       change_variable = { name = szse_fp_levels_45 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_45 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_whaling_station } }
+       change_variable = { name = szse_fp_levels_46 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_46 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+      else_if = { limit = { scope:szse_fp_survey_building = { is_building_type = building_wheat_farm } }
+       change_variable = { name = szse_fp_levels_47 add = scope:szse_fp_survey_building.level }
+       change_variable = { name = szse_fp_pending_47 add = { scope:szse_fp_survey_building = { value = level_after_queued_constructions subtract = level min = 0 } } }
+      }
+     }
+    }
+    if = { limit = { has_variable = szse_reg_schema }
+     every_in_list = { variable = szse_reg_entries
+      if = { limit = { has_variable = szse_pj_parallel_schema }
+       every_in_list = { variable = szse_pj_projects
+        limit = { OR = { szse_pj_item_active = yes szse_pj_status = 5 } }
+        szse_fp_count_project_effect = yes }
+      } else_if = { limit = { OR = { szse_pj_item_active = yes szse_pj_status = 5 } }
+       szse_fp_count_project_effect = yes }
+     }
+    }
+   } }
+   scope:szse_fp_cache = {
+    set_variable = { name = szse_fp_cache_market value = scope:szse_fp_market }
+    set_variable = { name = szse_fp_cache_day value = game_date }
+   }
+  }
+ }
+}
+# Project/legacy registry scope; caller binds szse_fp_cache and szse_fp_market.
+szse_fp_count_project_effect = {
+ if = { limit = { exists = var:szse_pj_target var:szse_pj_target = { market = scope:szse_fp_market } }
+  var:szse_pj_target = { save_scope_as = szse_fp_count_building }
+  scope:szse_fp_cache = {
+   if = { limit = { scope:szse_fp_count_building = { is_building_type = building_arms_industry } } change_variable = { name = szse_fp_pending_0 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_art_academy } } change_variable = { name = szse_fp_pending_1 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_artillery_foundry } } change_variable = { name = szse_fp_pending_2 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_automotive_industry } } change_variable = { name = szse_fp_pending_3 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_banana_plantation } } change_variable = { name = szse_fp_pending_4 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_chemical_plant } } change_variable = { name = szse_fp_pending_5 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_coal_mine } } change_variable = { name = szse_fp_pending_6 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_coffee_plantation } } change_variable = { name = szse_fp_pending_7 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_cotton_plantation } } change_variable = { name = szse_fp_pending_8 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_dye_plantation } } change_variable = { name = szse_fp_pending_9 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_electrics_industry } } change_variable = { name = szse_fp_pending_10 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_explosives_factory } } change_variable = { name = szse_fp_pending_11 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_fishing_wharf } } change_variable = { name = szse_fp_pending_12 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_food_industry } } change_variable = { name = szse_fp_pending_13 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_furniture_manufactory } } change_variable = { name = szse_fp_pending_14 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_glassworks } } change_variable = { name = szse_fp_pending_15 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_gold_mine } } change_variable = { name = szse_fp_pending_16 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_iron_mine } } change_variable = { name = szse_fp_pending_17 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_lead_mine } } change_variable = { name = szse_fp_pending_18 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_livestock_ranch } } change_variable = { name = szse_fp_pending_19 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_logging_camp } } change_variable = { name = szse_fp_pending_20 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_maize_farm } } change_variable = { name = szse_fp_pending_21 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_millet_farm } } change_variable = { name = szse_fp_pending_22 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_motor_industry } } change_variable = { name = szse_fp_pending_23 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_munition_plant } } change_variable = { name = szse_fp_pending_24 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_oil_rig } } change_variable = { name = szse_fp_pending_25 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_opium_plantation } } change_variable = { name = szse_fp_pending_26 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_paper_mill } } change_variable = { name = szse_fp_pending_27 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_port } } change_variable = { name = szse_fp_pending_28 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_power_plant } } change_variable = { name = szse_fp_pending_29 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_railway } } change_variable = { name = szse_fp_pending_30 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_rice_farm } } change_variable = { name = szse_fp_pending_31 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_rubber_plantation } } change_variable = { name = szse_fp_pending_32 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_rye_farm } } change_variable = { name = szse_fp_pending_33 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_shipyard } } change_variable = { name = szse_fp_pending_34 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_silk_plantation } } change_variable = { name = szse_fp_pending_35 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_steel_mill } } change_variable = { name = szse_fp_pending_36 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_sugar_plantation } } change_variable = { name = szse_fp_pending_37 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_sulfur_mine } } change_variable = { name = szse_fp_pending_38 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_synthetics_plant } } change_variable = { name = szse_fp_pending_39 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_tea_plantation } } change_variable = { name = szse_fp_pending_40 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_textile_mill } } change_variable = { name = szse_fp_pending_41 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_tobacco_plantation } } change_variable = { name = szse_fp_pending_42 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_tooling_workshop } } change_variable = { name = szse_fp_pending_43 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_trade_center } } change_variable = { name = szse_fp_pending_44 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_vineyard } } change_variable = { name = szse_fp_pending_45 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_whaling_station } } change_variable = { name = szse_fp_pending_46 add = 1 } }
+   else_if = { limit = { scope:szse_fp_count_building = { is_building_type = building_wheat_farm } } change_variable = { name = szse_fp_pending_47 add = 1 } }
+  }
+ }
+}
+# New project scope. Commit its extra capacity before the next candidate is tested.
+szse_fp_commit_effect = {
+ var:szse_pj_target.market = { save_scope_as = szse_fp_market }
+ var:szse_pj_target.market.owner = { save_scope_as = szse_fp_cache }
+ szse_fp_count_project_effect = yes
+}
+# Project scope. Rebuild after delivery/cancel so L and Q cannot double count.
+szse_fp_invalidate_effect = {
+ if = { limit = { exists = var:szse_pj_target exists = var:szse_pj_target.market.owner }
+  var:szse_pj_target.market.owner = { remove_variable = szse_fp_cache_day }
+ }
+}
+# Registry scope. No cash mutation, no bank eligibility trigger and no construction.
+szse_pj_prepare_credit_effect = {
+ remove_variable = szse_fp_credit_target
+ remove_variable = szse_fp_credit_day
+ remove_variable = szse_fp_credit_saved_candidate
+ if = { limit = { exists = var:szse_pj_candidate }
+  set_variable = { name = szse_fp_credit_saved_candidate value = var:szse_pj_candidate } }
+ if = { limit = { szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1 }
+  szse_pj_migrate_effect = yes
+  var:szse_reg_issuer = { szse_scan_pj_survey_begin_effect = yes }
+  szse_fp_plan_rate_end_effect = yes
+  save_scope_as = szse_fp_credit_record
+  save_temporary_scope_as = szse_eval_record
+  var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+  var:szse_reg_issuer = { save_temporary_scope_as = szse_eval_country }
+  var:szse_reg_issuer = { every_scope_building = {
+   limit = { szse_xp_physical_candidate = yes }
+   save_scope_as = szse_fp_credit_building
+   scope:szse_fp_credit_record = {
+    set_variable = { name = szse_pj_candidate value = scope:szse_fp_credit_building }
+    szse_fp_prepare_effect = yes
+    if = { limit = { szse_pj_site_eligible = { TARGET = var:szse_pj_candidate }
+     var:szse_pj_candidate = { szse_fp_budget <= 1000000 } }
+     szse_fp_plan_rate_ensure_effect = yes
+     if = { limit = { var:szse_pj_candidate = { szse_fp_profit_viable = yes } }
+     if = { limit = { NOT = { exists = var:szse_fp_credit_target } }
+      set_variable = { name = szse_fp_credit_target value = var:szse_pj_candidate }
+     }
+     else_if = { limit = { OR = { var:szse_pj_candidate.szse_fp_budget < var:szse_fp_credit_target.szse_fp_budget
+       AND = { var:szse_pj_candidate.szse_fp_budget = var:szse_fp_credit_target.szse_fp_budget
+        var:szse_pj_candidate.szse_fp_profit_after > var:szse_fp_credit_target.szse_fp_profit_after } } }
+      set_variable = { name = szse_fp_credit_target value = var:szse_pj_candidate }
+     }
+     }
+    }
+   }
+  } }
+  szse_fp_plan_rate_end_effect = yes
+  set_variable = { name = szse_fp_credit_day value = game_date }
+  var:szse_reg_issuer = { szse_scan_pj_survey_end_effect = yes }
+ }
+ remove_variable = szse_pj_candidate
+ if = { limit = { exists = var:szse_fp_credit_saved_candidate }
+  set_variable = { name = szse_pj_candidate value = var:szse_fp_credit_saved_candidate } }
+ remove_variable = szse_fp_credit_saved_candidate
+}
+# Finance scan adapter v2

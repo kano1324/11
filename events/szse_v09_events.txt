@@ -1,0 +1,377 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Debt Collection Table, 3-Tier Sovereign Default,
+# and Remaining 3 Dual-Ledger Crisis Events (Events 4, 5, 6 of Chapter 5)
+# ==============================================================================
+
+namespace = szse_v09_events
+
+# ------------------------------------------------------------------------------
+# Event 1: Creditor Debt Collection Table (Triggered by szse_debt_collection Diplomatic Action)
+# ------------------------------------------------------------------------------
+szse_v09_events.1 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V09_EV1_T
+	desc = SZSE_V09_EV1_D
+	flavor = SZSE_V09_EV1_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Gunboat Diplomacy Play (Real Diplomatic Play for Foreign Investment Rights / Open Market!)
+	option = {
+		name = SZSE_V09_EV1_A
+		trigger = {
+			exists = scope:szse_debt_target
+			NOT = { is_country_type = decentralized }
+			aggressive_diplomatic_plays_permitted = yes
+			has_diplomatic_relevance = scope:szse_debt_target
+			has_interest_marker_in_region = scope:szse_debt_target.capital.region
+			NOT = { has_truce_with = scope:szse_debt_target }
+			NOT = { is_subject_of = scope:szse_debt_target }
+			NOT = { has_treaty_alliance_with = { TARGET = scope:szse_debt_target } }
+			scope:szse_debt_target = {
+				NOT = { is_country_type = decentralized }
+				NOT = { is_subject_of = root }
+				NOT = { has_war_with = root }
+				NOT = { is_diplomatic_play_enemy_of = root }
+				relations:root < 55
+				trigger_if = {
+					limit = { is_subject = yes }
+					overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+				trigger_if = {
+					limit = { is_subject = yes NOT = { overlord = top_overlord } }
+					top_overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+			}
+		}
+		custom_tooltip = SZSE_V09_EV1_A_TT
+		szse_ext_v09_collect_gunboat_effect = yes
+	}
+
+	# B: Impose Customs Receivership (5Y tariff pledge + immediate real garnishment!)
+	option = {
+		name = SZSE_V09_EV1_B
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV1_B_TT
+		szse_ext_v09_collect_customs_effect = yes
+	}
+
+	# C: Debt-to-Equity Swap Pressure (Convert 40% claim into target shares + nationalist backlash!)
+	option = {
+		name = SZSE_V09_EV1_C
+		trigger = {
+			exists = scope:szse_debt_target
+			has_variable_list = szse_scan_sv_holdings
+			any_in_list = {
+				variable = szse_scan_sv_holdings
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				has_variable = szse_bond_issuer
+				var:szse_bond_issuer = scope:szse_debt_target
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1000
+			}
+			scope:szse_debt_target = {
+				OR = {
+					is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this }
+					root = { has_variable_list = szse_ext_subject_markets is_target_in_variable_list = { name = szse_ext_subject_markets target = scope:szse_debt_target } }
+				}
+			}
+		}
+		custom_tooltip = SZSE_V09_EV1_C_TT
+		szse_ext_v09_collect_debt_to_equity_effect = yes
+	}
+
+	# D: Hold Off & Grant Grace Period
+	option = {
+		name = SZSE_V09_EV1_D_OPT
+		custom_tooltip = SZSE_V09_EV1_D_OPT_TT
+		if = {
+			limit = { exists = scope:szse_debt_target }
+			scope:szse_debt_target = { change_relations = { country = root value = 10 } }
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 10: 3-Tier Sovereign Default & Restructuring Table (4.4)
+# ------------------------------------------------------------------------------
+szse_v09_events.10 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V09_EV10_T
+	desc = SZSE_V09_EV10_D
+	flavor = SZSE_V09_EV10_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# Path 1: Orderly Restructuring (25% principal cut + 3Y extension; preserves market access)
+	option = {
+		name = SZSE_V09_EV10_A
+		custom_tooltip = SZSE_V09_EV10_A_TT
+		szse_ext_v09_default_orderly_effect = yes
+	}
+
+	# Path 2: Forced Haircut (50% cut; heavy bank losses & -40 creditor relations -> collection pretext!)
+	option = {
+		name = SZSE_V09_EV10_B
+		custom_tooltip = SZSE_V09_EV10_B_TT
+		szse_ext_v09_default_forced_effect = yes
+	}
+
+	# Path 3: Unilateral Repudiation (75% cut & clear arrears -> 5Y D-rating international pariah!)
+	option = {
+		name = SZSE_V09_EV10_C
+		custom_tooltip = SZSE_V09_EV10_C_TT
+		szse_ext_v09_default_repudiate_effect = yes
+	}
+
+	# Option D: Cancel — Keep Honoring Full Debt Service
+	option = {
+		name = SZSE_V09_EV10_D_OPT
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV10_D_OPT_TT
+		if = { limit = { has_variable = szse_v09_menu_open_t } remove_variable = szse_v09_menu_open_t }
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 20 (Chapter 5 #4): Foreign Control of Strategic Industry (Dual-Ledger!)
+# ------------------------------------------------------------------------------
+szse_v09_events.20 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V09_EV20_T
+	desc = SZSE_V09_EV20_D
+	flavor = SZSE_V09_EV20_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Nationalize Foreign Stakes (Saves domestic jobs & pleases nationalists; heavy foreign credit hit!)
+	option = {
+		name = SZSE_V09_EV20_A
+		custom_tooltip = SZSE_V09_EV20_A_TT
+		if = {
+			limit = { szse_bond_foreign > 0 }
+			szse_ext_uncompensated_expropriate_effect = yes
+		}
+		else = {
+			if = { limit = { NOT = { has_variable = szse_ext_perm_expropriation_risk } } set_variable = { name = szse_ext_perm_expropriation_risk value = 0 } }
+			change_variable = { name = szse_ext_perm_expropriation_risk add = 3.5 }
+			clamp_variable = { name = szse_ext_perm_expropriation_risk min = 0 max = 12 }
+			add_modifier = { name = szse_ext_v09_forced_haircut_mod years = 3 }
+			set_variable = { name = szse_ext_portfolio_open value = 0 }
+			szse_ext_sync_capital_access_instant_effect = yes
+		}
+		ordered_scope_state = {
+			limit = { is_incorporated = yes }
+			order_by = state_population
+			max = 3
+			add_loyalists_in_state = { strata = lower value = 0.04 }
+		}
+	}
+
+	# B: Impose Special Foreign Equity Tax (Balanced fiscal gain, mild trade & borrowing chill)
+	option = {
+		name = SZSE_V09_EV20_B
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV20_B_TT
+		add_modifier = { name = szse_ext_v09_foreign_ctrl_tax years = 3 }
+	}
+
+	# C: Accept Foreign Industrial Dominance (Boosts manufacturing & credit; stirs nationalist radicals)
+	option = {
+		name = SZSE_V09_EV20_C
+		custom_tooltip = SZSE_V09_EV20_C_TT
+		add_modifier = { name = szse_ext_v09_foreign_ctrl_accept years = 3 }
+		ordered_scope_state = {
+			limit = { is_incorporated = yes }
+			order_by = state_population
+			max = 3
+			add_radicals_in_state = { strata = middle value = 0.05 }
+		}
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 21 (Chapter 5 #5): Foreign Debtor Defaults on Our Bonds (Dual-Ledger!)
+# ------------------------------------------------------------------------------
+szse_v09_events.21 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V09_EV21_T
+	desc = SZSE_V09_EV21_D
+	flavor = SZSE_V09_EV21_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Joint Creditor Gunboat Enforcement (Real Diplomatic Play!)
+	option = {
+		name = SZSE_V09_EV21_A
+		trigger = {
+			exists = scope:szse_debt_target
+			NOT = { is_country_type = decentralized }
+			aggressive_diplomatic_plays_permitted = yes
+			has_diplomatic_relevance = scope:szse_debt_target
+			has_interest_marker_in_region = scope:szse_debt_target.capital.region
+			NOT = { has_truce_with = scope:szse_debt_target }
+			NOT = { is_subject_of = scope:szse_debt_target }
+			NOT = { has_treaty_alliance_with = { TARGET = scope:szse_debt_target } }
+			scope:szse_debt_target = {
+				NOT = { is_country_type = decentralized }
+				NOT = { is_subject_of = root }
+				NOT = { has_war_with = root }
+				NOT = { is_diplomatic_play_enemy_of = root }
+				relations:root < 55
+				trigger_if = {
+					limit = { is_subject = yes }
+					overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+				trigger_if = {
+					limit = { is_subject = yes NOT = { overlord = top_overlord } }
+					top_overlord = {
+						relations:root < relations_threshold:cordial
+						NOT = { has_truce_with = root }
+						NOT = { has_treaty_alliance_with = { TARGET = root } }
+						NOT = { has_war_with = root }
+						NOT = { is_diplomatic_play_enemy_of = root }
+					}
+				}
+			}
+		}
+		custom_tooltip = SZSE_V09_EV21_A_TT
+		szse_ext_v09_collect_gunboat_effect = yes
+	}
+
+	# B: Unilateral Write-Down & Goodwill (Saves relations; real hit to domestic bank equity & upper strata!)
+	option = {
+		name = SZSE_V09_EV21_B
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV21_B_TT
+		if = {
+			limit = {
+				has_variable = szse_banking_schema
+				has_variable = szse_banking_b3_reserves
+				has_variable = szse_banking_b3_equity
+				var:szse_banking_b3_reserves >= 5000
+				var:szse_banking_b3_equity >= 5000
+			}
+			change_variable = { name = szse_banking_b3_reserves subtract = 5000 }
+			change_variable = { name = szse_banking_b3_equity subtract = 5000 }
+			if = { limit = { has_variable = szse_banking_b3_loss } change_variable = { name = szse_banking_b3_loss add = 5000 } }
+			if = {
+				limit = { exists = scope:szse_debt_target }
+				scope:szse_debt_target = { change_relations = { country = root value = 25 } }
+			}
+		}
+		ordered_scope_state = {
+			limit = { is_incorporated = yes is_capital = yes }
+			max = 1
+			add_radicals_in_state = { strata = upper value = 0.04 }
+		}
+	}
+
+	# C: Demand Customs Receivership & Debt-to-Equity Concessions
+	option = {
+		name = SZSE_V09_EV21_C
+		trigger = {
+			exists = scope:szse_debt_target
+			has_variable_list = szse_scan_sv_holdings
+			any_in_list = {
+				variable = szse_scan_sv_holdings
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				has_variable = szse_bond_issuer
+				var:szse_bond_issuer = scope:szse_debt_target
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1000
+			}
+			scope:szse_debt_target = {
+				OR = {
+					is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this }
+					root = { has_variable_list = szse_ext_subject_markets is_target_in_variable_list = { name = szse_ext_subject_markets target = scope:szse_debt_target } }
+				}
+			}
+		}
+		custom_tooltip = SZSE_V09_EV21_C_TT
+		szse_ext_v09_collect_debt_to_equity_effect = yes
+	}
+}
+
+# ------------------------------------------------------------------------------
+# Event 22 (Chapter 5 #6): Debtor Country Revolution — Honor Old Debt? (Dual-Ledger!)
+# ------------------------------------------------------------------------------
+szse_v09_events.22 = {
+	type = country_event
+	duration = 1
+	title = SZSE_V09_EV22_T
+	desc = SZSE_V09_EV22_D
+	flavor = SZSE_V09_EV22_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	# A: Recognize New Regime & Roll Over Debt (Preserves partial claims & diplomatic ties)
+	option = {
+		name = SZSE_V09_EV22_A
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV22_A_TT
+		add_modifier = { name = szse_ext_v09_rev_renewed_debt years = 3 }
+		if = {
+			limit = { exists = scope:szse_debt_target }
+			scope:szse_debt_target = { change_relations = { country = root value = 20 } }
+		}
+	}
+
+	# B: Demand Strict Old-Debt Repayment (Projects strength; freezes bilateral commerce)
+	option = {
+		name = SZSE_V09_EV22_B
+		custom_tooltip = SZSE_V09_EV22_B_TT
+		add_modifier = { name = szse_ext_v09_rev_hardline years = 3 }
+		if = {
+			limit = { exists = scope:szse_debt_target }
+			scope:szse_debt_target = { change_relations = { country = root value = -25 } }
+		}
+	}
+
+	# C: Financial & Diplomatic Intervention (Real £25k cash cost + Customs Receivership pressure)
+	option = {
+		name = SZSE_V09_EV22_C
+		trigger = { exists = scope:szse_debt_target has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+		custom_tooltip = SZSE_V09_EV22_C_TT
+		if = {
+			limit = { exists = scope:szse_debt_target has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+			change_variable = { name = szse_state_cash subtract = 25000 }
+			scope:szse_debt_target = {
+				add_investment_pool = 25000
+				add_modifier = { name = szse_ext_v09_customs_receivership years = 5 }
+				change_relations = { country = root value = -40 }
+			}
+		}
+	}
+}

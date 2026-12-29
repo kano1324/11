@@ -1,0 +1,8 @@
+# ==============================================================================
+# Stock Exchange Expansion - Tightened Autonomous Expansion Occupancy Guard
+# Prevents late-game private/company queues from overbuilding half-empty factories.
+# ==============================================================================
+
+NAI = {
+	PRODUCTION_BUILDING_LOW_EMPLOYMENT_THRESHOLD = 0.90
+}

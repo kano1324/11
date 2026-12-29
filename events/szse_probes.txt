@@ -1,0 +1,29 @@
+﻿namespace = szse_probe
+szse_probe.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        set_variable = { name = szse_probe_day_end value = game_date }
+        set_variable = { name = szse_probe_day_delta value = { value = game_date subtract = var:szse_probe_day_start } }
+        debug_log = "SZSE_PROBE DATE sampled"
+        if = {
+            limit = { var:szse_probe_day_delta = 7 }
+            set_variable = { name = szse_probe_pass_seven_days value = 1 }
+            debug_log = "SZSE_PROBE PASS seven_days"
+        }
+        else = { debug_log = "SZSE_PROBE FAIL seven_days" }
+    }
+}
+
+szse_probe.2 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        set_variable = { name = szse_probe_month_end value = game_date }
+        set_variable = { name = szse_probe_month_delta value = { value = game_date subtract = var:szse_probe_day_start } }
+        if = {
+            limit = { var:szse_probe_month_delta = 35 }
+            set_variable = { name = szse_probe_pass_cross_month value = 1 }
+        }
+    }
+}

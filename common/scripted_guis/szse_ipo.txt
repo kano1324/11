@@ -1,0 +1,11 @@
+﻿szse_ipo_apply = {
+    scope = country
+    saved_scopes = { szse_ipo_target }
+    is_valid = { is_ai = no szse_ipo_country_active = 0 exists = scope:szse_ipo_target scope:szse_ipo_target = { owner = root szse_ipo_company_can_apply = 1 } }
+    effect = { szse_ipo_start_effect = yes }
+}
+szse_ipo_recover = {
+    scope = country
+    is_valid = { is_ai = no szse_ipo_needs_recovery = 1 }
+    effect = { szse_ipo_ensure_tick_effect = yes }
+}

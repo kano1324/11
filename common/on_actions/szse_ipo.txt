@@ -1,0 +1,6 @@
+﻿# Recovery only; normal advancement remains on the daily callback.
+on_monthly_pulse_country = { on_actions = { szse_ipo_recover_schedule } }
+szse_ipo_recover_schedule = {
+    trigger = { szse_ipo_country_active = 1 }
+    effect = { szse_ipo_ensure_tick_effect = yes }
+}

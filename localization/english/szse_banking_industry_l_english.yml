@@ -1,0 +1,10 @@
+﻿l_english:
+ bg_szse_banking:0 "Banking services"
+ building_szse_commercial_bank:0 "Commercial Bank"
+ building_szse_commercial_bank_desc:0 "Bank counters, bookkeepers and payment offices consume paper and employ local workers to supply ordinary services. Construction, wages and owner dividends use the native economy. This facility does not mint reserves or transfer its profits into securities accounts."
+ pmg_szse_banking_services:0 "Banking operations"
+ pm_szse_mercantile_banking:0 "Mercantile banking"
+ pm_szse_clearing_houses:0 "Clearing houses and ledgers"
+ pm_szse_modern_accounting:0 "Modern accounting and telephone offices"
+ szse_bank_facility_present:0 "An employed financial district or commercial bank operates in the country"
+ SZSE_BANK_INDUSTRY_NOTE:0 "Bank facilities use normal construction, paper and paid employment to supply services. Prices and wages affect purchasing power through the native economy. Native wages and owner profits are not credited again to the bank ledger."

@@ -1,0 +1,2 @@
+﻿szse_nq_phase = { value = 0 if = { limit = { has_variable = szse_nq_phase } value = var:szse_nq_phase } }
+szse_nq_yesterday = { value = game_date subtract = 1 }

@@ -1,0 +1,49 @@
+﻿szse_tr_state_buy_limit = { value = szse_tr_buy_limit
+ if = { limit = { has_variable = szse_tr_custom_limit var:szse_tr_custom_limit >= 0.01 var:szse_tr_custom_limit <= 100000 } value = var:szse_tr_custom_limit } }
+szse_tr_state_sell_limit = { value = szse_tr_sell_limit
+ if = { limit = { has_variable = szse_tr_custom_limit var:szse_tr_custom_limit >= 0.01 var:szse_tr_custom_limit <= 100000 } value = var:szse_tr_custom_limit } }
+szse_tr_state_max_safe_lot = { value = 800000000 divide = { value = szse_tr_state_buy_limit min = 0.01 } floor = yes }
+szse_tr_state_order_cost = { value = 800000001
+ if = { limit = { szse_tr_lot <= szse_tr_state_max_safe_lot } value = szse_tr_state_buy_limit multiply = szse_tr_lot } }
+szse_tr_input_cents = { value = scope:szse_input_price multiply = 100 floor = yes divide = 100 }
+szse_tr_draft_value = { value = 0 if = { limit = { has_variable = szse_tr_draft } value = var:szse_tr_draft } }
+szse_tr_state_buy_reason = { value = 0
+ if = { limit = { NOT = { szse_tr_can_open = yes } } value = 1 }
+ else_if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_state_side > 0 } value = 2 }
+else_if = { limit = { var:szse_reg_issuer.var:szse_state_cash < szse_tr_state_order_cost } value = 3 }
+ else_if = { limit = { var:szse_reg_issuer.szse_commit_ready != 1 } value = 4 }
+ else_if = { limit = { var:szse_reg_issuer.szse_budget_state_usable < szse_tr_state_order_cost } value = 5 }
+}
+szse_tr_state_sell_reason = { value = 0
+ if = { limit = { NOT = { szse_tr_can_open = yes } } value = 1 }
+ else_if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_state_side > 0 } value = 2 }
+else_if = { limit = { szse_tr_state_free_shares < szse_tr_lot } value = 6 }
+}
+szse_tr_ui_buy_limit = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_state_buy_limit } } } }
+szse_tr_ui_sell_limit = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_state_sell_limit } } } }
+szse_tr_ui_cost = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_state_order_cost } } } }
+szse_tr_ui_buy_reason = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_state_buy_reason } } } }
+szse_tr_ui_sell_reason = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_state_sell_reason } } } }
+szse_tr_ui_draft = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_price } value = szse_tr_draft_value } } } }
+szse_tr_ui_result = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_result } value = var:szse_tr_state_result } } } }
+szse_tr_ui_receipt_side = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_side } value = var:szse_tr_state_receipt_side } } } }
+szse_tr_ui_receipt_qty = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_qty } value = var:szse_tr_state_receipt_qty } } } }
+szse_tr_ui_receipt_fill = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_fill } value = var:szse_tr_state_receipt_fill } } } }
+szse_tr_ui_receipt_limit = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_limit } value = var:szse_tr_state_receipt_limit } } } }
+szse_tr_ui_receipt_price = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_price } value = var:szse_tr_state_receipt_price } } } }
+szse_tr_ui_receipt_cash = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_cash } value = var:szse_tr_state_receipt_cash } } } }
+szse_tr_ui_receipt_refund = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_tr_state_receipt_refund } value = var:szse_tr_state_receipt_refund } } } }

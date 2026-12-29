@@ -1,0 +1,6 @@
+﻿szse_pd_weight_ready = {
+ szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1 var:szse_cap_status = 3
+ exists = var:szse_reg_company var:szse_reg_company = {
+ has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid has_variable = szse_fin_h_0_end_month
+ var:szse_fin_h_0_valid = 1 var:szse_fin_h_0_end_month = szse_fin_month_key var:szse_fin_h_0_profit > 0 }
+}

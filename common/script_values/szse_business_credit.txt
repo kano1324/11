@@ -1,0 +1,125 @@
+﻿# Registry scope. Net-HQ-profit liquidity proxy, not a wage invoice.
+szse_credit_weekly = { value = 0 if = { limit = { exists = var:szse_reg_company
+ var:szse_reg_company = { has_variable = szse_fin_source_ready var:szse_fin_source_ready = 1 } }
+ value = var:szse_reg_company.var:szse_fin_weekly } }
+szse_credit_ttm = { value = 0 if = { limit = { has_variable = szse_cycle_ttm_ready
+ var:szse_cycle_ttm_ready = 1 has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key }
+ value = var:szse_cycle_ttm min = 0 } }
+szse_credit_liquidity_floor = { value = szse_credit_weekly
+ if = { limit = { szse_credit_weekly < 0 } multiply = -1 } multiply = 4 }
+szse_credit_mixed_request = { value = szse_pj_credit_budget multiply = 0.60 max = szse_credit_project_gap min = 0 }
+szse_credit_project_gap = { value = 0 if = { limit = { szse_pj_credit_budget > 0 }
+ value = szse_pj_credit_budget subtract = szse_pj_available min = 0 } }
+szse_credit_construction_earnings = { value = szse_credit_ttm
+ if = { limit = { szse_credit_ttm <= 0 szse_credit_weekly > 0
+ NOT = { has_variable = szse_cycle_ttm_ready var:szse_cycle_ttm_ready = 1
+ has_variable = szse_cycle_month var:szse_cycle_month = szse_fin_month_key }
+ exists = var:szse_reg_company var:szse_reg_company = {
+ var:szse_fin_source_ready = 1 var:szse_fin_ema_samples >= 2
+ var:szse_fin_month = szse_fin_month_key } }
+ value = szse_credit_weekly max = 35000000 multiply = 26 } }
+szse_credit_reserve_fraction = { value = var:szse_reg_issuer.szse_credit_reserve_rate divide = 100 multiply = var:szse_reg_issuer.szse_credit_term divide = 365 }
+szse_credit_reserve_raw = { value = 0 } # Service is own cash, not a principal add-on.
+szse_credit_due_91 = { value = 0
+ if = { limit = { exists = var:szse_banking_loan_1 }
+ var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1
+ var:szse_banking_due <= { value = game_date add = 91 } }
+ add = var:szse_banking_principal add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 } } } } }
+ if = { limit = { exists = var:szse_banking_loan_2 }
+ var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1
+ var:szse_banking_due <= { value = game_date add = 91 } }
+ add = var:szse_banking_principal add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 } } } } }
+ if = { limit = { exists = var:szse_banking_loan_3 }
+ var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1
+ var:szse_banking_due <= { value = game_date add = 91 } }
+ add = var:szse_banking_principal add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 } } } } }
+ if = { limit = { exists = var:szse_reg_issuer }
+ save_temporary_scope_as = szse_credit_due_record
+ var:szse_reg_issuer = { if = { limit = { has_variable_list = szse_cb_contracts }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_due_record var:szse_cb_due <= { value = game_date add = 91 } }
+ add = var:szse_cb_principal add = var:szse_cb_owed
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 } } }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_due_record var:szse_cb_due <= { value = game_date add = 91 } }
+ add = var:szse_cb_principal add = var:szse_cb_owed
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 } } }
+ } } } }
+}
+szse_credit_working_raw = { value = szse_bl_working_target subtract = szse_banking_issuer_free min = 0 }
+szse_credit_corporate_principal = { value = 0
+ save_temporary_scope_as = szse_credit_debt_record
+ var:szse_reg_issuer = { if = { limit = { has_variable_list = szse_cb_contracts }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_debt_record } add = var:szse_cb_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_debt_record } add = var:szse_cb_principal }
+ } } } }
+szse_credit_debt_after = { value = szse_bl_debt add = var:szse_reg_issuer.szse_banking_loan_amount }
+szse_credit_working_debt_after = { value = szse_bl_debt add = szse_credit_working_request }
+szse_credit_loss_limit = { value = szse_credit_ttm divide = 52 multiply = -0.25 }
+# Working credit covers the old principal deficit; reserve only the next week's interest.
+szse_credit_existing_week_interest = { value = 0
+ if = { limit = { exists = var:szse_banking_loan_1 }
+ var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 }
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 7 } } } } }
+ if = { limit = { exists = var:szse_banking_loan_2 }
+ var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 }
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 7 } } } } }
+ if = { limit = { exists = var:szse_banking_loan_3 }
+ var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 }
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 7 } } } } }
+ save_temporary_scope_as = szse_credit_week_interest_record
+ var:szse_reg_issuer = { if = { limit = { has_variable_list = szse_cb_contracts }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_week_interest_record }
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 max = 7 } } }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_credit_week_interest_record }
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 max = 7 } } }
+ } } }
+}
+szse_credit_working_request = { value = szse_bl_working_quote }
+szse_credit_interest_reserve = { value = 0 } # Retained only for compatibility; funded by szse_cr_service_cash.
+szse_credit_construction_request = { value = szse_pj_credit_demand }
+# Country scope. Absence means a legacy 182-day construction contract.
+szse_credit_reserve_rate = { value = szse_banking_b1_rate min = szse_banking_b2_rate min = szse_banking_b3_rate }
+szse_credit_purpose = { value = 1 if = { limit = { has_variable = szse_credit_purpose var:szse_credit_purpose = 2 } value = 2 } }
+szse_credit_term = { value = 1825 if = { limit = { szse_credit_purpose = 2 } value = 730 } }
+szse_credit_buffer_days = { value = 30 }
+szse_credit_attempts_display = { value = 0 if = { limit = { has_variable = szse_credit_attempts } value = var:szse_credit_attempts } }
+szse_credit_funded_display = { value = 0 if = { limit = { has_variable = szse_credit_funded } value = var:szse_credit_funded } }
+szse_credit_demand_display = { value = 0 if = { limit = { has_variable = szse_credit_demand_snapshot } value = var:szse_credit_demand_snapshot } }
+szse_credit_company_request = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_credit_request } value = var:szse_credit_request } } } }
+szse_credit_company_reason = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { has_variable = szse_credit_reason } value = var:szse_credit_reason } } } }
+# Credit recovery adapter v1
+# Finance scan adapter v2
+# Business lending adapter v2
+# Loan duration adapter v1

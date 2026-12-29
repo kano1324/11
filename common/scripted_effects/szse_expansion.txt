@@ -1,0 +1,149 @@
+﻿# Registry scope. Monthly once; caches three candidates without spending.
+szse_xp_plan_effect = {
+ if = { limit = { szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 1
+                 OR = { NOT = { has_variable = szse_xp_year } NOT = { has_variable = szse_xp_sites } NOT = { has_variable = szse_xp_month } var:szse_xp_month < szse_fin_month_key } }
+  set_variable = { name = szse_xp_month value = szse_fin_month_key }
+  set_variable = { name = szse_xp_date value = game_date }
+  set_variable = { name = szse_xp_year value = year }
+  set_variable = { name = szse_xp_month_number value = szse_fin_month_number }
+  set_variable = { name = szse_xp_dom value = szse_fin_day_in_month }
+  set_variable = { name = szse_xp_count value = 0 }
+  save_scope_as = szse_xp_record
+  save_temporary_scope_as = szse_eval_record
+  szse_pj_migrate_effect = yes
+  var:szse_reg_issuer = { szse_scan_pj_survey_begin_effect = yes }
+  szse_fp_plan_rate_end_effect = yes
+  var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+  var:szse_reg_issuer = { save_temporary_scope_as = szse_eval_country }
+  set_variable = { name = szse_xp_sites value = 0 }
+  set_variable = { name = szse_xp_loss value = 0 }
+  set_variable = { name = szse_xp_staff value = 0 }
+  set_variable = { name = szse_xp_infra value = 0 }
+  set_variable = { name = szse_xp_capacity value = 0 }
+  set_variable = { name = szse_xp_queued value = 0 }
+  set_variable = { name = szse_xp_weak value = 0 }
+  set_variable = { name = szse_xp_feasible value = 0 }
+  remove_variable = szse_xp_target_1
+  set_variable = { name = szse_xp_score_1 value = 0 }
+  remove_variable = szse_xp_target_2
+  set_variable = { name = szse_xp_score_2 value = 0 }
+  remove_variable = szse_xp_target_3
+  set_variable = { name = szse_xp_score_3 value = 0 }
+  var:szse_reg_issuer = {
+   every_scope_building = {
+    limit = { szse_xp_primary_industry = yes level > 0 state = { owner = scope:szse_eval_country } }
+    save_scope_as = szse_xp_candidate_building
+    scope:szse_xp_record = {
+     set_variable = { name = szse_pj_candidate value = scope:szse_xp_candidate_building }
+     szse_fp_prepare_effect = yes
+    }
+    scope:szse_xp_record = { change_variable = { name = szse_xp_sites add = 1 } }
+    # Mutually exclusive reasons: each surveyed site counts exactly once.
+    if = { limit = { weekly_profit <= 0 }
+     scope:szse_xp_record = { change_variable = { name = szse_xp_loss add = 1 } } }
+    else_if = { limit = { occupancy < 0.85 }
+     scope:szse_xp_record = { change_variable = { name = szse_xp_staff add = 1 } } }
+    else_if = { limit = { state = { infrastructure_delta < 0 } }
+     scope:szse_xp_record = { change_variable = { name = szse_xp_infra add = 1 } } }
+    else_if = { limit = { OR = { level >= 256 szse_xp_can_expand_here = no } }
+     scope:szse_xp_record = { change_variable = { name = szse_xp_capacity add = 1 } } }
+    else_if = { limit = { OR = { is_under_construction = yes
+     NOT = { scope:szse_xp_record = { szse_pj_site_eligible = { TARGET = var:szse_pj_candidate } } } } }
+     scope:szse_xp_record = { change_variable = { name = szse_xp_queued add = 1 } } }
+    else = {
+     scope:szse_xp_record = { szse_fp_plan_rate_ensure_effect = yes }
+     if = { limit = { szse_fp_profit_viable = no }
+      scope:szse_xp_record = { change_variable = { name = szse_xp_weak add = 1 } } }
+     else = {
+      scope:szse_xp_record = { change_variable = { name = szse_xp_feasible add = 1 } }
+      if = { limit = { szse_xp_candidate = yes
+       scope:szse_xp_record = { szse_pj_site_eligible = { TARGET = var:szse_pj_candidate } } }
+      save_scope_as = szse_xp_candidate_building
+      scope:szse_xp_record = {
+       set_variable = { name = szse_xp_candidate_score value = scope:szse_xp_candidate_building.szse_fp_profit_after }
+       if = { limit = { var:szse_xp_candidate_score > var:szse_xp_score_1 }
+        if = { limit = { exists = var:szse_xp_target_2 }
+         set_variable = { name = szse_xp_target_3 value = var:szse_xp_target_2 }
+         set_variable = { name = szse_xp_score_3 value = var:szse_xp_score_2 }
+         set_variable = { name = szse_xp_profit_3 value = var:szse_xp_profit_2 }
+         set_variable = { name = szse_xp_minimum_3 value = var:szse_xp_minimum_2 }
+         set_variable = { name = szse_xp_levels_3 value = var:szse_xp_levels_2 }
+         set_variable = { name = szse_xp_pending_3 value = var:szse_xp_pending_2 }
+         set_variable = { name = szse_xp_rate_3 value = var:szse_xp_rate_2 }
+        }
+        if = { limit = { exists = var:szse_xp_target_1 }
+         set_variable = { name = szse_xp_target_2 value = var:szse_xp_target_1 }
+         set_variable = { name = szse_xp_score_2 value = var:szse_xp_score_1 }
+         set_variable = { name = szse_xp_profit_2 value = var:szse_xp_profit_1 }
+         set_variable = { name = szse_xp_minimum_2 value = var:szse_xp_minimum_1 }
+         set_variable = { name = szse_xp_levels_2 value = var:szse_xp_levels_1 }
+         set_variable = { name = szse_xp_pending_2 value = var:szse_xp_pending_1 }
+         set_variable = { name = szse_xp_rate_2 value = var:szse_xp_rate_1 }
+        }
+        set_variable = { name = szse_xp_target_1 value = scope:szse_xp_candidate_building }
+        set_variable = { name = szse_xp_score_1 value = var:szse_xp_candidate_score }
+        set_variable = { name = szse_xp_profit_1 value = scope:szse_xp_candidate_building.szse_fp_profit_per_level }
+        set_variable = { name = szse_xp_minimum_1 value = scope:szse_xp_candidate_building.szse_fp_min_profit }
+        set_variable = { name = szse_xp_levels_1 value = scope:szse_xp_candidate_building.szse_fp_capacity }
+        set_variable = { name = szse_xp_pending_1 value = scope:szse_xp_candidate_building.szse_fp_pending }
+        set_variable = { name = szse_xp_rate_1 value = szse_pj_effective_finance_rate }
+       }
+       else_if = { limit = { var:szse_xp_candidate_score > var:szse_xp_score_2 }
+        if = { limit = { exists = var:szse_xp_target_2 }
+         set_variable = { name = szse_xp_target_3 value = var:szse_xp_target_2 }
+         set_variable = { name = szse_xp_score_3 value = var:szse_xp_score_2 }
+         set_variable = { name = szse_xp_profit_3 value = var:szse_xp_profit_2 }
+         set_variable = { name = szse_xp_minimum_3 value = var:szse_xp_minimum_2 }
+         set_variable = { name = szse_xp_levels_3 value = var:szse_xp_levels_2 }
+         set_variable = { name = szse_xp_pending_3 value = var:szse_xp_pending_2 }
+         set_variable = { name = szse_xp_rate_3 value = var:szse_xp_rate_2 }
+        }
+        set_variable = { name = szse_xp_target_2 value = scope:szse_xp_candidate_building }
+        set_variable = { name = szse_xp_score_2 value = var:szse_xp_candidate_score }
+        set_variable = { name = szse_xp_profit_2 value = scope:szse_xp_candidate_building.szse_fp_profit_per_level }
+        set_variable = { name = szse_xp_minimum_2 value = scope:szse_xp_candidate_building.szse_fp_min_profit }
+        set_variable = { name = szse_xp_levels_2 value = scope:szse_xp_candidate_building.szse_fp_capacity }
+        set_variable = { name = szse_xp_pending_2 value = scope:szse_xp_candidate_building.szse_fp_pending }
+        set_variable = { name = szse_xp_rate_2 value = szse_pj_effective_finance_rate }
+       }
+       else_if = { limit = { var:szse_xp_candidate_score > var:szse_xp_score_3 }
+        set_variable = { name = szse_xp_target_3 value = scope:szse_xp_candidate_building }
+        set_variable = { name = szse_xp_score_3 value = var:szse_xp_candidate_score }
+        set_variable = { name = szse_xp_profit_3 value = scope:szse_xp_candidate_building.szse_fp_profit_per_level }
+        set_variable = { name = szse_xp_minimum_3 value = scope:szse_xp_candidate_building.szse_fp_min_profit }
+        set_variable = { name = szse_xp_levels_3 value = scope:szse_xp_candidate_building.szse_fp_capacity }
+        set_variable = { name = szse_xp_pending_3 value = scope:szse_xp_candidate_building.szse_fp_pending }
+        set_variable = { name = szse_xp_rate_3 value = szse_pj_effective_finance_rate }
+       }
+      }
+      }
+     }
+    }
+
+   }
+  }
+  remove_variable = szse_pj_candidate
+  if = { limit = { exists = var:szse_xp_target_1 } change_variable = { name = szse_xp_count add = 1 } }
+  if = { limit = { exists = var:szse_xp_target_2 } change_variable = { name = szse_xp_count add = 1 } }
+  if = { limit = { exists = var:szse_xp_target_3 } change_variable = { name = szse_xp_count add = 1 } }
+  var:szse_reg_issuer = { szse_scan_pj_survey_end_effect = yes }
+  szse_fp_plan_rate_end_effect = yes
+ }
+}
+# The survey changes candidate diagnostics only, never loans or policy.
+# The identity is cleared before later credit, repayment and construction actions.
+szse_fp_plan_rate_begin_effect = {
+ clear_saved_scope = szse_fp_plan_rate_record
+ save_temporary_scope_value_as = { name = szse_fp_plan_rate_value value = szse_pj_effective_finance_rate_live }
+ save_scope_as = szse_fp_plan_rate_record
+}
+szse_fp_plan_rate_end_effect = {
+ clear_saved_scope = szse_fp_plan_rate_record
+}
+szse_fp_plan_rate_ensure_effect = {
+ if = { limit = { NOT = { exists = scope:szse_fp_plan_rate_record } }
+  szse_fp_plan_rate_begin_effect = yes }
+ else_if = { limit = { NOT = { scope:szse_fp_plan_rate_record = this } }
+  szse_fp_plan_rate_begin_effect = yes }
+}
+# Finance scan adapter v2

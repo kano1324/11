@@ -1,0 +1,10 @@
+﻿l_simp_chinese:
+ SZSE_OFFER_TITLE:0 "认购合同准备"
+ SZSE_OFFER_NOTICE:0 "本栏只核验并保存公司及本次申请条款，不扣款或发股。实际认购使用上方的股本与公开发行操作；资产债务和承诺履约仍受当前代理范围限制。"
+ SZSE_OFFER_PREPARE:0 "核验并固定本次发行条款"
+ SZSE_OFFER_SNAPSHOT:0 "条款档案 [Company.MakeScope.ScriptValue('szse_offer_serial_display')|0]　申请代次 [Company.MakeScope.ScriptValue('szse_offer_generation_display')|0]\n条款保留在证券档案内；不代表已经付款或发行。"
+ SZSE_OFFER_LAB_TITLE:0 "开发测试：公司绑定认购"
+ SZSE_OFFER_LAB_NOTICE:0 "仅用于独立测试存档。复用隔离认购余额，不新增现金，不向真实公司发股或付款。绑定当前筹备通过的公司；不足退款会增加该公司路演挫折。身份或条款变化立即退款，不处罚新申请。"
+ SZSE_OFFER_FUNDED:0 "绑定公司：测试250／100／50股足额认购"
+ SZSE_OFFER_SHORTFALL:0 "绑定公司：测试100／100／0股不足退款"
+ SZSE_OFFER_LAB_STATE:0 "绑定标记 [GetPlayer.MakeScope.ScriptValue('szse_sub_bound_display')|0]　条款档案 [GetPlayer.MakeScope.ScriptValue('szse_sub_bound_serial_display')|0]\n当前冻结合同有效 [GetPlayer.MakeScope.ScriptValue('szse_offer_bound_usable')|0]（终态为0）"

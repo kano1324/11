@@ -1,0 +1,1 @@
+﻿# Disabled temporary test fixture. No scripted GUI or effects.

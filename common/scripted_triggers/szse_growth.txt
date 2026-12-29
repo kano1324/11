@@ -1,0 +1,11 @@
+﻿szse_gr_reports_valid = {
+ var:szse_reg_company = {
+  has_variable = szse_fin_h_1_valid has_variable = szse_fin_h_0_valid
+  has_variable = szse_fin_h_1_days has_variable = szse_fin_h_0_days
+  has_variable = szse_fin_h_1_owned has_variable = szse_fin_h_1_productivity
+  var:szse_fin_h_0_valid = 1 var:szse_fin_h_1_valid = 1
+  var:szse_fin_h_0_days > 0 var:szse_fin_h_1_days > 0
+  var:szse_fin_h_0_end_month = szse_fin_month_key
+  var:szse_fin_h_1_end_month = var:szse_fin_h_0_month
+ }
+}

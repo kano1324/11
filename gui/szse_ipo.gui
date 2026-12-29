@@ -1,0 +1,66 @@
+﻿types szse_ipo_types {
+    type szse_company_ipo = flowcontainer {
+        direction = vertical spacing = 8
+        button = {
+            using = default_button size = { 508 38 }
+            text = "SZSE_IPO_APPLY" tooltip = "SZSE_IPO_APPLY_TT"
+            enabled = "[GetScriptedGui('szse_ipo_apply').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_ipo_target', Company.MakeScope).End)]"
+            onclick = "[GetScriptedGui('szse_ipo_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_ipo_target', Company.MakeScope).End)]"
+         fontsize = 18 }
+        flowcontainer = {
+            direction = vertical spacing = 8
+            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_operational_status'), '(CFixedPoint)1')]"
+            button = {
+                using = default_button size = { 508 36 }
+                text = "SZSE_IPO_RECOVER" tooltip = "SZSE_IPO_RECOVER_TT"
+                visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_ipo_needs_recovery'), '(CFixedPoint)1')]"
+                enabled = "[GetScriptedGui('szse_ipo_recover').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('szse_ipo_recover').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+             fontsize = 18 }
+            szse_text = {
+                text = "SZSE_IPO_STAGE_1_ACTIVE"
+                visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)1')]"
+            }
+            szse_text = {
+                text = "SZSE_IPO_STAGE_2_ACTIVE"
+                visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)2')]"
+            }
+            szse_text = {
+                text = "SZSE_IPO_STAGE_3_ACTIVE"
+                visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_stage_display'), '(CFixedPoint)3')]"
+            }
+            szse_text = { text = "SZSE_IPO_STATUS" tooltip = "SZSE_IPO_SCORE_NOTICE" }
+            gold_progressbar_horizontal = {
+                size = { 508 24 }
+                blockoverride "values" {
+                    min = 0 max = 1
+                    value = "[FixedPointToFloat(Company.MakeScope.ScriptValue('szse_ipo_progress'))]"
+                }
+            }
+            szse_text = {
+                text = "SZSE_IPO_PENDING"
+                visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_choice_pending_display'), '(CFixedPoint)1')]"
+            }
+        }
+        szse_text = { text = "SZSE_IPO_READY" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_operational_status'), '(CFixedPoint)2')]" }
+        flowcontainer = {
+            direction = vertical spacing = 8
+            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_operational_status'), '(CFixedPoint)3')]"
+            szse_text = { text = "SZSE_IPO_FAILED" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_cooldown_days_remaining'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COOLDOWN_OVER" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_cooldown_days_remaining'), '(CFixedPoint)0')]" }
+        }
+        szse_text = { text = "SZSE_IPO_SUSPENDED" visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_operational_status'), '(CFixedPoint)4')]" }
+        flowcontainer = {
+            direction = vertical spacing = 8
+            visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_commitments_visible'), '(CFixedPoint)1')]"
+            szse_heading = { text = "SZSE_IPO_COMMITMENTS_TITLE" }
+            szse_text = { text = "SZSE_IPO_COMMITMENT_PUBLIC" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_public_share_display'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COMMITMENT_DISCOUNT" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_discount_display'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COMMITMENT_EXPANSION" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_expansion_share_display'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COMMITMENT_GUARANTEE" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_guarantee_required_display'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COMMITMENT_REDISCLOSE" visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_ipo_redisclosure_required_display'), '(CFixedPoint)0')]" }
+            szse_text = { text = "SZSE_IPO_COMMITMENTS_NOTICE" }
+        }
+    }
+}
+# Reserve safety and readable tables v1

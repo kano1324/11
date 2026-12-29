@@ -1,0 +1,52 @@
+﻿l_english:
+ # === v1.0.0 National Stock Exchange Building & Production Methods ===
+ bg_szse_stock_exchange:0 "National Stock Exchange"
+ building_szse_stock_exchange:0 "National Stock Exchange"
+ szse_exchange_max_level_tt:0 "National Stock Exchange is capped at Level 5 per state"
+ pmg_szse_exchange_floor:0 "Trading Floor System"
+ pm_szse_exchange_curb:0 "Open-Outcry Trading Floor"
+ pm_szse_exchange_ticker:0 "Telegraph Ticker Floor"
+ pm_szse_exchange_clearing:0 "International Clearing House"
+
+ # === 8 Iconic Historic Stock Exchange Landmarks (Conquerable!) ===
+ szse_ext_v10_landmark_lse:0 "Historic Financial Landmark: London Stock Exchange (LSE)"
+ szse_ext_v10_landmark_paris:0 "Historic Financial Landmark: Bourse de Paris"
+ szse_ext_v10_landmark_nyse:0 "Historic Financial Landmark: New York Stock Exchange (Wall Street)"
+ szse_ext_v10_landmark_shanghai:0 "Historic Financial Landmark: Shanghai Stock Exchange (SSE)"
+ szse_ext_v10_landmark_berlin:0 "Historic Financial Landmark: Berliner Börse"
+ szse_ext_v10_landmark_vienna:0 "Historic Financial Landmark: Wiener Börse"
+ szse_ext_v10_landmark_tokyo:0 "Historic Financial Landmark: Tokyo Stock Exchange (TSE)"
+ szse_ext_v10_landmark_amsterdam:0 "Historic Financial Landmark: Amsterdam Stock Exchange (AEX)"
+
+ # === Central Bank QE Currency Depreciation / Inflation Modifiers ===
+ szse_ext_v10_infl_t1:0 "Central Bank QE: Mild Depreciation (75-89% Backing)"
+ szse_ext_v10_infl_t2:0 "Central Bank QE: Significant Inflation (55-74% Backing)"
+ szse_ext_v10_infl_t3:0 "Central Bank QE: Runaway Debasement (<55% Backing)"
+
+ # === UI Strings: Exchange Landmarks, Central Bank QE/QT & Refund All ===
+ SZSE_V10_EXCHANGE_SUMMARY:0 "National Stock Exchange: #high Lv [GetPlayer.MakeScope.ScriptValue('szse_v10_exchange_levels')|0]#! · Historic Landmarks: #high [GetPlayer.MakeScope.ScriptValue('szse_v10_landmark_count')|0]#! (WFC Score #p +[GetPlayer.MakeScope.ScriptValue('szse_v10_exchange_wfc_bonus')|0]#!)"
+ SZSE_V10_EXCHANGE_TT:0 "After researching Stock Exchange, build and expand the National Stock Exchange (max Lv 5) in your capital or any of the 8 historic world financial hubs (London, Paris, New York, Shanghai, Berlin, Vienna, Tokyo, Amsterdam). Completing it in a historic hub activates its conquerable Financial Landmark!"
+
+ SZSE_V10_QE_TITLE:0 "Central Bank QE & Quantitative Tightening (QT)"
+ SZSE_V10_QE_BACKING_LBL:0 "Currency Gold-Backing Index"
+ SZSE_V10_QE_BACKING_VAL:0 "#high [GetPlayer.MakeScope.ScriptValue('szse_cb_currency_backing')|1]%#!"
+ SZSE_V10_QE_BACKING_TT:0 "Measures real gold purchasing power of paper money (100% parity).\n90-100% Sound · 75-89% Mild Inflation (+4% trade, +1% rate) · 55-74% Significant Depreciation (+3% rate, Petty Bourgeoisie upset, -14 credit) · <55% Runaway Debasement (+6% rate, -28 credit, severe unrest)!"
+ SZSE_V10_QE_BAL_LBL:0 "Central Bank QE Debt (3% p.a. Interest)"
+ SZSE_V10_QE_BAL_VAL:0 "#high @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_balance')|0]#! (@money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_monthly_interest')|0]/mo)"
+ SZSE_V10_QE_BAL_TT:0 "Current QE Issuance Ceiling: @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_cap')|0] (Remaining Room @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_room')|0])\nCumulative CB Interest Paid: @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_total_interest')|0]. Unpaid CB interest compounds onto QE debt!"
+ SZSE_V10_QE_GOLD_PARITY_LINE:0 "Currency Parity: £100 Paper ≈ #high £[GetPlayer.MakeScope.ScriptValue('szse_cb_currency_backing')|1]#! Gold Purchasing Power (QE Room @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_room')|0])"
+ SZSE_V10_QE_GOLD_LOCKED:0 "#n Central Bank QE money printing is forbidden under the Classical Gold Standard! Switch above to Free Banking, Independent CB, or Fiat Credit first.#!"
+
+ SZSE_V10_BTN_QE_100K:0 "QE Issue +£100k"
+ SZSE_V10_BTN_QE_100K_TT:0 "Central Bank issues £100,000 credit money into State Securities Cash, adding to QE debt and eroding the Currency Gold-Backing Index."
+ SZSE_V10_BTN_QE_1M:0 "QE Issue +£1M"
+ SZSE_V10_BTN_QE_1M_TT:0 "Emergency large-empire QE: issues £1,000,000 credit money into State Securities Cash with a major hit to currency backing and inflation!"
+ SZSE_V10_BTN_QE_BANKS:0 "QE Rescue Banks £100k"
+ SZSE_V10_BTN_QE_BANKS_TT:0 "Central Bank injects £100,000 newly issued liquidity (40k/40k/20k) directly into commercial bank reserves & equity, clearing bank-run panic at the cost of QE debt."
+ SZSE_V10_BTN_QT_100K:0 "QT Refund £100k"
+ SZSE_V10_BTN_QT_100K_TT:0 "Burns up to £100,000 real State Securities Cash to retire Central Bank QE debt, restoring currency gold-backing and sovereign credit."
+ SZSE_V10_BTN_QT_ALL:0 "QT Refund All"
+ SZSE_V10_BTN_QT_ALL_TT:0 "Uses available State Securities Cash to retire as much of the @money![GetPlayer.MakeScope.ScriptValue('szse_cb_qe_balance')|0] Central Bank QE debt as possible in one click, clearing inflation penalties!"
+
+ SZSE_V10_BTN_BUYBACK_ALL:0 "Refund All Domestic Bonds ([GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_count')|0] lots)"
+ SZSE_V10_BTN_BUYBACK_ALL_TT:0 "Retires all affordable domestic sovereign bond lots at live present value in one click ([GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_count')|0] lots, est. cost @money![GetPlayer.MakeScope.ScriptValue('szse_v10_buyback_all_cost')|0]; strict conservation + dead container GC).\nProjected Debt Burden D drops from #high [GetPlayer.MakeScope.ScriptValue('szse_bus_d')|1]%#! to #p [GetPlayer.MakeScope.ScriptValue('szse_v10_d_after_buyback_all')|1]%#!."

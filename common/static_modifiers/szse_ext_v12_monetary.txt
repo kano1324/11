@@ -1,0 +1,32 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.2.0 - Static Modifiers
+# Central Bank Yield Curve Control (YCC) Active Peg & Peg Collapse Crisis
+# All modifier keys verified against Victoria 3 1.15.3 modifier_type_definitions.
+# ==============================================================================
+
+szse_ext_v12_ycc_active_mod = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_add = -0.01
+}
+
+szse_ext_v12_ycc_collapse = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	country_loan_interest_rate_add = 0.04
+	state_radicals_from_political_movements_mult = 0.20
+	state_capitalists_investment_pool_efficiency_mult = -0.15
+	country_prestige_mult = -0.10
+}
+
+szse_ext_v12_ycc_austerity = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_loan_interest_rate_add = 0.02
+	state_radicals_from_political_movements_mult = 0.12
+	country_minting_mult = -0.10
+}
+
+szse_ext_v12_ycc_deval_shock = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_export_advantage_mult = 0.10
+	state_import_advantage_mult = -0.20
+	state_radicals_from_political_movements_mult = 0.25
+}

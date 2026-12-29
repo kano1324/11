@@ -1,0 +1,189 @@
+﻿# No cash is created. Pool series include available + frozen cash.
+szse_tr_sample_effect = {
+    if = { limit = { has_variable = szse_schema_version OR = { NOT = { has_variable = szse_tr_month } var:szse_tr_month < szse_fin_month_key } }
+        if = { limit = { NOT = { has_variable = szse_tr_count } } set_variable = { name = szse_tr_count value = 0 } }
+if = { limit = { var:szse_tr_count >= 11 }
+set_variable = { name = szse_tr_h_11_month value = var:szse_tr_h_10_month }
+set_variable = { name = szse_tr_h_11_state value = var:szse_tr_h_10_state }
+set_variable = { name = szse_tr_h_11_company value = var:szse_tr_h_10_company }
+set_variable = { name = szse_tr_h_11_household value = var:szse_tr_h_10_household }
+set_variable = { name = szse_tr_h_11_index value = var:szse_tr_h_10_index }
+set_variable = { name = szse_tr_h_11_index_valid value = var:szse_tr_h_10_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 10 }
+set_variable = { name = szse_tr_h_10_month value = var:szse_tr_h_9_month }
+set_variable = { name = szse_tr_h_10_state value = var:szse_tr_h_9_state }
+set_variable = { name = szse_tr_h_10_company value = var:szse_tr_h_9_company }
+set_variable = { name = szse_tr_h_10_household value = var:szse_tr_h_9_household }
+set_variable = { name = szse_tr_h_10_index value = var:szse_tr_h_9_index }
+set_variable = { name = szse_tr_h_10_index_valid value = var:szse_tr_h_9_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 9 }
+set_variable = { name = szse_tr_h_9_month value = var:szse_tr_h_8_month }
+set_variable = { name = szse_tr_h_9_state value = var:szse_tr_h_8_state }
+set_variable = { name = szse_tr_h_9_company value = var:szse_tr_h_8_company }
+set_variable = { name = szse_tr_h_9_household value = var:szse_tr_h_8_household }
+set_variable = { name = szse_tr_h_9_index value = var:szse_tr_h_8_index }
+set_variable = { name = szse_tr_h_9_index_valid value = var:szse_tr_h_8_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 8 }
+set_variable = { name = szse_tr_h_8_month value = var:szse_tr_h_7_month }
+set_variable = { name = szse_tr_h_8_state value = var:szse_tr_h_7_state }
+set_variable = { name = szse_tr_h_8_company value = var:szse_tr_h_7_company }
+set_variable = { name = szse_tr_h_8_household value = var:szse_tr_h_7_household }
+set_variable = { name = szse_tr_h_8_index value = var:szse_tr_h_7_index }
+set_variable = { name = szse_tr_h_8_index_valid value = var:szse_tr_h_7_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 7 }
+set_variable = { name = szse_tr_h_7_month value = var:szse_tr_h_6_month }
+set_variable = { name = szse_tr_h_7_state value = var:szse_tr_h_6_state }
+set_variable = { name = szse_tr_h_7_company value = var:szse_tr_h_6_company }
+set_variable = { name = szse_tr_h_7_household value = var:szse_tr_h_6_household }
+set_variable = { name = szse_tr_h_7_index value = var:szse_tr_h_6_index }
+set_variable = { name = szse_tr_h_7_index_valid value = var:szse_tr_h_6_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 6 }
+set_variable = { name = szse_tr_h_6_month value = var:szse_tr_h_5_month }
+set_variable = { name = szse_tr_h_6_state value = var:szse_tr_h_5_state }
+set_variable = { name = szse_tr_h_6_company value = var:szse_tr_h_5_company }
+set_variable = { name = szse_tr_h_6_household value = var:szse_tr_h_5_household }
+set_variable = { name = szse_tr_h_6_index value = var:szse_tr_h_5_index }
+set_variable = { name = szse_tr_h_6_index_valid value = var:szse_tr_h_5_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 5 }
+set_variable = { name = szse_tr_h_5_month value = var:szse_tr_h_4_month }
+set_variable = { name = szse_tr_h_5_state value = var:szse_tr_h_4_state }
+set_variable = { name = szse_tr_h_5_company value = var:szse_tr_h_4_company }
+set_variable = { name = szse_tr_h_5_household value = var:szse_tr_h_4_household }
+set_variable = { name = szse_tr_h_5_index value = var:szse_tr_h_4_index }
+set_variable = { name = szse_tr_h_5_index_valid value = var:szse_tr_h_4_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 4 }
+set_variable = { name = szse_tr_h_4_month value = var:szse_tr_h_3_month }
+set_variable = { name = szse_tr_h_4_state value = var:szse_tr_h_3_state }
+set_variable = { name = szse_tr_h_4_company value = var:szse_tr_h_3_company }
+set_variable = { name = szse_tr_h_4_household value = var:szse_tr_h_3_household }
+set_variable = { name = szse_tr_h_4_index value = var:szse_tr_h_3_index }
+set_variable = { name = szse_tr_h_4_index_valid value = var:szse_tr_h_3_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 3 }
+set_variable = { name = szse_tr_h_3_month value = var:szse_tr_h_2_month }
+set_variable = { name = szse_tr_h_3_state value = var:szse_tr_h_2_state }
+set_variable = { name = szse_tr_h_3_company value = var:szse_tr_h_2_company }
+set_variable = { name = szse_tr_h_3_household value = var:szse_tr_h_2_household }
+set_variable = { name = szse_tr_h_3_index value = var:szse_tr_h_2_index }
+set_variable = { name = szse_tr_h_3_index_valid value = var:szse_tr_h_2_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 2 }
+set_variable = { name = szse_tr_h_2_month value = var:szse_tr_h_1_month }
+set_variable = { name = szse_tr_h_2_state value = var:szse_tr_h_1_state }
+set_variable = { name = szse_tr_h_2_company value = var:szse_tr_h_1_company }
+set_variable = { name = szse_tr_h_2_household value = var:szse_tr_h_1_household }
+set_variable = { name = szse_tr_h_2_index value = var:szse_tr_h_1_index }
+set_variable = { name = szse_tr_h_2_index_valid value = var:szse_tr_h_1_index_valid }
+}
+if = { limit = { var:szse_tr_count >= 1 }
+set_variable = { name = szse_tr_h_1_month value = var:szse_tr_h_0_month }
+set_variable = { name = szse_tr_h_1_state value = var:szse_tr_h_0_state }
+set_variable = { name = szse_tr_h_1_company value = var:szse_tr_h_0_company }
+set_variable = { name = szse_tr_h_1_household value = var:szse_tr_h_0_household }
+set_variable = { name = szse_tr_h_1_index value = var:szse_tr_h_0_index }
+set_variable = { name = szse_tr_h_1_index_valid value = var:szse_tr_h_0_index_valid }
+}
+set_variable = { name = szse_tr_h_0_state value = szse_tr_state_source }
+set_variable = { name = szse_tr_h_0_company value = szse_tr_company_source }
+set_variable = { name = szse_tr_h_0_household value = szse_tr_household_source }
+
+        save_scope_as = szse_tr_country
+set_variable = { name = szse_fe_index_clean value = 1 }
+
+        set_variable = { name = szse_tr_index_return_sum value = 0 }
+        set_variable = { name = szse_tr_index_members value = 0 }
+        set_variable = { name = szse_tr_index_total_weight value = 0 }
+        szse_fr_expected_begin_effect = yes
+        every_company = {
+            limit = { has_variable = szse_security_listed var:szse_security_listed = 1 has_variable = szse_security_reference_price var:szse_security_reference_price > 0 has_variable = szse_security_quote_month var:szse_security_quote_month = szse_fin_month_key }
+            save_temporary_scope_value_as = { name = idx_w value = szse_ext_company_index_weight }
+            scope:szse_tr_country = { change_variable = { name = szse_tr_index_total_weight add = scope:idx_w } }
+            if = { limit = { has_variable = szse_tr_last_price var:szse_tr_last_price > 0 has_variable = szse_tr_last_month var:szse_tr_last_month = szse_tr_previous_month }
+                if = {
+                    limit = { has_variable = szse_split_rebase_month }
+                    # Split-neutral: mechanical stock splits never distort the Market Index!
+                    scope:szse_tr_country = {
+                        change_variable = { name = szse_tr_index_return_sum add = scope:idx_w }
+                        change_variable = { name = szse_tr_index_members add = scope:idx_w }
+                    }
+                    remove_variable = szse_split_rebase_month
+                }
+                else = {
+                    save_temporary_scope_value_as = { name = idx_ret value = { value = szse_tr_company_return min = 0.50 max = 2.00 multiply = scope:idx_w } }
+                    scope:szse_tr_country = {
+                        change_variable = { name = szse_tr_index_return_sum add = scope:idx_ret }
+                        change_variable = { name = szse_tr_index_members add = scope:idx_w }
+                    }
+                }
+            }
+            else_if = { limit = { has_variable = szse_split_rebase_month } remove_variable = szse_split_rebase_month }
+            # Track revisions in the existing component pass; do not rewrite index history.
+if = { limit = { OR = { NOT = { has_variable = szse_fe_index_revision }
+ var:szse_fe_index_revision != szse_fe_company_revision } }
+ scope:szse_tr_country = { set_variable = { name = szse_fe_index_clean value = 0 } } }
+set_variable = { name = szse_fe_index_revision value = szse_fe_company_revision }
+set_variable = { name = szse_tr_last_price value = var:szse_security_reference_price }
+            set_variable = { name = szse_tr_last_month value = szse_fin_month_key }
+if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { szse_sc_monthly_observe_effect = yes
+ szse_fr_expected_record_effect = yes } }
+        }
+        # Include Subject Companies directly in the Overlord's Market Index Weight!
+        if = {
+            limit = { has_variable_list = szse_ext_subject_companies }
+            every_in_list = {
+                variable = szse_ext_subject_companies
+                limit = { exists = this has_variable = szse_sub_listed has_variable = szse_security_reference_price var:szse_security_reference_price > 0 }
+                save_temporary_scope_value_as = { name = idx_w value = szse_ext_company_index_weight }
+                scope:szse_tr_country = { change_variable = { name = szse_tr_index_total_weight add = scope:idx_w } }
+                if = { limit = { has_variable = szse_tr_last_price var:szse_tr_last_price > 0 has_variable = szse_tr_last_month var:szse_tr_last_month = szse_tr_previous_month }
+                    if = {
+                        limit = { has_variable = szse_split_rebase_month }
+                        # Split-neutral: mechanical stock splits never distort the Market Index!
+                        scope:szse_tr_country = {
+                            change_variable = { name = szse_tr_index_return_sum add = scope:idx_w }
+                            change_variable = { name = szse_tr_index_members add = scope:idx_w }
+                        }
+                        remove_variable = szse_split_rebase_month
+                    }
+                    else = {
+                        save_temporary_scope_value_as = { name = idx_ret value = { value = szse_tr_company_return min = 0.50 max = 2.00 multiply = scope:idx_w } }
+                        scope:szse_tr_country = {
+                            change_variable = { name = szse_tr_index_return_sum add = scope:idx_ret }
+                            change_variable = { name = szse_tr_index_members add = scope:idx_w }
+                        }
+                    }
+                }
+                else_if = { limit = { has_variable = szse_split_rebase_month } remove_variable = szse_split_rebase_month }
+                set_variable = { name = szse_tr_last_price value = var:szse_security_reference_price }
+                set_variable = { name = szse_tr_last_month value = szse_fin_month_key }
+            }
+        }
+        szse_sc_cache_finish_effect = yes
+        set_variable = { name = szse_tr_h_0_index_valid value = 0 }
+        set_variable = { name = szse_tr_h_0_index value = 0 }
+        if = { limit = { var:szse_tr_index_members > 0 }
+            if = { limit = { NOT = { has_variable = szse_tr_index_level } } set_variable = { name = szse_tr_index_level value = 100 } }
+            set_variable = { name = szse_tr_index_level value = szse_tr_index_next }
+            set_variable = { name = szse_tr_h_0_index value = var:szse_tr_index_level }
+            set_variable = { name = szse_tr_h_0_index_valid value = 1 }
+        }
+        else = { remove_variable = szse_tr_index_level }
+        set_variable = { name = szse_tr_h_0_month value = szse_fin_month_key }
+        set_variable = { name = szse_tr_month value = szse_fin_month_key }
+        change_variable = { name = szse_tr_count add = 1 }
+        clamp_variable = { name = szse_tr_count max = 12 min = 0 }
+        szse_viz_monthly_cache_effect = yes
+    }
+}
+# Financial events adapter v1
+
+# Securities credit adapter v1
+
+# Observed finance readings adapter v3

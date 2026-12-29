@@ -1,0 +1,160 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v0.9.0 - Native Diplomatic Actions (4.2 & 4.3)
+# 1. szse_directed_loan     : Strategic Directed Sovereign Loan (£50k -> real 10Y bond + leverage)
+# 2. szse_debt_collection   : Creditor Debt Collection (Gunboat Play / Customs Receivership / Debt-to-Equity)
+# 3. szse_financial_shield  : Financial Bailout Shield (£50k rescue -> -35% leverage resistance)
+# ==============================================================================
+
+szse_directed_loan = {
+	groups = { general }
+	texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds"
+	requires_approval = no
+	should_notify_third_parties = yes
+
+	selectable = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { is_country_type = decentralized }
+		is_revolutionary = no
+	}
+
+	potential = {
+		scope:target_country = {
+			NOT = { is_country_type = decentralized }
+			is_revolutionary = no
+			NOT = { this = root }
+		}
+	}
+
+	possible = {
+		has_variable = szse_state_cash
+		var:szse_state_cash >= 50000
+		NOT = { has_war_with = scope:target_country }
+		NOT = { has_diplomatic_pact = { who = scope:target_country type = szse_financial_sanction } }
+		scope:target_country = {
+			NOT = { has_modifier = szse_ext_v09_repudiation_pariah }
+			NOT = { has_variable = szse_v09_loan_cd }
+		}
+	}
+
+	accept_effect = {
+		szse_ext_v09_directed_loan_effect = yes
+	}
+
+	ai = {
+		will_propose = { always = no }
+	}
+}
+
+szse_debt_collection = {
+	groups = { general }
+	texture = "gfx/interface/icons/diplomatic_action_icons/da_request_investment_rights.dds"
+	requires_approval = no
+	should_notify_third_parties = yes
+
+	selectable = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { is_country_type = decentralized }
+		is_revolutionary = no
+	}
+
+	potential = {
+		scope:target_country = {
+			NOT = { is_country_type = decentralized }
+			is_revolutionary = no
+			NOT = { this = root }
+		}
+	}
+
+	possible = {
+		NOT = { has_war_with = scope:target_country }
+		scope:target_country = {
+			NOT = { has_variable = szse_v09_collect_cd }
+			OR = {
+				szse_bond_arrears > 0
+				in_default = yes
+				has_modifier = szse_ext_v09_repudiation_pariah
+				has_modifier = szse_ext_v09_forced_haircut_mod
+				has_modifier = szse_ext_haircut_stigma
+			}
+		}
+		save_temporary_scope_as = szse_fex_buyer
+		OR = {
+			scope:target_country = { szse_fex_actor_total_value >= 25000 }
+			AND = {
+				has_variable_list = szse_scan_sv_holdings
+				any_in_list = {
+					variable = szse_scan_sv_holdings
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					has_variable = szse_bond_issuer
+					var:szse_bond_issuer = scope:target_country
+					var:szse_bond_account = 4
+					var:szse_bond_principal >= 10000
+				}
+			}
+		}
+	}
+
+	accept_effect = {
+		scope:target_country = {
+			save_scope_as = szse_debt_target
+			# Set 2-year cooldown immediately on dispatch (prevents Option-D relation spam & popup stacking!)
+			set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
+		}
+		trigger_event = { id = szse_v09_events.1 }
+	}
+
+	ai = {
+		will_propose = { always = no }
+	}
+}
+
+szse_financial_shield = {
+	groups = { general }
+	texture = "gfx/interface/icons/diplomatic_action_icons/da_grant_investment_rights.dds"
+	requires_approval = no
+	should_notify_third_parties = yes
+
+	selectable = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { is_country_type = decentralized }
+		is_revolutionary = no
+	}
+
+	potential = {
+		scope:target_country = {
+			NOT = { is_country_type = decentralized }
+			is_revolutionary = no
+			NOT = { this = root }
+		}
+	}
+
+	possible = {
+		has_variable = szse_state_cash
+		var:szse_state_cash >= 50000
+		NOT = { has_war_with = scope:target_country }
+		NOT = { has_diplomatic_pact = { who = scope:target_country type = rivalry } }
+		NOT = { has_diplomatic_pact = { who = scope:target_country type = szse_financial_sanction } }
+		scope:target_country = {
+			NOT = { has_variable = szse_v09_shield_cd }
+			OR = {
+				szse_ext_calc_credit_rating < 45
+				szse_bond_arrears > 0
+				scaled_debt >= 0.35
+				has_modifier = szse_ext_v09_customs_receivership
+			}
+		}
+	}
+
+	accept_effect = {
+		szse_ext_v09_bailout_shield_effect = yes
+	}
+
+	ai = {
+		will_propose = { always = no }
+	}
+}

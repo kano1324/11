@@ -1,0 +1,102 @@
+# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Financial Magnate Character Traits
+# Granted via v1.1 financial events/interactions only (weight = 0, possible = no
+# so vanilla random character pools are never polluted).
+# ==============================================================================
+
+szse_trait_banking_dynasty = {
+	type = skill
+	texture = "gfx/interface/icons/character_trait_icons/basic_entrepreneur.dds"
+
+	character_modifier = {
+		character_popularity_add = 20
+	}
+
+	country_modifier = {
+		country_loan_interest_rate_add = -0.015
+		country_influence_mult = 0.08
+	}
+
+	interest_group_modifier = {
+		interest_group_pol_str_mult = 0.12
+	}
+
+	possible = {
+		always = no
+	}
+
+	weight = 0
+}
+
+szse_trait_railway_tycoon = {
+	type = skill
+	texture = "gfx/interface/icons/character_trait_icons/engineer.dds"
+
+	character_modifier = {
+		character_popularity_add = 15
+	}
+
+	country_modifier = {
+		country_company_construction_efficiency_bonus_add = 0.08
+		building_railway_throughput_add = 0.08
+	}
+
+	interest_group_modifier = {
+		interest_group_pol_str_mult = 0.10
+		interest_group_approval_add = 2
+	}
+
+	possible = {
+		always = no
+	}
+
+	weight = 0
+}
+
+szse_trait_market_speculator = {
+	type = skill
+	texture = "gfx/interface/icons/character_trait_icons/ambitious.dds"
+
+	character_modifier = {
+		character_popularity_add = 10
+	}
+
+	country_modifier = {
+		state_capitalists_investment_pool_efficiency_mult = 0.12
+		state_radicals_from_political_movements_mult = 0.08
+	}
+
+	interest_group_modifier = {
+		interest_group_pol_str_mult = 0.08
+	}
+
+	possible = {
+		always = no
+	}
+
+	weight = 0
+}
+
+szse_trait_central_banker = {
+	type = skill
+	texture = "gfx/interface/icons/character_trait_icons/cautious.dds"
+
+	character_modifier = {
+		character_popularity_add = 15
+	}
+
+	country_modifier = {
+		country_loan_interest_rate_add = -0.01
+		country_bureaucracy_mult = 0.05
+	}
+
+	interest_group_modifier = {
+		interest_group_approval_add = 2
+	}
+
+	possible = {
+		always = no
+	}
+
+	weight = 0
+}

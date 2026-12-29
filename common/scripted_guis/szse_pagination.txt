@@ -1,0 +1,38 @@
+﻿# UI state only. Navigation never enumerates companies or mutates finance.
+szse_pg_companies_prev = { scope = country
+ is_valid = { is_ai = no szse_pg_companies > 0 }
+ effect = { if = { limit = { is_ai = no szse_pg_companies > 0 }
+ set_variable = { name = szse_pg_companies value = szse_pg_companies }
+ change_variable = { name = szse_pg_companies subtract = 1 }
+ } }
+}
+szse_pg_companies_next = { scope = country
+ is_valid = { is_ai = no szse_pg_companies < szse_pg_last }
+ effect = { if = { limit = { is_ai = no szse_pg_companies < szse_pg_last }
+ set_variable = { name = szse_pg_companies value = szse_pg_companies }
+ change_variable = { name = szse_pg_companies add = 1 }
+ } }
+}
+szse_pg_orders_prev = { scope = country
+ is_valid = { is_ai = no szse_pg_orders > 0 }
+ effect = { if = { limit = { is_ai = no szse_pg_orders > 0 }
+ set_variable = { name = szse_pg_orders value = szse_pg_orders }
+ change_variable = { name = szse_pg_orders subtract = 1 }
+ } }
+}
+szse_pg_orders_next = { scope = country
+ is_valid = { is_ai = no szse_pg_orders < szse_pg_last }
+ effect = { if = { limit = { is_ai = no szse_pg_orders < szse_pg_last }
+ set_variable = { name = szse_pg_orders value = szse_pg_orders }
+ change_variable = { name = szse_pg_orders add = 1 }
+ } }
+}
+szse_pg_select = { scope = country saved_scopes = { szse_pg_company }
+ is_valid = { is_ai = no exists = scope:szse_pg_company scope:szse_pg_company = { owner = root } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_pg_company scope:szse_pg_company = { owner = root } }
+ set_variable = { name = szse_pg_selected value = scope:szse_pg_company }
+ clear_variable_list = szse_pg_selection
+ clear_variable_list = szse_ext_sub_selection
+ add_to_variable_list = { name = szse_pg_selection target = scope:szse_pg_company }
+ } }
+}

@@ -1,0 +1,2 @@
+﻿namespace = szse_sub
+szse_sub.1 = { type = country_event hidden = yes immediate = { szse_sub_settle_effect = yes } }

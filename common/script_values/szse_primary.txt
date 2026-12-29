@@ -1,0 +1,47 @@
+﻿# Integer cents throughout the clearing kernel; no ledger mutations.
+szse_cp_input_total = { value = var:szse_cp_state_cents add = var:szse_cp_company_cents add = var:szse_cp_household_cents }
+szse_cp_raw_total = { value = var:szse_cp_state_raw add = var:szse_cp_company_raw add = var:szse_cp_household_raw }
+szse_pc_today = { value = game_date }
+szse_pc_new_due = { value = game_date add = 7 }
+szse_primary_country_locked = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { OR = { var:szse_pc_status = 1 var:szse_pc_status = 2 } } value = 1 }
+} } }
+szse_pc_days = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { var:szse_pc_status = 1 } value = var:szse_pc_due subtract = game_date min = 0 }
+} } }
+szse_cp_integer_price = { if = { limit = { var:szse_cp_price <= 800000000 } value = { value = var:szse_cp_price divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_price subtract = { value = var:szse_cp_price divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_price floor = yes } }
+szse_cp_integer_minimum = { if = { limit = { var:szse_cp_minimum <= 800000000 } value = { value = var:szse_cp_minimum divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_minimum subtract = { value = var:szse_cp_minimum divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_minimum floor = yes } }
+szse_cp_integer_maximum = { if = { limit = { var:szse_cp_maximum <= 800000000 } value = { value = var:szse_cp_maximum divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_maximum subtract = { value = var:szse_cp_maximum divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_maximum floor = yes } }
+szse_cp_state_integer = { if = { limit = { var:szse_cp_state_cents <= 800000000 } value = { value = var:szse_cp_state_cents divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_state_cents subtract = { value = var:szse_cp_state_cents divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_state_cents floor = yes } }
+szse_cp_company_integer = { if = { limit = { var:szse_cp_company_cents <= 800000000 } value = { value = var:szse_cp_company_cents divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_company_cents subtract = { value = var:szse_cp_company_cents divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_company_cents floor = yes } }
+szse_cp_household_integer = { if = { limit = { var:szse_cp_household_cents <= 800000000 } value = { value = var:szse_cp_household_cents divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cp_household_cents subtract = { value = var:szse_cp_household_cents divide = 100000 floor = yes multiply = 100000 } floor = yes } } else = { value = var:szse_cp_household_cents floor = yes } }
+szse_pc_status_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_status } value = var:szse_pc_status }
+} } }
+szse_pc_fault_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_fault } value = var:szse_pc_fault }
+} } }
+szse_pc_evaluations_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_evaluations } value = var:szse_pc_evaluations }
+} } }
+szse_pc_proceeds_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_proceeds } value = var:szse_pc_proceeds }
+} } }
+szse_pc_shares_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_shares } value = var:szse_pc_shares }
+} } }
+szse_pc_generation_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_generation } value = var:szse_pc_generation }
+} } }
+szse_pc_serial_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_serial } value = var:szse_pc_serial }
+} } }
+szse_pc_math_passes_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_math_passes } value = var:szse_pc_math_passes }
+} } }
+szse_pc_refunds_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_refunds } value = var:szse_pc_refunds }
+} } }
+szse_pc_reason_display = { value = 0 if = { limit = { exists = var:szse_primary_current } var:szse_primary_current = {
+    if = { limit = { has_variable = szse_pc_reason } value = var:szse_pc_reason }
+} } }

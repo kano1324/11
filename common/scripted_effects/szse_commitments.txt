@@ -1,0 +1,248 @@
+﻿# Country root. Refuse migration if there are unknown existing reservations.
+szse_commit_initialize_effect = {
+    if = { limit = { NOT = { has_variable = szse_commit_schema } szse_budget_valid = 1
+        var:szse_state_frozen = 0 var:szse_company_frozen = 0 var:szse_household_frozen = 0
+    }
+        set_variable = { name = szse_commit_schema value = 1 }
+        set_variable = { name = szse_commit_accepted value = 0 }
+        set_variable = { name = szse_commit_cancelled value = 0 }
+        szse_commit_rollover_effect = yes
+    }
+}
+# Called AFTER the new snapshot revision. Never changes available or frozen cash.
+szse_commit_rollover_effect = {
+    if = { limit = { szse_commit_schema_display = 1 has_variable = szse_budget_revision
+        OR = { NOT = { has_variable = szse_commit_revision } var:szse_commit_revision < var:szse_budget_revision }
+    }
+        set_variable = { name = szse_commit_revision value = var:szse_budget_revision }
+        set_variable = { name = szse_budget_state_committed value = 0 }
+        set_variable = { name = szse_budget_company_committed value = 0 }
+        set_variable = { name = szse_budget_household_committed value = 0 }
+    }
+}
+szse_commit_state_reserve_effect = {
+    if = { limit = { szse_commit_ready = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 1
+            var:szse_cr_status = 0 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_state_cash >= 0 var:szse_state_frozen >= 0
+        szse_budget_state_usable >= scope:szse_commit_receipt.var:szse_cr_amount
+        var:szse_state_cash >= scope:szse_commit_receipt.var:szse_cr_amount
+        szse_budget_state_committed_display >= 0
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 1 }
+            set_variable = { name = szse_cr_revision value = root.var:szse_budget_revision }
+            set_variable = { name = szse_cr_admitted value = game_date }
+        }
+        change_variable = { name = szse_state_cash subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_state_frozen add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_budget_state_committed add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_commit_accepted add = 1 }
+    }
+}
+szse_commit_state_cancel_effect = {
+    if = { limit = { szse_commit_schema_display = 1 szse_schema_version_display = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 1
+            var:szse_cr_status = 1 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_state_cash >= 0 var:szse_state_frozen >= 0
+        var:szse_state_frozen >= scope:szse_commit_receipt.var:szse_cr_amount
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 2 }
+            set_variable = { name = szse_cr_closed value = game_date }
+        }
+        change_variable = { name = szse_state_cash add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_state_frozen subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        # Refund cash, not weekly turnover. Also valid after rollover/closure.
+        change_variable = { name = szse_commit_cancelled add = 1 }
+    }
+}
+szse_commit_company_reserve_effect = {
+    if = { limit = { szse_commit_ready = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 2
+            var:szse_cr_status = 0 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_company_cash >= 0 var:szse_company_frozen >= 0
+        szse_budget_company_usable >= scope:szse_commit_receipt.var:szse_cr_amount
+        var:szse_company_cash >= scope:szse_commit_receipt.var:szse_cr_amount
+        szse_budget_company_committed_display >= 0
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 1 }
+            set_variable = { name = szse_cr_revision value = root.var:szse_budget_revision }
+            set_variable = { name = szse_cr_admitted value = game_date }
+        }
+        change_variable = { name = szse_company_cash subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_company_frozen add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_budget_company_committed add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_commit_accepted add = 1 }
+    }
+}
+szse_commit_company_cancel_effect = {
+    if = { limit = { szse_commit_schema_display = 1 szse_schema_version_display = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 2
+            var:szse_cr_status = 1 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_company_cash >= 0 var:szse_company_frozen >= 0
+        var:szse_company_frozen >= scope:szse_commit_receipt.var:szse_cr_amount
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 2 }
+            set_variable = { name = szse_cr_closed value = game_date }
+        }
+        change_variable = { name = szse_company_cash add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_company_frozen subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        # Refund cash, not weekly turnover. Also valid after rollover/closure.
+        change_variable = { name = szse_commit_cancelled add = 1 }
+    }
+}
+szse_commit_household_reserve_effect = {
+    if = { limit = { szse_commit_ready = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 3
+            var:szse_cr_status = 0 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_household_cash >= 0 var:szse_household_frozen >= 0
+        szse_budget_household_usable >= scope:szse_commit_receipt.var:szse_cr_amount
+        var:szse_household_cash >= scope:szse_commit_receipt.var:szse_cr_amount
+        szse_budget_household_committed_display >= 0
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 1 }
+            set_variable = { name = szse_cr_revision value = root.var:szse_budget_revision }
+            set_variable = { name = szse_cr_admitted value = game_date }
+        }
+        change_variable = { name = szse_household_cash subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_household_frozen add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_budget_household_committed add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_commit_accepted add = 1 }
+    }
+}
+szse_commit_household_cancel_effect = {
+    if = { limit = { szse_commit_schema_display = 1 szse_schema_version_display = 1 exists = scope:szse_commit_receipt
+        scope:szse_commit_receipt = {
+            var:szse_cr_schema = 1 var:szse_cr_owner = root var:szse_cr_pool = 3
+            var:szse_cr_status = 1 OR = { var:szse_cr_kind = 1 var:szse_cr_kind = 2 }
+            var:szse_cr_amount > 0 var:szse_cr_amount <= 1000000000
+            var:szse_cr_amount = szse_cr_amount_cent
+        }
+        var:szse_household_cash >= 0 var:szse_household_frozen >= 0
+        var:szse_household_frozen >= scope:szse_commit_receipt.var:szse_cr_amount
+    }
+        # Commit status first. Duplicate calls cannot move cash twice.
+        scope:szse_commit_receipt = {
+            set_variable = { name = szse_cr_status value = 2 }
+            set_variable = { name = szse_cr_closed value = game_date }
+        }
+        change_variable = { name = szse_household_cash add = scope:szse_commit_receipt.var:szse_cr_amount }
+        change_variable = { name = szse_household_frozen subtract = scope:szse_commit_receipt.var:szse_cr_amount }
+        # Refund cash, not weekly turnover. Also valid after rollover/closure.
+        change_variable = { name = szse_commit_cancelled add = 1 }
+    }
+}
+szse_commit_probe_start_effect = {
+    if = { limit = { is_ai = no szse_schema_version_display = 1 var:szse_exchange_open = 1
+        NOT = { has_variable = szse_commit_probe_schema } NOT = { has_variable = szse_commit_schema }
+        var:szse_state_frozen = 0 var:szse_company_frozen = 0 var:szse_household_frozen = 0
+    }
+        szse_macro_start_effect = yes
+        szse_macro_ensure_effect = yes
+        szse_commit_initialize_effect = yes
+        if = { limit = { szse_commit_ready = 1 }
+            set_variable = { name = szse_commit_probe_schema value = 1 }
+            create_container = { parent = root save_scope_as = szse_commit_new
+                on_created = {
+                    set_variable = { name = szse_cr_schema value = 1 }
+                    set_variable = { name = szse_cr_owner value = parent }
+                    set_variable = { name = szse_cr_pool value = 1 }
+                    set_variable = { name = szse_cr_kind value = 1 }
+                    set_variable = { name = szse_cr_status value = 0 }
+                    set_variable = { name = szse_cr_amount value = 70 }
+                    set_variable = { name = szse_cr_revision value = 0 }
+                }
+            }
+            set_variable = { name = szse_commit_probe_a value = scope:szse_commit_new }
+            create_container = { parent = root save_scope_as = szse_commit_new
+                on_created = {
+                    set_variable = { name = szse_cr_schema value = 1 }
+                    set_variable = { name = szse_cr_owner value = parent }
+                    set_variable = { name = szse_cr_pool value = 1 }
+                    set_variable = { name = szse_cr_kind value = 2 }
+                    set_variable = { name = szse_cr_status value = 0 }
+                    set_variable = { name = szse_cr_amount value = 40 }
+                    set_variable = { name = szse_cr_revision value = 0 }
+                }
+            }
+            set_variable = { name = szse_commit_probe_b value = scope:szse_commit_new }
+            create_container = { parent = root save_scope_as = szse_commit_new
+                on_created = {
+                    set_variable = { name = szse_cr_schema value = 1 }
+                    set_variable = { name = szse_cr_owner value = parent }
+                    set_variable = { name = szse_cr_pool value = 1 }
+                    set_variable = { name = szse_cr_kind value = 1 }
+                    set_variable = { name = szse_cr_status value = 0 }
+                    set_variable = { name = szse_cr_amount value = 20 }
+                    set_variable = { name = szse_cr_revision value = 0 }
+                }
+            }
+            set_variable = { name = szse_commit_probe_c value = scope:szse_commit_new }
+        }
+    }
+}
+szse_commit_probe_reserve_a_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_a }
+        var:szse_commit_probe_a = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_reserve_effect = yes
+    }
+}
+szse_commit_probe_cancel_a_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_a }
+        var:szse_commit_probe_a = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_cancel_effect = yes
+    }
+}
+szse_commit_probe_reserve_b_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_b }
+        var:szse_commit_probe_b = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_reserve_effect = yes
+    }
+}
+szse_commit_probe_cancel_b_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_b }
+        var:szse_commit_probe_b = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_cancel_effect = yes
+    }
+}
+szse_commit_probe_reserve_c_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_c }
+        var:szse_commit_probe_c = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_reserve_effect = yes
+    }
+}
+szse_commit_probe_cancel_c_effect = {
+    if = { limit = { szse_commit_probe_schema_display = 1 exists = var:szse_commit_probe_c }
+        var:szse_commit_probe_c = { save_scope_as = szse_commit_receipt }
+        szse_commit_state_cancel_effect = yes
+    }
+}

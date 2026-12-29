@@ -1,0 +1,35 @@
+﻿# Only presentation fields are written, after their source history changes.
+szse_viz_monthly_cache_effect = {
+ if = { limit = { has_variable = szse_tr_month }
+remove_variable = szse_viz_state_cache_version
+set_variable = { name = szse_viz_state_cached_low value = szse_viz_state_low_live }
+set_variable = { name = szse_viz_state_cached_high value = szse_viz_state_high_live }
+set_variable = { name = szse_viz_state_cached_range value = { value = var:szse_viz_state_cached_high subtract = var:szse_viz_state_cached_low min = 0.02 } }
+set_variable = { name = szse_viz_state_cache_version value = var:szse_tr_month }
+remove_variable = szse_viz_company_cache_version
+set_variable = { name = szse_viz_company_cached_low value = szse_viz_company_low_live }
+set_variable = { name = szse_viz_company_cached_high value = szse_viz_company_high_live }
+set_variable = { name = szse_viz_company_cached_range value = { value = var:szse_viz_company_cached_high subtract = var:szse_viz_company_cached_low min = 0.02 } }
+set_variable = { name = szse_viz_company_cache_version value = var:szse_tr_month }
+remove_variable = szse_viz_household_cache_version
+set_variable = { name = szse_viz_household_cached_low value = szse_viz_household_low_live }
+set_variable = { name = szse_viz_household_cached_high value = szse_viz_household_high_live }
+set_variable = { name = szse_viz_household_cached_range value = { value = var:szse_viz_household_cached_high subtract = var:szse_viz_household_cached_low min = 0.02 } }
+set_variable = { name = szse_viz_household_cache_version value = var:szse_tr_month }
+remove_variable = szse_viz_index_cache_version
+set_variable = { name = szse_viz_index_cached_low value = szse_viz_index_low_live }
+set_variable = { name = szse_viz_index_cached_high value = szse_viz_index_high_live }
+set_variable = { name = szse_viz_index_cached_range value = { value = var:szse_viz_index_cached_high subtract = var:szse_viz_index_cached_low min = 0.02 } }
+set_variable = { name = szse_viz_index_cache_version value = var:szse_tr_month }
+} }
+szse_viz_quote_cache_effect = {
+ if = { limit = { exists = var:szse_registry_entry
+ var:szse_registry_entry = { has_variable = szse_cap_qh_0_week }
+ szse_viz_quote_cache_valid = 0 }
+remove_variable = szse_viz_quote_cache_version
+set_variable = { name = szse_viz_quote_cached_low value = szse_viz_quote_low_live }
+set_variable = { name = szse_viz_quote_cached_high value = szse_viz_quote_high_live }
+set_variable = { name = szse_viz_quote_cached_range value = { value = var:szse_viz_quote_cached_high subtract = var:szse_viz_quote_cached_low min = 0.02 } }
+set_variable = { name = szse_viz_quote_cache_entry value = var:szse_registry_entry }
+set_variable = { name = szse_viz_quote_cache_version value = var:szse_registry_entry.var:szse_cap_qh_0_week }
+} }

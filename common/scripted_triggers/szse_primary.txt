@@ -1,0 +1,79 @@
+﻿szse_cp_inputs_valid = {
+    var:szse_cp_price > 0 var:szse_cp_price <= 100000000000 var:szse_cp_price = szse_cp_integer_price
+    var:szse_cp_minimum > 0 var:szse_cp_minimum <= 100000000000 var:szse_cp_minimum = szse_cp_integer_minimum
+    var:szse_cp_maximum > 0 var:szse_cp_maximum <= 100000000000 var:szse_cp_maximum = szse_cp_integer_maximum
+    szse_cp_input_total <= 100000000000
+    var:szse_cp_state_cents >= 0 var:szse_cp_state_cents = szse_cp_state_integer
+    var:szse_cp_company_cents >= 0 var:szse_cp_company_cents = szse_cp_company_integer
+    var:szse_cp_household_cents >= 0 var:szse_cp_household_cents = szse_cp_household_integer
+}
+# Contract context; temporary scope only, no query-side writes.
+szse_pc_identity_valid = {
+    var:szse_pc_schema = 1 exists = var:szse_pc_record exists = var:szse_pc_company
+    save_temporary_scope_as = szse_pc_check
+    var:szse_pc_record = {
+        szse_offer_matches = yes var:szse_offer_status = 2 var:szse_offer_domain = 2
+        var:szse_primary_contract = scope:szse_pc_check
+        var:szse_reg_company = scope:szse_pc_check.var:szse_pc_company
+        var:szse_reg_issuer = scope:szse_pc_check.var:szse_pc_owner
+        var:szse_reg_serial = scope:szse_pc_check.var:szse_pc_security
+        var:szse_offer_serial = scope:szse_pc_check.var:szse_pc_serial
+        var:szse_offer_generation = scope:szse_pc_check.var:szse_pc_generation
+        var:szse_offer_rolls = scope:szse_pc_check.var:szse_pc_rolls
+        var:szse_offer_failures = scope:szse_pc_check.var:szse_pc_failures
+        var:szse_offer_public_share = scope:szse_pc_check.var:szse_pc_public_share
+        var:szse_offer_discount = scope:szse_pc_check.var:szse_pc_discount
+        var:szse_offer_expansion_share = scope:szse_pc_check.var:szse_pc_expansion_share
+        var:szse_offer_guarantee_required = scope:szse_pc_check.var:szse_pc_guarantee_required
+        var:szse_offer_redisclosure_required = scope:szse_pc_check.var:szse_pc_redisclosure_required
+    }
+}
+# Contract context. Check all three receipts and balances BEFORE any refund.
+# Zero-funded pools have a zero draft receipt, never a fictitious cash credit.
+szse_pc_receipts_valid = {
+    var:szse_pc_schema = 1 exists = var:szse_pc_owner
+    save_temporary_scope_as = szse_pc_check
+    var:szse_pc_owner = { szse_schema_version_display = 1 szse_commit_schema_display = 1 }
+    exists = var:szse_pc_state_receipt
+    var:szse_pc_state_receipt = {
+        var:szse_cr_schema = 1 var:szse_cr_owner = scope:szse_pc_check.var:szse_pc_owner
+        var:szse_cr_pool = 1 var:szse_cr_kind = 1
+        var:szse_pr_contract = scope:szse_pc_check
+        var:szse_cr_amount >= 0 var:szse_cr_amount <= 1000000000 var:szse_cr_amount = szse_cr_amount_cent
+        OR = { AND = { var:szse_cr_amount = 0 var:szse_cr_status = 0 } AND = { var:szse_cr_amount > 0 var:szse_cr_status = 1 } }
+        OR = {
+            scope:szse_pc_check = { var:szse_pc_status = 0 }
+            AND = { var:szse_cr_amount = scope:szse_pc_check.var:szse_pc_state_amount var:szse_cr_revision = scope:szse_pc_check.var:szse_pc_state_revision }
+        }
+        var:szse_cr_owner = { var:szse_state_cash >= 0 var:szse_state_frozen >= prev.var:szse_cr_amount }
+    }
+    exists = var:szse_pc_company_receipt
+    var:szse_pc_company_receipt = {
+        var:szse_cr_schema = 1 var:szse_cr_owner = scope:szse_pc_check.var:szse_pc_owner
+        var:szse_cr_pool = 2 var:szse_cr_kind = 1
+        var:szse_pr_contract = scope:szse_pc_check
+        var:szse_cr_amount >= 0 var:szse_cr_amount <= 1000000000 var:szse_cr_amount = szse_cr_amount_cent
+        OR = { AND = { var:szse_cr_amount = 0 var:szse_cr_status = 0 } AND = { var:szse_cr_amount > 0 var:szse_cr_status = 1 } }
+        OR = {
+            scope:szse_pc_check = { var:szse_pc_status = 0 }
+            AND = { var:szse_cr_amount = scope:szse_pc_check.var:szse_pc_company_amount var:szse_cr_revision = scope:szse_pc_check.var:szse_pc_company_revision }
+        }
+        var:szse_cr_owner = { var:szse_company_cash >= 0 var:szse_company_frozen >= prev.var:szse_cr_amount }
+    }
+    exists = var:szse_pc_household_receipt
+    var:szse_pc_household_receipt = {
+        var:szse_cr_schema = 1 var:szse_cr_owner = scope:szse_pc_check.var:szse_pc_owner
+        var:szse_cr_pool = 3 var:szse_cr_kind = 1
+        var:szse_pr_contract = scope:szse_pc_check
+        var:szse_cr_amount >= 0 var:szse_cr_amount <= 1000000000 var:szse_cr_amount = szse_cr_amount_cent
+        OR = { AND = { var:szse_cr_amount = 0 var:szse_cr_status = 0 } AND = { var:szse_cr_amount > 0 var:szse_cr_status = 1 } }
+        OR = {
+            scope:szse_pc_check = { var:szse_pc_status = 0 }
+            AND = { var:szse_cr_amount = scope:szse_pc_check.var:szse_pc_household_amount var:szse_cr_revision = scope:szse_pc_check.var:szse_pc_household_revision }
+        }
+        var:szse_cr_owner = { var:szse_household_cash >= 0 var:szse_household_frozen >= prev.var:szse_cr_amount }
+    }
+    NOT = { var:szse_pc_state_receipt = var:szse_pc_company_receipt }
+    NOT = { var:szse_pc_state_receipt = var:szse_pc_household_receipt }
+    NOT = { var:szse_pc_company_receipt = var:szse_pc_household_receipt }
+}

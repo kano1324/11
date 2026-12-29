@@ -1,0 +1,14 @@
+﻿# Existing company expansion is always checked weekly; there is no per-company auto toggle.
+szse_credit_can_request = { szse_banking_record_live = yes
+szse_cr_fixed_slots_safe = yes
+szse_cr_quarantine_count = 0
+OR = { NOT = { has_variable = szse_cr_last_default } szse_cap_today >= { value = var:szse_cr_last_default add = 180 } } }
+szse_credit_cashflow_ready = { szse_bl_observation_ready = yes szse_bl_earnings > 0
+ szse_credit_weekly >= { value = szse_bl_earnings divide = 52 multiply = -0.25 }
+ szse_credit_debt_after <= { value = szse_bl_earnings multiply = 2 } }
+szse_credit_cash_buffer_ready = { szse_cr_borrower_review = yes }
+szse_credit_working_ready = { szse_bl_working_eligible = yes
+ var:szse_reg_issuer.szse_banking_loan_amount = szse_credit_working_request }
+# Credit recovery adapter v1
+# Business lending adapter v2
+# Numeric saved-day comparisons v1

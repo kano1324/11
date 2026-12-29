@@ -1,0 +1,1 @@
+﻿szse_growth_construction_support = { country_company_construction_efficiency_bonus_add = 0.10 }

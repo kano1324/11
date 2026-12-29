@@ -1,0 +1,8 @@
+﻿# Unrecovered losses remain eligible even without cash or a live borrower today.
+szse_bh_needs_service = { OR = {
+ var:szse_banking_status = 1
+ AND = { var:szse_banking_status = 3 OR = {
+ var:szse_banking_loss > szse_cr_recovered_after_loss
+ var:szse_banking_close_day >= { value = game_date subtract = 365 }
+ } }
+} }

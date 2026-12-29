@@ -1,0 +1,123 @@
+﻿# Root and caller are country. Target is a stable company scope.
+szse_reg_initialize_effect = {
+    if = { limit = { NOT = { has_variable = szse_reg_schema } NOT = { has_variable = szse_reg_next } }
+        set_variable = { name = szse_reg_schema value = 1 }
+        set_variable = { name = szse_reg_next value = 1 }
+        set_variable = { name = szse_reg_count value = 0 }
+    }
+}
+# Monthly only, proportional to this country's registered companies.
+# Lost identity/ownership never automatically reactivates or reallocates a record.
+szse_reg_reconcile_effect = {
+    if = { limit = { var:szse_reg_schema = 1 }
+        save_scope_as = szse_reg_country
+        set_variable = { name = szse_reg_country_ok value = 1 }
+        set_variable = { name = szse_reg_audit_count value = 0 }
+        every_in_list = {
+            variable = szse_reg_entries
+            scope:szse_reg_country = { change_variable = { name = szse_reg_audit_count add = 1 } }
+            if = { limit = { OR = {
+                var:szse_reg_serial < 1
+                var:szse_reg_serial != szse_reg_serial_integer
+                var:szse_reg_serial >= scope:szse_reg_country.var:szse_reg_next
+                NOT = { var:szse_reg_issuer = scope:szse_reg_country }
+            } }
+                scope:szse_reg_country = { set_variable = { name = szse_reg_country_ok value = 0 } }
+            }
+        }
+        if = { limit = { var:szse_reg_count != var:szse_reg_audit_count }
+            set_variable = { name = szse_reg_country_ok value = 0 }
+        }
+        every_in_list = {
+            variable = szse_reg_entries
+            limit = { var:szse_reg_status = 1 }
+            save_scope_as = szse_reg_record
+            if = { limit = { NOT = { szse_reg_record_valid = yes } }
+                set_variable = { name = szse_reg_status value = 2 }
+                set_variable = { name = szse_reg_reason value = 4 }
+            }
+            else_if = { limit = { NOT = { exists = var:szse_reg_company } }
+                set_variable = { name = szse_reg_status value = 2 }
+                set_variable = { name = szse_reg_reason value = 1 }
+            }
+            else_if = { limit = { NOT = { var:szse_reg_company = { owner = scope:szse_reg_country } } }
+                set_variable = { name = szse_reg_status value = 2 }
+                set_variable = { name = szse_reg_reason value = 2 }
+            }
+            else_if = { limit = { NOT = { var:szse_reg_company = { szse_reg_company_is_current = yes } } }
+                set_variable = { name = szse_reg_status value = 2 }
+                set_variable = { name = szse_reg_reason value = 1 }
+            }
+            else_if = { limit = { NOT = { var:szse_reg_company = { var:szse_registry_entry = scope:szse_reg_record } } }
+                set_variable = { name = szse_reg_status value = 2 }
+                set_variable = { name = szse_reg_reason value = 3 }
+            }
+        }
+        # Include already-paused records: pending funding must not remain ready; drop dead company pointers.
+        every_in_list = {
+            variable = szse_reg_entries
+            if = {
+                limit = { exists = var:szse_reg_company }
+                var:szse_reg_company = { szse_ipo_validate_identity_effect = yes }
+            }
+            if = {
+                limit = { var:szse_reg_status = 2 has_variable = szse_reg_company }
+                remove_variable = szse_reg_company
+            }
+        }
+    }
+}
+szse_reg_register_effect = {
+    if = { limit = {
+        var:szse_exchange_open = 1 exists = scope:szse_reg_target
+        scope:szse_reg_target = { owner = root szse_reg_company_is_current = yes has_variable = szse_fin_schema }
+    }
+        szse_reg_initialize_effect = yes
+        if = { limit = { var:szse_reg_schema = 1 var:szse_reg_next >= 1 var:szse_reg_next = szse_reg_next_integer }
+            szse_reg_reconcile_effect = yes
+            # Check the authoritative list too: a missing backlink is not a new company.
+            set_variable = { name = szse_reg_duplicate value = 0 }
+            every_in_list = { variable = szse_reg_entries
+                limit = { exists = var:szse_reg_company var:szse_reg_company = scope:szse_reg_target }
+                root = { set_variable = { name = szse_reg_duplicate value = 1 } }
+            }
+            if = { limit = { var:szse_reg_country_ok = 1 var:szse_reg_duplicate = 0 scope:szse_reg_target = { NOT = { has_variable = szse_registry_entry } } }
+                # on_created has a fresh context. External saved scopes do not
+                # propagate: pass the company through the known parent object.
+                set_variable = { name = szse_reg_pending_company value = scope:szse_reg_target }
+                create_container = {
+                    parent = root save_scope_as = szse_reg_new
+                    on_created = {
+                        set_variable = { name = szse_reg_schema value = 1 }
+                        set_variable = { name = szse_reg_serial value = parent.var:szse_reg_next }
+                        set_variable = { name = szse_reg_issuer value = parent }
+                        set_variable = { name = szse_reg_company value = parent.var:szse_reg_pending_company }
+                        set_variable = { name = szse_reg_created value = game_date }
+                        set_variable = { name = szse_reg_status value = 1 }
+                        set_variable = { name = szse_reg_reason value = 0 }
+                        set_variable = { name = szse_reg_shares value = 0 }
+                        set_variable = { name = szse_reg_founder value = 0 }
+                        set_variable = { name = szse_reg_state value = 0 }
+                        set_variable = { name = szse_reg_company_shares value = 0 }
+                        set_variable = { name = szse_reg_household value = 0 }
+                        set_variable = { name = szse_reg_issuer_cash value = 0 }
+                        set_variable = { name = szse_reg_restricted value = 0 }
+                        set_variable = { name = szse_reg_listed value = 0 }
+                        set_variable = { name = szse_reg_frozen_founder value = 0 }
+                        set_variable = { name = szse_reg_frozen_state value = 0 }
+                        set_variable = { name = szse_reg_frozen_company value = 0 }
+                        set_variable = { name = szse_reg_frozen_household value = 0 }
+                    }
+                }
+                remove_variable = szse_reg_pending_company
+                if = { limit = { exists = scope:szse_reg_new }
+                    scope:szse_reg_target = { set_variable = { name = szse_registry_entry value = scope:szse_reg_new } }
+                    add_to_variable_list = { name = szse_reg_entries target = scope:szse_reg_new }
+                    change_variable = { name = szse_reg_next add = 1 }
+                    change_variable = { name = szse_reg_count add = 1 }
+                }
+            }
+            remove_variable = szse_reg_duplicate
+        }
+    }
+}

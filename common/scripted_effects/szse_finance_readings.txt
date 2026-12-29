@@ -1,0 +1,266 @@
+﻿# Real payment/observation hooks. No synthetic months or cash.
+szse_fr_dividend_adjust_effect = {
+ if = { limit = { szse_fr_price_before > 0 var:szse_cap_price > 0 var:szse_cap_price <= szse_fr_price_before }
+ if = { limit = { has_variable = szse_sc_revision has_variable = szse_sc_month has_variable = szse_sc_count
+ szse_fr_sc_count >= 1 szse_fr_sc_count <= 7
+ szse_sc_revision_safe = { value = szse_auto_revision subtract = 1 }
+ OR = { szse_sc_month_safe = szse_fin_month_key szse_sc_month_safe = { value = szse_fin_month_key subtract = 1 } }
+ OR = { szse_fr_sc_count <= 0 AND = { has_variable = szse_sc_price_0 szse_sc_price_0_safe > 0 } }
+ OR = { szse_fr_sc_count <= 1 AND = { has_variable = szse_sc_price_1 szse_sc_price_1_safe > 0 } }
+ OR = { szse_fr_sc_count <= 2 AND = { has_variable = szse_sc_price_2 szse_sc_price_2_safe > 0 } }
+ OR = { szse_fr_sc_count <= 3 AND = { has_variable = szse_sc_price_3 szse_sc_price_3_safe > 0 } }
+ OR = { szse_fr_sc_count <= 4 AND = { has_variable = szse_sc_price_4 szse_sc_price_4_safe > 0 } }
+ OR = { szse_fr_sc_count <= 5 AND = { has_variable = szse_sc_price_5 szse_sc_price_5_safe > 0 } }
+ OR = { szse_fr_sc_count <= 6 AND = { has_variable = szse_sc_price_6 szse_sc_price_6_safe > 0 } }
+ }
+ if = { limit = { szse_fr_sc_count > 0 }
+  change_variable = { name = szse_sc_price_0 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 1 }
+  change_variable = { name = szse_sc_price_1 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 2 }
+  change_variable = { name = szse_sc_price_2 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 3 }
+  change_variable = { name = szse_sc_price_3 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 4 }
+  change_variable = { name = szse_sc_price_4 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 5 }
+  change_variable = { name = szse_sc_price_5 multiply = szse_fr_ex_ratio } }
+ if = { limit = { szse_fr_sc_count > 6 }
+  change_variable = { name = szse_sc_price_6 multiply = szse_fr_ex_ratio } }
+ set_variable = { name = szse_sc_revision value = szse_auto_revision }
+ }
+ if = { limit = { szse_fr_included_day = game_date szse_fr_included_price = szse_fr_price_before
+ szse_fr_included_revision = { value = szse_auto_revision subtract = 1 }
+ var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_cache_day = game_date } }
+ save_temporary_scope_value_as = { name = fr_old_hh_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_household min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_new_hh_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_household min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_diff_hh value = { value = scope:fr_old_hh_k subtract = scope:fr_new_hh_k min = 0 multiply = 1000 } }
+ save_temporary_scope_value_as = { name = fr_old_co_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_company_shares min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_new_co_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_company_shares min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_diff_co value = { value = scope:fr_old_co_k subtract = scope:fr_new_co_k min = 0 multiply = 1000 } }
+ save_temporary_scope_value_as = { name = fr_old_st_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_state min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_new_st_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_state min = 0 max = 500000 } }
+ save_temporary_scope_value_as = { name = fr_diff_st value = { value = scope:fr_old_st_k subtract = scope:fr_new_st_k min = 0 multiply = 1000 } }
+ var:szse_reg_issuer = {
+ if = { limit = { has_variable = szse_sc_household_collateral szse_fr_household_dirty = 0 }
+ change_variable = { name = szse_sc_household_collateral subtract = scope:fr_diff_hh }
+ clamp_variable = { name = szse_sc_household_collateral min = 0 max = 5000000000 } }
+ if = { limit = { has_variable = szse_sc_company_collateral szse_fr_company_dirty = 0 }
+ change_variable = { name = szse_sc_company_collateral subtract = scope:fr_diff_co }
+ clamp_variable = { name = szse_sc_company_collateral min = 0 max = 5000000000 } }
+ if = { limit = { has_variable = szse_sc_state_collateral szse_fr_state_dirty = 0 }
+ change_variable = { name = szse_sc_state_collateral subtract = scope:fr_diff_st }
+ clamp_variable = { name = szse_sc_state_collateral min = 0 max = 5000000000 } }
+ }
+ set_variable = { name = szse_fr_included_price value = var:szse_cap_price }
+ set_variable = { name = szse_fr_included_revision value = szse_auto_revision }
+ }
+ else = {
+remove_variable = szse_fr_included_day
+remove_variable = szse_fr_included_price
+var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema }
+szse_fr_household_mark_dirty_effect = yes
+szse_fr_company_mark_dirty_effect = yes
+szse_fr_state_mark_dirty_effect = yes
+} }
+}
+ }
+}
+# Called only after a successful, fully paid founder-to-state transfer.
+# Its cash premium is not collateral. Never splice an increment into stale totals.
+szse_fr_tender_sync_effect = {
+ if = { limit = { szse_fr_included_day = game_date szse_fr_included_price = var:szse_cap_price szse_fr_included_revision = szse_auto_revision
+ var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_cache_day = game_date
+ has_variable = szse_sc_state_shares has_variable = szse_sc_state_collateral szse_fr_state_dirty = 0 } }
+ save_temporary_scope_value_as = { name = fr_tender_add value = { value = var:szse_ca_tender_qty multiply = 0.001 multiply = var:szse_cap_price min = 0 max = 500000 multiply = 1000 } }
+ var:szse_reg_issuer = {
+ change_variable = { name = szse_sc_state_shares add = prev.var:szse_ca_tender_qty }
+ change_variable = { name = szse_sc_state_collateral add = scope:fr_tender_add }
+ clamp_variable = { name = szse_sc_state_collateral min = 0 max = 5000000000 }
+ }
+ }
+ else = {
+ remove_variable = szse_fr_included_day
+ remove_variable = szse_fr_included_price
+ var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema }
+ szse_fr_state_mark_dirty_effect = yes
+ } }
+ }
+}
+szse_fr_household_mark_dirty_effect = {
+set_variable = { name = szse_fr_household_dirty value = 1 }
+szse_fr_collateral_guard_effect = yes
+}
+szse_fr_company_mark_dirty_effect = {
+set_variable = { name = szse_fr_company_dirty value = 1 }
+szse_fr_collateral_guard_effect = yes
+}
+szse_fr_state_mark_dirty_effect = {
+set_variable = { name = szse_fr_state_dirty value = 1 }
+szse_fr_collateral_guard_effect = yes
+}
+# Only the complete country quote wrapper calls this, after its existing record pass.
+szse_fr_collateral_clean_effect = { if = { limit = { has_variable = szse_sc_schema }
+set_variable = { name = szse_fr_household_dirty value = 0 }
+set_variable = { name = szse_fr_company_dirty value = 0 }
+set_variable = { name = szse_fr_state_dirty value = 0 }
+} }
+szse_fr_collateral_guard_effect = {
+if = { limit = { szse_fr_household_dirty = 1 }
+set_variable = { name = szse_sc_household_pause value = 1 }
+set_variable = { name = szse_sc_household_bid_budget value = 0 }
+# An incomplete collateral cache cannot initiate a maintenance call.
+# Real maturity and accrued arrears remain enforceable.
+if = { limit = { szse_sc_household_overdue < 0.01 szse_lterm_household_mature_principal <= 0 }
+set_variable = { name = szse_sc_household_liquidate value = 0 }
+set_variable = { name = szse_sc_household_reduce_need value = 0 }
+}
+if = { limit = { szse_sc_household_overdue >= 0.01 }
+set_variable = { name = szse_sc_household_liquidate value = 1 }
+set_variable = { name = szse_sc_household_reduce_need value = { value = szse_sc_household_principal add = szse_sc_household_owed } }
+}
+}
+if = { limit = { szse_fr_company_dirty = 1 }
+set_variable = { name = szse_sc_company_pause value = 1 }
+set_variable = { name = szse_sc_company_bid_budget value = 0 }
+# An incomplete collateral cache cannot initiate a maintenance call.
+# Real maturity and accrued arrears remain enforceable.
+if = { limit = { szse_sc_company_overdue < 0.01 szse_lterm_company_mature_principal <= 0 }
+set_variable = { name = szse_sc_company_liquidate value = 0 }
+set_variable = { name = szse_sc_company_reduce_need value = 0 }
+}
+if = { limit = { szse_sc_company_overdue >= 0.01 }
+set_variable = { name = szse_sc_company_liquidate value = 1 }
+set_variable = { name = szse_sc_company_reduce_need value = { value = szse_sc_company_principal add = szse_sc_company_owed } }
+}
+}
+if = { limit = { szse_fr_state_dirty = 1 }
+set_variable = { name = szse_sc_state_pause value = 1 }
+set_variable = { name = szse_sc_state_bid_budget value = 0 }
+# An incomplete collateral cache cannot initiate a maintenance call.
+# Real maturity and accrued arrears remain enforceable.
+if = { limit = { szse_sc_state_overdue < 0.01 szse_lterm_state_mature_principal <= 0 }
+set_variable = { name = szse_sc_state_liquidate value = 0 }
+set_variable = { name = szse_sc_state_reduce_need value = 0 }
+}
+if = { limit = { szse_sc_state_overdue >= 0.01 }
+set_variable = { name = szse_sc_state_liquidate value = 1 }
+set_variable = { name = szse_sc_state_reduce_need value = { value = szse_sc_state_principal add = szse_sc_state_owed } }
+}
+}
+}
+szse_fr_expected_begin_effect = { if = { limit = { has_variable = szse_sc_schema }
+set_variable = { name = szse_sc_household_weight value = 0 }
+set_variable = { name = szse_sc_household_return_sum value = 0 }
+set_variable = { name = szse_sc_household_risk_sum value = 0 }
+set_variable = { name = szse_fr_household_samples value = 0 }
+set_variable = { name = szse_sc_company_weight value = 0 }
+set_variable = { name = szse_sc_company_return_sum value = 0 }
+set_variable = { name = szse_sc_company_risk_sum value = 0 }
+set_variable = { name = szse_fr_company_samples value = 0 }
+set_variable = { name = szse_sc_state_weight value = 0 }
+set_variable = { name = szse_sc_state_return_sum value = 0 }
+set_variable = { name = szse_sc_state_risk_sum value = 0 }
+set_variable = { name = szse_fr_state_samples value = 0 }
+} }
+szse_fr_expected_record_effect = {
+ if = { limit = { szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price > 0
+ szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
+ var:szse_reg_issuer = { has_variable = szse_sc_schema } }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_household min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+ change_variable = { name = szse_sc_household_weight add = prev.var:szse_sc_weight_tmp }
+ change_variable = { name = szse_sc_household_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+ change_variable = { name = szse_sc_household_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+ change_variable = { name = szse_fr_household_samples add = 1 }
+}
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_company_shares min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+ change_variable = { name = szse_sc_company_weight add = prev.var:szse_sc_weight_tmp }
+ change_variable = { name = szse_sc_company_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+ change_variable = { name = szse_sc_company_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+ change_variable = { name = szse_fr_company_samples add = 1 }
+}
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_state min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+var:szse_reg_issuer = {
+ change_variable = { name = szse_sc_state_weight add = prev.var:szse_sc_weight_tmp }
+ change_variable = { name = szse_sc_state_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
+ change_variable = { name = szse_sc_state_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
+ change_variable = { name = szse_fr_state_samples add = 1 }
+}
+} }
+szse_fr_expected_save_effect = { if = { limit = { has_variable = szse_sc_schema szse_fr_cache_day = game_date }
+if = { limit = { szse_fl_household_weight > 0 szse_fr_household_dirty = 0 }
+set_variable = { name = szse_fr_household_expected value = szse_sc_household_return }
+set_variable = { name = szse_fr_household_month value = szse_fin_month_key }
+set_variable = { name = szse_fr_household_day value = game_date }
+set_variable = { name = szse_fr_household_count value = szse_fr_household_samples }
+set_variable = { name = szse_fr_household_source value = 2 }
+}
+if = { limit = { szse_fl_company_weight > 0 szse_fr_company_dirty = 0 }
+set_variable = { name = szse_fr_company_expected value = szse_sc_company_return }
+set_variable = { name = szse_fr_company_month value = szse_fin_month_key }
+set_variable = { name = szse_fr_company_day value = game_date }
+set_variable = { name = szse_fr_company_count value = szse_fr_company_samples }
+set_variable = { name = szse_fr_company_source value = 2 }
+}
+if = { limit = { szse_fl_state_weight > 0 szse_fr_state_dirty = 0 }
+set_variable = { name = szse_fr_state_expected value = szse_sc_state_return }
+set_variable = { name = szse_fr_state_month value = szse_fin_month_key }
+set_variable = { name = szse_fr_state_day value = game_date }
+set_variable = { name = szse_fr_state_count value = szse_fr_state_samples }
+set_variable = { name = szse_fr_state_source value = 2 }
+}
+} }
+szse_fr_cycle_preserve_effect = {
+set_variable = { name = szse_fr_observation_day value = 0 }
+set_variable = { name = szse_fr_observation_source value = 1 }
+szse_fr_cycle_capture_effect = yes
+}
+szse_fr_cycle_save_effect = {
+set_variable = { name = szse_fr_observation_day value = game_date }
+set_variable = { name = szse_fr_observation_source value = 2 }
+szse_fr_cycle_capture_effect = yes
+}
+szse_fr_cycle_capture_effect = { if = { limit = { has_variable = szse_cycle_month }
+if = { limit = { has_variable = szse_cycle_bubble szse_cycle_count_display > 0
+ OR = { NOT = { has_variable = szse_fr_bubble_month } szse_fr_bubble_month < var:szse_cycle_month
+ AND = { var:szse_fr_observation_source = 2 szse_fr_bubble_month = var:szse_cycle_month } } }
+set_variable = { name = szse_fr_bubble_value value = szse_cycle_bubble_display }
+set_variable = { name = szse_fr_bubble_month value = var:szse_cycle_month }
+set_variable = { name = szse_fr_bubble_day value = var:szse_fr_observation_day }
+set_variable = { name = szse_fr_bubble_source value = var:szse_fr_observation_source }
+set_variable = { name = szse_fr_bubble_count value = szse_cycle_count_display }
+set_variable = { name = szse_fr_bubble_kind value = 1 }
+set_variable = { name = szse_fr_bubble_weight value = 0 }
+}
+if = { limit = { has_variable = szse_cycle_overvaluation szse_cycle_pe_count_display > 0
+ OR = { NOT = { has_variable = szse_fr_valuation_month } szse_fr_valuation_month < var:szse_cycle_month
+ AND = { var:szse_fr_observation_source = 2 szse_fr_valuation_month = var:szse_cycle_month } } }
+set_variable = { name = szse_fr_valuation_value value = szse_cycle_overvaluation_display }
+set_variable = { name = szse_fr_valuation_month value = var:szse_cycle_month }
+set_variable = { name = szse_fr_valuation_day value = var:szse_fr_observation_day }
+set_variable = { name = szse_fr_valuation_source value = var:szse_fr_observation_source }
+set_variable = { name = szse_fr_valuation_count value = szse_cycle_pe_count_display }
+set_variable = { name = szse_fr_valuation_kind value = 1 }
+set_variable = { name = szse_fr_valuation_weight value = 0 }
+}
+if = { limit = { has_variable = szse_cycle_fragility OR = { szse_fr_risk_weight > 0 AND = { has_variable = szse_cr_risk_weight szse_cycle_count_display > 0 } }
+ OR = { NOT = { has_variable = szse_fr_fragility_month } szse_fr_fragility_month < var:szse_cycle_month
+ AND = { var:szse_fr_observation_source = 2 szse_fr_fragility_month = var:szse_cycle_month } } }
+set_variable = { name = szse_fr_fragility_value value = szse_cycle_fragility_display }
+set_variable = { name = szse_fr_fragility_month value = var:szse_cycle_month }
+set_variable = { name = szse_fr_fragility_day value = var:szse_fr_observation_day }
+set_variable = { name = szse_fr_fragility_source value = var:szse_fr_observation_source }
+set_variable = { name = szse_fr_fragility_count value = szse_cycle_risk_count_display }
+set_variable = { name = szse_fr_fragility_kind value = 1 }
+set_variable = { name = szse_fr_fragility_weight value = 0 }
+set_variable = { name = szse_fr_fragility_weight value = szse_fr_risk_weight }
+if = { limit = { szse_fr_risk_weight <= 0 }
+ set_variable = { name = szse_fr_fragility_value value = 0 }
+ set_variable = { name = szse_fr_fragility_kind value = 2 }
+}
+if = { limit = { szse_fr_risk_weight > 0 szse_cycle_risk_count_display = 0 }
+ set_variable = { name = szse_fr_fragility_source value = 3 } }
+}
+} }

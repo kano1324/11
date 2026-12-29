@@ -1,0 +1,6 @@
+﻿# Fixed UI state reads only; missing old-save values default to the first page.
+szse_pg_last = { value = num_companies subtract = 1 min = 0 divide = 12 floor = yes }
+szse_pg_companies = { value = 0 if = { limit = { has_variable = szse_pg_companies } value = var:szse_pg_companies min = 0 max = szse_pg_last floor = yes } }
+szse_pg_orders = { value = 0 if = { limit = { has_variable = szse_pg_orders } value = var:szse_pg_orders min = 0 max = szse_pg_last floor = yes } }
+szse_pg_selection_ready = { value = 0 if = { limit = { exists = var:szse_pg_selected }
+ var:szse_pg_selected = { if = { limit = { owner = root } value = 1 } } } }

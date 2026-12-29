@@ -1,0 +1,364 @@
+﻿# Explicit company action. Reuse disclosure, eligibility and cash preflight.
+# Retrying a funded or listed issue cannot reserve money or issue shares again.
+szse_cap_begin_effect = {
+    if = { limit = { szse_cap_can_begin = yes }
+        szse_cap_disclose_effect = yes
+        szse_cap_queue_effect = yes
+        if = { limit = { var:szse_registry_entry = { szse_cap_offer_valid = yes var:szse_cap_status = 1 } }
+            owner = { szse_cap_batch_effect = yes }
+        }
+    }
+}
+# Company context; initializes shares only, never assets as cash.
+szse_cap_disclose_effect = {
+    if = { limit = { szse_cap_can_disclose = yes }
+        var:szse_registry_entry = {
+            if = { limit = { NOT = { has_variable = szse_cap_schema } }
+                set_variable = { name = szse_cap_asset_unit value = 12500 }
+                # Dynamic initial share depth: 50k..5M shares so late-game giants have deep liquidity while tiny 1836 startups stay >= £0.05!
+                if = { limit = { szse_cap_assets >= 5000000 }
+                    set_variable = { name = szse_reg_shares value = 5000000 }
+                    set_variable = { name = szse_reg_founder value = 5000000 }
+                }
+                else_if = { limit = { szse_cap_assets >= 500000 }
+                    set_variable = { name = szse_reg_shares value = 1000000 }
+                    set_variable = { name = szse_reg_founder value = 1000000 }
+                }
+                else_if = { limit = { szse_cap_assets >= 100000 }
+                    set_variable = { name = szse_reg_shares value = 200000 }
+                    set_variable = { name = szse_reg_founder value = 200000 }
+                }
+                else = {
+                    set_variable = { name = szse_reg_shares value = 50000 }
+                    set_variable = { name = szse_reg_founder value = 50000 }
+                }
+set_variable = { name = szse_cap_status value = 0 }
+set_variable = { name = szse_cap_price value = 0 }
+set_variable = { name = szse_cap_issue_price value = 0 }
+set_variable = { name = szse_cap_maximum value = 0 }
+set_variable = { name = szse_cap_minimum value = 0 }
+set_variable = { name = szse_cap_proceeds value = 0 }
+set_variable = { name = szse_cap_issued value = 0 }
+set_variable = { name = szse_cap_founder_cash value = 0 }
+set_variable = { name = szse_cap_due value = 0 }
+set_variable = { name = szse_cap_asset_snapshot value = 0 }
+set_variable = { name = szse_cap_disclosed_generation value = 0 }
+                set_variable = { name = szse_cap_schema value = 1 }
+            }
+            set_variable = { name = szse_cap_asset_snapshot value = szse_cap_assets }
+            set_variable = { name = szse_cap_price value = szse_cap_price_next }
+            set_variable = { name = szse_cap_disclosed_generation value = prev.szse_ipo_generation_display }
+            set_variable = { name = szse_cap_disclosed_month value = szse_fin_month_key }
+        }
+    }
+}
+# Company context. One reusable queued offer per security.
+szse_cap_queue_effect = {
+    if = { limit = { szse_cap_can_queue = yes }
+        var:szse_registry_entry = {
+            set_variable = { name = szse_cap_issue_price value = szse_cap_offer_price_next }
+            # Initial public issue: 50% of pre-money shares (33.3% post-money public float, 25k..2.5M shares).
+            set_variable = { name = szse_cap_maximum value = { value = var:szse_reg_shares multiply = 0.50 floor = yes min = 25000 max = 2500000 } }
+            set_variable = { name = szse_cap_minimum value = szse_cap_issue_minimum }
+            set_variable = { name = szse_cap_request value = szse_cap_issue_request }
+            if = { limit = { var:szse_cap_issue_price >= 0.01 var:szse_cap_request <= 33333333300 }
+                set_variable = { name = szse_cap_status value = 1 }
+                set_variable = { name = szse_cap_preview_ready value = -1 }
+                set_variable = { name = szse_cap_preview_shares value = 0 }
+                set_variable = { name = szse_cap_preview_proceeds value = 0 }
+                set_variable = { name = szse_cap_strategy value = 0 }
+set_variable = { name = szse_cap_generation value = prev.var:szse_ipo_generation }
+set_variable = { name = szse_cap_rolls value = prev.var:szse_ipo_rolls }
+set_variable = { name = szse_cap_failures value = prev.var:szse_ipo_failures }
+set_variable = { name = szse_cap_public_share value = prev.var:szse_ipo_public_share }
+set_variable = { name = szse_cap_discount value = prev.var:szse_ipo_discount }
+set_variable = { name = szse_cap_expansion_share value = prev.var:szse_ipo_expansion_share }
+set_variable = { name = szse_cap_guarantee_required value = prev.var:szse_ipo_guarantee_required }
+set_variable = { name = szse_cap_redisclosure_required value = prev.var:szse_ipo_redisclosure_required }
+            }
+        }
+    }
+}
+# Registry: the same pure share plan is used before reservation and at delivery.
+szse_cap_plan_effect = {
+set_variable = { name = szse_cp_state_cents value = { value = var:szse_cap_state_amount max = 9000000 multiply = 100 } }
+set_variable = { name = szse_cp_company_cents value = { value = var:szse_cap_company_amount max = 9000000 multiply = 100 } }
+set_variable = { name = szse_cp_household_cents value = { value = var:szse_cap_household_amount max = 9000000 multiply = 100 } }
+set_variable = { name = szse_cp_price value = { value = var:szse_cap_issue_price max = 9000000 multiply = 100 } }
+set_variable = { name = szse_cp_minimum value = var:szse_cap_minimum }
+set_variable = { name = szse_cp_maximum value = var:szse_cap_maximum }
+    szse_primary_plan_effect = yes
+}
+# Company: explicit state priority subscription. It reserves real available
+# state-pool cash before the ordinary multi-issuer batch, sharing the same
+# cash, frozen and weekly-commitment ledger. No public allotment is displaced.
+szse_cap_strategic_effect = {
+    if = { limit = { szse_cap_can_strategic = yes }
+        var:szse_registry_entry = {
+            set_variable = { name = szse_cap_state_amount value = szse_cap_strategic_pounds }
+            set_variable = { name = szse_cap_company_amount value = 0 }
+            set_variable = { name = szse_cap_household_amount value = 0 }
+            szse_cap_plan_effect = yes
+            set_variable = { name = szse_cap_preview_ready value = 0 }
+            set_variable = { name = szse_cap_preview_shares value = var:szse_cp_shares }
+            set_variable = { name = szse_cap_preview_proceeds value = szse_cap_pay_pounds }
+            if = { limit = { var:szse_cp_ok = 1 var:szse_cp_funded = 1 var:szse_cp_state_fill >= 100 szse_cap_public_actual >= var:szse_cap_public_share }
+                set_variable = { name = szse_cap_preview_ready value = 1 }
+                set_variable = { name = szse_cap_strategy value = 1 }
+                set_variable = { name = szse_cap_status value = 2 }
+                set_variable = { name = szse_cap_due value = szse_cap_new_due }
+                set_variable = { name = szse_cap_revision value = var:szse_reg_issuer.var:szse_budget_revision }
+                var:szse_reg_issuer = {
+                    change_variable = { name = szse_state_cash subtract = prev.var:szse_cap_state_amount }
+                    change_variable = { name = szse_state_frozen add = prev.var:szse_cap_state_amount }
+                    change_variable = { name = szse_budget_state_committed add = prev.var:szse_cap_state_amount }
+                    szse_cap_schedule_effect = yes
+                }
+            }
+        }
+    }
+}
+# Country: calculate every issuer allocation before freezing any money.
+szse_cap_batch_effect = {
+    szse_macro_start_effect = yes szse_macro_ensure_effect = yes szse_commit_initialize_effect = yes
+    set_variable = { name = szse_cap_batch_result value = 3 }
+    if = { limit = { szse_commit_ready = 1 szse_halt_market_open = yes szse_offer_country_locked = 0 szse_cap_queued_count > 0 }
+        save_scope_as = szse_cap_country
+        set_variable = { name = szse_cap_batch_total value = 0 }
+        every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 1 }
+            if = { limit = { szse_cap_offer_valid = yes var:szse_reg_issuer = scope:szse_cap_country }
+                scope:szse_cap_country = { change_variable = { name = szse_cap_batch_total add = prev.var:szse_cap_request } }
+            } else = { set_variable = { name = szse_cap_status value = 5 } }
+        }
+        if = { limit = { var:szse_cap_batch_total > 0 var:szse_cap_batch_total <= 90000000000 }
+set_variable = { name = szse_cap_state_capacity value = { value = szse_cap_state_usable_cents max = var:szse_cap_batch_total } }
+set_variable = { name = szse_cap_company_capacity value = { value = szse_cap_company_usable_cents max = var:szse_cap_batch_total } }
+set_variable = { name = szse_cap_household_capacity value = { value = szse_cap_household_usable_cents max = var:szse_cap_batch_total } }
+            every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 1 }
+set_variable = { name = szse_ap_budget value = scope:szse_cap_country.var:szse_cap_state_capacity }
+set_variable = { name = szse_ap_request value = var:szse_cap_request }
+set_variable = { name = szse_ap_total value = scope:szse_cap_country.var:szse_cap_batch_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cap_state_amount value = { value = var:szse_ap_result multiply = 0.005 add = { value = var:szse_ap_result multiply = 0.005 } } }
+set_variable = { name = szse_ap_budget value = scope:szse_cap_country.var:szse_cap_company_capacity }
+set_variable = { name = szse_ap_request value = var:szse_cap_request }
+set_variable = { name = szse_ap_total value = scope:szse_cap_country.var:szse_cap_batch_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cap_company_amount value = { value = var:szse_ap_result multiply = 0.005 add = { value = var:szse_ap_result multiply = 0.005 } } }
+set_variable = { name = szse_ap_budget value = scope:szse_cap_country.var:szse_cap_household_capacity }
+set_variable = { name = szse_ap_request value = var:szse_cap_request }
+set_variable = { name = szse_ap_total value = scope:szse_cap_country.var:szse_cap_batch_total }
+szse_ap_divide_effect = yes
+set_variable = { name = szse_cap_household_amount value = { value = var:szse_ap_result multiply = 0.005 add = { value = var:szse_ap_result multiply = 0.005 } } }
+            }
+            set_variable = { name = szse_cap_batch_preflight_ok value = 1 }
+            every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 1 }
+                szse_cap_plan_effect = yes
+                set_variable = { name = szse_cap_preview_shares value = var:szse_cp_shares }
+                set_variable = { name = szse_cap_preview_proceeds value = szse_cap_pay_pounds }
+                set_variable = { name = szse_cap_preview_ready value = 0 }
+                if = { limit = { var:szse_cp_ok = 1 var:szse_cp_funded = 1 szse_cap_public_actual >= var:szse_cap_public_share }
+                    set_variable = { name = szse_cap_preview_ready value = 1 }
+                }
+                else = { scope:szse_cap_country = { set_variable = { name = szse_cap_batch_preflight_ok value = 0 } } }
+            }
+            if = { limit = { var:szse_cap_batch_preflight_ok = 1 }
+            every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 1 }
+                set_variable = { name = szse_cap_status value = 2 }
+                set_variable = { name = szse_cap_due value = szse_cap_new_due }
+                set_variable = { name = szse_cap_revision value = scope:szse_cap_country.var:szse_budget_revision }
+scope:szse_cap_country = {
+change_variable = { name = szse_state_cash subtract = prev.var:szse_cap_state_amount }
+change_variable = { name = szse_state_frozen add = prev.var:szse_cap_state_amount }
+change_variable = { name = szse_budget_state_committed add = prev.var:szse_cap_state_amount }
+}
+scope:szse_cap_country = {
+change_variable = { name = szse_company_cash subtract = prev.var:szse_cap_company_amount }
+change_variable = { name = szse_company_frozen add = prev.var:szse_cap_company_amount }
+change_variable = { name = szse_budget_company_committed add = prev.var:szse_cap_company_amount }
+}
+scope:szse_cap_country = {
+change_variable = { name = szse_household_cash subtract = prev.var:szse_cap_household_amount }
+change_variable = { name = szse_household_frozen add = prev.var:szse_cap_household_amount }
+change_variable = { name = szse_budget_household_committed add = prev.var:szse_cap_household_amount }
+}
+            }
+            set_variable = { name = szse_cap_batch_result value = 1 }
+            szse_cap_schedule_effect = yes
+            }
+            else = { set_variable = { name = szse_cap_batch_result value = 2 } }
+        }
+    }
+}
+# Registry: full refund. Closed status first, including duplicate callbacks.
+szse_cap_refund_effect = {
+    if = { limit = { szse_cap_frozen_valid = yes }
+        set_variable = { name = szse_cap_status value = 4 }
+var:szse_reg_issuer = {
+change_variable = { name = szse_state_frozen subtract = prev.var:szse_cap_state_amount }
+change_variable = { name = szse_state_cash add = prev.var:szse_cap_state_amount }
+}
+var:szse_reg_issuer = {
+change_variable = { name = szse_company_frozen subtract = prev.var:szse_cap_company_amount }
+change_variable = { name = szse_company_cash add = prev.var:szse_cap_company_amount }
+}
+var:szse_reg_issuer = {
+change_variable = { name = szse_household_frozen subtract = prev.var:szse_cap_household_amount }
+change_variable = { name = szse_household_cash add = prev.var:szse_cap_household_amount }
+}
+    }
+}
+szse_cap_deliver_effect = {
+    if = { limit = { szse_cap_frozen_valid = yes szse_cap_offer_valid = yes var:szse_reg_issuer = { szse_halt_market_open = yes } szse_cap_today >= var:szse_cap_due }
+        szse_cap_plan_effect = yes
+        # Public allocation is a real household share floor, never an empty promise.
+        if = { limit = { var:szse_cp_ok = 1 var:szse_cp_funded = 1 szse_cap_public_actual >= var:szse_cap_public_share }
+            set_variable = { name = szse_cap_status value = 3 }
+            set_variable = { name = szse_cap_proceeds value = szse_cap_pay_pounds }
+            set_variable = { name = szse_cap_issued value = var:szse_cp_shares }
+            change_variable = { name = szse_reg_shares add = var:szse_cp_shares }
+            change_variable = { name = szse_reg_issuer_cash add = szse_cap_pay_pounds }
+            change_variable = { name = szse_reg_restricted add = szse_cap_restrict_pounds }
+            set_variable = { name = szse_reg_listed value = 1 }
+change_variable = { name = szse_reg_state add = var:szse_cp_state_fill }
+var:szse_reg_issuer = {
+change_variable = { name = szse_state_frozen subtract = prev.var:szse_cap_state_amount }
+change_variable = { name = szse_state_cash add = { value = prev.var:szse_cp_state_refund divide = 100 } }
+}
+change_variable = { name = szse_reg_company_shares add = var:szse_cp_company_fill }
+var:szse_reg_issuer = {
+change_variable = { name = szse_company_frozen subtract = prev.var:szse_cap_company_amount }
+change_variable = { name = szse_company_cash add = { value = prev.var:szse_cp_company_refund divide = 100 } }
+}
+change_variable = { name = szse_reg_household add = var:szse_cp_household_fill }
+var:szse_reg_issuer = {
+change_variable = { name = szse_household_frozen subtract = prev.var:szse_cap_household_amount }
+change_variable = { name = szse_household_cash add = { value = prev.var:szse_cp_household_refund divide = 100 } }
+}
+            var:szse_reg_company = { set_variable = { name = szse_security_listed value = 1 } }
+            # The first post-issue quote is a publication, including week zero.
+            set_variable = { name = szse_cap_quote_week value = -1 }
+            set_variable = { name = szse_cap_quote_revision value = 0 }
+            set_variable = { name = szse_cap_quote_history_count value = 0 }
+            szse_cap_quote_effect = yes
+        }
+        else_if = { limit = { var:szse_cp_ok = 1 }
+            szse_cap_refund_effect = yes
+            var:szse_reg_company = { szse_ipo_funding_shortfall_effect = yes }
+        }
+    }
+}
+# A listed quote is published once per country macro week. UI reads only the
+# stored price; event and month calls may mirror it but cannot revalue it.
+szse_cap_quote_effect = {
+    if = { limit = { has_variable = szse_cap_schema szse_cap_live = yes var:szse_reg_listed = 1 var:szse_reg_issuer = { has_variable = szse_macro_weeks szse_halt_market_open = yes } }
+        # Legacy listed saves already have a published price. Keep it; do not
+        # fabricate a historical publication date during schema migration.
+        if = { limit = { NOT = { has_variable = szse_cap_quote_week } }
+            set_variable = { name = szse_cap_quote_week value = var:szse_reg_issuer.var:szse_macro_weeks }
+            set_variable = { name = szse_cap_quote_revision value = 0 }
+            set_variable = { name = szse_cap_quote_history_count value = 0 }
+        }
+        if = { limit = { var:szse_cap_quote_week < var:szse_reg_issuer.var:szse_macro_weeks }
+            szse_mkt_quote_prepare_effect = yes
+            set_variable = { name = szse_cap_price value = szse_cap_price_next }
+            set_variable = { name = szse_cap_asset_snapshot value = szse_cap_assets }
+            if = { limit = { var:szse_cap_quote_history_count >= 11 }
+                set_variable = { name = szse_cap_qh_11_price value = var:szse_cap_qh_10_price }
+                set_variable = { name = szse_cap_qh_11_week value = var:szse_cap_qh_10_week }
+                set_variable = { name = szse_cap_qh_11_day value = var:szse_cap_qh_10_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 10 }
+                set_variable = { name = szse_cap_qh_10_price value = var:szse_cap_qh_9_price }
+                set_variable = { name = szse_cap_qh_10_week value = var:szse_cap_qh_9_week }
+                set_variable = { name = szse_cap_qh_10_day value = var:szse_cap_qh_9_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 9 }
+                set_variable = { name = szse_cap_qh_9_price value = var:szse_cap_qh_8_price }
+                set_variable = { name = szse_cap_qh_9_week value = var:szse_cap_qh_8_week }
+                set_variable = { name = szse_cap_qh_9_day value = var:szse_cap_qh_8_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 8 }
+                set_variable = { name = szse_cap_qh_8_price value = var:szse_cap_qh_7_price }
+                set_variable = { name = szse_cap_qh_8_week value = var:szse_cap_qh_7_week }
+                set_variable = { name = szse_cap_qh_8_day value = var:szse_cap_qh_7_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 7 }
+                set_variable = { name = szse_cap_qh_7_price value = var:szse_cap_qh_6_price }
+                set_variable = { name = szse_cap_qh_7_week value = var:szse_cap_qh_6_week }
+                set_variable = { name = szse_cap_qh_7_day value = var:szse_cap_qh_6_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 6 }
+                set_variable = { name = szse_cap_qh_6_price value = var:szse_cap_qh_5_price }
+                set_variable = { name = szse_cap_qh_6_week value = var:szse_cap_qh_5_week }
+                set_variable = { name = szse_cap_qh_6_day value = var:szse_cap_qh_5_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 5 }
+                set_variable = { name = szse_cap_qh_5_price value = var:szse_cap_qh_4_price }
+                set_variable = { name = szse_cap_qh_5_week value = var:szse_cap_qh_4_week }
+                set_variable = { name = szse_cap_qh_5_day value = var:szse_cap_qh_4_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 4 }
+                set_variable = { name = szse_cap_qh_4_price value = var:szse_cap_qh_3_price }
+                set_variable = { name = szse_cap_qh_4_week value = var:szse_cap_qh_3_week }
+                set_variable = { name = szse_cap_qh_4_day value = var:szse_cap_qh_3_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 3 }
+                set_variable = { name = szse_cap_qh_3_price value = var:szse_cap_qh_2_price }
+                set_variable = { name = szse_cap_qh_3_week value = var:szse_cap_qh_2_week }
+                set_variable = { name = szse_cap_qh_3_day value = var:szse_cap_qh_2_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 2 }
+                set_variable = { name = szse_cap_qh_2_price value = var:szse_cap_qh_1_price }
+                set_variable = { name = szse_cap_qh_2_week value = var:szse_cap_qh_1_week }
+                set_variable = { name = szse_cap_qh_2_day value = var:szse_cap_qh_1_day }
+            }
+            if = { limit = { var:szse_cap_quote_history_count >= 1 }
+                set_variable = { name = szse_cap_qh_1_price value = var:szse_cap_qh_0_price }
+                set_variable = { name = szse_cap_qh_1_week value = var:szse_cap_qh_0_week }
+                set_variable = { name = szse_cap_qh_1_day value = var:szse_cap_qh_0_day }
+            }
+            set_variable = { name = szse_cap_qh_0_price value = var:szse_cap_price }
+            set_variable = { name = szse_cap_qh_0_week value = var:szse_reg_issuer.var:szse_macro_weeks }
+            set_variable = { name = szse_cap_qh_0_day value = game_date }
+            set_variable = { name = szse_cap_quote_week value = var:szse_reg_issuer.var:szse_macro_weeks }
+            set_variable = { name = szse_cap_quote_day value = game_date }
+            change_variable = { name = szse_cap_quote_revision add = 1 }
+            if = { limit = { var:szse_cap_quote_history_count < 12 }
+                change_variable = { name = szse_cap_quote_history_count add = 1 }
+            }
+        }
+        var:szse_reg_company = {
+            set_variable = { name = szse_security_reference_price value = prev.var:szse_cap_price }
+            set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+            szse_viz_quote_cache_effect = yes
+        }
+    }
+}
+szse_cap_quote_country_effect = {
+szse_sc_cache_begin_effect = yes
+    if = { limit = { has_variable = szse_reg_schema }
+        every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema } szse_cap_quote_effect = yes szse_sc_cache_record_effect = yes }
+    }
+
+szse_fr_collateral_clean_effect = yes
+szse_sc_cache_finish_effect = yes
+}
+
+szse_cap_tick_effect = {
+    if = { limit = { has_variable = szse_reg_schema }
+        every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 2 }
+            if = { limit = { NOT = { szse_cap_offer_valid = yes } } szse_cap_refund_effect = yes }
+            else = { szse_cap_deliver_effect = yes }
+        }
+    }
+}
+szse_cap_schedule_effect = {
+    if = { limit = { NOT = { has_variable = szse_cap_scheduled } szse_cap_active_count > 0 }
+        set_variable = szse_cap_scheduled trigger_event = { id = szse_capital.1 days = 1 }
+    }
+}
+
+# Securities credit adapter v1
+
+# Observed finance readings adapter v3

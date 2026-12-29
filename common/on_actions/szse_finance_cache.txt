@@ -1,0 +1,6 @@
+﻿# Append a child on_action: do not replace the vanilla effect block.
+on_monthly_pulse_country = { on_actions = { szse_fin_monthly } }
+szse_fin_monthly = {
+    trigger = { has_variable = szse_fin_enabled }
+    effect = { szse_calendar_ensure_effect = yes }
+}

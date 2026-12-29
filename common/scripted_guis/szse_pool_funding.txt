@@ -1,0 +1,20 @@
+﻿szse_company_source_deposit = {
+    scope = country
+    is_valid = { is_ai = no always = no has_variable = szse_schema_version has_variable = szse_exchange_open investment_pool >= szse_company_transfer_amount }
+    effect = { szse_company_source_deposit_effect = yes }
+}
+szse_company_source_withdraw = {
+    scope = country
+    is_valid = { is_ai = no always = no has_variable = szse_schema_version has_variable = szse_exchange_open szse_company_cash_display >= szse_company_return_amount }
+    effect = { szse_company_source_withdraw_effect = yes }
+}
+szse_household_grant = {
+    scope = country
+    is_valid = { is_ai = no always = no has_variable = szse_schema_version has_variable = szse_exchange_open gold_reserves >= szse_household_grant_amount }
+    effect = { szse_household_grant_effect = yes }
+}
+szse_household_grant_return = {
+    scope = country
+    is_valid = { is_ai = no always = no has_variable = szse_schema_version has_variable = szse_exchange_open szse_household_cash_display >= szse_household_grant_amount szse_household_grant_repayable >= szse_household_grant_amount }
+    effect = { szse_household_grant_return_effect = yes }
+}

@@ -1,0 +1,303 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Modules 11, 12 & 6-Finish Effects:
+# - Global Hot Money Spillover & 5-Channel Bilateral Contagion Engine
+# - Financial Regulation, Gold Standard Club & Real-Cash Stamp Tax
+# - Short Selling Open/Close/Squeeze & Pre-War Financial Strike
+# Strictly double-entry cash-conserving; ZERO new containers!
+# ==============================================================================
+
+# Fast O(1) instant modifier sync for Regulation & Monetary Standard buttons (no AI scan, no stamp double-charge!)
+szse_ext_sync_player_regime_instant_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		remove_modifier = szse_ext_reg_laissez_mod
+		remove_modifier = szse_ext_reg_prudential_mod
+		remove_modifier = szse_ext_reg_state_ctrl_mod
+		if = { limit = { szse_ext_reg_law = 0 } add_modifier = { name = szse_ext_reg_laissez_mod } }
+		else_if = { limit = { szse_ext_reg_law = 2 } add_modifier = { name = szse_ext_reg_prudential_mod } }
+		else_if = { limit = { szse_ext_reg_law = 3 } add_modifier = { name = szse_ext_reg_state_ctrl_mod } }
+
+		remove_modifier = szse_ext_gold_standard_mod
+		remove_modifier = szse_ext_indep_cb_mod
+		if = { limit = { szse_ext_monetary_std = 1 } add_modifier = { name = szse_ext_gold_standard_mod } }
+		else_if = { limit = { szse_ext_monetary_std = 2 } add_modifier = { name = szse_ext_indep_cb_mod } }
+
+		szse_ext_sync_v08_regime_ig_effect = yes
+	}
+}
+
+# Monthly Global Interconnection, Regulation & Short-Squeeze Tick
+szse_ext_global_systems_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_scope_as = szse_gl_country
+
+		# --- 1. Module 12: Real-Cash Securities Stamp Tax Collection (Company + Household Pool -> State Cash) ---
+		set_variable = { name = szse_ext_last_stamp_revenue value = 0 }
+		if = {
+			limit = { szse_ext_stamp_tax > 0 has_variable = szse_company_cash has_variable = szse_household_cash }
+			save_temporary_scope_value_as = { name = st_rate value = 0.002 }
+			if = { limit = { szse_ext_stamp_tax = 2 } save_temporary_scope_value_as = { name = st_rate value = 0.006 } }
+			save_temporary_scope_value_as = { name = st_co value = { value = var:szse_company_cash multiply = scope:st_rate max = 25000 floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = st_hh value = { value = var:szse_household_cash multiply = scope:st_rate max = 25000 floor = yes min = 0 } }
+			if = {
+				limit = { scope:st_co >= 1 var:szse_company_cash >= scope:st_co }
+				change_variable = { name = szse_company_cash subtract = scope:st_co }
+				change_variable = { name = szse_state_cash add = scope:st_co }
+				change_variable = { name = szse_ext_last_stamp_revenue add = scope:st_co }
+			}
+			if = {
+				limit = { scope:st_hh >= 1 var:szse_household_cash >= scope:st_hh }
+				change_variable = { name = szse_household_cash subtract = scope:st_hh }
+				change_variable = { name = szse_state_cash add = scope:st_hh }
+				change_variable = { name = szse_ext_last_stamp_revenue add = scope:st_hh }
+			}
+		}
+
+		# Prudential Regulation (2) automatically cools bubble pressure monthly
+		if = {
+			limit = { szse_ext_reg_law = 2 has_variable = szse_reg_schema }
+			every_in_list = {
+				variable = szse_reg_entries
+				limit = { has_variable = szse_cycle_bubble var:szse_cycle_bubble > 0 }
+				change_variable = { name = szse_cycle_bubble subtract = 2 }
+				clamp_variable = { name = szse_cycle_bubble min = 0 max = 100 }
+			}
+		}
+
+		# Sync Regulation & Monetary Standard Static Modifiers
+		szse_ext_sync_player_regime_instant_effect = yes
+
+		# --- 2. Module 11A: Global Interest Rate Average & Hot Money Tide ---
+		save_temporary_scope_value_as = { name = gl_rate_sum value = 0 }
+		save_temporary_scope_value_as = { name = gl_rate_cnt value = 0 }
+		save_temporary_scope_value_as = { name = gl_contagion value = 0 }
+
+		save_temporary_scope_as = szse_fex_buyer
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+			save_temporary_scope_value_as = { name = gl_rate_sum value = { value = scope:gl_rate_sum add = szse_bond_rate } }
+			save_temporary_scope_value_as = { name = gl_rate_cnt value = { value = scope:gl_rate_cnt add = 1 } }
+
+			# --- 5-Channel Bilateral Contagion Scan (MP-isolated from THIS player's own containers!) ---
+			save_temporary_scope_value_as = { name = pair_exp value = szse_fex_actor_total_value }
+			if = {
+				limit = { OR = { is_at_war = yes szse_bond_arrears > 0 } }
+				save_temporary_scope_value_as = { name = pair_contagion value = 0 }
+				# Channel 1 & 2 & 5: Real Equity / ADR / Bank Claim Exposure to Stressed Counterparty
+				if = { limit = { scope:pair_exp >= 50000 } save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion add = 12 } } }
+				if = { limit = { scope:pair_exp >= 500000 } save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion add = 15 } } }
+				# Channel 3: Sovereign Default Shock Amplifier
+				if = { limit = { szse_bond_arrears > 0 scope:pair_exp >= 10000 } save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion add = 20 } } }
+				# Channel 4: Trade Demand Shock if bound by Trade Privilege
+				if = {
+					limit = { any_scope_treaty = { binds = scope:szse_gl_country any_scope_article = { has_type = trade_privilege } } }
+					save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion add = 10 } }
+				}
+				# v1.3 Electric Telegraph Contagion Speed: 0.60x (pre-telegraph) / 1.00x (one side) / 1.25x (both telegraphed!)
+				if = {
+					limit = { szse_v13_has_telegraph = 1 scope:szse_gl_country = { szse_v13_has_telegraph = 1 } }
+					save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion multiply = 1.25 } }
+				}
+				else_if = {
+					limit = { szse_v13_has_telegraph = 0 scope:szse_gl_country = { szse_v13_has_telegraph = 0 } }
+					save_temporary_scope_value_as = { name = pair_contagion value = { value = scope:pair_contagion multiply = 0.60 } }
+				}
+				save_temporary_scope_value_as = { name = gl_contagion value = { value = scope:gl_contagion add = scope:pair_contagion } }
+			}
+		}
+
+		if = {
+			limit = { scope:gl_rate_cnt > 0 }
+			set_variable = { name = szse_ext_global_avg_rate value = { value = scope:gl_rate_sum divide = scope:gl_rate_cnt min = 2 max = 15 } }
+		}
+		# Capital Controls block financial channels 1/2/5 contagion by 70%!
+		if = {
+			limit = { szse_ext_capital_controls_active = 1 }
+			save_temporary_scope_value_as = { name = gl_contagion value = { value = scope:gl_contagion multiply = 0.30 } }
+		}
+		set_variable = { name = szse_ext_contagion_index value = { value = scope:gl_contagion min = 0 max = 100 floor = yes } }
+
+		# Hot Money Safe Haven vs Capital Drain Modifiers
+		remove_modifier = szse_ext_global_safe_haven
+		remove_modifier = szse_ext_hot_money_drain
+		if = {
+			limit = { szse_ext_capital_controls_active = 0 szse_bond_arrears = 0 szse_ext_rate_differential >= 1.0 }
+			add_modifier = { name = szse_ext_global_safe_haven }
+		}
+		else_if = {
+			limit = { szse_ext_capital_controls_active = 0 szse_ext_rate_differential <= -1.5 }
+			add_modifier = { name = szse_ext_hot_money_drain }
+		}
+
+		# Dynamic World Financial Center Throne Crown
+		remove_modifier = szse_ext_wfc_throne_mod
+		if = {
+			limit = { szse_ext_wfc_throne = 1 }
+			add_modifier = { name = szse_ext_wfc_throne_mod }
+		}
+
+		# --- 3. Trigger 5-Channel Global Contagion Crisis Event (730-day native timed cooldown, zero spam!) ---
+		if = {
+			limit = {
+				is_ai = no
+				szse_ext_contagion_index >= 45
+				NOT = { has_variable = szse_ext_contagion_cd_t }
+			}
+			remove_variable = szse_ext_contagion_cd
+			set_variable = { name = szse_ext_contagion_cd_t value = 1 days = 730 }
+			trigger_event = { id = szse_global_crisis.1 }
+		}
+
+		# --- 4. Trigger Gold Standard Crisis Event (1931 Abandonment Dilemma, 1095-day native timed cooldown) ---
+		if = {
+			limit = {
+				is_ai = no
+				szse_ext_monetary_std = 1
+				scaled_gold_reserves < 0.05
+				scaled_debt > 0.25
+				NOT = { has_variable = szse_ext_gold_crisis_cd_t }
+			}
+			remove_variable = szse_ext_gold_crisis_cd
+			set_variable = { name = szse_ext_gold_crisis_cd_t value = 1 days = 1095 }
+			trigger_event = { id = szse_global_crisis.2 }
+		}
+
+		# --- 5. Module 6-Finish: Auto Short-Squeeze Liquidation Check ---
+		if = {
+			limit = { szse_ext_short_active = 1 szse_ext_short_pnl <= -20000 }
+			# Forced margin wipeout (Short Squeeze!): margin forfeited to domestic company pool (real conservation!)
+			szse_ext_short_close_effect = yes
+		}
+	}
+}
+
+# --- Short Selling Open & Close Effects (Strictly Cash-Conserving against Company Pool) ---
+szse_ext_short_open_effect = {
+	if = {
+		limit = { szse_ext_short_can_open = 1 }
+		change_variable = { name = szse_state_cash subtract = 25000 }
+		set_variable = { name = szse_ext_short_margin value = 25000 }
+		set_variable = { name = szse_ext_short_entry value = szse_ext_market_index_now }
+	}
+}
+
+szse_ext_short_close_effect = {
+	if = {
+		limit = { szse_ext_short_active = 1 has_variable = szse_company_cash }
+		save_temporary_scope_value_as = { name = sh_margin value = var:szse_ext_short_margin }
+		save_temporary_scope_value_as = { name = sh_pnl value = szse_ext_short_pnl }
+		if = {
+			limit = { scope:sh_pnl >= 0 }
+			# Profit settled from real domestic company pool counterparty (bounded by real available company cash!)
+			save_temporary_scope_value_as = { name = sh_win value = { value = scope:sh_pnl max = var:szse_company_cash min = 0 floor = yes } }
+			change_variable = { name = szse_company_cash subtract = scope:sh_win }
+			change_variable = { name = szse_state_cash add = { value = scope:sh_margin add = scope:sh_win } }
+		}
+		else = {
+			# Loss deducted from frozen margin and paid to domestic company pool (Short Squeeze!)
+			save_temporary_scope_value_as = { name = sh_loss value = { value = scope:sh_pnl multiply = -1 max = scope:sh_margin min = 0 floor = yes } }
+			save_temporary_scope_value_as = { name = sh_refund value = { value = scope:sh_margin subtract = scope:sh_loss min = 0 } }
+			change_variable = { name = szse_company_cash add = scope:sh_loss }
+			change_variable = { name = szse_state_cash add = scope:sh_refund }
+		}
+		remove_variable = szse_ext_short_margin
+		remove_variable = szse_ext_short_entry
+	}
+}
+
+# --- Module 11: Pre-War Financial Strike (MP-Isolated: Dump ONLY Actor's Own Shares & Delist Actor's Own ADR!) ---
+szse_fex_financial_strike_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:szse_fex_target
+			scope:szse_fex_target = { is_ai = yes szse_bond_country_live = yes szse_fex_active = 1 NOT = { is_subject_of = root } NOT = { has_variable = szse_fex_strike_cd_t } }
+		}
+		save_scope_as = szse_strike_actor
+		szse_fex_ensure_mkt_lot_effect = yes
+		if = {
+			limit = { OR = { scope:szse_fex_lot.var:szse_fex_lot_shares > 0 scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2 } }
+			scope:szse_fex_target = {
+				# Dump ONLY actor's own held index shares at 85% fire-sale value (overflow-safe up to £9.22B, settled from AI real investment_pool!)
+				if = {
+					limit = { scope:szse_fex_lot.var:szse_fex_lot_shares > 0 }
+					save_temporary_scope_value_as = { name = dump_gross value = scope:szse_fex_lot.szse_fex_lot_state_val }
+					save_temporary_scope_value_as = {
+						name = dump_val
+						value = {
+							value = scope:dump_gross
+							multiply = 0.085
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							add = { value = scope:dump_gross multiply = 0.085 }
+							max = investment_pool
+							min = 0
+							floor = yes
+						}
+					}
+					if = {
+						limit = { scope:dump_val >= 1 }
+						add_investment_pool = { value = scope:dump_val multiply = -1 }
+						scope:szse_strike_actor = { change_variable = { name = szse_state_cash add = scope:dump_val } }
+					}
+					scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_shares value = 0 } }
+				}
+				# Delist actor's own ADR, Crash Target Exchange Price by -18% & Enforce 2-Year Cooldown
+				scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_adr_status value = 0 } }
+				set_variable = { name = szse_fex_strike_cd_t value = 1 days = 730 }
+				if = {
+					limit = { has_variable = szse_fex_price }
+					set_variable = { name = szse_fex_prev_price value = var:szse_fex_price }
+					change_variable = { name = szse_fex_price multiply = 0.82 }
+					clamp_variable = { name = szse_fex_price min = 1 max = 500 }
+				}
+				change_relations = { country = scope:szse_strike_actor value = -30 }
+			}
+			szse_ext_recount_foreign_equity_effect = yes
+		}
+	}
+}
+
+# --- Global Crisis Event Resolution Effects (Strictly Conserved: debit & clear contagion ONLY when a target AI is matched!) ---
+szse_ext_contagion_rescue_effect = {
+	if = {
+		limit = { has_variable = szse_state_cash var:szse_state_cash >= 30000 }
+		save_scope_as = szse_rescue_actor
+		random_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this szse_bond_country_live = yes is_ai = yes OR = { is_at_war = yes szse_bond_arrears > 0 } }
+			scope:szse_rescue_actor = {
+				change_variable = { name = szse_state_cash subtract = 30000 }
+				set_variable = { name = szse_ext_contagion_index value = 0 }
+			}
+			add_investment_pool = 30000
+			change_relations = { country = scope:szse_rescue_actor value = 25 }
+		}
+	}
+}
+
+szse_ext_gold_defend_effect = {
+	if = { limit = { has_variable = szse_banking_schema } set_variable = { name = szse_banking_policy_rate value = 7 } }
+	add_modifier = { name = szse_ext_gold_defense_austerity years = 2 }
+}
+
+szse_ext_gold_abandon_effect = {
+	set_variable = { name = szse_ext_monetary_std value = 3 }
+	remove_modifier = szse_ext_gold_standard_mod
+	add_modifier = { name = szse_ext_devaluation_export_boost years = 3 }
+	if = {
+		limit = { has_variable = szse_bond_schema }
+		change_variable = { name = szse_bond_reputation add = 1.5 }
+		clamp_variable = { name = szse_bond_reputation min = 0 max = 10 }
+	}
+	szse_ext_sync_player_regime_instant_effect = yes
+	szse_ext_v11_sync_fx_instant_effect = yes
+}

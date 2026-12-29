@@ -1,0 +1,693 @@
+﻿# Native supported layout primitives; all finance content starts at the reading edge.
+types szse_financing_layout_types {
+ type szse_fl_text = textbox {
+ size = { 0 26 } maximumsize = { 460 -1 } autoresize = yes multiline = yes
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed align = left|nobaseline fontsize = 18
+ }
+ type szse_fl_label = textbox {
+ size = { 138 26 } maximumsize = { 138 -1 } autoresize = yes multiline = yes
+ layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed align = left|nobaseline fontsize = 18
+ }
+ type szse_fl_sidebar_label = textbox { size = { 150 24 } maximumsize = { 150 -1 }
+ autoresize = yes multiline = yes align = left|nobaseline fontsize = 18 }
+ type szse_fl_sidebar_value = textbox { size = { 358 24 } maximumsize = { 358 -1 }
+ autoresize = yes multiline = yes align = left|nobaseline fontsize = 18 }
+ type szse_fl_sidebar = flowcontainer {
+direction = vertical spacing = 6
+szse_heading = { size = { 508 22 } fontsize = 18 text = "SZSE_FL_TITLE"  }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_HOUSEHOLD_BRIEF" tooltip = "SZSE_FL_STATUS_TT" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_COMPANY_BRIEF" tooltip = "SZSE_FL_STATUS_TT" }
+szse_text = { size = { 508 22 } fontsize = 18 text = "SZSE_AF_STATE_BRIEF" tooltip = "SZSE_FL_STATUS_TT" }
+}
+
+type szse_fl_full_panel = vbox {
+layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 12
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_TITLE" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking minimumsize = { 0 0 } spacing = 6 layoutstretchfactor_horizontal = 1 margin = { 12 10 } background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_EQUITY" tooltip = "SZSE_FL_HOUSEHOLD_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_PRINCIPAL" tooltip = "SZSE_FL_HOUSEHOLD_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_EXPECTED" tooltip = "SZSE_FL_HOUSEHOLD_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_QUOTE" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_bank'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_QUOTE" tooltip = "SZSE_FL_HOUSEHOLD_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_bank'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+}
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking minimumsize = { 0 0 } spacing = 6 layoutstretchfactor_horizontal = 1 margin = { 12 10 } background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_COMPANY" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_EQUITY" tooltip = "SZSE_FL_COMPANY_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_PRINCIPAL" tooltip = "SZSE_FL_COMPANY_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_COMPANY_EXPECTED" tooltip = "SZSE_FL_COMPANY_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_QUOTE" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_bank'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_COMPANY_QUOTE" tooltip = "SZSE_FL_COMPANY_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_bank'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+}
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking minimumsize = { 0 0 } spacing = 6 layoutstretchfactor_horizontal = 1 margin = { 12 10 } background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_STATE" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_STATE_EQUITY" tooltip = "SZSE_FL_STATE_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_STATE_PRINCIPAL" tooltip = "SZSE_FL_STATE_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_STATE_EXPECTED" tooltip = "SZSE_FL_STATE_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_QUOTE" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_bank'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_STATE_QUOTE" tooltip = "SZSE_FL_STATE_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_bank'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+
+ }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+}
+}
+button = { using = default_button size = { 0 30 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed text = "SZSE_AF_MARGIN_DETAILS" onclick = "[GetVariableSystem.Toggle('szse_ui_margin_details')]"  fontsize = 18 }
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking minimumsize = { 0 0 } spacing = 6 visible = "[GetVariableSystem.Exists('szse_ui_margin_details')]"
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking layoutstretchfactor_horizontal = 1 minimumsize = { 0 0 } margin = { 12 12 } spacing = 4
+background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_EQUITY" tooltip = "SZSE_FL_HOUSEHOLD_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COLLATERAL" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_COLLATERAL" tooltip = "SZSE_FL_HOUSEHOLD_COLLATERAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_PRINCIPAL" tooltip = "SZSE_FL_HOUSEHOLD_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_OWED" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_OWED" tooltip = "SZSE_FL_HOUSEHOLD_OWED_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_BUFFER" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_BUFFER" tooltip = "SZSE_FL_HOUSEHOLD_BUFFER_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COMMIT" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_COMMIT" tooltip = "SZSE_FL_HOUSEHOLD_COMMIT_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_bank'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_QUOTE" tooltip = "SZSE_FL_HOUSEHOLD_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_bank'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_NO_QUOTE" tooltip = "SZSE_FL_NO_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_collateral_display'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_MAINTENANCE" tooltip = "SZSE_FL_HOUSEHOLD_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_collateral_display'), '(CFixedPoint)0')), GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_UNSECURED" tooltip = "SZSE_FL_HOUSEHOLD_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_collateral_display'), '(CFixedPoint)0')), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_principal_display'), '(CFixedPoint)0')))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_NO_DEBT" tooltip = "SZSE_FL_HOUSEHOLD_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_household_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_HOUSEHOLD_MAINTENANCE_TT" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_maintenance_risk'), '(CFixedPoint)0'))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_household_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_HOUSEHOLD_MAINTENANCE_TT" visible = "[Not(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_household_maintenance_risk'), '(CFixedPoint)0')))]" }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_EXPECTED" tooltip = "SZSE_FL_HOUSEHOLD_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_household_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.71 0.39 1 } tooltip = "SZSE_FL_HOUSEHOLD_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1'), Not(LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_expected'), '(CFixedPoint)0')))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_household_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_HOUSEHOLD_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_ready'), '(CFixedPoint)1'), LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_household_expected'), '(CFixedPoint)0'))]" }
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_ACTUAL" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_principal_display'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_HOUSEHOLD_ACTUAL" tooltip = "SZSE_FL_HOUSEHOLD_ACTUAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FR_NO_PRINCIPAL" tooltip = "SZSE_FR_NO_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_household_actual_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_HOUSEHOLD_ACTUAL_TT" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_household_principal_display'), '(CFixedPoint)0')]" }
+
+ }
+}
+}
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking layoutstretchfactor_horizontal = 1 minimumsize = { 0 0 } margin = { 12 12 } spacing = 4
+background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_COMPANY" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_EQUITY" tooltip = "SZSE_FL_COMPANY_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COLLATERAL" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_COLLATERAL" tooltip = "SZSE_FL_COMPANY_COLLATERAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_PRINCIPAL" tooltip = "SZSE_FL_COMPANY_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_OWED" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_OWED" tooltip = "SZSE_FL_COMPANY_OWED_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_BUFFER" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_BUFFER" tooltip = "SZSE_FL_COMPANY_BUFFER_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COMMIT" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_COMMIT" tooltip = "SZSE_FL_COMPANY_COMMIT_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_bank'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_QUOTE" tooltip = "SZSE_FL_COMPANY_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_bank'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_NO_QUOTE" tooltip = "SZSE_FL_NO_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_collateral_display'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_COMPANY_MAINTENANCE" tooltip = "SZSE_FL_COMPANY_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_collateral_display'), '(CFixedPoint)0')), GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_UNSECURED" tooltip = "SZSE_FL_COMPANY_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_collateral_display'), '(CFixedPoint)0')), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_principal_display'), '(CFixedPoint)0')))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_NO_DEBT" tooltip = "SZSE_FL_COMPANY_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_company_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_COMPANY_MAINTENANCE_TT" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_maintenance_risk'), '(CFixedPoint)0'))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_company_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_COMPANY_MAINTENANCE_TT" visible = "[Not(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_company_maintenance_risk'), '(CFixedPoint)0')))]" }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_COMPANY_EXPECTED" tooltip = "SZSE_FL_COMPANY_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_company_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.71 0.39 1 } tooltip = "SZSE_FL_COMPANY_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1'), Not(LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_expected'), '(CFixedPoint)0')))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_company_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_COMPANY_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_ready'), '(CFixedPoint)1'), LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_company_expected'), '(CFixedPoint)0'))]" }
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_ACTUAL" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_principal_display'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_COMPANY_ACTUAL" tooltip = "SZSE_FL_COMPANY_ACTUAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FR_NO_PRINCIPAL" tooltip = "SZSE_FR_NO_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_company_actual_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_COMPANY_ACTUAL_TT" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_company_principal_display'), '(CFixedPoint)0')]" }
+
+ }
+}
+}
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking layoutstretchfactor_horizontal = 1 minimumsize = { 0 0 } margin = { 12 12 } spacing = 4
+background = { using = default_background } background = { using = simple_frame }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_STATE" fontsize = 21 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_EQUITY" }
+szse_fl_text = { text = "SZSE_FL_STATE_EQUITY" tooltip = "SZSE_FL_STATE_EQUITY_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COLLATERAL" }
+szse_fl_text = { text = "SZSE_FL_STATE_COLLATERAL" tooltip = "SZSE_FL_STATE_COLLATERAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_PRINCIPAL" }
+szse_fl_text = { text = "SZSE_FL_STATE_PRINCIPAL" tooltip = "SZSE_FL_STATE_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_OWED" }
+szse_fl_text = { text = "SZSE_FL_STATE_OWED" tooltip = "SZSE_FL_STATE_OWED_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_BUFFER" }
+szse_fl_text = { text = "SZSE_FL_STATE_BUFFER" tooltip = "SZSE_FL_STATE_BUFFER_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking 
+szse_fl_label = { text = "SZSE_FL_COMMIT" }
+szse_fl_text = { text = "SZSE_FL_STATE_COMMIT" tooltip = "SZSE_FL_STATE_COMMIT_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_bank'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_STATE_QUOTE" tooltip = "SZSE_FL_STATE_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_bank'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_QUOTE" }
+szse_fl_text = { text = "SZSE_FL_NO_QUOTE" tooltip = "SZSE_FL_NO_QUOTE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_0" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)1')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_1" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)2')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_2" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)3')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_3" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)4')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_4" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_status'), '(CFixedPoint)5')]"
+szse_fl_label = { text = "SZSE_FL_STATUS" }
+szse_fl_text = { text = "SZSE_FL_STATUS_5" tooltip = "SZSE_FL_STATUS_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_collateral_display'), '(CFixedPoint)0')]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_STATE_MAINTENANCE" tooltip = "SZSE_FL_STATE_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_collateral_display'), '(CFixedPoint)0')), GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_UNSECURED" tooltip = "SZSE_FL_STATE_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[And(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_collateral_display'), '(CFixedPoint)0')), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_principal_display'), '(CFixedPoint)0')))]"
+szse_fl_label = { text = "SZSE_FL_MAINTENANCE" }
+szse_fl_text = { text = "SZSE_FL_NO_DEBT" tooltip = "SZSE_FL_STATE_MAINTENANCE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_state_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_STATE_MAINTENANCE_TT" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_maintenance_risk'), '(CFixedPoint)0'))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_state_maintenance_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_STATE_MAINTENANCE_TT" visible = "[Not(Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fl_state_maintenance_risk'), '(CFixedPoint)0')))]" }
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 16
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_EXPECTED" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1')]"
+szse_fl_text = { text = "SZSE_FL_STATE_EXPECTED" tooltip = "SZSE_FL_STATE_EXPECTED_TT" layoutstretchfactor_horizontal = 1000 }
+szse_fl_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_stale'), '(CFixedPoint)1')]" }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1'))]"
+szse_fl_text = { text = "SZSE_FL_NO_RATE" tooltip = "SZSE_FL_NO_RATE_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_state_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.71 0.39 1 } tooltip = "SZSE_FL_STATE_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1'), Not(LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_expected'), '(CFixedPoint)0')))]" }
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_state_expected_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.86 0.35 0.32 1 } tooltip = "SZSE_FL_STATE_EXPECTED_TT" visible = "[And(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_ready'), '(CFixedPoint)1'), LessThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_state_expected'), '(CFixedPoint)0'))]" }
+
+ }
+vbox = { minimumsize = { 0 0 }
+ layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+ layoutstretchfactor_horizontal = 1 
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
+szse_fl_text = { text = "SZSE_FL_ACTUAL" fontsize = 18 default_format = "#header" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_principal_display'), '(CFixedPoint)0')]"
+szse_fl_text = { text = "SZSE_FL_STATE_ACTUAL" tooltip = "SZSE_FL_STATE_ACTUAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_principal_display'), '(CFixedPoint)0'))]"
+szse_fl_text = { text = "SZSE_FR_NO_PRINCIPAL" tooltip = "SZSE_FR_NO_PRINCIPAL_TT" layoutstretchfactor_horizontal = 1000 }
+widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 }
+}
+progressbar = { size = { 0 10 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed min = 0 max = 1 value = "[FixedPointToFloat(GetPlayer.MakeScope.ScriptValue('szse_fl_state_actual_bar'))]" direction = horizontal skip_initial_animation = yes progresstexture = "gfx/interface/backgrounds/white.dds" noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds" color = { 0.29 0.66 0.63 1 } tooltip = "SZSE_FL_STATE_ACTUAL_TT" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_sc_state_principal_display'), '(CFixedPoint)0')]" }
+
+ }
+}
+}
+}
+}
+}
+
+}
+# Action-first banking layout v1
+
+# Observed finance readings adapter v3
+# Reserve safety and readable tables v1

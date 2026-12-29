@@ -1,0 +1,1537 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Module 8 (0.5b): AI Foreign Bonds & Foreign Exchanges
+# Runs ONCE per month from player's monthly calendar pulse (zero AI daily loops!).
+# ==============================================================================
+
+# ==============================================================================
+# Per-Player Lightweight Overseas Position Containers (MP-Safe, Zero Cross-Talk!)
+# Each human player owns:
+#   - szse_fex_mkt_lots (<= ~12 containers, 1 per AI market)
+#   - szse_fex_co_lots  (on-demand containers for held AI/subject companies; GC'd at 0 shares)
+# ==============================================================================
+
+# Player scope: ensure a market lot container exists for scope:szse_fex_target -> outputs scope:szse_fex_lot
+szse_fex_ensure_mkt_lot_effect = {
+	if = {
+		limit = { is_ai = no exists = scope:szse_fex_target }
+		save_temporary_scope_as = szse_fex_own_c
+		save_temporary_scope_value_as = { name = fex_lot_found value = 0 }
+		if = {
+			limit = { has_variable_list = szse_fex_mkt_lots }
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this has_variable = szse_fex_lot_target var:szse_fex_lot_target = scope:szse_fex_target }
+				save_scope_as = szse_fex_lot
+				save_temporary_scope_value_as = { name = fex_lot_found value = 1 }
+			}
+		}
+		if = {
+			limit = { scope:fex_lot_found = 0 }
+			create_container = {
+				parent = scope:szse_fex_own_c
+				save_scope_as = szse_fex_lot
+				on_created = {
+					set_variable = { name = szse_fex_lot_owner value = parent }
+					set_variable = { name = szse_fex_lot_shares value = 0 }
+					set_variable = { name = szse_fex_lot_adr_sh value = 0 }
+					set_variable = { name = szse_fex_lot_hh_sh value = 0 }
+					set_variable = { name = szse_fex_lot_adr_status value = 0 }
+					set_variable = { name = szse_fex_lot_frozen_div value = 0 }
+					set_variable = { name = szse_fex_lot_cap_pct value = -1 }
+					set_variable = { name = szse_fex_lot_prewar value = 0 }
+				}
+			}
+			scope:szse_fex_own_c = { save_temporary_scope_as = szse_fex_buyer }
+			scope:szse_fex_lot = {
+				set_variable = { name = szse_fex_lot_target value = scope:szse_fex_target }
+				set_variable = { name = szse_fex_lot_cap_pct value = scope:szse_fex_target.szse_fex_bilateral_cap_live }
+			}
+			add_to_variable_list = { name = szse_fex_mkt_lots target = scope:szse_fex_lot }
+		}
+	}
+}
+
+# Player scope: ensure a company lot container exists for scope:szse_fex_co -> outputs scope:szse_fex_co_lot
+szse_fex_ensure_co_lot_effect = {
+	if = {
+		limit = { is_ai = no exists = scope:szse_fex_co }
+		save_temporary_scope_as = szse_fex_own_c
+		save_temporary_scope_value_as = { name = fex_co_lot_found value = 0 }
+		if = {
+			limit = { has_variable_list = szse_fex_co_lots }
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = { exists = this has_variable = szse_fex_lot_co var:szse_fex_lot_co = scope:szse_fex_co }
+				save_scope_as = szse_fex_co_lot
+				save_temporary_scope_value_as = { name = fex_co_lot_found value = 1 }
+			}
+		}
+		if = {
+			limit = { scope:fex_co_lot_found = 0 }
+			create_container = {
+				parent = scope:szse_fex_own_c
+				save_scope_as = szse_fex_co_lot
+				on_created = {
+					set_variable = { name = szse_fex_lot_owner value = parent }
+					set_variable = { name = szse_fex_lot_co_shares value = 0 }
+				}
+			}
+			scope:szse_fex_co_lot = { set_variable = { name = szse_fex_lot_co value = scope:szse_fex_co } }
+			add_to_variable_list = { name = szse_fex_co_lots target = scope:szse_fex_co_lot }
+		}
+	}
+}
+
+# Seamless one-time migration of legacy v1.3 scalar holdings on old saves into the player's own containers
+szse_fex_migrate_legacy_lots_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_temporary_scope_as = szse_fex_mig_player
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this is_ai = yes NOT = { has_variable = szse_fex_v14_migrated } }
+			save_scope_as = szse_fex_target
+			set_variable = { name = szse_fex_v14_migrated value = 1 }
+			if = {
+				limit = {
+					OR = {
+						AND = { has_variable = szse_fex_player_shares var:szse_fex_player_shares > 0 }
+						AND = { has_variable = szse_fex_adr_private_shares var:szse_fex_adr_private_shares > 0 }
+						AND = { has_variable = szse_fex_hh_private_shares var:szse_fex_hh_private_shares > 0 }
+						AND = { has_variable = szse_fex_adr_status var:szse_fex_adr_status > 0 }
+						AND = { has_variable = szse_fex_frozen_dividends var:szse_fex_frozen_dividends > 0 }
+					}
+				}
+				scope:szse_fex_mig_player = {
+					szse_fex_ensure_mkt_lot_effect = yes
+					scope:szse_fex_lot = {
+						if = { limit = { scope:szse_fex_target = { has_variable = szse_fex_player_shares } } set_variable = { name = szse_fex_lot_shares value = scope:szse_fex_target.var:szse_fex_player_shares } }
+						if = { limit = { scope:szse_fex_target = { has_variable = szse_fex_adr_private_shares } } set_variable = { name = szse_fex_lot_adr_sh value = scope:szse_fex_target.var:szse_fex_adr_private_shares } }
+						if = { limit = { scope:szse_fex_target = { has_variable = szse_fex_hh_private_shares } } set_variable = { name = szse_fex_lot_hh_sh value = scope:szse_fex_target.var:szse_fex_hh_private_shares } }
+						if = { limit = { scope:szse_fex_target = { has_variable = szse_fex_adr_status } } set_variable = { name = szse_fex_lot_adr_status value = scope:szse_fex_target.var:szse_fex_adr_status } }
+						if = { limit = { scope:szse_fex_target = { has_variable = szse_fex_frozen_dividends } } set_variable = { name = szse_fex_lot_frozen_div value = scope:szse_fex_target.var:szse_fex_frozen_dividends } }
+					}
+				}
+				set_variable = { name = szse_fex_player_shares value = 0 }
+				set_variable = { name = szse_fex_adr_private_shares value = 0 }
+				set_variable = { name = szse_fex_hh_private_shares value = 0 }
+				set_variable = { name = szse_fex_adr_status value = 0 }
+				set_variable = { name = szse_fex_frozen_dividends value = 0 }
+			}
+			every_company = {
+				limit = { has_variable = szse_fex_co_shares var:szse_fex_co_shares > 0 NOT = { has_variable = szse_fex_co_v14_migrated } }
+				set_variable = { name = szse_fex_co_v14_migrated value = 1 }
+				save_scope_as = szse_fex_co
+				scope:szse_fex_mig_player = {
+					szse_fex_ensure_co_lot_effect = yes
+					scope:szse_fex_co_lot = { set_variable = { name = szse_fex_lot_co_shares value = scope:szse_fex_co.var:szse_fex_co_shares } }
+				}
+			}
+		}
+		every_subject_or_below = {
+			limit = { is_ai = yes szse_bond_country_live = yes }
+			every_company = {
+				limit = { has_variable = szse_fex_co_shares var:szse_fex_co_shares > 0 NOT = { has_variable = szse_fex_co_v14_migrated } }
+				set_variable = { name = szse_fex_co_v14_migrated value = 1 }
+				save_scope_as = szse_fex_co
+				scope:szse_fex_mig_player = {
+					szse_fex_ensure_co_lot_effect = yes
+					scope:szse_fex_co_lot = { set_variable = { name = szse_fex_lot_co_shares value = scope:szse_fex_co.var:szse_fex_co_shares } }
+				}
+			}
+		}
+	}
+}
+
+# Safe staged GC of dead / empty player overseas lot containers (never mutates while iterating!)
+szse_fex_gc_player_lots_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_temporary_scope_as = szse_fex_gc_own
+		clear_variable_list = szse_fex_gc_mkt_drop
+		if = {
+			limit = { has_variable_list = szse_fex_mkt_lots }
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = {
+					OR = {
+						NOT = { exists = var:szse_fex_lot_target }
+						var:szse_fex_lot_target = { OR = { is_ai = no szse_bond_country_live = no } }
+						AND = {
+							var:szse_fex_lot_target = { NOT = { is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this } } }
+							var:szse_fex_lot_shares <= 0
+							var:szse_fex_lot_adr_sh <= 0
+							var:szse_fex_lot_hh_sh <= 0
+							var:szse_fex_lot_frozen_div <= 0
+						}
+					}
+				}
+				save_temporary_scope_as = gc_drop_c
+				scope:szse_fex_gc_own = { add_to_variable_list = { name = szse_fex_gc_mkt_drop target = scope:gc_drop_c } }
+			}
+			every_in_list = {
+				variable = szse_fex_gc_mkt_drop
+				save_temporary_scope_as = gc_drop_c
+				scope:szse_fex_gc_own = { remove_list_variable = { name = szse_fex_mkt_lots target = scope:gc_drop_c } }
+				destroy_container = yes
+			}
+			clear_variable_list = szse_fex_gc_mkt_drop
+		}
+		clear_variable_list = szse_fex_gc_co_drop
+		if = {
+			limit = { has_variable_list = szse_fex_co_lots }
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = {
+					OR = {
+						NOT = { exists = var:szse_fex_lot_co }
+						var:szse_fex_lot_co = { OR = { NOT = { exists = owner } owner = { OR = { is_ai = no szse_bond_country_live = no } } } }
+						NOT = { has_variable = szse_fex_lot_co_shares }
+						var:szse_fex_lot_co_shares <= 0
+					}
+				}
+				save_temporary_scope_as = gc_drop_co
+				scope:szse_fex_gc_own = { add_to_variable_list = { name = szse_fex_gc_co_drop target = scope:gc_drop_co } }
+			}
+			every_in_list = {
+				variable = szse_fex_gc_co_drop
+				save_temporary_scope_as = gc_drop_co
+				scope:szse_fex_gc_own = { remove_list_variable = { name = szse_fex_co_lots target = scope:gc_drop_co } }
+				destroy_container = yes
+			}
+			clear_variable_list = szse_fex_gc_co_drop
+		}
+	}
+}
+
+# Fast O(1) bilateral access cap cache refresh (MP-isolated into each player's own mkt_lots!)
+szse_ext_refresh_caps_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_scope_as = szse_fex_buyer
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+			save_scope_as = szse_fex_target
+			save_temporary_scope_value_as = { name = cap_live value = szse_fex_bilateral_cap_live }
+			scope:szse_fex_buyer = {
+				szse_fex_ensure_mkt_lot_effect = yes
+				scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_cap_pct value = scope:cap_live } }
+			}
+		}
+		if = {
+			limit = { has_variable_list = szse_fex_mkt_lots }
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = { exists = this exists = var:szse_fex_lot_target var:szse_fex_lot_target = { szse_bond_country_live = yes is_ai = yes } }
+				set_variable = { name = szse_fex_lot_cap_pct value = var:szse_fex_lot_target.szse_fex_bilateral_cap_live }
+			}
+		}
+	}
+}
+
+# Refresh player's total cross-border equity exposure strictly from THIS player's own containers (0 MP cross-talk!)
+szse_ext_recount_foreign_equity_effect = {
+	save_scope_as = szse_fex_recount_owner
+	set_variable = { name = szse_ext_exp_equity value = 0 }
+	set_variable = { name = szse_ext_company_foreign_equity value = 0 }
+	set_variable = { name = szse_ext_household_foreign_equity value = 0 }
+	set_variable = { name = szse_fex_market_count value = 0 }
+	set_variable = { name = szse_fex_adr_listed_count value = 0 }
+	set_variable = { name = szse_fex_subject_co_count value = 0 }
+	if = {
+		limit = { has_variable_list = szse_fex_mkt_lots }
+		every_in_list = {
+			variable = szse_fex_mkt_lots
+			limit = { exists = this exists = var:szse_fex_lot_target var:szse_fex_lot_target = { szse_bond_country_live = yes is_ai = yes } }
+			save_temporary_scope_value_as = { name = m_st_v value = szse_fex_lot_state_val }
+			save_temporary_scope_value_as = { name = m_co_v value = szse_fex_lot_adr_val }
+			save_temporary_scope_value_as = { name = m_hh_v value = szse_fex_lot_hh_val }
+			scope:szse_fex_recount_owner = {
+				change_variable = { name = szse_fex_market_count add = 1 }
+				change_variable = { name = szse_ext_exp_equity add = scope:m_st_v }
+				change_variable = { name = szse_ext_exp_equity add = scope:m_co_v }
+				change_variable = { name = szse_ext_exp_equity add = scope:m_hh_v }
+				change_variable = { name = szse_ext_company_foreign_equity add = scope:m_co_v }
+				change_variable = { name = szse_ext_household_foreign_equity add = scope:m_hh_v }
+			}
+			if = {
+				limit = { var:szse_fex_lot_adr_status = 2 }
+				scope:szse_fex_recount_owner = { change_variable = { name = szse_fex_adr_listed_count add = 1 } }
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = szse_fex_co_lots }
+		every_in_list = {
+			variable = szse_fex_co_lots
+			limit = { exists = this exists = var:szse_fex_lot_co has_variable = szse_fex_lot_co_shares var:szse_fex_lot_co_shares > 0 }
+			save_temporary_scope_value_as = { name = c_val value = szse_fex_lot_co_val }
+			scope:szse_fex_recount_owner = { change_variable = { name = szse_ext_exp_equity add = scope:c_val } }
+		}
+	}
+	if = {
+		limit = { has_variable_list = szse_ext_subject_companies }
+		every_in_list = {
+			variable = szse_ext_subject_companies
+			limit = { exists = this }
+			scope:szse_fex_recount_owner = { change_variable = { name = szse_fex_subject_co_count add = 1 } }
+		}
+	}
+}
+
+# Monthly Global AI Market Engine (called from player's szse_calendar.1 monthly tick; strictly ONCE per month!)
+szse_ext_global_markets_month_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_schema_version
+			OR = {
+				NOT = { has_variable = szse_fex_sync_month }
+				var:szse_fex_sync_month < szse_fin_month_key
+			}
+		}
+		set_variable = { name = szse_fex_sync_month value = szse_fin_month_key }
+		save_scope_as = szse_fex_player_country
+		set_variable = { name = szse_fex_last_dividend_total value = 0 }
+
+		# 1-3 & 4A/4B(Global): Prune lists, maintain Top-8 AI financial powers, roll lagged yields & evolve AI prices STRICTLY ONCE per month globally (MP-safe!)
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_global_variable = szse_fex_global_sync_month }
+					global_var:szse_fex_global_sync_month < szse_fin_month_key
+				}
+			}
+			set_global_variable = { name = szse_fex_global_sync_month value = szse_fin_month_key }
+
+			# 1. Prune dead / annexed / player-switched entries from Top-8 AI list & global bond issuers list via safe staging lists!
+			clear_variable_list = szse_ext_gc_ai_mkts
+			every_in_global_list = {
+				variable = szse_ext_ai_markets
+				limit = {
+					OR = {
+						NOT = { exists = this }
+						szse_bond_country_live = no
+						is_ai = no
+					}
+				}
+				save_temporary_scope_as = szse_gc_mkt_dead
+				scope:szse_fex_player_country = { add_to_variable_list = { name = szse_ext_gc_ai_mkts target = scope:szse_gc_mkt_dead } }
+			}
+			every_in_list = {
+				variable = szse_ext_gc_ai_mkts
+				remove_list_global_variable = { name = szse_ext_ai_markets target = this }
+			}
+			clear_variable_list = szse_ext_gc_ai_mkts
+
+			clear_variable_list = szse_ext_gc_issuers
+			every_in_global_list = {
+				variable = szse_bond_issuers
+				limit = { OR = { NOT = { exists = this } szse_bond_country_live = no } }
+				save_temporary_scope_as = szse_gc_iss_dead
+				scope:szse_fex_player_country = { add_to_variable_list = { name = szse_ext_gc_issuers target = scope:szse_gc_iss_dead } }
+			}
+			every_in_list = {
+				variable = szse_ext_gc_issuers
+				remove_list_global_variable = { name = szse_bond_issuers target = this }
+			}
+			clear_variable_list = szse_ext_gc_issuers
+
+			# 2. Count current Top-8 AI slots
+			save_temporary_scope_value_as = { name = ai_mkt_slots value = 0 }
+			every_in_global_list = {
+				variable = szse_ext_ai_markets
+				limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+				save_temporary_scope_value_as = { name = ai_mkt_slots value = { value = scope:ai_mkt_slots add = 1 } }
+			}
+
+			# 3. Fill up to 8 highest-GDP eligible AI financial powers
+			if = {
+				limit = { scope:ai_mkt_slots < 8 }
+				ordered_country = {
+					limit = {
+						is_ai = yes
+						szse_bond_country_live = yes
+						gdp >= 500000
+						NOT = { has_law = law_type:law_isolationism }
+						NOT = { is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this } }
+					}
+					order_by = gdp
+					max = 8
+					if = {
+						limit = { scope:ai_mkt_slots < 8 }
+						add_to_global_variable_list = { name = szse_ext_ai_markets target = this }
+						set_variable = { name = szse_fex_active value = 1 }
+						set_variable = { name = szse_fex_player_shares value = 0 }
+						save_temporary_scope_value_as = { name = ai_mkt_slots value = { value = scope:ai_mkt_slots add = 1 } }
+					}
+				}
+			}
+
+			# 4-Global. Run global AI market evolution ONCE per month (bond servicing, issuance, 2-month telegraph yield lag, AI stock valuation)
+			every_in_global_list = {
+				variable = szse_ext_ai_markets
+				limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+				save_scope_as = szse_fex_ai_country
+
+				# --- A. AI Foreign Sovereign Bond Issuance & Servicing ---
+				szse_bond_initialize_effect = yes
+				set_variable = { name = szse_ext_cached_comp value = szse_bond_competitiveness }
+				# Roll 2-month lagged 10Y yield snapshot on AI market for Electric Telegraph information lag
+				if = {
+					limit = { has_variable = szse_v13_yield_10y_lag1 }
+					set_variable = { name = szse_v13_yield_10y_lag2 value = var:szse_v13_yield_10y_lag1 }
+				}
+				else = {
+					set_variable = { name = szse_v13_yield_10y_lag2 value = szse_ext_bond_rate_10y_natural }
+				}
+				set_variable = { name = szse_v13_yield_10y_lag1 value = szse_ext_bond_rate_10y_natural }
+				szse_bond_month_effect = yes
+				# Prune & destroy any legacy repaid/void bond containers on AI issuer via safe staging list
+				clear_variable_list = szse_ext_ai_bond_gc
+				every_in_list = {
+					variable = szse_bond_lots
+					limit = { exists = this has_variable = szse_bond_status var:szse_bond_status >= 3 }
+					save_temporary_scope_as = szse_ai_dead_lot
+					scope:szse_fex_ai_country = { add_to_variable_list = { name = szse_ext_ai_bond_gc target = scope:szse_ai_dead_lot } }
+				}
+				every_in_list = {
+					variable = szse_ext_ai_bond_gc
+					szse_scan_sv_detach_effect = yes
+				}
+				clear_variable_list = szse_ext_ai_bond_gc
+				if = {
+					limit = {
+						szse_bond_offer_remaining <= 0
+						szse_bond_arrears = 0
+						in_default = no
+						scaled_debt < 0.65
+						szse_bond_active_lots < 128
+						OR = {
+							is_at_war = yes
+							scaled_debt > 0.03
+							scaled_gold_reserves < 0.70
+							szse_bond_outstanding < 1000000
+						}
+					}
+					set_variable = { name = szse_bond_term value = 10 }
+
+					if = { limit = { gdp >= 80000000 szse_bond_capacity >= 10000000 } set_variable = { name = szse_bond_amount value = 10000000 } }
+					else_if = { limit = { gdp >= 5000000 szse_bond_capacity >= 1000000 } set_variable = { name = szse_bond_amount value = 1000000 } }
+					else = { set_variable = { name = szse_bond_amount value = 10000 } }
+
+					if = {
+						limit = { szse_bond_can_offer = yes }
+						szse_bond_open_effect = yes
+					}
+				}
+
+				# --- B. AI Foreign Stock Exchange Valuation & Float Update ---
+				set_variable = { name = szse_fex_active value = 1 }
+				set_variable = { name = szse_fex_listed_count value = 0 }
+				every_company = {
+					scope:szse_fex_ai_country = { change_variable = { name = szse_fex_listed_count add = 1 } }
+				}
+				# Float shares scale cleanly with GDP & listed companies (50k .. 5M base + persistent debt-to-equity issuance bonus!)
+				set_variable = {
+					name = szse_fex_float_shares
+					value = { value = gdp multiply = 0.004 add = { value = var:szse_fex_listed_count multiply = 50000 } min = 50000 max = 5000000 floor = yes }
+				}
+				if = {
+					limit = { has_variable = szse_fex_d2e_float_bonus var:szse_fex_d2e_float_bonus > 0 }
+					change_variable = { name = szse_fex_float_shares add = var:szse_fex_d2e_float_bonus }
+					clamp_variable = { name = szse_fex_float_shares min = 50000 max = 15000000 }
+				}
+				if = {
+					limit = { NOT = { has_variable = szse_fex_price } }
+					set_variable = { name = szse_fex_price value = szse_fex_fundamental_price }
+					set_variable = { name = szse_fex_prev_price value = var:szse_fex_price }
+				}
+				else = {
+					set_variable = { name = szse_fex_prev_price value = var:szse_fex_price }
+					# Smooth convergence toward fundamentals scaled by global Electric Telegraph price discovery (MP-symmetric!)
+					save_temporary_scope_value_as = { name = fex_target value = szse_fex_fundamental_price }
+					save_temporary_scope_value_as = { name = fex_step value = 0.20 }
+					if = {
+						limit = { szse_v13_has_telegraph = 1 any_country = { is_ai = no szse_v13_has_telegraph = 1 } }
+						save_temporary_scope_value_as = { name = fex_step value = 0.30 }
+						if = {
+							limit = { szse_ext_is_earnings_month = 1 }
+							save_temporary_scope_value_as = { name = fex_step value = 0.55 }
+						}
+					}
+					else_if = {
+						limit = { szse_v13_has_telegraph = 0 NOT = { any_country = { is_ai = no szse_v13_has_telegraph = 1 } } }
+						save_temporary_scope_value_as = { name = fex_step value = 0.12 }
+						if = {
+							limit = { szse_ext_is_earnings_month = 1 }
+							save_temporary_scope_value_as = { name = fex_step value = 0.25 }
+						}
+					}
+					else_if = {
+						limit = { szse_ext_is_earnings_month = 1 }
+						save_temporary_scope_value_as = { name = fex_step value = 0.40 }
+					}
+					save_temporary_scope_value_as = {
+						name = fex_new
+						value = {
+							value = scope:fex_target
+							subtract = var:szse_fex_price
+							multiply = scope:fex_step
+							add = var:szse_fex_price
+							min = { value = var:szse_fex_price multiply = 0.85 }
+							max = { value = var:szse_fex_price multiply = 1.15 }
+						}
+					}
+					set_variable = { name = szse_fex_price value = scope:fex_new }
+					clamp_variable = { name = szse_fex_price min = 1 max = 500 }
+				}
+			}
+		}
+
+		# 4-Player. Migrate legacy v1.3 scalars, ensure per-player containers & run MP-isolated operations!
+		szse_fex_migrate_legacy_lots_effect = yes
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+			save_scope_as = szse_fex_target
+			scope:szse_fex_player_country = { szse_fex_ensure_mkt_lot_effect = yes }
+		}
+		szse_fex_gc_player_lots_effect = yes
+
+		every_in_global_list = {
+			variable = szse_ext_ai_markets
+			limit = { exists = this szse_bond_country_live = yes is_ai = yes }
+			save_scope_as = szse_fex_ai_country
+
+			# --- A2. Private Pools (Enterprise & Household) Subscribe to Safe Foreign Sovereign Bonds ---
+			# Deploys idle domestic private cash (>30% cash share) into arrears-free foreign bonds; capped at <14 lots/issuer for RAM hygiene!
+			if = {
+				limit = {
+					szse_bond_offer_live = yes
+					var:szse_bond_offer_remaining >= 10000
+					szse_bond_arrears = 0
+					szse_bond_active_lots < 14
+					NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+					NOT = { has_war_with = scope:szse_fex_player_country }
+					scope:szse_fex_player_country = {
+						szse_ext_capital_controls_active = 0
+						NOT = { has_law = law_type:law_isolationism }
+						szse_commit_ready = 1
+					}
+				}
+				# 1) Enterprise Pool (pool = 1)
+				if = {
+					limit = {
+						scope:szse_fex_player_country = {
+							has_variable = szse_company_cash
+							var:szse_company_cash >= 250000
+							szse_viz_company_cash_percent > 30
+							szse_budget_company_usable >= 10000
+						}
+					}
+					save_temporary_scope_value_as = {
+						name = priv_co_bond_req
+						value = {
+							value = scope:szse_fex_player_country.var:szse_company_cash
+							multiply = 0.06
+							max = { value = scope:szse_fex_player_country.szse_budget_company_usable multiply = 0.50 }
+							max = { value = var:szse_bond_offer_remaining multiply = 0.35 }
+							max = 3000000
+							divide = 1000
+							floor = yes
+							multiply = 1000
+							min = 0
+						}
+					}
+					if = {
+						limit = { scope:priv_co_bond_req >= 10000 }
+						scope:szse_fex_player_country = { save_scope_as = szse_bond_buyer }
+						set_variable = { name = szse_bond_pool value = 1 }
+						set_variable = { name = szse_bond_request value = scope:priv_co_bond_req }
+						szse_bond_subscribe_effect = yes
+					}
+				}
+				# 2) Household Pool (pool = 2)
+				if = {
+					limit = {
+						szse_bond_offer_live = yes
+						var:szse_bond_offer_remaining >= 10000
+						szse_bond_active_lots < 14
+						scope:szse_fex_player_country = {
+							has_variable = szse_household_cash
+							var:szse_household_cash >= 250000
+							szse_viz_household_cash_percent > 30
+							szse_budget_household_usable >= 10000
+						}
+					}
+					save_temporary_scope_value_as = {
+						name = priv_hh_bond_req
+						value = {
+							value = scope:szse_fex_player_country.var:szse_household_cash
+							multiply = 0.05
+							max = { value = scope:szse_fex_player_country.szse_budget_household_usable multiply = 0.50 }
+							max = { value = var:szse_bond_offer_remaining multiply = 0.25 }
+							max = 2000000
+							divide = 1000
+							floor = yes
+							multiply = 1000
+							min = 0
+						}
+					}
+					if = {
+						limit = { scope:priv_hh_bond_req >= 10000 }
+						scope:szse_fex_player_country = { save_scope_as = szse_bond_buyer }
+						set_variable = { name = szse_bond_pool value = 2 }
+						set_variable = { name = szse_bond_request value = scope:priv_hh_bond_req }
+						szse_bond_subscribe_effect = yes
+					}
+				}
+			}
+
+			# --- C. Real Monthly Cross-Border Dividend Payout (Strictly THIS player's own containers!) ---
+			save_scope_as = szse_fex_target
+			scope:szse_fex_player_country = { szse_fex_ensure_mkt_lot_effect = yes }
+			save_temporary_scope_value_as = { name = fex_total_player_val value = scope:szse_fex_lot.szse_fex_lot_state_val }
+			scope:szse_fex_player_country = {
+				if = {
+					limit = { has_variable_list = szse_fex_co_lots }
+					every_in_list = {
+						variable = szse_fex_co_lots
+						limit = { exists = this exists = var:szse_fex_lot_co var:szse_fex_lot_co = { exists = owner owner = scope:szse_fex_target } var:szse_fex_lot_co_shares > 0 }
+						save_temporary_scope_value_as = { name = fex_total_player_val value = { value = scope:fex_total_player_val add = szse_fex_lot_co_val } }
+					}
+				}
+			}
+			if = {
+				limit = {
+					scope:fex_total_player_val > 0
+					NOT = { has_war_with = scope:szse_fex_player_country }
+					szse_bond_arrears = 0
+					investment_pool >= 100
+				}
+				# Annualized ~4.8% dividend yield -> 0.4% per month, capped at 2% of AI's real investment_pool
+				save_temporary_scope_value_as = {
+					name = fex_div_pay
+					value = {
+						value = scope:fex_total_player_val
+						multiply = 0.004
+						max = { value = investment_pool multiply = 0.02 }
+						min = 0
+						floor = yes
+					}
+				}
+				if = {
+					limit = { scope:fex_div_pay >= 1 investment_pool >= scope:fex_div_pay }
+					add_investment_pool = { value = scope:fex_div_pay multiply = -1 }
+					if = {
+						limit = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+						scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_frozen_div add = scope:fex_div_pay } }
+					}
+					else = {
+						scope:szse_fex_player_country = {
+							change_variable = { name = szse_state_cash add = scope:fex_div_pay }
+							change_variable = { name = szse_fex_last_dividend_total add = scope:fex_div_pay }
+						}
+					}
+				}
+			}
+
+			# --- D. Foreign Company ADR Cross-Border Listing on THIS Player's Exchange ---
+			if = {
+				limit = {
+					scope:szse_fex_lot.var:szse_fex_lot_adr_status = 0
+					NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+					szse_fex_listed_count >= 1
+					NOT = { has_war_with = scope:szse_fex_player_country }
+					scope:szse_fex_player_country = {
+						szse_ext_capital_controls_active = 0
+						NOT = { has_law = law_type:law_isolationism }
+						OR = {
+							szse_ext_portfolio_open = 1
+							szse_ext_free_zone_count > 0
+							szse_ext_treaty_open_count >= 1
+						}
+					}
+				}
+				scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_adr_status value = 1 } }
+			}
+
+			# --- D2. Private Pools (Enterprise & Household) Overseas Blue-Chip / ADR Sweeping, Repatriation & Dividends ---
+			if = {
+				limit = { has_war_with = scope:szse_fex_player_country }
+				# War automatically halts THIS player's hostile foreign ADR & fire-sale repatriates up to 50% of THIS player's private holdings at 90% (exact paid-share deduction!)
+				if = { limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2 } scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_adr_status value = 0 } } }
+				save_temporary_scope_value_as = { name = war_px value = { value = szse_fex_price multiply = 0.90 min = 0.9 } }
+				if = {
+					limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_sh >= 10 investment_pool >= 100 }
+					save_temporary_scope_value_as = { name = war_co_sh value = { value = scope:szse_fex_lot.var:szse_fex_lot_adr_sh multiply = 0.50 floor = yes min = 1 } }
+					save_temporary_scope_value_as = { name = war_co_val value = { value = scope:war_co_sh multiply = 0.001 multiply = scope:war_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+					save_temporary_scope_value_as = { name = war_co_sh_sold value = { value = scope:war_co_val divide = scope:war_px floor = yes max = scope:war_co_sh min = 0 } }
+					if = {
+						limit = { scope:war_co_sh_sold >= 1 }
+						save_temporary_scope_value_as = { name = war_co_pay value = { value = scope:war_co_sh_sold multiply = 0.001 multiply = scope:war_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+						if = {
+							limit = { scope:war_co_pay >= 1 investment_pool >= scope:war_co_pay }
+							add_investment_pool = { value = scope:war_co_pay multiply = -1 }
+							scope:szse_fex_player_country = { change_variable = { name = szse_company_cash add = scope:war_co_pay } }
+							scope:szse_fex_lot = {
+								change_variable = { name = szse_fex_lot_adr_sh subtract = scope:war_co_sh_sold }
+								if = { limit = { var:szse_fex_lot_adr_sh < 0 } set_variable = { name = szse_fex_lot_adr_sh value = 0 } }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { scope:szse_fex_lot.var:szse_fex_lot_hh_sh >= 10 investment_pool >= 100 }
+					save_temporary_scope_value_as = { name = war_hh_sh value = { value = scope:szse_fex_lot.var:szse_fex_lot_hh_sh multiply = 0.50 floor = yes min = 1 } }
+					save_temporary_scope_value_as = { name = war_hh_val value = { value = scope:war_hh_sh multiply = 0.001 multiply = scope:war_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+					save_temporary_scope_value_as = { name = war_hh_sh_sold value = { value = scope:war_hh_val divide = scope:war_px floor = yes max = scope:war_hh_sh min = 0 } }
+					if = {
+						limit = { scope:war_hh_sh_sold >= 1 }
+						save_temporary_scope_value_as = { name = war_hh_pay value = { value = scope:war_hh_sh_sold multiply = 0.001 multiply = scope:war_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+						if = {
+							limit = { scope:war_hh_pay >= 1 investment_pool >= scope:war_hh_pay }
+							add_investment_pool = { value = scope:war_hh_pay multiply = -1 }
+							scope:szse_fex_player_country = { change_variable = { name = szse_household_cash add = scope:war_hh_pay } }
+							scope:szse_fex_lot = {
+								change_variable = { name = szse_fex_lot_hh_sh subtract = scope:war_hh_sh_sold }
+								if = { limit = { var:szse_fex_lot_hh_sh < 0 } set_variable = { name = szse_fex_lot_hh_sh value = 0 } }
+							}
+						}
+					}
+				}
+			}
+			else = {
+				# Orderly repatriation when player activates Capital Controls or domestic private cash gets tight (<15%) (exact paid-share deduction!)
+				save_temporary_scope_value_as = { name = rep_px value = { value = szse_fex_price min = 1 } }
+				if = {
+					limit = {
+						scope:szse_fex_lot.var:szse_fex_lot_adr_sh >= 10
+						investment_pool >= 100
+						scope:szse_fex_player_country = { OR = { szse_ext_capital_controls_active = 1 szse_viz_company_cash_percent < 15 } }
+					}
+					save_temporary_scope_value_as = { name = rep_co_sh value = { value = scope:szse_fex_lot.var:szse_fex_lot_adr_sh multiply = 0.30 floor = yes min = 1 } }
+					save_temporary_scope_value_as = { name = rep_co_val value = { value = scope:rep_co_sh multiply = 0.001 multiply = scope:rep_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+					save_temporary_scope_value_as = { name = rep_co_sh_sold value = { value = scope:rep_co_val divide = scope:rep_px floor = yes max = scope:rep_co_sh min = 0 } }
+					if = {
+						limit = { scope:rep_co_sh_sold >= 1 }
+						save_temporary_scope_value_as = { name = rep_co_pay value = { value = scope:rep_co_sh_sold multiply = 0.001 multiply = scope:rep_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+						if = {
+							limit = { scope:rep_co_pay >= 1 investment_pool >= scope:rep_co_pay }
+							add_investment_pool = { value = scope:rep_co_pay multiply = -1 }
+							scope:szse_fex_player_country = { change_variable = { name = szse_company_cash add = scope:rep_co_pay } }
+							scope:szse_fex_lot = {
+								change_variable = { name = szse_fex_lot_adr_sh subtract = scope:rep_co_sh_sold }
+								if = { limit = { var:szse_fex_lot_adr_sh < 0 } set_variable = { name = szse_fex_lot_adr_sh value = 0 } }
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						scope:szse_fex_lot.var:szse_fex_lot_hh_sh >= 10
+						investment_pool >= 100
+						scope:szse_fex_player_country = { OR = { szse_ext_capital_controls_active = 1 szse_viz_household_cash_percent < 15 } }
+					}
+					save_temporary_scope_value_as = { name = rep_hh_sh value = { value = scope:szse_fex_lot.var:szse_fex_lot_hh_sh multiply = 0.30 floor = yes min = 1 } }
+					save_temporary_scope_value_as = { name = rep_hh_val value = { value = scope:rep_hh_sh multiply = 0.001 multiply = scope:rep_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+					save_temporary_scope_value_as = { name = rep_hh_sh_sold value = { value = scope:rep_hh_val divide = scope:rep_px floor = yes max = scope:rep_hh_sh min = 0 } }
+					if = {
+						limit = { scope:rep_hh_sh_sold >= 1 }
+						save_temporary_scope_value_as = { name = rep_hh_pay value = { value = scope:rep_hh_sh_sold multiply = 0.001 multiply = scope:rep_px min = 0 max = 800000 multiply = 1000 max = investment_pool min = 0 floor = yes } }
+						if = {
+							limit = { scope:rep_hh_pay >= 1 investment_pool >= scope:rep_hh_pay }
+							add_investment_pool = { value = scope:rep_hh_pay multiply = -1 }
+							scope:szse_fex_player_country = { change_variable = { name = szse_household_cash add = scope:rep_hh_pay } }
+							scope:szse_fex_lot = {
+								change_variable = { name = szse_fex_lot_hh_sh subtract = scope:rep_hh_sh_sold }
+								if = { limit = { var:szse_fex_lot_hh_sh < 0 } set_variable = { name = szse_fex_lot_hh_sh value = 0 } }
+							}
+						}
+					}
+				}
+
+				# Outbound overseas equity sweeping (strictly real cash -> AI investment_pool; 2% fee to State if ADR-listed!)
+				if = {
+					limit = {
+						szse_bond_arrears = 0
+						NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+						NOT = { has_law = law_type:law_isolationism }
+						scope:szse_fex_player_country = {
+							szse_ext_capital_controls_active = 0
+							NOT = { has_law = law_type:law_isolationism }
+						}
+						OR = {
+							scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2
+							scope:szse_fex_player_country = { OR = { szse_ext_portfolio_open = 1 szse_ext_free_zone_count > 0 szse_ext_treaty_open_count >= 1 } }
+						}
+					}
+					# 1) Enterprise Pool Overseas Equity Allocation (up to 20% of float; 6% of idle cash/market/mo, max £4M/market/mo)
+					save_temporary_scope_value_as = { name = co_eq_room value = { value = scope:szse_fex_player_country.szse_auto_company_equity_target subtract = scope:szse_fex_player_country.szse_auto_company_equity_ratio } }
+					save_temporary_scope_value_as = { name = adr_cap_shares value = { value = szse_fex_float_shares multiply = 0.20 floor = yes } }
+					save_temporary_scope_value_as = { name = adr_room value = { value = scope:adr_cap_shares subtract = scope:szse_fex_lot.var:szse_fex_lot_adr_sh min = 0 } }
+					if = {
+						limit = {
+							scope:adr_room >= 100
+							scope:co_eq_room >= 5
+							scope:szse_fex_player_country = { has_variable = szse_company_cash var:szse_company_cash >= 100000 szse_viz_company_cash_percent > 35 }
+						}
+						save_temporary_scope_value_as = {
+							name = adr_budget
+							value = { value = scope:szse_fex_player_country.var:szse_company_cash multiply = 0.06 max = 4000000 min = 0 }
+						}
+						save_temporary_scope_value_as = {
+							name = adr_buy_shares
+							value = { value = scope:adr_budget divide = szse_fex_price max = scope:adr_room floor = yes min = 0 }
+						}
+						if = {
+							limit = { scope:adr_buy_shares >= 10 }
+							save_temporary_scope_value_as = { name = adr_gross value = { value = scope:adr_buy_shares multiply = szse_fex_price floor = yes } }
+							save_temporary_scope_value_as = { name = adr_fee value = 0 }
+							if = {
+								limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2 }
+								save_temporary_scope_value_as = { name = adr_fee value = { value = scope:adr_gross multiply = 0.02 floor = yes min = 1 } }
+							}
+							save_temporary_scope_value_as = { name = adr_net value = { value = scope:adr_gross subtract = scope:adr_fee min = 0 } }
+							if = {
+								limit = { scope:szse_fex_player_country.var:szse_company_cash >= scope:adr_gross scope:adr_net >= 1 }
+								scope:szse_fex_player_country = {
+									change_variable = { name = szse_company_cash subtract = scope:adr_gross }
+									if = { limit = { NOT = { has_variable = szse_ext_company_foreign_equity } } set_variable = { name = szse_ext_company_foreign_equity value = 0 } }
+									change_variable = { name = szse_ext_company_foreign_equity add = scope:adr_gross }
+									if = {
+										limit = { scope:adr_fee >= 1 }
+										change_variable = { name = szse_state_cash add = scope:adr_fee }
+										if = { limit = { NOT = { has_variable = szse_fex_adr_fees_total } } set_variable = { name = szse_fex_adr_fees_total value = 0 } }
+										change_variable = { name = szse_fex_adr_fees_total add = scope:adr_fee }
+									}
+								}
+								add_investment_pool = scope:adr_net
+								scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_adr_sh add = scope:adr_buy_shares } }
+							}
+						}
+					}
+
+					# 2) Household Pool Overseas Equity Allocation (up to 15% of float; 5% of idle cash/market/mo, max £2.5M/market/mo)
+					save_temporary_scope_value_as = { name = hh_eq_room value = { value = scope:szse_fex_player_country.szse_auto_household_equity_target subtract = scope:szse_fex_player_country.szse_auto_household_equity_ratio } }
+					save_temporary_scope_value_as = { name = hh_cap_shares value = { value = szse_fex_float_shares multiply = 0.15 floor = yes } }
+					save_temporary_scope_value_as = { name = hh_room value = { value = scope:hh_cap_shares subtract = scope:szse_fex_lot.var:szse_fex_lot_hh_sh min = 0 } }
+					if = {
+						limit = {
+							scope:hh_room >= 100
+							scope:hh_eq_room >= 5
+							scope:szse_fex_player_country = { has_variable = szse_household_cash var:szse_household_cash >= 100000 szse_viz_household_cash_percent > 35 }
+						}
+						save_temporary_scope_value_as = {
+							name = hh_budget
+							value = { value = scope:szse_fex_player_country.var:szse_household_cash multiply = 0.05 max = 2500000 min = 0 }
+						}
+						save_temporary_scope_value_as = {
+							name = hh_buy_shares
+							value = { value = scope:hh_budget divide = szse_fex_price max = scope:hh_room floor = yes min = 0 }
+						}
+						if = {
+							limit = { scope:hh_buy_shares >= 10 }
+							save_temporary_scope_value_as = { name = hh_gross value = { value = scope:hh_buy_shares multiply = szse_fex_price floor = yes } }
+							save_temporary_scope_value_as = { name = hh_fee value = 0 }
+							if = {
+								limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2 }
+								save_temporary_scope_value_as = { name = hh_fee value = { value = scope:hh_gross multiply = 0.02 floor = yes min = 1 } }
+							}
+							save_temporary_scope_value_as = { name = hh_net value = { value = scope:hh_gross subtract = scope:hh_fee min = 0 } }
+							if = {
+								limit = { scope:szse_fex_player_country.var:szse_household_cash >= scope:hh_gross scope:hh_net >= 1 }
+								scope:szse_fex_player_country = {
+									change_variable = { name = szse_household_cash subtract = scope:hh_gross }
+									if = { limit = { NOT = { has_variable = szse_ext_household_foreign_equity } } set_variable = { name = szse_ext_household_foreign_equity value = 0 } }
+									change_variable = { name = szse_ext_household_foreign_equity add = scope:hh_gross }
+									if = {
+										limit = { scope:hh_fee >= 1 }
+										change_variable = { name = szse_state_cash add = scope:hh_fee }
+										if = { limit = { NOT = { has_variable = szse_fex_adr_fees_total } } set_variable = { name = szse_fex_adr_fees_total value = 0 } }
+										change_variable = { name = szse_fex_adr_fees_total add = scope:hh_fee }
+									}
+								}
+								add_investment_pool = scope:hh_net
+								scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_hh_sh add = scope:hh_buy_shares } }
+							}
+						}
+					}
+				}
+
+				# 3) Real Monthly Cross-Border Dividends for Enterprise & Household Overseas Shares (paid from AI investment_pool; overflow-safe!)
+				if = {
+					limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_sh > 0 szse_bond_arrears = 0 NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } investment_pool >= 100 }
+					save_temporary_scope_value_as = { name = adr_v_tmp value = scope:szse_fex_lot.szse_fex_lot_adr_val }
+					save_temporary_scope_value_as = {
+						name = adr_div_pay
+						value = { value = scope:adr_v_tmp multiply = 0.004 max = { value = investment_pool max = 4000000000 multiply = 0.02 } min = 0 floor = yes }
+					}
+					if = {
+						limit = { scope:adr_div_pay >= 1 investment_pool >= scope:adr_div_pay }
+						add_investment_pool = { value = scope:adr_div_pay multiply = -1 }
+						scope:szse_fex_player_country = {
+							change_variable = { name = szse_company_cash add = scope:adr_div_pay }
+							change_variable = { name = szse_fex_last_dividend_total add = scope:adr_div_pay }
+						}
+					}
+				}
+				if = {
+					limit = { scope:szse_fex_lot.var:szse_fex_lot_hh_sh > 0 szse_bond_arrears = 0 NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } investment_pool >= 100 }
+					save_temporary_scope_value_as = { name = hh_v_tmp value = scope:szse_fex_lot.szse_fex_lot_hh_val }
+					save_temporary_scope_value_as = {
+						name = hh_div_pay
+						value = { value = scope:hh_v_tmp multiply = 0.004 max = { value = investment_pool max = 4000000000 multiply = 0.02 } min = 0 floor = yes }
+					}
+					if = {
+						limit = { scope:hh_div_pay >= 1 investment_pool >= scope:hh_div_pay }
+						add_investment_pool = { value = scope:hh_div_pay multiply = -1 }
+						scope:szse_fex_player_country = {
+							change_variable = { name = szse_household_cash add = scope:hh_div_pay }
+							change_variable = { name = szse_fex_last_dividend_total add = scope:hh_div_pay }
+						}
+					}
+				}
+			}
+		}
+
+		# 4A-Extra. Non-Top-8 held markets: price evolution (MP-deduped), state/company/household dividends, & capital-control/war private liquidation exit!
+		if = {
+			limit = { has_variable_list = szse_fex_mkt_lots }
+			every_in_list = {
+				variable = szse_fex_mkt_lots
+				limit = {
+					exists = this
+					exists = var:szse_fex_lot_target
+					OR = { var:szse_fex_lot_shares > 0 var:szse_fex_lot_adr_sh > 0 var:szse_fex_lot_hh_sh > 0 }
+					var:szse_fex_lot_target = {
+						is_ai = yes
+						szse_bond_country_live = yes
+						NOT = { is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this } }
+					}
+				}
+				save_scope_as = szse_fex_lot
+				# 1. Gentle monthly price drift toward fundamentals (MP-deduped once per month per non-Top-8 AI!)
+				var:szse_fex_lot_target = {
+					if = {
+						limit = {
+							OR = {
+								NOT = { has_variable = szse_fex_extra_px_month }
+								var:szse_fex_extra_px_month < szse_fin_month_key
+							}
+						}
+						set_variable = { name = szse_fex_extra_px_month value = szse_fin_month_key }
+						if = { limit = { NOT = { has_variable = szse_fex_price } } set_variable = { name = szse_fex_price value = szse_fex_fundamental_price } }
+						set_variable = { name = szse_fex_prev_price value = var:szse_fex_price }
+						save_temporary_scope_value_as = {
+							name = ex_next_px
+							value = {
+								value = szse_fex_fundamental_price
+								subtract = var:szse_fex_price
+								multiply = 0.12
+								add = var:szse_fex_price
+								min = { value = var:szse_fex_price multiply = 0.90 }
+								max = { value = var:szse_fex_price multiply = 1.10 }
+								min = 1
+								max = 500
+							}
+						}
+						set_variable = { name = szse_fex_price value = scope:ex_next_px }
+					}
+				}
+				# 2. Private-pool exit channel for non-Top-8 markets under War (90% fire-sale) or Capital Controls (par repatriation)
+				if = {
+					limit = {
+						OR = { var:szse_fex_lot_adr_sh > 0 var:szse_fex_lot_hh_sh > 0 }
+						OR = {
+							scope:szse_fex_player_country = { szse_ext_capital_controls_active = 1 }
+							var:szse_fex_lot_target = { has_war_with = scope:szse_fex_player_country }
+						}
+						var:szse_fex_lot_target = { investment_pool >= 100 }
+					}
+					save_temporary_scope_value_as = { name = ex_px value = { value = var:szse_fex_lot_target.szse_fex_price min = 1 } }
+					save_temporary_scope_value_as = { name = ex_disc value = 1.0 }
+					if = { limit = { var:szse_fex_lot_target = { has_war_with = scope:szse_fex_player_country } } save_temporary_scope_value_as = { name = ex_disc value = 0.90 } }
+					if = {
+						limit = { var:szse_fex_lot_adr_sh > 0 }
+						save_temporary_scope_value_as = { name = ex_adr_v value = szse_fex_lot_adr_val }
+						var:szse_fex_lot_target = {
+							save_temporary_scope_value_as = { name = ex_adr_pay value = { value = scope:ex_adr_v multiply = 0.5 multiply = scope:ex_disc add = { value = scope:ex_adr_v multiply = 0.5 multiply = scope:ex_disc } max = { value = investment_pool max = 4000000000 multiply = 0.20 } max = 800000000 min = 0 floor = yes } }
+							save_temporary_scope_value_as = { name = ex_adr_sh_sold value = { value = scope:ex_adr_pay divide = { value = scope:ex_px multiply = scope:ex_disc min = 0.5 } floor = yes min = 0 max = scope:szse_fex_lot.var:szse_fex_lot_adr_sh } }
+							if = {
+								limit = { scope:ex_adr_pay >= 1 scope:ex_adr_sh_sold >= 1 investment_pool >= scope:ex_adr_pay }
+								add_investment_pool = { value = scope:ex_adr_pay multiply = -1 }
+								scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_adr_sh subtract = scope:ex_adr_sh_sold } clamp_variable = { name = szse_fex_lot_adr_sh min = 0 max = 100000000 } }
+								scope:szse_fex_player_country = { change_variable = { name = szse_company_cash add = scope:ex_adr_pay } }
+							}
+						}
+					}
+					if = {
+						limit = { var:szse_fex_lot_hh_sh > 0 }
+						save_temporary_scope_value_as = { name = ex_hh_v value = szse_fex_lot_hh_val }
+						var:szse_fex_lot_target = {
+							save_temporary_scope_value_as = { name = ex_hh_pay value = { value = scope:ex_hh_v multiply = 0.5 multiply = scope:ex_disc add = { value = scope:ex_hh_v multiply = 0.5 multiply = scope:ex_disc } max = { value = investment_pool max = 4000000000 multiply = 0.20 } max = 800000000 min = 0 floor = yes } }
+							save_temporary_scope_value_as = { name = ex_hh_sh_sold value = { value = scope:ex_hh_pay divide = { value = scope:ex_px multiply = scope:ex_disc min = 0.5 } floor = yes min = 0 max = scope:szse_fex_lot.var:szse_fex_lot_hh_sh } }
+							if = {
+								limit = { scope:ex_hh_pay >= 1 scope:ex_hh_sh_sold >= 1 investment_pool >= scope:ex_hh_pay }
+								add_investment_pool = { value = scope:ex_hh_pay multiply = -1 }
+								scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_hh_sh subtract = scope:ex_hh_sh_sold } clamp_variable = { name = szse_fex_lot_hh_sh min = 0 max = 100000000 } }
+								scope:szse_fex_player_country = { change_variable = { name = szse_household_cash add = scope:ex_hh_pay } }
+							}
+						}
+					}
+				}
+				# 3. Peaceful non-defaulting monthly dividends for State, Company (ADR) & Household holdings
+				if = {
+					limit = {
+						var:szse_fex_lot_target = {
+							NOT = { has_war_with = scope:szse_fex_player_country }
+							szse_bond_arrears = 0
+							investment_pool >= 100
+						}
+					}
+					if = {
+						limit = { var:szse_fex_lot_shares > 0 }
+						save_temporary_scope_value_as = { name = extra_val value = szse_fex_lot_state_val }
+						var:szse_fex_lot_target = {
+							save_temporary_scope_value_as = {
+								name = extra_div_pay
+								value = { value = scope:extra_val multiply = 0.004 max = { value = investment_pool multiply = 0.02 } min = 0 floor = yes }
+							}
+							if = {
+								limit = { scope:extra_div_pay >= 1 investment_pool >= scope:extra_div_pay }
+								add_investment_pool = { value = scope:extra_div_pay multiply = -1 }
+								if = {
+									limit = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+									scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_frozen_div add = scope:extra_div_pay } }
+								}
+								else = {
+									scope:szse_fex_player_country = {
+										change_variable = { name = szse_state_cash add = scope:extra_div_pay }
+										change_variable = { name = szse_fex_last_dividend_total add = scope:extra_div_pay }
+									}
+								}
+							}
+						}
+					}
+					if = {
+						limit = { var:szse_fex_lot_adr_sh > 0 }
+						save_temporary_scope_value_as = { name = extra_adr_val value = szse_fex_lot_adr_val }
+						var:szse_fex_lot_target = {
+							save_temporary_scope_value_as = {
+								name = extra_adr_div
+								value = { value = scope:extra_adr_val multiply = 0.004 max = { value = investment_pool multiply = 0.02 } min = 0 floor = yes }
+							}
+							if = {
+								limit = { scope:extra_adr_div >= 1 investment_pool >= scope:extra_adr_div NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } }
+								add_investment_pool = { value = scope:extra_adr_div multiply = -1 }
+								scope:szse_fex_player_country = {
+									change_variable = { name = szse_company_cash add = scope:extra_adr_div }
+									change_variable = { name = szse_fex_last_dividend_total add = scope:extra_adr_div }
+								}
+							}
+						}
+					}
+					if = {
+						limit = { var:szse_fex_lot_hh_sh > 0 }
+						save_temporary_scope_value_as = { name = extra_hh_val value = szse_fex_lot_hh_val }
+						var:szse_fex_lot_target = {
+							save_temporary_scope_value_as = {
+								name = extra_hh_div
+								value = { value = scope:extra_hh_val multiply = 0.004 max = { value = investment_pool multiply = 0.02 } min = 0 floor = yes }
+							}
+							if = {
+								limit = { scope:extra_hh_div >= 1 investment_pool >= scope:extra_hh_div NOT = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } }
+								add_investment_pool = { value = scope:extra_hh_div multiply = -1 }
+								scope:szse_fex_player_country = {
+									change_variable = { name = szse_household_cash add = scope:extra_hh_div }
+									change_variable = { name = szse_fex_last_dividend_total add = scope:extra_hh_div }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		# 4B. Auto-enroll Player Subjects' companies + preserve any already-held non-Top-8 foreign/former-subject companies (0 orphaned positions!)
+		clear_variable_list = szse_ext_subject_markets
+		clear_variable_list = szse_ext_subject_companies
+		save_temporary_scope_value_as = { name = sub_co_cap value = 0 }
+		# Pass 1: Always preserve ALL live companies held in THIS player's szse_fex_co_lots (covers subjects AND former subjects that went independent!)
+		if = {
+			limit = { has_variable_list = szse_fex_co_lots }
+			every_in_list = {
+				variable = szse_fex_co_lots
+				limit = {
+					exists = this
+					exists = var:szse_fex_lot_co
+					var:szse_fex_lot_co_shares > 0
+					var:szse_fex_lot_co = {
+						exists = owner
+						owner = { is_ai = yes szse_bond_country_live = yes }
+					}
+				}
+				save_temporary_scope_value_as = { name = lot_sh_tmp value = var:szse_fex_lot_co_shares }
+				var:szse_fex_lot_co = {
+					save_scope_as = szse_fex_sub_co
+					if = {
+						limit = {
+							OR = {
+								owner = { is_subject_of = scope:szse_fex_player_country }
+								owner = { NOT = { is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this } } }
+							}
+						}
+						save_temporary_scope_value_as = { name = sub_co_cap value = { value = scope:sub_co_cap add = 1 } }
+						set_variable = { name = szse_sub_listed value = 1 }
+						if = {
+							limit = { NOT = { has_variable = szse_cap_price } }
+							set_variable = { name = szse_cap_price value = szse_fex_co_fundamental_price }
+							set_variable = { name = szse_mkt_previous_price value = var:szse_cap_price }
+							set_variable = { name = szse_security_reference_price value = var:szse_cap_price }
+							set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+							set_variable = { name = szse_cap_quote_history_count value = 1 }
+							set_variable = { name = szse_cap_qh_0_price value = var:szse_cap_price }
+							if = {
+								limit = { scope:szse_fex_player_country = { has_variable = szse_macro_weeks } }
+								set_variable = { name = szse_cap_qh_0_week value = scope:szse_fex_player_country.var:szse_macro_weeks }
+							}
+							else = { set_variable = { name = szse_cap_qh_0_week value = 1 } }
+						}
+						scope:szse_fex_player_country = {
+							if = {
+								limit = { NOT = { is_target_in_variable_list = { name = szse_ext_subject_companies target = scope:szse_fex_sub_co } } }
+								add_to_variable_list = { name = szse_ext_subject_companies target = scope:szse_fex_sub_co }
+							}
+						}
+						# Pay monthly cross-border dividends for non-Top-8 subject/former-subject holdings strictly to THIS player (with arrears & sanction freeze guards!)
+						if = {
+							limit = {
+								owner = {
+									NOT = { is_target_in_global_variable_list = { name = szse_ext_ai_markets target = this } }
+									NOT = { has_war_with = scope:szse_fex_player_country }
+									szse_bond_arrears = 0
+									investment_pool >= 100
+								}
+							}
+							save_temporary_scope_value_as = { name = sub_co_val value = { value = scope:lot_sh_tmp multiply = 0.1 multiply = szse_fex_co_price } }
+							owner = {
+								save_temporary_scope_value_as = {
+									name = sub_div_pay
+									value = { value = scope:sub_co_val multiply = 0.04 max = { value = investment_pool multiply = 0.02 } min = 0 floor = yes }
+								}
+								if = {
+									limit = { scope:sub_div_pay >= 1 investment_pool >= scope:sub_div_pay }
+									add_investment_pool = { value = scope:sub_div_pay multiply = -1 }
+									if = {
+										limit = { scope:szse_fex_player_country = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } }
+										save_scope_as = szse_fex_target
+										scope:szse_fex_player_country = {
+											szse_fex_ensure_mkt_lot_effect = yes
+											scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_frozen_div add = scope:sub_div_pay } }
+										}
+									}
+									else = {
+										scope:szse_fex_player_country = {
+											change_variable = { name = szse_state_cash add = scope:sub_div_pay }
+											change_variable = { name = szse_fex_last_dividend_total add = scope:sub_div_pay }
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		every_subject_or_below = {
+			limit = { is_ai = yes szse_bond_country_live = yes any_company = { always = yes } }
+			save_scope_as = szse_fex_sub_country
+			set_variable = { name = szse_fex_active value = 1 }
+			scope:szse_fex_player_country = {
+				add_to_variable_list = { name = szse_ext_subject_markets target = scope:szse_fex_sub_country }
+			}
+			# Pass 2: Fill remaining slots up to 12 with non-held subject companies
+			every_company = {
+				limit = {
+					scope:sub_co_cap < 12
+					NOT = { scope:szse_fex_player_country = { is_target_in_variable_list = { name = szse_ext_subject_companies target = prev } } }
+				}
+				save_temporary_scope_value_as = { name = sub_co_cap value = { value = scope:sub_co_cap add = 1 } }
+				save_scope_as = szse_fex_sub_co
+				set_variable = { name = szse_sub_listed value = 1 }
+				if = {
+					limit = { NOT = { has_variable = szse_cap_price } }
+					set_variable = { name = szse_cap_price value = szse_fex_co_fundamental_price }
+					set_variable = { name = szse_mkt_previous_price value = var:szse_cap_price }
+					set_variable = { name = szse_security_reference_price value = var:szse_cap_price }
+					set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+					set_variable = { name = szse_cap_quote_history_count value = 1 }
+					set_variable = { name = szse_cap_qh_0_price value = var:szse_cap_price }
+					if = {
+						limit = { scope:szse_fex_player_country = { has_variable = szse_macro_weeks } }
+						set_variable = { name = szse_cap_qh_0_week value = scope:szse_fex_player_country.var:szse_macro_weeks }
+					}
+					else = { set_variable = { name = szse_cap_qh_0_week value = 1 } }
+				}
+				scope:szse_fex_player_country = {
+					add_to_variable_list = { name = szse_ext_subject_companies target = scope:szse_fex_sub_co }
+				}
+			}
+		}
+		# Clear stale szse_ext_sub_selection if previously selected subject company vanished or left list
+		if = {
+			limit = { has_variable_list = szse_ext_sub_selection }
+			save_temporary_scope_value_as = { name = sub_sel_ok value = 0 }
+			every_in_list = {
+				variable = szse_ext_sub_selection
+				limit = { exists = this scope:szse_fex_player_country = { has_variable_list = szse_ext_subject_companies is_target_in_variable_list = { name = szse_ext_subject_companies target = prev } } }
+				save_temporary_scope_value_as = { name = sub_sel_ok value = 1 }
+			}
+			if = {
+				limit = { scope:sub_sel_ok = 0 }
+				clear_variable_list = szse_ext_sub_selection
+				set_variable = { name = szse_ext_sel_sub_co_shares value = 0 }
+			}
+		}
+
+		# 5. Refresh 0.5a Exposure Ledger, O(1) Bilateral Access Cap Cache & live Market Index Total Weight (Bond GC handled in szse_ext_memory_gc_month_effect)
+		szse_ext_refresh_caps_effect = yes
+		szse_ext_recount_foreign_equity_effect = yes
+		set_variable = { name = szse_tr_index_total_weight value = 0 }
+		every_company = {
+			limit = { has_variable = szse_security_listed var:szse_security_listed = 1 }
+			save_temporary_scope_value_as = { name = live_w value = szse_ext_company_index_weight }
+			scope:szse_fex_player_country = { change_variable = { name = szse_tr_index_total_weight add = scope:live_w } }
+		}
+		if = {
+			limit = { has_variable_list = szse_ext_subject_companies }
+			every_in_list = {
+				variable = szse_ext_subject_companies
+				limit = { exists = this has_variable = szse_sub_listed }
+				save_temporary_scope_value_as = { name = live_w value = szse_ext_company_index_weight }
+				scope:szse_fex_player_country = { change_variable = { name = szse_tr_index_total_weight add = scope:live_w } }
+			}
+		}
+	}
+}
+
+# Weekly Quote & 12-Week Chart History Update for Subject Companies (Called from szse_macro_week_effect)
+szse_ext_subject_quotes_week_effect = {
+	if = {
+		limit = { is_ai = no has_variable = szse_schema_version has_variable = szse_macro_weeks has_variable_list = szse_ext_subject_companies }
+		save_scope_as = szse_sub_overlord
+		every_in_list = {
+			variable = szse_ext_subject_companies
+			limit = {
+				exists = this
+				has_variable = szse_sub_listed
+				OR = {
+					NOT = { has_variable = szse_fex_sub_q_next_day }
+					var:szse_fex_sub_q_next_day <= game_date
+				}
+			}
+			set_variable = { name = szse_fex_sub_q_next_day value = { value = game_date add = 7 } }
+			if = { limit = { NOT = { has_variable = szse_cap_price } } set_variable = { name = szse_cap_price value = szse_fex_co_fundamental_price } }
+			set_variable = { name = szse_mkt_previous_price value = var:szse_cap_price }
+			# Organic weekly oscillation (-2.5% .. +2.5%) around fundamental x overlord macro market factor
+			save_temporary_scope_value_as = { name = sub_noise value = 1.0 }
+			random_list = {
+				15 = { save_temporary_scope_value_as = { name = sub_noise value = 0.975 } }
+				20 = { save_temporary_scope_value_as = { name = sub_noise value = 0.988 } }
+				30 = { save_temporary_scope_value_as = { name = sub_noise value = 1.000 } }
+				20 = { save_temporary_scope_value_as = { name = sub_noise value = 1.012 } }
+				15 = { save_temporary_scope_value_as = { name = sub_noise value = 1.025 } }
+			}
+			save_temporary_scope_value_as = {
+				name = sub_target
+				value = {
+					value = szse_fex_co_fundamental_price
+					multiply = scope:szse_sub_overlord.szse_macro_market_display
+					multiply = scope:sub_noise
+					min = 1.0
+					max = 350.0
+				}
+			}
+			save_temporary_scope_value_as = {
+				name = sub_next
+				value = {
+					value = scope:sub_target
+					subtract = var:szse_cap_price
+					multiply = 0.22
+					add = var:szse_cap_price
+					min = { value = var:szse_cap_price multiply = 0.94 }
+					max = { value = var:szse_cap_price multiply = 1.06 }
+					min = 1.0
+					max = 350.0
+				}
+			}
+			set_variable = { name = szse_cap_price value = scope:sub_next }
+			set_variable = { name = szse_security_reference_price value = var:szse_cap_price }
+			set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+
+			# Shift 12-week quote history ring buffer directly on Company scope (ZERO containers!)
+			if = { limit = { NOT = { has_variable = szse_cap_quote_history_count } } set_variable = { name = szse_cap_quote_history_count value = 0 } }
+			if = { limit = { var:szse_cap_quote_history_count >= 11 has_variable = szse_cap_qh_10_price } set_variable = { name = szse_cap_qh_11_price value = var:szse_cap_qh_10_price } set_variable = { name = szse_cap_qh_11_week value = var:szse_cap_qh_10_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 10 has_variable = szse_cap_qh_9_price } set_variable = { name = szse_cap_qh_10_price value = var:szse_cap_qh_9_price } set_variable = { name = szse_cap_qh_10_week value = var:szse_cap_qh_9_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 9 has_variable = szse_cap_qh_8_price } set_variable = { name = szse_cap_qh_9_price value = var:szse_cap_qh_8_price } set_variable = { name = szse_cap_qh_9_week value = var:szse_cap_qh_8_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 8 has_variable = szse_cap_qh_7_price } set_variable = { name = szse_cap_qh_8_price value = var:szse_cap_qh_7_price } set_variable = { name = szse_cap_qh_8_week value = var:szse_cap_qh_7_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 7 has_variable = szse_cap_qh_6_price } set_variable = { name = szse_cap_qh_7_price value = var:szse_cap_qh_6_price } set_variable = { name = szse_cap_qh_7_week value = var:szse_cap_qh_6_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 6 has_variable = szse_cap_qh_5_price } set_variable = { name = szse_cap_qh_6_price value = var:szse_cap_qh_5_price } set_variable = { name = szse_cap_qh_6_week value = var:szse_cap_qh_5_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 5 has_variable = szse_cap_qh_4_price } set_variable = { name = szse_cap_qh_5_price value = var:szse_cap_qh_4_price } set_variable = { name = szse_cap_qh_5_week value = var:szse_cap_qh_4_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 4 has_variable = szse_cap_qh_3_price } set_variable = { name = szse_cap_qh_4_price value = var:szse_cap_qh_3_price } set_variable = { name = szse_cap_qh_4_week value = var:szse_cap_qh_3_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 3 has_variable = szse_cap_qh_2_price } set_variable = { name = szse_cap_qh_3_price value = var:szse_cap_qh_2_price } set_variable = { name = szse_cap_qh_3_week value = var:szse_cap_qh_2_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 2 has_variable = szse_cap_qh_1_price } set_variable = { name = szse_cap_qh_2_price value = var:szse_cap_qh_1_price } set_variable = { name = szse_cap_qh_2_week value = var:szse_cap_qh_1_week } }
+			if = { limit = { var:szse_cap_quote_history_count >= 1 has_variable = szse_cap_qh_0_price } set_variable = { name = szse_cap_qh_1_price value = var:szse_cap_qh_0_price } set_variable = { name = szse_cap_qh_1_week value = var:szse_cap_qh_0_week } }
+			set_variable = { name = szse_cap_qh_0_price value = var:szse_cap_price }
+			set_variable = { name = szse_cap_qh_0_week value = scope:szse_sub_overlord.var:szse_macro_weeks }
+			change_variable = { name = szse_cap_quote_history_count add = 1 }
+			clamp_variable = { name = szse_cap_quote_history_count min = 1 max = 12 }
+		}
+	}
+}
+
+# Player Buy Foreign Exchange Shares (1k or 10k; MP-isolated into buyer's own mkt_lot!)
+szse_fex_buy_shares_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_target
+			NOT = { has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction } }
+			scope:szse_fex_target = { szse_bond_country_live = yes is_ai = yes szse_fex_active = 1 }
+		}
+		save_scope_as = szse_fex_buyer
+		szse_fex_ensure_mkt_lot_effect = yes
+		scope:szse_fex_target = {
+			save_temporary_scope_value_as = { name = fex_cost value = { value = szse_fex_price multiply = scope:fex_qty } }
+			save_temporary_scope_value_as = { name = fex_after_shares value = { value = scope:szse_fex_lot.var:szse_fex_lot_shares add = scope:fex_qty } }
+			if = {
+				limit = {
+					szse_fex_bilateral_cap_pct > 0
+					scope:fex_after_shares <= szse_fex_max_player_shares
+					scope:szse_fex_buyer.var:szse_state_cash >= scope:fex_cost
+				}
+				scope:szse_fex_buyer = {
+					change_variable = { name = szse_state_cash subtract = scope:fex_cost }
+					if = { limit = { NOT = { has_variable = szse_ext_exp_equity } } set_variable = { name = szse_ext_exp_equity value = 0 } }
+					change_variable = { name = szse_ext_exp_equity add = scope:fex_cost }
+				}
+				add_investment_pool = scope:fex_cost
+				scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_shares add = scope:fex_qty } }
+			}
+		}
+	}
+}
+
+# Player Sell Foreign Exchange Shares (1k or 10k; MP-isolated from seller's own mkt_lot!)
+szse_fex_sell_shares_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_target
+			scope:szse_fex_target = { szse_bond_country_live = yes is_ai = yes szse_fex_active = 1 }
+		}
+		save_scope_as = szse_fex_seller
+		szse_fex_ensure_mkt_lot_effect = yes
+		scope:szse_fex_target = {
+			if = {
+				limit = { NOT = { has_war_with = scope:szse_fex_seller } scope:szse_fex_lot.var:szse_fex_lot_shares >= scope:fex_qty }
+				save_temporary_scope_value_as = { name = fex_proceeds value = { value = szse_fex_price multiply = scope:fex_qty } }
+				if = {
+					limit = { investment_pool >= scope:fex_proceeds }
+					add_investment_pool = { value = scope:fex_proceeds multiply = -1 }
+					scope:szse_fex_seller = {
+						change_variable = { name = szse_state_cash add = scope:fex_proceeds }
+						if = { limit = { has_variable = szse_ext_exp_equity } change_variable = { name = szse_ext_exp_equity subtract = scope:fex_proceeds } if = { limit = { var:szse_ext_exp_equity < 0 } set_variable = { name = szse_ext_exp_equity value = 0 } } }
+					}
+					scope:szse_fex_lot = {
+						change_variable = { name = szse_fex_lot_shares subtract = scope:fex_qty }
+						if = { limit = { var:szse_fex_lot_shares < 0 } set_variable = { name = szse_fex_lot_shares value = 0 } }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Approve a Foreign Country's ADR Cross-Border Listing on THIS Player's Exchange (blocked under financial sanction!)
+szse_fex_adr_approve_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:szse_fex_target
+			szse_ext_capital_controls_active = 0
+			NOT = { has_law = law_type:law_isolationism }
+			NOT = { has_war_with = scope:szse_fex_target }
+			NOT = { has_diplomatic_pact = { who = scope:szse_fex_target type = szse_financial_sanction } }
+			scope:szse_fex_target = { szse_bond_country_live = yes is_ai = yes szse_fex_active = 1 NOT = { has_variable = szse_fex_strike_cd_t } }
+		}
+		szse_fex_ensure_mkt_lot_effect = yes
+		if = {
+			limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_status < 2 }
+			scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_adr_status value = 2 } }
+			if = { limit = { NOT = { has_variable = szse_fex_adr_listed_count } } set_variable = { name = szse_fex_adr_listed_count value = 0 } }
+			change_variable = { name = szse_fex_adr_listed_count add = 1 }
+		}
+	}
+}
+
+# Delist / Suspend a Foreign Country's ADR from THIS Player's Exchange
+szse_fex_adr_delist_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:szse_fex_target
+		}
+		szse_fex_ensure_mkt_lot_effect = yes
+		if = {
+			limit = { scope:szse_fex_lot.var:szse_fex_lot_adr_status = 2 }
+			scope:szse_fex_lot = { set_variable = { name = szse_fex_lot_adr_status value = 0 } }
+			if = { limit = { has_variable = szse_fex_adr_listed_count } change_variable = { name = szse_fex_adr_listed_count subtract = 1 } if = { limit = { var:szse_fex_adr_listed_count < 0 } set_variable = { name = szse_fex_adr_listed_count value = 0 } } }
+		}
+	}
+}
+
+# Buy 1,000 shares of a specific Foreign Company (MP-isolated into buyer's own co_lot!)
+szse_fex_co_buy_1k_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_co
+		}
+		save_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			save_temporary_scope_value_as = { name = co_cost value = szse_fex_co_cost_1k }
+			if = {
+				limit = {
+					exists = owner
+					owner = { is_ai = yes szse_bond_country_live = yes NOT = { scope:szse_fex_buyer = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } szse_fex_bilateral_cap_pct > 0 }
+					scope:szse_fex_buyer.var:szse_state_cash >= scope:co_cost
+					szse_fex_actor_co_shares <= 499000
+				}
+				scope:szse_fex_buyer = {
+					szse_fex_ensure_co_lot_effect = yes
+					change_variable = { name = szse_state_cash subtract = scope:co_cost }
+					if = { limit = { NOT = { has_variable = szse_ext_exp_equity } } set_variable = { name = szse_ext_exp_equity value = 0 } }
+					change_variable = { name = szse_ext_exp_equity add = scope:co_cost }
+					scope:szse_fex_co_lot = { change_variable = { name = szse_fex_lot_co_shares add = 1000 } }
+					if = { limit = { has_variable_list = szse_ext_sub_selection is_target_in_variable_list = { name = szse_ext_sub_selection target = scope:szse_fex_co } } set_variable = { name = szse_ext_sel_sub_co_shares value = scope:szse_fex_co_lot.var:szse_fex_lot_co_shares } }
+				}
+				owner = { add_investment_pool = scope:co_cost }
+			}
+		}
+	}
+}
+
+# Buy 10,000 shares of a specific Foreign/Subject Company (MP-isolated into buyer's own co_lot!)
+szse_fex_co_buy_10k_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_co
+		}
+		save_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			save_temporary_scope_value_as = { name = co_cost value = szse_fex_co_cost_10k }
+			if = {
+				limit = {
+					exists = owner
+					owner = { is_ai = yes szse_bond_country_live = yes NOT = { scope:szse_fex_buyer = { has_diplomatic_pact = { who = prev type = szse_financial_sanction } } } szse_fex_bilateral_cap_pct > 0 }
+					scope:szse_fex_buyer.var:szse_state_cash >= scope:co_cost
+					szse_fex_actor_co_shares <= 490000
+				}
+				scope:szse_fex_buyer = {
+					szse_fex_ensure_co_lot_effect = yes
+					change_variable = { name = szse_state_cash subtract = scope:co_cost }
+					if = { limit = { NOT = { has_variable = szse_ext_exp_equity } } set_variable = { name = szse_ext_exp_equity value = 0 } }
+					change_variable = { name = szse_ext_exp_equity add = scope:co_cost }
+					scope:szse_fex_co_lot = { change_variable = { name = szse_fex_lot_co_shares add = 10000 } }
+					if = { limit = { has_variable_list = szse_ext_sub_selection is_target_in_variable_list = { name = szse_ext_sub_selection target = scope:szse_fex_co } } set_variable = { name = szse_ext_sel_sub_co_shares value = scope:szse_fex_co_lot.var:szse_fex_lot_co_shares } }
+				}
+				owner = { add_investment_pool = scope:co_cost }
+			}
+		}
+	}
+}
+
+# Sell 10,000 shares of a specific Foreign/Subject Company (MP-isolated from seller's own co_lot!)
+szse_fex_co_sell_10k_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_co
+		}
+		save_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			save_temporary_scope_value_as = { name = co_proceeds value = szse_fex_co_cost_10k }
+			if = {
+				limit = {
+					exists = owner
+					owner = { is_ai = yes szse_bond_country_live = yes NOT = { has_war_with = scope:szse_fex_buyer } investment_pool >= scope:co_proceeds }
+					szse_fex_actor_co_shares >= 10000
+				}
+				owner = { add_investment_pool = { value = scope:co_proceeds multiply = -1 } }
+				scope:szse_fex_buyer = {
+					szse_fex_ensure_co_lot_effect = yes
+					change_variable = { name = szse_state_cash add = scope:co_proceeds }
+					if = { limit = { has_variable = szse_ext_exp_equity } change_variable = { name = szse_ext_exp_equity subtract = scope:co_proceeds } if = { limit = { var:szse_ext_exp_equity < 0 } set_variable = { name = szse_ext_exp_equity value = 0 } } }
+					scope:szse_fex_co_lot = {
+						change_variable = { name = szse_fex_lot_co_shares subtract = 10000 }
+						if = { limit = { var:szse_fex_lot_co_shares < 0 } set_variable = { name = szse_fex_lot_co_shares value = 0 } }
+					}
+					if = { limit = { has_variable_list = szse_ext_sub_selection is_target_in_variable_list = { name = szse_ext_sub_selection target = scope:szse_fex_co } } set_variable = { name = szse_ext_sel_sub_co_shares value = scope:szse_fex_co_lot.var:szse_fex_lot_co_shares } }
+					if = {
+						limit = { scope:szse_fex_co_lot.var:szse_fex_lot_co_shares <= 0 }
+						remove_list_variable = { name = szse_fex_co_lots target = scope:szse_fex_co_lot }
+						scope:szse_fex_co_lot = { destroy_container = yes }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Sell 1,000 shares of a specific Foreign Company (MP-isolated from seller's own co_lot!)
+szse_fex_co_sell_1k_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_state_cash
+			exists = scope:szse_fex_co
+		}
+		save_scope_as = szse_fex_buyer
+		scope:szse_fex_co = {
+			save_temporary_scope_value_as = { name = co_proceeds value = szse_fex_co_cost_1k }
+			if = {
+				limit = {
+					exists = owner
+					owner = { is_ai = yes szse_bond_country_live = yes NOT = { has_war_with = scope:szse_fex_buyer } investment_pool >= scope:co_proceeds }
+					szse_fex_actor_co_shares >= 1000
+				}
+				owner = { add_investment_pool = { value = scope:co_proceeds multiply = -1 } }
+				scope:szse_fex_buyer = {
+					szse_fex_ensure_co_lot_effect = yes
+					change_variable = { name = szse_state_cash add = scope:co_proceeds }
+					if = { limit = { has_variable = szse_ext_exp_equity } change_variable = { name = szse_ext_exp_equity subtract = scope:co_proceeds } if = { limit = { var:szse_ext_exp_equity < 0 } set_variable = { name = szse_ext_exp_equity value = 0 } } }
+					scope:szse_fex_co_lot = {
+						change_variable = { name = szse_fex_lot_co_shares subtract = 1000 }
+						if = { limit = { var:szse_fex_lot_co_shares < 0 } set_variable = { name = szse_fex_lot_co_shares value = 0 } }
+					}
+					if = { limit = { has_variable_list = szse_ext_sub_selection is_target_in_variable_list = { name = szse_ext_sub_selection target = scope:szse_fex_co } } set_variable = { name = szse_ext_sel_sub_co_shares value = scope:szse_fex_co_lot.var:szse_fex_lot_co_shares } }
+					if = {
+						limit = { scope:szse_fex_co_lot.var:szse_fex_lot_co_shares <= 0 }
+						remove_list_variable = { name = szse_fex_co_lots target = scope:szse_fex_co_lot }
+						scope:szse_fex_co_lot = { destroy_container = yes }
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,443 @@
+﻿# Each application is owned by one stable company reference. Never pay or issue here.
+# Country context. Rearm tomorrow, preserving application dates, terms and rolls.
+# Repeated repairs do nothing; late duplicate callbacks share next_tick's barrier.
+szse_ipo_ensure_tick_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { szse_ipo_needs_recovery = 1 }
+        set_variable = szse_ipo_tick_scheduled
+        set_variable = { name = szse_ipo_next_tick value = szse_ipo_tomorrow }
+        trigger_event = { id = szse_ipo.10 days = 1 }
+    }
+}
+# Company context. A lost/paused registry blocks both preparation and ready-to-fund.
+szse_ipo_validate_identity_effect = {
+    if = { limit = { OR = { szse_ipo_status_display = 1 szse_ipo_status_display = 2 } szse_reg_usable = 0 }
+        set_variable = { name = szse_ipo_status value = 4 }
+        set_variable = { name = szse_ipo_choice_pending value = 0 }
+    }
+}
+# Country context: migrate only the one current application from older saves.
+# No daily scan of all registered companies.
+szse_ipo_reconcile_current_effect = {
+    if = { limit = { exists = var:szse_ipo_company }
+        var:szse_ipo_company = {
+            if = { limit = {
+                owner = root
+                OR = { szse_ipo_status_display = 1 szse_ipo_status_display = 2 }
+                NOT = { has_variable = szse_registry_entry }
+            }
+                save_scope_as = szse_reg_target
+                owner = { szse_reg_register_effect = yes }
+            }
+            szse_ipo_validate_identity_effect = yes
+        }
+    }
+}
+# Company context, invoked once by the refunded contract's closing barrier.
+# Cash shortfalls share the stage failure budget; no probabilistic re-roll here.
+szse_ipo_funding_shortfall_effect = {
+    if = { limit = { szse_offer_company_ready = yes owner = { szse_ipo_country_active = 0 } }
+        change_variable = { name = szse_ipo_failures add = 1 }
+        change_variable = { name = szse_ipo_rolls add = 1 }
+        set_variable = { name = szse_ipo_stage value = 3 }
+        set_variable = { name = szse_ipo_last_pass value = 0 }
+        set_variable = { name = szse_ipo_due value = game_date }
+        if = { limit = { OR = {
+        AND = { has_variable = szse_ipo_rules_version var:szse_ipo_failures >= 3 }
+        AND = { NOT = { has_variable = szse_ipo_rules_version } var:szse_ipo_failures >= 4 }
+    } }
+            set_variable = { name = szse_ipo_status value = 3 }
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_cooldown value = szse_ipo_new_cooldown }
+            set_variable = { name = szse_ipo_cooling days = 365 }
+            set_variable = { name = szse_ipo_penalty_pending value = 1 }
+            owner = { trigger_event = { id = szse_ipo.5 } }
+        }
+        else = {
+            set_variable = { name = szse_ipo_status value = 1 }
+            save_scope_as = szse_ipo_funding_target
+            owner = {
+                set_variable = { name = szse_ipo_company value = scope:szse_ipo_funding_target }
+                szse_ipo_open_choice_effect = yes
+                szse_ipo_ensure_tick_effect = yes
+            }
+        }
+    }
+}
+szse_ipo_open_choice_effect = {
+    var:szse_ipo_company = {
+        # Alternate retry stories, but never mutate a story on a UI query.
+        if = { limit = { has_variable = szse_ipo_story_stage var:szse_ipo_story_stage = var:szse_ipo_stage }
+            if = { limit = { var:szse_ipo_story = 0 } set_variable = { name = szse_ipo_story value = 1 } }
+            else = { set_variable = { name = szse_ipo_story value = 0 } }
+        }
+        else = {
+            set_variable = { name = szse_ipo_story value = 0 }
+            random = { chance = 50 set_variable = { name = szse_ipo_story value = 1 } }
+        }
+        set_variable = { name = szse_ipo_story_stage value = var:szse_ipo_stage }
+        set_variable = { name = szse_ipo_choice_pending value = 1 }
+        set_variable = { name = szse_ipo_duration value = 28 }
+        set_variable = { name = szse_ipo_adjustment value = 0 }
+        set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+    }
+    if = { limit = { var:szse_ipo_company = { var:szse_ipo_stage = 1 } }
+        if = { limit = { var:szse_ipo_company.var:szse_ipo_story = 0 } trigger_event = { id = szse_ipo.1 } }
+        else = { trigger_event = { id = szse_ipo.21 } }
+    }
+    else_if = { limit = { var:szse_ipo_company = { var:szse_ipo_stage = 2 } }
+        if = { limit = { var:szse_ipo_company.var:szse_ipo_story = 0 } trigger_event = { id = szse_ipo.2 } }
+        else = { trigger_event = { id = szse_ipo.22 } }
+    }
+    else_if = { limit = { var:szse_ipo_company = { var:szse_ipo_stage = 3 } }
+        if = { limit = { var:szse_ipo_company.var:szse_ipo_story = 0 } trigger_event = { id = szse_ipo.3 } }
+        else = { trigger_event = { id = szse_ipo.23 } }
+    }
+}
+szse_ipo_start_effect = {
+    if = {
+        limit = { szse_ipo_country_active = 0 exists = scope:szse_ipo_target scope:szse_ipo_target = { owner = root szse_ipo_company_can_apply = 1 } }
+        scope:szse_ipo_target = { save_scope_as = szse_reg_target }
+        szse_reg_register_effect = yes
+        if = { limit = { scope:szse_ipo_target = { szse_reg_usable = 1 } }
+        set_variable = { name = szse_ipo_company value = scope:szse_ipo_target }
+        var:szse_ipo_company = {
+            if = { limit = { NOT = { has_variable = szse_ipo_generation } } set_variable = { name = szse_ipo_generation value = 0 } }
+            change_variable = { name = szse_ipo_generation add = 1 }
+            set_variable = { name = szse_ipo_rules_version value = 2 }
+            remove_variable = szse_ipo_story_stage
+            set_variable = { name = szse_ipo_status value = 1 }
+            set_variable = { name = szse_ipo_stage value = 1 }
+            set_variable = { name = szse_ipo_failures value = 0 }
+            set_variable = { name = szse_ipo_compliance value = 50 }
+            set_variable = { name = szse_ipo_credibility value = 50 }
+            set_variable = { name = szse_ipo_public_share value = 0 }
+            set_variable = { name = szse_ipo_discount value = 0 }
+            set_variable = { name = szse_ipo_expansion_share value = 70 }
+            set_variable = { name = szse_ipo_guarantee_required value = 0 }
+            set_variable = { name = szse_ipo_redisclosure_required value = 0 }
+            set_variable = { name = szse_ipo_rolls value = 0 }
+            set_variable = { name = szse_ipo_penalty_pending value = 0 }
+        }
+        szse_ipo_open_choice_effect = yes
+        szse_ipo_ensure_tick_effect = yes
+        }
+    }
+}
+szse_ipo_tick_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { szse_ipo_country_active = 1 }
+        var:szse_ipo_company = {
+            if = { limit = { NOT = { owner = root } } set_variable = { name = szse_ipo_status value = 4 } }
+            else_if = { limit = { var:szse_ipo_choice_pending = 0 szse_fin_today >= var:szse_ipo_due }
+                # Barrier first; reopening UI or replaying a callback cannot roll again.
+                set_variable = { name = szse_ipo_choice_pending value = 1 }
+                set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+                change_variable = { name = szse_ipo_rolls add = 1 }
+                set_variable = { name = szse_ipo_last_pass value = 0 }
+                random = { chance = var:szse_ipo_pass_chance set_variable = { name = szse_ipo_last_pass value = 1 } }
+                if = { limit = { var:szse_ipo_last_pass = 1 }
+                    change_variable = { name = szse_ipo_stage add = 1 }
+                    if = { limit = { var:szse_ipo_stage > 3 }
+                        set_variable = { name = szse_ipo_status value = 2 }
+                        set_variable = { name = szse_ipo_choice_pending value = 0 }
+                        owner = { trigger_event = { id = szse_ipo.4 } }
+                    }
+                }
+                else = {
+                    change_variable = { name = szse_ipo_failures add = 1 }
+                    if = { limit = { OR = {
+        AND = { has_variable = szse_ipo_rules_version var:szse_ipo_failures >= 3 }
+        AND = { NOT = { has_variable = szse_ipo_rules_version } var:szse_ipo_failures >= 4 }
+    } }
+                        set_variable = { name = szse_ipo_status value = 3 }
+                        set_variable = { name = szse_ipo_cooldown value = szse_ipo_new_cooldown }
+                        set_variable = { name = szse_ipo_cooling days = 365 }
+                        # No native setter was exported. Record outstanding penalty; never pretend applied.
+                        set_variable = { name = szse_ipo_penalty_pending value = 1 }
+                        owner = { trigger_event = { id = szse_ipo.5 } }
+                    }
+                }
+                if = { limit = { var:szse_ipo_status = 1 } owner = { szse_ipo_open_choice_effect = yes } }
+            }
+        }
+    }
+}
+szse_ipo_choice_1_1_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 1 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 35 }
+            set_variable = { name = szse_ipo_adjustment value = 15 }
+            change_variable = { name = szse_ipo_compliance add = 20 }
+            change_variable = { name = szse_ipo_credibility add = 10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_1_2_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 1 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 14 }
+            set_variable = { name = szse_ipo_adjustment value = 12 }
+            change_variable = { name = szse_ipo_compliance add = -20 }
+            change_variable = { name = szse_ipo_credibility add = -10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_1_3_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 1 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 28 }
+            set_variable = { name = szse_ipo_adjustment value = 18 }
+            change_variable = { name = szse_ipo_compliance add = 0 }
+            change_variable = { name = szse_ipo_credibility add = 10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_public_share value = 30 }
+        }
+    }
+}
+szse_ipo_choice_1_4_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 1 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 42 }
+            set_variable = { name = szse_ipo_adjustment value = 22 }
+            change_variable = { name = szse_ipo_compliance add = 25 }
+            change_variable = { name = szse_ipo_credibility add = 15 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_1_5_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 1 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 21 }
+            set_variable = { name = szse_ipo_adjustment value = 8 }
+            change_variable = { name = szse_ipo_compliance add = 10 }
+            change_variable = { name = szse_ipo_credibility add = 20 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_2_1_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 2 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 35 }
+            set_variable = { name = szse_ipo_adjustment value = 18 }
+            change_variable = { name = szse_ipo_compliance add = 25 }
+            change_variable = { name = szse_ipo_credibility add = 10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_2_2_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 2 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 21 }
+            set_variable = { name = szse_ipo_adjustment value = 10 }
+            change_variable = { name = szse_ipo_compliance add = 10 }
+            change_variable = { name = szse_ipo_credibility add = -10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_redisclosure_required value = 1 }
+        }
+    }
+}
+szse_ipo_choice_2_3_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 2 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 14 }
+            set_variable = { name = szse_ipo_adjustment value = 22 }
+            change_variable = { name = szse_ipo_compliance add = -25 }
+            change_variable = { name = szse_ipo_credibility add = -20 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_2_4_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 2 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 42 }
+            set_variable = { name = szse_ipo_adjustment value = 25 }
+            change_variable = { name = szse_ipo_compliance add = 30 }
+            change_variable = { name = szse_ipo_credibility add = 15 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+        }
+    }
+}
+szse_ipo_choice_2_5_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 2 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 21 }
+            set_variable = { name = szse_ipo_adjustment value = 15 }
+            change_variable = { name = szse_ipo_compliance add = -10 }
+            change_variable = { name = szse_ipo_credibility add = 15 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_redisclosure_required value = 1 }
+        }
+    }
+}
+szse_ipo_choice_3_1_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 3 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 28 }
+            set_variable = { name = szse_ipo_adjustment value = 18 }
+            change_variable = { name = szse_ipo_compliance add = 0 }
+            change_variable = { name = szse_ipo_credibility add = 15 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_discount value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 70 }
+set_variable = { name = szse_ipo_guarantee_required value = 0 }
+set_variable = { name = szse_ipo_discount value = 15 }
+        }
+    }
+}
+szse_ipo_choice_3_2_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 3 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 21 }
+            set_variable = { name = szse_ipo_adjustment value = 20 }
+            change_variable = { name = szse_ipo_compliance add = 0 }
+            change_variable = { name = szse_ipo_credibility add = -10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_discount value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 70 }
+set_variable = { name = szse_ipo_guarantee_required value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 90 }
+        }
+    }
+}
+szse_ipo_choice_3_3_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 3 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 35 }
+            set_variable = { name = szse_ipo_adjustment value = 25 }
+            change_variable = { name = szse_ipo_compliance add = 0 }
+            change_variable = { name = szse_ipo_credibility add = 20 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_discount value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 70 }
+set_variable = { name = szse_ipo_guarantee_required value = 0 }
+set_variable = { name = szse_ipo_discount value = 20 }
+        }
+    }
+}
+szse_ipo_choice_3_4_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 3 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 35 }
+            set_variable = { name = szse_ipo_adjustment value = 22 }
+            change_variable = { name = szse_ipo_compliance add = 10 }
+            change_variable = { name = szse_ipo_credibility add = 10 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_discount value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 70 }
+set_variable = { name = szse_ipo_guarantee_required value = 0 }
+set_variable = { name = szse_ipo_discount value = 10 }
+set_variable = { name = szse_ipo_expansion_share value = 80 }
+        }
+    }
+}
+szse_ipo_choice_3_5_effect = {
+    szse_ipo_reconcile_current_effect = yes
+    if = { limit = { exists = var:szse_ipo_company scope:szse_event_company = var:szse_ipo_company var:szse_ipo_company = { owner = root szse_reg_usable = 1 var:szse_ipo_generation = scope:szse_event_generation var:szse_ipo_rolls = scope:szse_event_roll var:szse_ipo_status = 1 var:szse_ipo_stage = 3 var:szse_ipo_choice_pending = 1 } }
+        var:szse_ipo_company = {
+            set_variable = { name = szse_ipo_choice_pending value = 0 }
+            set_variable = { name = szse_ipo_duration value = 14 }
+            set_variable = { name = szse_ipo_adjustment value = 12 }
+            change_variable = { name = szse_ipo_compliance add = -10 }
+            change_variable = { name = szse_ipo_credibility add = -15 }
+            clamp_variable = { name = szse_ipo_compliance min = 0 max = 100 }
+            clamp_variable = { name = szse_ipo_credibility min = 0 max = 100 }
+            set_variable = { name = szse_ipo_started value = game_date }
+            set_variable = { name = szse_ipo_due value = szse_ipo_new_due }
+            set_variable = { name = szse_ipo_pass_chance value = szse_ipo_chance }
+set_variable = { name = szse_ipo_discount value = 0 }
+set_variable = { name = szse_ipo_expansion_share value = 70 }
+set_variable = { name = szse_ipo_guarantee_required value = 0 }
+        }
+    }
+}

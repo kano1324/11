@@ -1,0 +1,532 @@
+﻿# All public country queries are safe-zero until schema 1 initializes.
+szse_banking_today = { value = game_date }
+szse_banking_ready_display = { value = 0 if = { limit = { szse_banking_management_live = yes } value = 1 } }
+szse_banking_issue_token = { value = 0 if = { limit = { has_variable = szse_banking_issue_token } value = var:szse_banking_issue_token } }
+szse_banking_amount = { value = 1000 if = { limit = { has_variable = szse_banking_amount
+ OR = { var:szse_banking_amount = 1000 var:szse_banking_amount = 10000 var:szse_banking_amount = 100000 } }
+ value = var:szse_banking_amount } }
+szse_banking_transfer_amount = { value = szse_banking_amount
+ if = { limit = { has_variable = szse_banking_management_request }
+  value = var:szse_banking_management_request } }
+szse_banking_loan_amount = { value = szse_banking_amount
+ if = { limit = { has_variable = szse_banking_auto_request }
+  value = var:szse_banking_auto_request } }
+szse_banking_policy_rate = { value = 5 if = { limit = { 
+ szse_mp_current_rate_valid = yes }
+ value = var:szse_banking_policy_rate } }
+szse_banking_reserve_policy = { value = 20 if = { limit = { has_variable = szse_banking_reserve_policy
+ OR = { var:szse_banking_reserve_policy = 10 var:szse_banking_reserve_policy = 20 var:szse_banking_reserve_policy = 40 } }
+ value = var:szse_banking_reserve_policy } }
+szse_banking_risk_policy = { value = 2 if = { limit = { has_variable = szse_banking_risk_policy
+ OR = { var:szse_banking_risk_policy = 0 var:szse_banking_risk_policy = 2 var:szse_banking_risk_policy = 5 } }
+ value = var:szse_banking_risk_policy } }
+szse_banking_next_tick = { value = var:szse_banking_tick_day add = 7 }
+szse_banking_credit = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b1_loans add = var:szse_banking_b2_loans add = var:szse_banking_b3_loans } }
+# Registry-context obligations: active pointers only; histories remain in country list.
+szse_banking_principal = { value = 0
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = {
+ if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_principal } } }
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = {
+ if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_principal } } }
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = {
+ if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_principal } } }
+}
+szse_banking_arrears = { value = 0
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = {
+ if = { limit = { var:szse_banking_status = 1 } add = szse_banking_owed_cents } } }
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = {
+ if = { limit = { var:szse_banking_status = 1 } add = szse_banking_owed_cents } } }
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = {
+ if = { limit = { var:szse_banking_status = 1 } add = szse_banking_owed_cents } } }
+}
+# Overlapping protected subsets must use the larger claim, not double subtract.
+szse_banking_protected = { value = var:szse_reg_restricted min = szse_pj_reserved_total }
+szse_banking_issuer_free = { value = var:szse_reg_issuer_cash subtract = szse_banking_protected subtract = szse_cr_service_cash min = 0 }
+szse_banking_country_arrears = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ if = { limit = { has_variable = szse_bh_schema var:szse_bh_schema = 1 }
+every_in_list = { variable = szse_bh_active limit = { var:szse_banking_status = 1 }
+ add = var:szse_banking_owed }
+} else = {
+# Before the first normal migration, legacy GUI queries remain truthful.
+every_in_list = { variable = szse_banking_contracts limit = { var:szse_banking_status = 1 }
+ add = var:szse_banking_owed }
+} } }
+szse_banking_samples = { value = 0 if = { limit = { has_variable = szse_banking_schema } value = var:szse_banking_samples } }
+szse_banking_auto_display = { value = 0 if = { limit = { has_variable = szse_banking_schema } value = var:szse_banking_auto } }
+szse_banking_elapsed = { value = game_date subtract = var:szse_banking_last_day min = 0 }
+# Contract context. Interest is a payable record, not bank cash/equity until paid.
+szse_banking_accrual = { value = var:szse_banking_principal multiply = 0.1 divide = 365
+ multiply = var:szse_banking_rate divide = 10 multiply = szse_banking_elapsed }
+szse_banking_owed_cents = { if = { limit = { var:szse_banking_owed <= 800000000 } value = { value = var:szse_banking_owed divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_banking_owed subtract = { value = var:szse_banking_owed divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = var:szse_banking_owed floor = yes } }
+szse_banking_bond_request_cents = { if = { limit = { var:szse_banking_bond_request <= 800000000 } value = { value = var:szse_banking_bond_request divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_banking_bond_request subtract = { value = var:szse_banking_bond_request divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = var:szse_banking_bond_request floor = yes } }
+szse_banking_pay_raw = { value = var:szse_banking_request max = { value = szse_banking_owed_cents add = var:szse_banking_principal }
+ max = szse_cr_contract_payment_cash min = 0 }
+szse_banking_pay = { if = { limit = { szse_banking_pay_raw <= 800000000 } value = { value = szse_banking_pay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_pay_raw subtract = { value = szse_banking_pay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_pay_raw floor = yes } }
+szse_banking_interest_pay = { value = var:szse_banking_payment max = szse_banking_owed_cents }
+szse_banking_principal_pay = { value = var:szse_banking_payment subtract = var:szse_banking_interest_payment max = var:szse_banking_principal min = 0 }
+szse_banking_b1_deposits = { value = var:szse_banking_b1_borrower_deposits
+ add = var:szse_banking_b1_state_deposits add = var:szse_banking_b1_company_deposits add = var:szse_banking_b1_household_deposits }
+szse_banking_b1_units = { value = var:szse_banking_b1_state_units add = var:szse_banking_b1_company_units add = var:szse_banking_b1_household_units }
+szse_banking_b1_assets = { value = var:szse_banking_b1_reserves add = var:szse_banking_b1_loans add = var:szse_banking_b1_bonds }
+szse_banking_b1_liabilities = { value = szse_banking_b1_deposits add = var:szse_banking_b1_equity }
+szse_banking_b1_reserve_floor = { value = szse_banking_b1_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b1_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_banking_b1_loan_room = { value = var:szse_banking_b1_reserves subtract = szse_banking_b1_reserve_floor min = 0 }
+szse_banking_b1_credit_room = { value = var:szse_banking_b1_equity add = var:szse_banking_b1_equity add = var:szse_banking_b1_equity add = var:szse_banking_b1_equity subtract = var:szse_banking_b1_loans subtract = var:szse_banking_b1_bonds min = 0 }
+szse_banking_b1_bond_preference_room = { value = szse_banking_b1_assets multiply = 0.25 subtract = var:szse_banking_b1_bonds min = 0 }
+szse_banking_b1_bond_room = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 var:szse_banking_b1_equity > 0 }
+ value = szse_banking_b1_loan_room max = szse_banking_b1_credit_room max = { value = 1000000000 subtract = var:szse_banking_b1_bonds } min = 0 } }
+szse_banking_b1_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b1_equity }
+szse_banking_b1_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b1_issue_ratio multiply = var:szse_banking_b1_equity } min = 0 }
+szse_banking_b1_issue_units_raw = { value = szse_banking_b1_issue_ratio multiply = szse_banking_b1_units
+ add = { value = szse_banking_b1_issue_remainder divide = { value = var:szse_banking_b1_equity min = 0.00001 } multiply = szse_banking_b1_units } }
+# Quotient/remainder compensation keeps every product inside fixed-point range.
+# Reject before q*units is evaluated; -1 is an unusable request sentinel.
+szse_banking_b1_new_units = { value = szse_banking_transfer_amount
+ if = { limit = { szse_banking_b1_units > 0 } value = -1
+  if = { limit = { var:szse_banking_b1_equity > 0 var:szse_banking_b1_equity <= 3000000000 szse_banking_b1_units <= 1000000000 }
+   if = { limit = {
+    szse_banking_b1_issue_ratio <= { value = 1000000000 subtract = szse_banking_b1_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } }
+    szse_banking_b1_issue_ratio <= { value = 800000000 multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } }
+   }
+    if = { limit = { szse_banking_b1_issue_units_raw > 0 szse_banking_b1_issue_units_raw <= { value = 1000000000 subtract = szse_banking_b1_units } } value = szse_banking_b1_issue_units_raw }
+   }
+  }
+ } }
+szse_banking_b1_equity_ratio = { value = var:szse_banking_b1_equity multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } }
+szse_banking_b1_equity_remainder = { value = 0
+ if = { limit = { var:szse_banking_b1_equity <= 800000000 }
+  value = var:szse_banking_b1_equity subtract = { value = szse_banking_b1_equity_ratio multiply = szse_banking_b1_units } min = 0 } }
+szse_banking_b1_rate = { value = 1 add = szse_banking_policy_rate add = szse_banking_risk_policy
+ add = var:szse_banking_b1_risk_observed
+ if = { limit = { has_variable = szse_cycle_month } add = { value = szse_cycle_rate_spread multiply = 100 } } add = szse_fe_rate_spread min = 1 max = 30 }
+szse_banking_b1_recorded_principal = { value = 0 if = { limit = { has_variable = szse_banking_schema }
+ if = { limit = { has_variable = szse_bh_schema var:szse_bh_schema = 1 }
+every_in_list = { variable = szse_bh_active limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 1 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} else = {
+# Before the first normal migration, legacy GUI queries remain truthful.
+every_in_list = { variable = szse_banking_contracts limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 1 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} } 
+add = szse_sc_b1_principal
+}
+
+szse_banking_b1_reserves_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_reserves } }
+szse_banking_b1_loans_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_loans } }
+szse_banking_b1_bonds_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_bonds } }
+szse_banking_b1_equity_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_equity } }
+szse_banking_b1_loss_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_loss } }
+szse_banking_b1_risk_observed_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b1_risk_observed } }
+szse_banking_b1_deposits_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = szse_banking_b1_deposits } }
+szse_banking_b1_state_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b1_equity <= 800000000 }
+  value = szse_banking_b1_equity_ratio multiply = var:szse_banking_b1_state_units add = { value = szse_banking_b1_equity_remainder multiply = { value = var:szse_banking_b1_state_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b1_equity min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_state_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_state_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_state_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_state_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b1_equity min = 0 }
+ } }
+szse_banking_b1_state_equity_floor = { if = { limit = { szse_banking_b1_state_equity_raw <= 800000000 } value = { value = szse_banking_b1_state_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b1_state_equity_raw subtract = { value = szse_banking_b1_state_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b1_state_equity_raw floor = yes } }
+szse_banking_b1_state_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b1_state_deposits
+ if = { limit = { szse_banking_b1_units >= 1000 szse_banking_b1_units <= 1000000000 var:szse_banking_b1_equity > 0 var:szse_banking_b1_equity <= 3000000000 var:szse_banking_b1_state_units > 0 }
+  add = { value = szse_banking_b1_state_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b1_company_units = 0 var:szse_banking_b1_household_units = 0 } value = var:szse_banking_b1_equity  }
+  } } } }
+szse_banking_b1_company_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b1_equity <= 800000000 }
+  value = szse_banking_b1_equity_ratio multiply = var:szse_banking_b1_company_units add = { value = szse_banking_b1_equity_remainder multiply = { value = var:szse_banking_b1_company_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_company_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_company_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_company_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_company_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor min = 0 }
+ } }
+szse_banking_b1_company_equity_floor = { if = { limit = { szse_banking_b1_company_equity_raw <= 800000000 } value = { value = szse_banking_b1_company_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b1_company_equity_raw subtract = { value = szse_banking_b1_company_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b1_company_equity_raw floor = yes } }
+szse_banking_b1_company_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b1_company_deposits
+ if = { limit = { szse_banking_b1_units >= 1000 szse_banking_b1_units <= 1000000000 var:szse_banking_b1_equity > 0 var:szse_banking_b1_equity <= 3000000000 var:szse_banking_b1_company_units > 0 }
+  add = { value = szse_banking_b1_company_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b1_household_units = 0 } value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor }
+  } } } }
+szse_banking_b1_household_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b1_equity <= 800000000 }
+  value = szse_banking_b1_equity_ratio multiply = var:szse_banking_b1_household_units add = { value = szse_banking_b1_equity_remainder multiply = { value = var:szse_banking_b1_household_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor subtract = szse_banking_b1_company_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_household_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_household_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_household_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b1_equity multiply = 0.25 multiply = { value = var:szse_banking_b1_household_units multiply = 0.001 divide = { value = szse_banking_b1_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor subtract = szse_banking_b1_company_equity_floor min = 0 }
+ } }
+szse_banking_b1_household_equity_floor = { if = { limit = { szse_banking_b1_household_equity_raw <= 800000000 } value = { value = szse_banking_b1_household_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b1_household_equity_raw subtract = { value = szse_banking_b1_household_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b1_household_equity_raw floor = yes } }
+szse_banking_b1_household_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b1_household_deposits
+ if = { limit = { szse_banking_b1_units >= 1000 szse_banking_b1_units <= 1000000000 var:szse_banking_b1_equity > 0 var:szse_banking_b1_equity <= 3000000000 var:szse_banking_b1_household_units > 0 }
+  add = { value = szse_banking_b1_household_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = {  } value = var:szse_banking_b1_equity subtract = szse_banking_b1_state_equity_floor subtract = szse_banking_b1_company_equity_floor }
+  } } } }
+szse_banking_b2_deposits = { value = var:szse_banking_b2_borrower_deposits
+ add = var:szse_banking_b2_state_deposits add = var:szse_banking_b2_company_deposits add = var:szse_banking_b2_household_deposits }
+szse_banking_b2_units = { value = var:szse_banking_b2_state_units add = var:szse_banking_b2_company_units add = var:szse_banking_b2_household_units }
+szse_banking_b2_assets = { value = var:szse_banking_b2_reserves add = var:szse_banking_b2_loans add = var:szse_banking_b2_bonds }
+szse_banking_b2_liabilities = { value = szse_banking_b2_deposits add = var:szse_banking_b2_equity }
+szse_banking_b2_reserve_floor = { value = szse_banking_b2_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b2_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_banking_b2_loan_room = { value = var:szse_banking_b2_reserves subtract = szse_banking_b2_reserve_floor min = 0 }
+szse_banking_b2_credit_room = { value = var:szse_banking_b2_equity add = var:szse_banking_b2_equity add = var:szse_banking_b2_equity add = var:szse_banking_b2_equity subtract = var:szse_banking_b2_loans subtract = var:szse_banking_b2_bonds min = 0 }
+szse_banking_b2_bond_preference_room = { value = szse_banking_b2_assets multiply = 0.25 subtract = var:szse_banking_b2_bonds min = 0 }
+szse_banking_b2_bond_room = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 var:szse_banking_b2_equity > 0 }
+ value = szse_banking_b2_loan_room max = szse_banking_b2_credit_room max = { value = 1000000000 subtract = var:szse_banking_b2_bonds } min = 0 } }
+szse_banking_b2_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b2_equity }
+szse_banking_b2_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b2_issue_ratio multiply = var:szse_banking_b2_equity } min = 0 }
+szse_banking_b2_issue_units_raw = { value = szse_banking_b2_issue_ratio multiply = szse_banking_b2_units
+ add = { value = szse_banking_b2_issue_remainder divide = { value = var:szse_banking_b2_equity min = 0.00001 } multiply = szse_banking_b2_units } }
+# Quotient/remainder compensation keeps every product inside fixed-point range.
+# Reject before q*units is evaluated; -1 is an unusable request sentinel.
+szse_banking_b2_new_units = { value = szse_banking_transfer_amount
+ if = { limit = { szse_banking_b2_units > 0 } value = -1
+  if = { limit = { var:szse_banking_b2_equity > 0 var:szse_banking_b2_equity <= 3000000000 szse_banking_b2_units <= 1000000000 }
+   if = { limit = {
+    szse_banking_b2_issue_ratio <= { value = 1000000000 subtract = szse_banking_b2_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } }
+    szse_banking_b2_issue_ratio <= { value = 800000000 multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } }
+   }
+    if = { limit = { szse_banking_b2_issue_units_raw > 0 szse_banking_b2_issue_units_raw <= { value = 1000000000 subtract = szse_banking_b2_units } } value = szse_banking_b2_issue_units_raw }
+   }
+  }
+ } }
+szse_banking_b2_equity_ratio = { value = var:szse_banking_b2_equity multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } }
+szse_banking_b2_equity_remainder = { value = 0
+ if = { limit = { var:szse_banking_b2_equity <= 800000000 }
+  value = var:szse_banking_b2_equity subtract = { value = szse_banking_b2_equity_ratio multiply = szse_banking_b2_units } min = 0 } }
+szse_banking_b2_rate = { value = 3 add = szse_banking_policy_rate add = szse_banking_risk_policy
+ add = var:szse_banking_b2_risk_observed
+ if = { limit = { has_variable = szse_cycle_month } add = { value = szse_cycle_rate_spread multiply = 100 } } add = szse_fe_rate_spread min = 1 max = 30 }
+szse_banking_b2_recorded_principal = { value = 0 if = { limit = { has_variable = szse_banking_schema }
+ if = { limit = { has_variable = szse_bh_schema var:szse_bh_schema = 1 }
+every_in_list = { variable = szse_bh_active limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 2 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} else = {
+# Before the first normal migration, legacy GUI queries remain truthful.
+every_in_list = { variable = szse_banking_contracts limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 2 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} } 
+add = szse_sc_b2_principal
+}
+
+szse_banking_b2_reserves_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_reserves } }
+szse_banking_b2_loans_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_loans } }
+szse_banking_b2_bonds_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_bonds } }
+szse_banking_b2_equity_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_equity } }
+szse_banking_b2_loss_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_loss } }
+szse_banking_b2_risk_observed_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b2_risk_observed } }
+szse_banking_b2_deposits_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = szse_banking_b2_deposits } }
+szse_banking_b2_state_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b2_equity <= 800000000 }
+  value = szse_banking_b2_equity_ratio multiply = var:szse_banking_b2_state_units add = { value = szse_banking_b2_equity_remainder multiply = { value = var:szse_banking_b2_state_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b2_equity min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_state_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_state_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_state_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_state_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b2_equity min = 0 }
+ } }
+szse_banking_b2_state_equity_floor = { if = { limit = { szse_banking_b2_state_equity_raw <= 800000000 } value = { value = szse_banking_b2_state_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b2_state_equity_raw subtract = { value = szse_banking_b2_state_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b2_state_equity_raw floor = yes } }
+szse_banking_b2_state_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b2_state_deposits
+ if = { limit = { szse_banking_b2_units >= 1000 szse_banking_b2_units <= 1000000000 var:szse_banking_b2_equity > 0 var:szse_banking_b2_equity <= 3000000000 var:szse_banking_b2_state_units > 0 }
+  add = { value = szse_banking_b2_state_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b2_company_units = 0 var:szse_banking_b2_household_units = 0 } value = var:szse_banking_b2_equity  }
+  } } } }
+szse_banking_b2_company_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b2_equity <= 800000000 }
+  value = szse_banking_b2_equity_ratio multiply = var:szse_banking_b2_company_units add = { value = szse_banking_b2_equity_remainder multiply = { value = var:szse_banking_b2_company_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_company_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_company_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_company_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_company_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor min = 0 }
+ } }
+szse_banking_b2_company_equity_floor = { if = { limit = { szse_banking_b2_company_equity_raw <= 800000000 } value = { value = szse_banking_b2_company_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b2_company_equity_raw subtract = { value = szse_banking_b2_company_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b2_company_equity_raw floor = yes } }
+szse_banking_b2_company_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b2_company_deposits
+ if = { limit = { szse_banking_b2_units >= 1000 szse_banking_b2_units <= 1000000000 var:szse_banking_b2_equity > 0 var:szse_banking_b2_equity <= 3000000000 var:szse_banking_b2_company_units > 0 }
+  add = { value = szse_banking_b2_company_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b2_household_units = 0 } value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor }
+  } } } }
+szse_banking_b2_household_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b2_equity <= 800000000 }
+  value = szse_banking_b2_equity_ratio multiply = var:szse_banking_b2_household_units add = { value = szse_banking_b2_equity_remainder multiply = { value = var:szse_banking_b2_household_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor subtract = szse_banking_b2_company_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_household_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_household_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_household_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b2_equity multiply = 0.25 multiply = { value = var:szse_banking_b2_household_units multiply = 0.001 divide = { value = szse_banking_b2_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor subtract = szse_banking_b2_company_equity_floor min = 0 }
+ } }
+szse_banking_b2_household_equity_floor = { if = { limit = { szse_banking_b2_household_equity_raw <= 800000000 } value = { value = szse_banking_b2_household_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b2_household_equity_raw subtract = { value = szse_banking_b2_household_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b2_household_equity_raw floor = yes } }
+szse_banking_b2_household_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b2_household_deposits
+ if = { limit = { szse_banking_b2_units >= 1000 szse_banking_b2_units <= 1000000000 var:szse_banking_b2_equity > 0 var:szse_banking_b2_equity <= 3000000000 var:szse_banking_b2_household_units > 0 }
+  add = { value = szse_banking_b2_household_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = {  } value = var:szse_banking_b2_equity subtract = szse_banking_b2_state_equity_floor subtract = szse_banking_b2_company_equity_floor }
+  } } } }
+szse_banking_b3_deposits = { value = var:szse_banking_b3_borrower_deposits
+ add = var:szse_banking_b3_state_deposits add = var:szse_banking_b3_company_deposits add = var:szse_banking_b3_household_deposits }
+szse_banking_b3_units = { value = var:szse_banking_b3_state_units add = var:szse_banking_b3_company_units add = var:szse_banking_b3_household_units }
+szse_banking_b3_assets = { value = var:szse_banking_b3_reserves add = var:szse_banking_b3_loans add = var:szse_banking_b3_bonds }
+szse_banking_b3_liabilities = { value = szse_banking_b3_deposits add = var:szse_banking_b3_equity }
+szse_banking_b3_reserve_floor = { value = szse_banking_b3_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } add = { value = szse_banking_b3_deposits multiply = { value = szse_banking_reserve_policy multiply = 0.005 } } }
+szse_banking_b3_loan_room = { value = var:szse_banking_b3_reserves subtract = szse_banking_b3_reserve_floor min = 0 }
+szse_banking_b3_credit_room = { value = var:szse_banking_b3_equity add = var:szse_banking_b3_equity add = var:szse_banking_b3_equity add = var:szse_banking_b3_equity subtract = var:szse_banking_b3_loans subtract = var:szse_banking_b3_bonds min = 0 }
+szse_banking_b3_bond_preference_room = { value = szse_banking_b3_assets multiply = 0.25 subtract = var:szse_banking_b3_bonds min = 0 }
+szse_banking_b3_bond_room = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 var:szse_banking_b3_equity > 0 }
+ value = szse_banking_b3_loan_room max = szse_banking_b3_credit_room max = { value = 1000000000 subtract = var:szse_banking_b3_bonds } min = 0 } }
+szse_banking_b3_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b3_equity }
+szse_banking_b3_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b3_issue_ratio multiply = var:szse_banking_b3_equity } min = 0 }
+szse_banking_b3_issue_units_raw = { value = szse_banking_b3_issue_ratio multiply = szse_banking_b3_units
+ add = { value = szse_banking_b3_issue_remainder divide = { value = var:szse_banking_b3_equity min = 0.00001 } multiply = szse_banking_b3_units } }
+# Quotient/remainder compensation keeps every product inside fixed-point range.
+# Reject before q*units is evaluated; -1 is an unusable request sentinel.
+szse_banking_b3_new_units = { value = szse_banking_transfer_amount
+ if = { limit = { szse_banking_b3_units > 0 } value = -1
+  if = { limit = { var:szse_banking_b3_equity > 0 var:szse_banking_b3_equity <= 3000000000 szse_banking_b3_units <= 1000000000 }
+   if = { limit = {
+    szse_banking_b3_issue_ratio <= { value = 1000000000 subtract = szse_banking_b3_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } }
+    szse_banking_b3_issue_ratio <= { value = 800000000 multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } }
+   }
+    if = { limit = { szse_banking_b3_issue_units_raw > 0 szse_banking_b3_issue_units_raw <= { value = 1000000000 subtract = szse_banking_b3_units } } value = szse_banking_b3_issue_units_raw }
+   }
+  }
+ } }
+szse_banking_b3_equity_ratio = { value = var:szse_banking_b3_equity multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } }
+szse_banking_b3_equity_remainder = { value = 0
+ if = { limit = { var:szse_banking_b3_equity <= 800000000 }
+  value = var:szse_banking_b3_equity subtract = { value = szse_banking_b3_equity_ratio multiply = szse_banking_b3_units } min = 0 } }
+szse_banking_b3_rate = { value = 5 add = szse_banking_policy_rate add = szse_banking_risk_policy
+ add = var:szse_banking_b3_risk_observed
+ if = { limit = { has_variable = szse_cycle_month } add = { value = szse_cycle_rate_spread multiply = 100 } } add = szse_fe_rate_spread min = 1 max = 30 }
+szse_banking_b3_recorded_principal = { value = 0 if = { limit = { has_variable = szse_banking_schema }
+ if = { limit = { has_variable = szse_bh_schema var:szse_bh_schema = 1 }
+every_in_list = { variable = szse_bh_active limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 3 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} else = {
+# Before the first normal migration, legacy GUI queries remain truthful.
+every_in_list = { variable = szse_banking_contracts limit = { var:szse_banking_schema = 1 var:szse_banking_bank = 3 var:szse_banking_status = 1 }
+ add = var:szse_banking_principal }
+} } 
+add = szse_sc_b3_principal
+}
+
+szse_banking_b3_reserves_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_reserves } }
+szse_banking_b3_loans_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_loans } }
+szse_banking_b3_bonds_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_bonds } }
+szse_banking_b3_equity_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_equity } }
+szse_banking_b3_loss_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_loss } }
+szse_banking_b3_risk_observed_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = var:szse_banking_b3_risk_observed } }
+szse_banking_b3_deposits_display = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 } value = szse_banking_b3_deposits } }
+szse_banking_b3_state_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b3_equity <= 800000000 }
+  value = szse_banking_b3_equity_ratio multiply = var:szse_banking_b3_state_units add = { value = szse_banking_b3_equity_remainder multiply = { value = var:szse_banking_b3_state_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b3_equity min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_state_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_state_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_state_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_state_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b3_equity min = 0 }
+ } }
+szse_banking_b3_state_equity_floor = { if = { limit = { szse_banking_b3_state_equity_raw <= 800000000 } value = { value = szse_banking_b3_state_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b3_state_equity_raw subtract = { value = szse_banking_b3_state_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b3_state_equity_raw floor = yes } }
+szse_banking_b3_state_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b3_state_deposits
+ if = { limit = { szse_banking_b3_units >= 1000 szse_banking_b3_units <= 1000000000 var:szse_banking_b3_equity > 0 var:szse_banking_b3_equity <= 3000000000 var:szse_banking_b3_state_units > 0 }
+  add = { value = szse_banking_b3_state_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b3_company_units = 0 var:szse_banking_b3_household_units = 0 } value = var:szse_banking_b3_equity  }
+  } } } }
+szse_banking_b3_company_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b3_equity <= 800000000 }
+  value = szse_banking_b3_equity_ratio multiply = var:szse_banking_b3_company_units add = { value = szse_banking_b3_equity_remainder multiply = { value = var:szse_banking_b3_company_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_company_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_company_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_company_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_company_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor min = 0 }
+ } }
+szse_banking_b3_company_equity_floor = { if = { limit = { szse_banking_b3_company_equity_raw <= 800000000 } value = { value = szse_banking_b3_company_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b3_company_equity_raw subtract = { value = szse_banking_b3_company_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b3_company_equity_raw floor = yes } }
+szse_banking_b3_company_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b3_company_deposits
+ if = { limit = { szse_banking_b3_units >= 1000 szse_banking_b3_units <= 1000000000 var:szse_banking_b3_equity > 0 var:szse_banking_b3_equity <= 3000000000 var:szse_banking_b3_company_units > 0 }
+  add = { value = szse_banking_b3_company_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = { var:szse_banking_b3_household_units = 0 } value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor }
+  } } } }
+szse_banking_b3_household_equity_raw = { value = 0
+ if = { limit = { var:szse_banking_b3_equity <= 800000000 }
+  value = szse_banking_b3_equity_ratio multiply = var:szse_banking_b3_household_units add = { value = szse_banking_b3_equity_remainder multiply = { value = var:szse_banking_b3_household_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } } min = 0 max = { value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor subtract = szse_banking_b3_company_equity_floor min = 0 }
+ } else = {
+  value = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_household_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_household_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_household_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  add = { value = var:szse_banking_b3_equity multiply = 0.25 multiply = { value = var:szse_banking_b3_household_units multiply = 0.001 divide = { value = szse_banking_b3_units multiply = 0.001 min = 0.001 } } }
+  min = 0 max = { value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor subtract = szse_banking_b3_company_equity_floor min = 0 }
+ } }
+szse_banking_b3_household_equity_floor = { if = { limit = { szse_banking_b3_household_equity_raw <= 800000000 } value = { value = szse_banking_b3_household_equity_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_b3_household_equity_raw subtract = { value = szse_banking_b3_household_equity_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_b3_household_equity_raw floor = yes } }
+szse_banking_b3_household_assets = { value = 0 if = { limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+ value = var:szse_banking_b3_household_deposits
+ if = { limit = { szse_banking_b3_units >= 1000 szse_banking_b3_units <= 1000000000 var:szse_banking_b3_equity > 0 var:szse_banking_b3_equity <= 3000000000 var:szse_banking_b3_household_units > 0 }
+  add = { value = szse_banking_b3_household_equity_floor
+   # The final nonzero owner receives rounding remainder; zero owners receive zero.
+   if = { limit = {  } value = var:szse_banking_b3_equity subtract = szse_banking_b3_state_equity_floor subtract = szse_banking_b3_company_equity_floor }
+  } } } }
+szse_banking_state_assets = { value = szse_banking_b1_state_assets add = szse_banking_b2_state_assets add = szse_banking_b3_state_assets }
+szse_banking_company_assets = { value = szse_banking_b1_company_assets add = szse_banking_b2_company_assets add = szse_banking_b3_company_assets }
+szse_banking_household_assets = { value = szse_banking_b1_household_assets add = szse_banking_b2_household_assets add = szse_banking_b3_household_assets }
+szse_banking_company_principal_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_banking_principal } } }
+szse_banking_company_arrears_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_banking_arrears } } }
+szse_banking_company_free_display = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = { value = szse_banking_issuer_free } } }
+szse_banking_company_b1_quote_rate = { value = 0 if = { limit = { exists = owner owner = { szse_banking_country_ready = yes } }
+ owner = { value = szse_banking_b1_rate } } }
+szse_banking_company_b1_status = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_status } value = var:szse_banking_status } } } } } }
+szse_banking_company_b1_rate = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_rate } value = var:szse_banking_rate } } } } } }
+szse_banking_company_b1_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_principal } value = var:szse_banking_principal } } } } } }
+szse_banking_company_b1_owed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_owed } value = var:szse_banking_owed } } } } } }
+szse_banking_company_b1_start = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_start } value = var:szse_banking_start } } } } } }
+szse_banking_company_b1_due = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due } } } } } }
+szse_banking_company_b1_days_left = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due subtract = game_date min = 0 } } } } } }
+szse_banking_company_b1_missed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_missed } value = var:szse_banking_missed } } } } } }
+szse_banking_company_b1_loss = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_loss } value = var:szse_banking_loss } } } } } }
+szse_banking_company_b1_interest_reserve = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { has_variable = szse_banking_interest_reserve } value = var:szse_banking_interest_reserve } } } } } }
+szse_banking_company_b2_quote_rate = { value = 0 if = { limit = { exists = owner owner = { szse_banking_country_ready = yes } }
+ owner = { value = szse_banking_b2_rate } } }
+szse_banking_company_b2_status = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_status } value = var:szse_banking_status } } } } } }
+szse_banking_company_b2_rate = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_rate } value = var:szse_banking_rate } } } } } }
+szse_banking_company_b2_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_principal } value = var:szse_banking_principal } } } } } }
+szse_banking_company_b2_owed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_owed } value = var:szse_banking_owed } } } } } }
+szse_banking_company_b2_start = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_start } value = var:szse_banking_start } } } } } }
+szse_banking_company_b2_due = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due } } } } } }
+szse_banking_company_b2_days_left = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due subtract = game_date min = 0 } } } } } }
+szse_banking_company_b2_missed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_missed } value = var:szse_banking_missed } } } } } }
+szse_banking_company_b2_loss = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_loss } value = var:szse_banking_loss } } } } } }
+szse_banking_company_b2_interest_reserve = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { has_variable = szse_banking_interest_reserve } value = var:szse_banking_interest_reserve } } } } } }
+szse_banking_company_b3_quote_rate = { value = 0 if = { limit = { exists = owner owner = { szse_banking_country_ready = yes } }
+ owner = { value = szse_banking_b3_rate } } }
+szse_banking_company_b3_status = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_status } value = var:szse_banking_status } } } } } }
+szse_banking_company_b3_rate = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_rate } value = var:szse_banking_rate } } } } } }
+szse_banking_company_b3_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_principal } value = var:szse_banking_principal } } } } } }
+szse_banking_company_b3_owed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_owed } value = var:szse_banking_owed } } } } } }
+szse_banking_company_b3_start = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_start } value = var:szse_banking_start } } } } } }
+szse_banking_company_b3_due = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due } } } } } }
+szse_banking_company_b3_days_left = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_due } value = var:szse_banking_due subtract = game_date min = 0 } } } } } }
+szse_banking_company_b3_missed = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_missed } value = var:szse_banking_missed } } } } } }
+szse_banking_company_b3_loss = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_loss } value = var:szse_banking_loss } } } } } }
+szse_banking_company_b3_interest_reserve = { value = 0 if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
+ if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { has_variable = szse_banking_interest_reserve } value = var:szse_banking_interest_reserve } } } } } }
+# Balance parameters, not measured real-world thresholds. Private liquid
+# bank preference follows policy rates; 10% cash buffer, 20% idle / £50,000 times flow.
+szse_banking_private_claims = { value = szse_banking_company_assets add = szse_banking_household_assets }
+szse_banking_company_eligible_cash = { value = szse_company_cash_display min = 0 }
+szse_banking_company_liquid = { value = szse_banking_company_eligible_cash add = szse_banking_company_assets }
+szse_banking_company_target = { value = szse_banking_company_liquid multiply = szse_fe_deposit_target }
+szse_banking_company_buffer = { value = szse_banking_company_liquid multiply = 0.10 }
+szse_banking_company_idle = { value = szse_banking_company_eligible_cash subtract = szse_banking_company_buffer min = 0 }
+szse_banking_company_funding_room = { value = szse_banking_company_target subtract = szse_banking_company_assets min = 0 }
+szse_banking_company_withdraw_need = { value = szse_banking_company_buffer subtract = szse_banking_company_eligible_cash min = 0
+ min = { value = szse_banking_company_assets subtract = szse_banking_company_target min = 0 } }
+szse_banking_household_eligible_cash = { value = szse_household_cash_display subtract = szse_household_grant_repayable min = 0 }
+szse_banking_household_liquid = { value = szse_banking_household_eligible_cash add = szse_banking_household_assets }
+szse_banking_household_target = { value = szse_banking_household_liquid multiply = szse_fe_deposit_target }
+szse_banking_household_buffer = { value = szse_banking_household_liquid multiply = 0.10 }
+szse_banking_household_idle = { value = szse_banking_household_eligible_cash subtract = szse_banking_household_buffer min = 0 }
+szse_banking_household_funding_room = { value = szse_banking_household_target subtract = szse_banking_household_assets min = 0 }
+szse_banking_household_withdraw_need = { value = szse_banking_household_buffer subtract = szse_banking_household_eligible_cash min = 0
+ min = { value = szse_banking_household_assets subtract = szse_banking_household_target min = 0 } }
+szse_banking_management_budget = {
+ value = szse_banking_company_idle add = szse_banking_household_idle multiply = 0.20
+ max = { value = 50000 multiply = szse_fe_flow_factor }
+ max = { value = szse_banking_company_funding_room add = szse_banking_household_funding_room }
+ divide = 1000 floor = yes multiply = 1000 min = 0 }
+szse_banking_total_reserves = { value = szse_banking_b1_reserves_display add = szse_banking_b2_reserves_display add = szse_banking_b3_reserves_display }
+szse_banking_total_equity = { value = szse_banking_b1_equity_display add = szse_banking_b2_equity_display add = szse_banking_b3_equity_display }
+szse_banking_total_loss = { value = szse_banking_b1_loss_display add = szse_banking_b2_loss_display add = szse_banking_b3_loss_display }
+szse_banking_total_loans = { value = szse_banking_b1_loans_display add = szse_banking_b2_loans_display add = szse_banking_b3_loans_display }
+szse_banking_total_bonds = { value = szse_banking_b1_bonds_display add = szse_banking_b2_bonds_display add = szse_banking_b3_bonds_display }
+szse_banking_total_deposits = { value = szse_banking_b1_deposits_display add = szse_banking_b2_deposits_display add = szse_banking_b3_deposits_display }
+szse_banking_existing_service = { value = szse_bl_existing_service }
+szse_banking_interest_buffer = { value = szse_cr_new_service add = szse_banking_existing_service }
+szse_banking_funding_total = { value = var:szse_banking_project_funding }
+szse_banking_self_fund = { value = szse_credit_project_gap
+ subtract = szse_credit_mixed_request min = 0
+ # Mixed borrowing REPLACES part of new self-funding, never adds to an already funded budget.
+ if = { limit = { OR = { szse_credit_mixed_request > 0 szse_banking_issuer_free < szse_credit_project_gap } }
+ max = { value = szse_banking_issuer_free subtract = szse_banking_existing_service
+ subtract = { value = szse_credit_project_gap multiply = szse_credit_reserve_fraction } min = 0 } } }
+szse_banking_self_fund_cents = { if = { limit = { szse_banking_self_fund <= 800000000 } value = { value = szse_banking_self_fund divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_self_fund subtract = { value = szse_banking_self_fund divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_self_fund floor = yes } }
+szse_banking_project_request = { value = szse_bl_project_quote }
+szse_banking_loan_amount_cents = { if = { limit = { szse_banking_loan_amount <= 800000000 } value = { value = szse_banking_loan_amount divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_loan_amount subtract = { value = szse_banking_loan_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_loan_amount floor = yes } }
+szse_banking_managed_in_display = { value = 0 if = { limit = { has_variable = szse_banking_managed_in } value = var:szse_banking_managed_in } }
+szse_banking_managed_out_display = { value = 0 if = { limit = { has_variable = szse_banking_managed_out } value = var:szse_banking_managed_out } }
+szse_banking_management_budget_snapshot_display = { value = 0 if = { limit = { has_variable = szse_banking_management_budget_snapshot } value = var:szse_banking_management_budget_snapshot } }
+szse_banking_issue_success_display = { value = 0 if = { limit = { has_variable = szse_banking_issue_success } value = var:szse_banking_issue_success } }
+szse_banking_company_demand = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_pj_credit_demand } } }
+szse_banking_project_earmark = { value = 0
+ if = { limit = { has_variable = szse_banking_project_earmark } value = var:szse_banking_project_earmark } }
+szse_banking_draft_policy_rate_display = { value = szse_banking_policy_rate if = { limit = {  szse_mp_draft_rate_valid = yes } value = var:szse_banking_draft_policy_rate } }
+szse_banking_draft_reserve_policy_display = { value = szse_banking_reserve_policy if = { limit = { has_variable = szse_banking_draft_reserve_policy OR = { var:szse_banking_draft_reserve_policy = 10 var:szse_banking_draft_reserve_policy = 20 var:szse_banking_draft_reserve_policy = 40 } } value = var:szse_banking_draft_reserve_policy } }
+szse_banking_draft_risk_policy_display = { value = szse_banking_risk_policy if = { limit = { has_variable = szse_banking_draft_risk_policy OR = { var:szse_banking_draft_risk_policy = 0 var:szse_banking_draft_risk_policy = 2 var:szse_banking_draft_risk_policy = 5 } } value = var:szse_banking_draft_risk_policy } }
+szse_banking_draft_auto_display = { value = szse_banking_auto_display if = { limit = { has_variable = szse_banking_draft_auto OR = { var:szse_banking_draft_auto = 0 var:szse_banking_draft_auto = 1 } } value = var:szse_banking_draft_auto } }
+szse_banking_policy_cooldown = { value = 0
+ if = { limit = { has_variable = szse_banking_policy_enacted_day }
+ value = var:szse_banking_policy_enacted_day add = 90 subtract = game_date min = 0 } }
+szse_banking_policy_changed_display = { value = 0 if = { limit = { szse_banking_policy_changed = yes } value = 1 } }
+szse_banking_facility_display = { value = 0 if = { limit = { szse_bank_facility_present = yes } value = 1 } }
+szse_banking_settlement_age = { value = 0 if = { limit = { has_variable = szse_banking_tick_day }
+ value = game_date subtract = var:szse_banking_tick_day min = 0 } }
+# Financial events adapter v1
+# Credit recovery adapter v1
+# Manual policy adapter v1
+
+# Securities credit adapter v1
+# Business lending adapter v2
+# Bank history adapter v1
+# Bank allocation adapter v1

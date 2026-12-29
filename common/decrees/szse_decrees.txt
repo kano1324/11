@@ -1,0 +1,246 @@
+# ==============================================================================
+# Stock Exchange Expansion - Layer 1: State Financial Decrees (8 Decrees)
+# Compatible with Victoria 3 1.13.11
+# Zero magic money: every decree trades Authority + risk/friction for real buffs.
+# ==============================================================================
+
+# 1. Financial Free Zone
+decree_szse_financial_free_zone = {
+	texture = "gfx/interface/icons/decree/decree_greener_grass_campaign.dds"
+	modifier = {
+		building_group_bg_service_throughput_add = 0.05
+		building_trade_center_throughput_add = 0.08
+		state_pop_qualifications_mult = 0.20
+		state_migration_pull_mult = 0.08
+	}
+	unlocking_technologies = {
+		stock_exchange
+	}
+	country_trigger = {
+		NOT = { has_law = law_type:law_isolationism }
+		szse_ext_capital_controls_active = 0
+	}
+	state_trigger = {
+		is_incorporated = yes
+		OR = {
+			any_scope_building = {
+				is_building_type = building_szse_commercial_bank
+				level >= 2
+			}
+			any_scope_building = {
+				is_building_type = building_financial_district
+				level >= 3
+			}
+		}
+	}
+	cost = 100
+	ai_weight = {
+		value = 10
+		if = {
+			limit = { is_capital = yes }
+			add = 30
+		}
+	}
+}
+
+# 2. Directed Industrial Financing
+decree_szse_directed_industrial_finance = {
+	texture = "gfx/interface/icons/decree/decree_encourage_manufacturing_industry.dds"
+	modifier = {
+		state_construction_mult = 0.10
+		building_group_bg_heavy_industry_throughput_add = 0.08
+	}
+	unlocking_technologies = {
+		banking
+	}
+	country_trigger = {
+		NOT = { has_law = law_type:law_laissez_faire }
+	}
+	state_trigger = {
+		is_incorporated = yes
+	}
+	cost = 100
+	ai_weight = {
+		value = 15
+	}
+}
+
+# 3. Emergency Liquidity & Discount Protection
+decree_szse_liquidity_discount_window = {
+	texture = "gfx/interface/icons/decree/decree_emergency_relief.dds"
+	modifier = {
+		state_radicals_from_political_movements_mult = -0.30
+		building_group_bg_service_throughput_add = 0.05
+	}
+	unlocking_technologies = {
+		central_banking
+	}
+	country_trigger = {
+		OR = {
+			szse_fr_fragility >= 0.20
+			szse_fe_debt_days > 0
+			szse_fe_bubble_days > 0
+			szse_bond_arrears > 0
+		}
+	}
+	state_trigger = {
+		is_incorporated = yes
+		OR = {
+			any_scope_building = {
+				is_building_type = building_szse_commercial_bank
+				level >= 1
+			}
+			any_scope_building = {
+				is_building_type = building_financial_district
+				level >= 1
+			}
+		}
+	}
+	cost = 150
+	ai_weight = {
+		value = 5
+		if = {
+			limit = { owner = { szse_fe_debt_days > 0 } }
+			add = 60
+		}
+	}
+}
+
+# 4. Exchange Audit & De-Leveraging Order
+decree_szse_exchange_audit = {
+	texture = "gfx/interface/icons/decree/decree_promote_social_mobility.dds"
+	modifier = {
+		state_radicals_from_political_movements_mult = -0.10
+		building_group_bg_service_throughput_add = -0.05
+	}
+	unlocking_technologies = {
+		stock_exchange
+	}
+	state_trigger = {
+		is_incorporated = yes
+		OR = {
+			is_capital = yes
+			any_scope_building = {
+				is_building_type = building_szse_commercial_bank
+				level >= 1
+			}
+			any_scope_building = {
+				is_building_type = building_financial_district
+				level >= 2
+			}
+		}
+	}
+	cost = 100
+	ai_weight = {
+		value = 5
+		if = {
+			limit = { owner = { szse_fr_bubble >= 45 } }
+			add = 50
+		}
+	}
+}
+
+# 5. Foreign Capital Charter / Treaty Port Privileges
+decree_szse_foreign_capital_charter = {
+	texture = "gfx/interface/icons/decree/decree_encourage_resource_industry.dds"
+	modifier = {
+		building_trade_center_throughput_add = 0.12
+		building_port_throughput_add = 0.10
+		state_radicals_from_political_movements_mult = 0.15
+	}
+	unlocking_technologies = {
+		international_trade
+	}
+	country_trigger = {
+		NOT = { has_law = law_type:law_isolationism }
+		szse_ext_treaty_open_count >= 1
+	}
+	state_trigger = {
+		is_incorporated = yes
+		OR = {
+			is_coastal = yes
+			is_capital = yes
+		}
+	}
+	cost = 100
+	ai_weight = {
+		value = 10
+	}
+}
+
+# 6. Strategic Equity Ring-Fencing
+decree_szse_strategic_ringfence = {
+	texture = "gfx/interface/icons/decree/decree_violent_suppression.dds"
+	modifier = {
+		building_group_bg_military_industry_throughput_add = 0.10
+		building_group_bg_heavy_industry_throughput_add = 0.05
+		building_trade_center_throughput_add = -0.10
+	}
+	unlocking_technologies = {
+		stock_exchange
+	}
+	state_trigger = {
+		is_incorporated = yes
+	}
+	cost = 125
+	ai_weight = {
+		value = 5
+		if = {
+			limit = { owner = { is_at_war = yes } }
+			add = 40
+		}
+	}
+}
+
+# 7. Patriotic Bond Drive
+decree_szse_patriotic_bond_drive = {
+	texture = "gfx/interface/icons/decree/decree_promote_national_values.dds"
+	modifier = {
+		state_loyalists_from_political_movements_mult = 0.10
+		building_group_bg_light_industry_throughput_add = -0.05
+	}
+	unlocking_technologies = {
+		central_banking
+	}
+	country_trigger = {
+		OR = {
+			is_at_war = yes
+			is_diplomatic_play_committed_participant = yes
+			szse_bond_offer_remaining > 0
+		}
+	}
+	state_trigger = {
+		is_incorporated = yes
+	}
+	cost = 100
+	ai_weight = {
+		value = 5
+		if = {
+			limit = { owner = { is_at_war = yes szse_bond_offer_remaining > 0 } }
+			add = 50
+		}
+	}
+}
+
+# 8. Municipal Bond & Infrastructure Guarantee
+decree_szse_municipal_infra_guarantee = {
+	texture = "gfx/interface/icons/decree/decree_road_maintenance.dds"
+	modifier = {
+		state_infrastructure_mult = 0.15
+		building_railway_throughput_add = 0.10
+		building_port_throughput_add = 0.10
+	}
+	unlocking_technologies = {
+		railways
+	}
+	country_trigger = {
+		szse_bond_arrears = 0
+	}
+	state_trigger = {
+		is_incorporated = yes
+	}
+	cost = 75
+	ai_weight = {
+		value = 20
+	}
+}

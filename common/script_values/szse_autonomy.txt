@@ -1,0 +1,315 @@
+﻿# Sentiment is a decision input, never cash or a claimed true margin.
+szse_auto_source_live = { value = investment_pool min = 0 }
+szse_auto_profit_score = { value = 50 if = { limit = { var:szse_auto_assets > 0 }
+    add = { value = var:szse_auto_profit multiply = 0.001 divide = { value = var:szse_auto_assets multiply = 0.001 min = 0.00001 } multiply = 5000 min = -30 max = 30 } } }
+szse_auto_source_change = { value = 0 if = { limit = { var:szse_auto_source_previous > 0 }
+    value = investment_pool subtract = var:szse_auto_source_previous multiply = 0.001 divide = { value = var:szse_auto_source_previous multiply = 0.001 min = 0.00001 } min = -0.5 max = 0.5 } }
+szse_auto_return = { value = 0 if = { limit = { var:szse_auto_count > 0 }
+    value = var:szse_auto_return_sum divide = var:szse_auto_count min = -0.10 max = 0.10 } }
+szse_auto_company_target = { value = 50
+    add = { value = var:szse_auto_health subtract = 50 multiply = 0.30 }
+    add = { value = var:szse_macro_growth subtract = 50 multiply = 0.10 }
+    add = { value = var:szse_auto_source_trend multiply = 40 }
+    add = { value = var:szse_auto_return_now multiply = 350 }
+    add = var:szse_auto_company_noise min = 0 max = 100 }
+szse_auto_household_target = { value = 50
+    add = { value = var:szse_macro_household subtract = 50 multiply = 0.15 }
+    add = { value = var:szse_macro_growth subtract = 50 multiply = 0.10 }
+    add = { value = var:szse_auto_lag_2 multiply = 250 }
+    add = { value = var:szse_auto_lag_2 add = var:szse_auto_lag_3 min = 0 multiply = 100 }
+    add = var:szse_auto_household_noise min = 0 max = 100 }
+szse_auto_company_next = { value = var:szse_auto_company_mood multiply = 0.25 add = { value = szse_auto_company_target multiply = 0.75 } min = 0 max = 100 }
+szse_auto_household_next = { value = var:szse_auto_household_mood multiply = 0.60 add = { value = szse_auto_household_target multiply = 0.40 } min = 0 max = 100 }
+szse_auto_market_return = { value = var:szse_cap_price divide = var:szse_auto_price subtract = 1 min = -0.10 max = 0.10 }
+szse_auto_revision = { value = 0 if = { limit = { has_variable = szse_cap_mechanical_revision } value = var:szse_cap_mechanical_revision } }
+# Country scope. All values use one pre-transfer monthly asset/source snapshot.
+# A shared flow budget, independent of GDP and security valuation. Net source
+# additions exclude known credits from this mod, preventing round-trip funding.
+szse_auto_pool_credits = { value = 0
+ if = { limit = { has_variable = szse_pool_credit_total } add = var:szse_pool_credit_total }
+ if = { limit = { has_variable = szse_company_source_outflow } add = var:szse_company_source_outflow }
+ if = { limit = { has_variable = szse_auto_household_outflow } add = var:szse_auto_household_outflow } }
+szse_auto_observed_surplus = { value = investment_pool subtract = var:szse_auto_source_previous
+ subtract = { value = szse_auto_pool_credits subtract = var:szse_auto_credits_previous min = 0 } min = 0 }
+# Eight weeks of the currently observed native pool net income are a forward
+# construction buffer, not an income claim or historical cash accumulation.
+szse_auto_construction_reserve = { value = investment_pool_net_income min = 0 multiply = 8 }
+szse_auto_source_allowance = { value = var:szse_auto_surplus_snapshot min = 0
+ max = { value = var:szse_auto_source_available subtract = var:szse_auto_reserve_snapshot min = 0 }
+ max = 800000000
+ multiply = { value = var:szse_auto_participation min = 0 max = 100 divide = 100 } }
+szse_auto_source_above_reserve = { value = investment_pool
+ subtract = var:szse_auto_reserve_snapshot min = 0 }
+szse_auto_private_assets = { value = var:szse_auto_company_assets_snapshot add = var:szse_auto_household_assets_snapshot min = 0 }
+szse_auto_paid_principal = { value = var:szse_auto_company_principal_snapshot add = var:szse_auto_household_principal_snapshot min = 0 }
+szse_auto_total_in_raw = { value = szse_auto_source_allowance subtract = szse_pd_spent min = 0 }
+szse_auto_total_out_raw = { value = 0 }
+szse_auto_company_principal = { value = 0 if = { limit = { has_variable = szse_company_source_inflow } add = var:szse_company_source_inflow }
+ if = { limit = { has_variable = szse_company_source_outflow } subtract = var:szse_company_source_outflow } min = 0 }
+szse_auto_household_principal = { value = 0 if = { limit = { has_variable = szse_auto_household_inflow } add = var:szse_auto_household_inflow }
+ if = { limit = { has_variable = szse_auto_household_outflow } subtract = var:szse_auto_household_outflow } min = 0 }
+szse_auto_flow_budget_display = { value = 0 if = { limit = { has_variable = szse_auto_month_budget } value = var:szse_auto_month_budget } }
+szse_auto_surplus_display = { value = 0 if = { limit = { has_variable = szse_auto_surplus_snapshot } value = var:szse_auto_surplus_snapshot } }
+szse_auto_reserve_display = { value = 0 if = { limit = { has_variable = szse_auto_reserve_snapshot } value = var:szse_auto_reserve_snapshot } }
+szse_auto_total_in = { value = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_in_raw subtract = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_total_out = { value = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_out_raw subtract = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_fundable_cash = { value = szse_company_cash_display
+ subtract = { value = szse_as_company_assets multiply = 0.10 } min = 0
+ max = { value = szse_as_company_assets subtract = { value = szse_as_company_securities
+ add = szse_company_frozen_display add = { value = szse_as_company_securities add = szse_company_frozen_display multiply = 0.25 } } min = 0 } }
+szse_auto_company_free_units = { value = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_company_free_snapshot subtract = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_in_raw = { value = szse_auto_paid_principal add = szse_auto_total_in multiply = 0.6 subtract = var:szse_auto_company_principal_snapshot min = 0 max = szse_auto_total_in }
+szse_auto_company_in = { value = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_in_raw subtract = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_out_raw = { value = 0 }
+szse_auto_company_out = { value = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_out_raw subtract = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_equity_target = { value = szse_auto_company_mood_display min = 0 max = 100 multiply = 0.60 add = 20 add = szse_fe_equity_shift min = 0 max = 80 }
+szse_auto_company_bond_target = { value = 45 subtract = { value = szse_auto_company_mood_display min = 0 max = 100 multiply = 0.20 } max = { value = 95 subtract = szse_auto_company_equity_target } min = 0 }
+# Country scope. Sentiment rotates stocks/bonds within each pool's band.
+szse_auto_company_equity_ratio = { value = 0 if = { limit = { szse_as_company_assets > 0 }
+ value = szse_as_company_securities multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_auto_company_bond_ratio = { value = 0 if = { limit = { szse_as_company_assets > 0 }
+ value = szse_as_company_sovereign add = szse_as_company_corporate multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+# Small funded rotation window for underweight issuers even above the soft target.
+# Existing pending bids consume this allowance; the hard ceiling always wins.
+szse_auto_company_buy_budget = { value = szse_as_company_assets max = 900000000 multiply = { value = szse_auto_company_equity_target multiply = 0.01 }
+ subtract = szse_as_company_securities subtract = szse_company_frozen_display min = 0
+ min = { value = szse_as_company_assets max = 900000000 multiply = 0.02 subtract = szse_company_frozen_display min = 0 }
+ multiply = szse_fe_flow_factor
+ max = { value = szse_as_company_assets max = 900000000 multiply = 0.80 subtract = szse_as_company_securities
+ subtract = szse_company_frozen_display min = 0 } max = szse_budget_company_usable
+ max = { value = szse_company_cash_display subtract = { value = szse_as_company_assets max = 900000000 multiply = 0.10 } min = 0 } }
+szse_auto_company_sell_surplus = { value = szse_as_company_securities
+ subtract = { value = szse_as_company_assets max = 900000000 multiply = { value = szse_auto_company_equity_target multiply = 0.01 } } min = 0 }
+# Registry scope. Diversify by live issuer count; cheap firms get modestly more room.
+szse_auto_company_security_target = { value = var:szse_reg_issuer.szse_as_company_assets max = 900000000
+ multiply = { value = var:szse_reg_issuer.szse_auto_company_equity_target multiply = 0.01 }
+ divide = { value = var:szse_reg_issuer.var:szse_auto_listed_count min = 1 } multiply = szse_auto_value_weight }
+szse_auto_company_security_value = {
+ if = { limit = { szse_mkt_reg_company_val_k <= 800000 }
+  value = var:szse_reg_company_shares multiply = var:szse_cap_price
+ } else = {
+  value = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
+ }
+}
+# Existing frozen bids reserve the same security allocation as well as total exposure.
+szse_auto_company_buy_lot = { value = var:szse_reg_issuer.szse_auto_company_buy_budget
+ max = { value = szse_auto_company_security_target subtract = szse_auto_company_security_value
+ subtract = szse_auto_company_security_escrow min = 0 }
+ divide = szse_tr_buy_limit min = 0 max = 1000000 divide = 100 floor = yes multiply = 100 }
+szse_auto_company_security_escrow = { value = 0 if = { limit = { has_variable = szse_tr_company_escrow } value = var:szse_tr_company_escrow } }
+szse_auto_company_sell_lot = { value = var:szse_reg_issuer.szse_auto_company_sell_surplus
+ min = { value = szse_auto_company_security_value subtract = { value = szse_auto_company_security_target multiply = 1.10 } min = 0 }
+ multiply = var:szse_reg_issuer.szse_fe_flow_factor
+ max = { value = szse_auto_company_security_value multiply = 0.15 }
+ divide = var:szse_cap_price max = szse_tr_company_free_shares min = 0 max = 1000000 divide = 100 floor = yes multiply = 100 }
+szse_auto_household_fundable_cash = { value = szse_household_cash_display subtract = var:szse_household_grant_outstanding min = 0
+ subtract = { value = szse_as_household_assets multiply = 0.10 } min = 0
+ max = { value = szse_as_household_assets subtract = { value = szse_as_household_securities
+ add = szse_household_frozen_display add = { value = szse_as_household_securities add = szse_household_frozen_display multiply = 0.33333 } add = { value = szse_as_household_securities add = szse_household_frozen_display multiply = 0.33333 } } min = 0 } }
+szse_auto_household_free_units = { value = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_household_free_snapshot subtract = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_household_in_raw = { value = szse_auto_total_in subtract = szse_auto_company_in min = 0 }
+szse_auto_household_in = { value = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_in_raw subtract = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_household_out_raw = { value = 0 }
+szse_auto_household_out = { value = { value = szse_auto_household_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_out_raw subtract = { value = szse_auto_household_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_household_equity_target = { value = szse_auto_household_mood_display min = 0 max = 100 multiply = 0.40 add = 20 add = szse_fe_equity_shift min = 0 max = 60 }
+szse_auto_household_bond_target = { value = 25 subtract = { value = szse_auto_household_mood_display min = 0 max = 100 multiply = 0.10 } max = { value = 95 subtract = szse_auto_household_equity_target } min = 0 }
+# Country scope. Sentiment rotates stocks/bonds within each pool's band.
+szse_auto_household_equity_ratio = { value = 0 if = { limit = { szse_as_household_assets > 0 }
+ value = szse_as_household_securities multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+szse_auto_household_bond_ratio = { value = 0 if = { limit = { szse_as_household_assets > 0 }
+ value = szse_as_household_sovereign add = szse_as_household_corporate multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+# Small funded rotation window for underweight issuers even above the soft target.
+# Existing pending bids consume this allowance; the hard ceiling always wins.
+szse_auto_household_buy_budget = { value = szse_as_household_assets max = 900000000 multiply = { value = szse_auto_household_equity_target multiply = 0.01 }
+ subtract = szse_as_household_securities subtract = szse_household_frozen_display min = 0
+ min = { value = szse_as_household_assets max = 900000000 multiply = 0.02 subtract = szse_household_frozen_display min = 0 }
+ multiply = szse_fe_flow_factor
+ max = { value = szse_as_household_assets max = 900000000 multiply = 0.60 subtract = szse_as_household_securities
+ subtract = szse_household_frozen_display min = 0 } max = szse_budget_household_usable
+ max = { value = szse_household_cash_display subtract = { value = szse_as_household_assets max = 900000000 multiply = 0.10 } min = 0 } }
+szse_auto_household_sell_surplus = { value = szse_as_household_securities
+ subtract = { value = szse_as_household_assets max = 900000000 multiply = { value = szse_auto_household_equity_target multiply = 0.01 } } min = 0 }
+# Registry scope. Diversify by live issuer count; cheap firms get modestly more room.
+szse_auto_household_security_target = { value = var:szse_reg_issuer.szse_as_household_assets max = 900000000
+ multiply = { value = var:szse_reg_issuer.szse_auto_household_equity_target multiply = 0.01 }
+ divide = { value = var:szse_reg_issuer.var:szse_auto_listed_count min = 1 } multiply = szse_auto_value_weight }
+szse_auto_household_security_value = {
+ if = { limit = { szse_mkt_reg_household_val_k <= 800000 }
+  value = var:szse_reg_household multiply = var:szse_cap_price
+ } else = {
+  value = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+  add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
+ }
+}
+# Existing frozen bids reserve the same security allocation as well as total exposure.
+szse_auto_household_buy_lot = { value = var:szse_reg_issuer.szse_auto_household_buy_budget
+ max = { value = szse_auto_household_security_target subtract = szse_auto_household_security_value
+ subtract = szse_auto_household_security_escrow min = 0 }
+ divide = szse_tr_buy_limit min = 0 max = 1000000 divide = 100 floor = yes multiply = 100 }
+szse_auto_household_security_escrow = { value = 0 if = { limit = { has_variable = szse_tr_household_escrow } value = var:szse_tr_household_escrow } }
+szse_auto_household_sell_lot = { value = var:szse_reg_issuer.szse_auto_household_sell_surplus
+ min = { value = szse_auto_household_security_value subtract = { value = szse_auto_household_security_target multiply = 1.10 } min = 0 }
+ multiply = var:szse_reg_issuer.szse_fe_flow_factor
+ max = { value = szse_auto_household_security_value multiply = 0.15 }
+ divide = var:szse_cap_price max = szse_tr_household_free_shares min = 0 max = 1000000 divide = 100 floor = yes multiply = 100 }
+szse_auto_value_weight = { value = szse_cap_price_raw_base multiply = szse_gr_factor
+ divide = { value = var:szse_cap_price min = 0.01 } min = 0.75 max = 1.25 }
+szse_auto_buyback_ceiling = { value = szse_cap_price_raw_base multiply = szse_gr_factor multiply = 1.15 }
+szse_auto_founder_buyback = { value = szse_auto_offered_supply subtract = szse_auto_funded_demand min = 0
+ max = { value = var:szse_cap_founder_cash min = 0 divide = szse_tr_buy_limit }
+ max = 1000000 divide = 100 floor = yes multiply = 100 }
+szse_auto_offered_supply = { value = 0
+ if = { limit = { has_variable = szse_tr_company_side var:szse_tr_company_side = 2 } add = szse_tr_company_quantity }
+ if = { limit = { has_variable = szse_tr_household_side var:szse_tr_household_side = 2 } add = szse_tr_household_quantity }
+ if = { limit = { has_variable = szse_tr_state_side var:szse_tr_state_side = 2 } add = szse_tr_state_quantity }
+}
+szse_auto_company_mood_display = { value = 50 if = { limit = { has_variable = szse_auto_company_mood } value = var:szse_auto_company_mood } }
+szse_auto_household_mood_display = { value = 50 if = { limit = { has_variable = szse_auto_household_mood } value = var:szse_auto_household_mood } }
+szse_auto_health_display = { value = 50 if = { limit = { has_variable = szse_auto_health } value = var:szse_auto_health } }
+szse_auto_source_trend_display = { value = 0 if = { limit = { has_variable = szse_auto_source_trend } value = var:szse_auto_source_trend } }
+szse_auto_company_net_display = { value = 0 if = { limit = { has_variable = szse_auto_company_net } value = var:szse_auto_company_net } }
+szse_auto_household_net_display = { value = 0 if = { limit = { has_variable = szse_auto_household_net } value = var:szse_auto_household_net } }
+szse_auto_household_inflow_display = { value = 0 if = { limit = { has_variable = szse_auto_household_inflow } value = var:szse_auto_household_inflow } }
+szse_auto_household_outflow_display = { value = 0 if = { limit = { has_variable = szse_auto_household_outflow } value = var:szse_auto_household_outflow } }
+szse_auto_week_display = { value = 0 if = { limit = { has_variable = szse_auto_week } value = var:szse_auto_week } }
+szse_auto_founder_excess = {
+ value = var:szse_reg_founder
+ subtract = var:szse_reg_frozen_founder
+ if = {
+  limit = { szse_auto_valuation_ratio >= 1.15 }
+  subtract = { value = var:szse_reg_shares multiply = 0.35 }
+  multiply = 0.25
+ }
+ else = {
+  subtract = { value = var:szse_reg_shares multiply = 0.50 }
+ }
+ min = 0
+}
+
+# Intrinsic operating valuation & Price/Intrinsic ratio (Registry scope, zero RAM)
+szse_auto_intrinsic_price = {
+ value = szse_cap_price_raw_base
+ multiply = szse_gr_factor
+ min = 0.01
+}
+
+szse_auto_valuation_ratio = {
+ value = var:szse_cap_price
+ divide = szse_auto_intrinsic_price
+ min = 0.05
+ max = 50
+}
+
+# Valuation-disciplined & anti-gridlock institutional (Company pool) liquidity supply
+szse_auto_company_liquidity_sell_lot = {
+ value = szse_auto_company_sell_lot
+ if = {
+  limit = {
+   szse_tr_company_free_shares >= 200
+   OR = {
+    szse_auto_valuation_ratio >= 1.08
+    szse_mkt_premium >= 0.05
+    AND = {
+     szse_auto_valuation_ratio >= 0.98
+     szse_auto_company_buy_lot >= 100
+     szse_auto_household_buy_lot >= 100
+     szse_tr_company_free_shares >= szse_tr_household_free_shares
+    }
+    AND = {
+     has_variable = szse_tr_state_side
+     var:szse_tr_state_side = 1
+     szse_auto_valuation_ratio >= 1.00
+    }
+   }
+  }
+  min = {
+   value = szse_tr_company_free_shares
+   multiply = 0.08
+   if = { limit = { szse_auto_valuation_ratio >= 1.25 } multiply = 2.2 }
+   else_if = { limit = { szse_auto_valuation_ratio >= 1.12 } multiply = 1.5 }
+   min = 100
+   max = 500000
+   max = szse_tr_company_free_shares
+   divide = 100
+   floor = yes
+   multiply = 100
+  }
+ }
+ max = szse_tr_company_free_shares
+ max = 1000000
+ min = 0
+ divide = 100
+ floor = yes
+ multiply = 100
+}
+
+# Retail (Household pool) profit-taking, dip-shaking & two-way market-making supply
+szse_auto_household_liquidity_sell_lot = {
+ value = szse_auto_household_sell_lot
+ if = {
+  limit = {
+   szse_tr_household_free_shares >= 200
+   OR = {
+    szse_auto_valuation_ratio >= 1.15
+    var:szse_reg_issuer.szse_auto_household_mood_display < 48
+    AND = {
+     szse_auto_valuation_ratio >= 0.98
+     OR = {
+      AND = { has_variable = szse_tr_company_side var:szse_tr_company_side = 1 }
+      AND = { has_variable = szse_tr_state_side var:szse_tr_state_side = 1 }
+     }
+    }
+   }
+  }
+  min = {
+   value = szse_tr_household_free_shares
+   multiply = 0.08
+   if = { limit = { szse_auto_valuation_ratio >= 1.25 } multiply = 2.2 }
+   else_if = { limit = { szse_auto_valuation_ratio >= 1.15 } multiply = 1.6 }
+   min = 100
+   max = 500000
+   max = szse_tr_household_free_shares
+   divide = 100
+   floor = yes
+   multiply = 100
+  }
+ }
+ max = szse_tr_household_free_shares
+ max = 1000000
+ min = 0
+ divide = 100
+ floor = yes
+ multiply = 100
+}
+szse_auto_funded_demand = { value = 0
+ if = { limit = { has_variable = szse_tr_company_side var:szse_tr_company_side = 1 } add = szse_tr_company_quantity }
+ if = { limit = { has_variable = szse_tr_household_side var:szse_tr_household_side = 1 } add = szse_tr_household_quantity }
+ if = { limit = { has_variable = szse_tr_state_side var:szse_tr_state_side = 1 } add = szse_tr_state_quantity }
+}
+szse_auto_founder_supply_room = { value = szse_auto_funded_demand max = szse_auto_founder_excess min = 0 max = 1000000 }
+szse_auto_founder_supply = { value = szse_auto_founder_supply_room divide = 100 floor = yes multiply = 100
+ if = { limit = { szse_auto_founder_supply_room >= 50 szse_auto_founder_supply_room < 100 } value = 50 }
+ if = { limit = { szse_auto_founder_supply_room >= 10 szse_auto_founder_supply_room < 50 } value = 10 }
+}
+# Financial events adapter v1
+# Automatic-order asset snapshot adapter v1
+
+# Credit flow adapter v1
+# Pooled owner-profit distribution adapter v2

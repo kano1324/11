@@ -1,0 +1,71 @@
+﻿# Registry scope. Existing orders are cancelled before shares and price move.
+szse_ca_issue_effect = {
+    if = { limit = { szse_ca_can_issue = yes }
+        set_variable = { name = szse_ca_issue_qty value = szse_ca_lot }
+        if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 }
+            szse_tr_order_release_effect = yes
+        }
+        set_variable = { name = szse_ca_old_price value = var:szse_cap_price }
+        set_variable = { name = szse_ca_old_shares value = var:szse_reg_shares }
+        set_variable = { name = szse_ca_issue_price value = szse_ca_issue_price }
+        set_variable = { name = szse_ca_issue_cost value = szse_ca_issue_cost }
+        var:szse_reg_issuer = {
+            change_variable = { name = szse_state_cash subtract = prev.var:szse_ca_issue_cost }
+            change_variable = { name = szse_budget_state_committed add = prev.var:szse_ca_issue_cost }
+            change_variable = { name = szse_transfer_sequence add = 1 }
+        }
+        change_variable = { name = szse_reg_issuer_cash add = var:szse_ca_issue_cost }
+        change_variable = { name = szse_reg_restricted add = szse_ca_expansion_add }
+        change_variable = { name = szse_reg_shares add = var:szse_ca_issue_qty }
+        change_variable = { name = szse_reg_state add = var:szse_ca_issue_qty }
+        # Rebase against the new asset/share denominator. The next weekly
+        # valuation therefore starts at this exact post-issue reference price.
+        # A one-tenth-penny cushion prevents float truncation from losing an
+        # extra cent on an unchanged next-week publication.
+        set_variable = { name = szse_cap_basis value = { value = szse_ca_price_after add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
+        set_variable = { name = szse_cap_price value = szse_ca_price_after }
+        if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } }
+            set_variable = { name = szse_cap_mechanical_revision value = 0 }
+        }
+        change_variable = { name = szse_cap_mechanical_revision add = 1 }
+        set_variable = { name = szse_cap_mechanical_day value = game_date }
+        set_variable = { name = szse_cap_mechanical_kind value = 2 }
+        set_variable = { name = szse_ca_last_cost value = var:szse_ca_issue_cost }
+        set_variable = { name = szse_ca_last_shares value = var:szse_ca_issue_qty }
+        set_variable = { name = szse_ca_last_issue_month value = szse_fin_month_key }
+        var:szse_reg_company = {
+            set_variable = { name = szse_security_reference_price value = prev.var:szse_cap_price }
+            set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+        }
+    }
+}
+
+# Legacy GUI action retained safely: no transfer to the national private pool.
+szse_ca_deploy_effect = { }
+# A paid secondary transfer of the selected founder shares. This changes the Mod's
+# company equity ownership, never its issuer cash or vanilla building title.
+szse_ca_tender_effect = {
+    if = { limit = { szse_ca_can_tender = yes }
+        set_variable = { name = szse_ca_tender_qty value = szse_ca_lot }
+        if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 }
+            szse_tr_order_release_effect = yes
+        }
+        set_variable = { name = szse_ca_tender_paid value = szse_ca_tender_cost }
+        var:szse_reg_issuer = {
+            change_variable = { name = szse_state_cash subtract = prev.var:szse_ca_tender_paid }
+            change_variable = { name = szse_budget_state_committed add = prev.var:szse_ca_tender_paid }
+            change_variable = { name = szse_transfer_sequence add = 1 }
+        }
+        change_variable = { name = szse_cap_founder_cash add = var:szse_ca_tender_paid }
+        change_variable = { name = szse_reg_founder subtract = var:szse_ca_tender_qty }
+        change_variable = { name = szse_reg_state add = var:szse_ca_tender_qty }
+ szse_fr_tender_sync_effect = yes
+        if = { limit = { NOT = { has_variable = szse_ca_tender_cumulative } }
+            set_variable = { name = szse_ca_tender_cumulative value = 0 }
+        }
+        change_variable = { name = szse_ca_tender_cumulative add = var:szse_ca_tender_paid }
+        set_variable = { name = szse_ca_tender_day value = game_date }
+    }
+}
+
+# Observed finance readings adapter v3

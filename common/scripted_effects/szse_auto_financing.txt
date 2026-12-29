@@ -1,0 +1,50 @@
+﻿# Registry scope. No shares or proceeds are posted unless the investor can pay.
+szse_af_issue_effect = {
+ if = { limit = { szse_af_can_issue = yes }
+  set_variable = { name = szse_af_old_price value = var:szse_cap_price }
+  set_variable = { name = szse_af_old_shares value = var:szse_reg_shares }
+  set_variable = { name = szse_af_quantity value = szse_af_quantity }
+  set_variable = { name = szse_af_price value = szse_af_price }
+  set_variable = { name = szse_af_cost value = szse_af_cost }
+  set_variable = { name = szse_af_earmark value = szse_af_earmark }
+  var:szse_reg_issuer = {
+   change_variable = { name = szse_company_cash subtract = prev.var:szse_af_cost }
+   change_variable = { name = szse_budget_company_committed add = prev.var:szse_af_cost }
+   change_variable = { name = szse_transfer_sequence add = 1 }
+  }
+  change_variable = { name = szse_reg_issuer_cash add = var:szse_af_cost }
+  change_variable = { name = szse_reg_restricted add = var:szse_af_earmark }
+  change_variable = { name = szse_reg_shares add = var:szse_af_quantity }
+  change_variable = { name = szse_reg_company_shares add = var:szse_af_quantity }
+  # Mechanical dilution uses the paid issue price; the next publication
+  # starts at this post-issue quote rather than applying the change twice.
+  set_variable = { name = szse_cap_basis value = { value = szse_af_price_after add = 0.001 divide = szse_cap_price_raw_base } }
+  set_variable = { name = szse_cap_price value = szse_af_price_after }
+  if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } }
+   set_variable = { name = szse_cap_mechanical_revision value = 0 }
+  }
+  change_variable = { name = szse_cap_mechanical_revision add = 1 }
+  set_variable = { name = szse_cap_mechanical_day value = game_date }
+  set_variable = { name = szse_cap_mechanical_kind value = 2 }
+  if = { limit = { NOT = { has_variable = szse_af_raised } }
+   set_variable = { name = szse_af_raised value = 0 }
+  }
+  change_variable = { name = szse_af_raised add = var:szse_af_cost }
+  set_variable = { name = szse_af_last_paid value = var:szse_af_cost }
+  set_variable = { name = szse_af_last_month value = szse_fin_month_key }
+  set_variable = { name = szse_af_next_month value = { value = szse_fin_month_key add = 1 } }
+  var:szse_reg_company = {
+   set_variable = { name = szse_security_reference_price value = prev.var:szse_cap_price }
+   set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+  }
+ }
+}
+szse_af_country_month_effect = {
+ if = { limit = { has_variable = szse_reg_schema }
+  every_in_list = { variable = szse_reg_entries
+   limit = { szse_af_can_issue = yes }
+   set_variable = { name = szse_af_roll_chance value = szse_af_chance }
+   random = { chance = var:szse_af_roll_chance szse_af_issue_effect = yes }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+﻿types szse_financial_event_types {
+type szse_fe_summary_panel = szse_card {
+szse_heading = { text = "SZSE_FE_TITLE" }
+szse_text = { text = "SZSE_FE_POLICY_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_policy_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_DEBT_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_debt_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_BUBBLE_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_bubble_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_VALUATION_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_valuation_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_BOOM_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_boom_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_NONE" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_any_days'), '(CFixedPoint)0'))]" }
+szse_text = { text = "SZSE_FE_SUMMARY" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_any_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_EFFECTS" }
+}
+type szse_fe_detail_panel = szse_card {
+szse_heading = { text = "SZSE_FE_TITLE" }
+szse_text = { text = "SZSE_FE_POLICY_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_policy_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_DEBT_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_debt_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_BUBBLE_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_bubble_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_VALUATION_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_valuation_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_BOOM_ACTIVE" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_boom_days'), '(CFixedPoint)0')]" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_NONE" visible = "[Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_any_days'), '(CFixedPoint)0'))]" }
+szse_text = { text = "SZSE_FE_EFFECTS" tooltip = "SZSE_FE_RULES" }
+szse_text = { text = "SZSE_FE_POLICY_DELTA" visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fe_policy_days'), '(CFixedPoint)0')]" }
+}
+}
+# Reserve safety and readable tables v1

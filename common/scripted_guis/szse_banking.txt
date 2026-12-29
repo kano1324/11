@@ -1,0 +1,225 @@
+﻿szse_banking_b1_state_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_state_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_state_capitalize_effect = yes } } }
+szse_banking_b1_state_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_state_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_state_deposit_effect = yes } } }
+szse_banking_b1_state_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_state_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_state_withdraw_effect = yes } } }
+szse_banking_b1_company_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_company_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_company_capitalize_effect = yes } } }
+szse_banking_b1_company_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_company_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_company_deposit_effect = yes } } }
+szse_banking_b1_company_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_company_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_company_withdraw_effect = yes } } }
+szse_banking_b1_household_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_household_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_household_capitalize_effect = yes } } }
+szse_banking_b1_household_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_household_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_household_deposit_effect = yes } } }
+szse_banking_b1_household_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b1_household_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b1_household_withdraw_effect = yes } } }
+szse_banking_b1_lend = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b1_can_lend = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b1_lend_effect = yes } } } } }
+szse_banking_b1_repay = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b1_can_repay = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b1_repay_effect = yes } } } } }
+szse_banking_b2_state_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_state_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_state_capitalize_effect = yes } } }
+szse_banking_b2_state_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_state_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_state_deposit_effect = yes } } }
+szse_banking_b2_state_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_state_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_state_withdraw_effect = yes } } }
+szse_banking_b2_company_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_company_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_company_capitalize_effect = yes } } }
+szse_banking_b2_company_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_company_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_company_deposit_effect = yes } } }
+szse_banking_b2_company_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_company_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_company_withdraw_effect = yes } } }
+szse_banking_b2_household_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_household_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_household_capitalize_effect = yes } } }
+szse_banking_b2_household_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_household_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_household_deposit_effect = yes } } }
+szse_banking_b2_household_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b2_household_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b2_household_withdraw_effect = yes } } }
+szse_banking_b2_lend = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b2_can_lend = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b2_lend_effect = yes } } } } }
+szse_banking_b2_repay = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b2_can_repay = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b2_repay_effect = yes } } } } }
+szse_banking_b3_state_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_state_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_state_capitalize_effect = yes } } }
+szse_banking_b3_state_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_state_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_state_deposit_effect = yes } } }
+szse_banking_b3_state_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_state_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_state_withdraw_effect = yes } } }
+szse_banking_b3_company_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_company_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_company_capitalize_effect = yes } } }
+szse_banking_b3_company_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_company_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_company_deposit_effect = yes } } }
+szse_banking_b3_company_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_company_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_company_withdraw_effect = yes } } }
+szse_banking_b3_household_capitalize = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_household_can_capitalize = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_household_capitalize_effect = yes } } }
+szse_banking_b3_household_deposit = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_household_can_deposit = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_household_deposit_effect = yes } } }
+szse_banking_b3_household_withdraw = { scope = country
+ is_valid = { is_ai = no szse_banking_b3_household_can_withdraw = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_b3_household_withdraw_effect = yes } } }
+szse_banking_b3_lend = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b3_can_lend = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b3_lend_effect = yes } } } } }
+szse_banking_b3_repay = { scope = country saved_scopes = { szse_banking_target }
+ is_valid = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry
+ var:szse_registry_entry = { var:szse_reg_issuer = root szse_banking_b3_can_repay = yes } } }
+ effect = { if = { limit = { is_ai = no exists = scope:szse_banking_target
+ scope:szse_banking_target = { owner = root exists = var:szse_registry_entry } }
+ scope:szse_banking_target = { var:szse_registry_entry = { szse_banking_b3_repay_effect = yes } } } } }
+szse_banking_set_amount_1000 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_amount value = 1000 }
+ } } } }
+szse_banking_set_amount_10000 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_amount value = 10000 }
+ } } } }
+szse_banking_set_amount_100000 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_amount value = 100000 }
+ } } } }
+szse_banking_set_policy_rate_3 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_policy_rate value = 3 }
+ } } } }
+szse_banking_set_policy_rate_5 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_policy_rate value = 5 }
+ } } } }
+szse_banking_set_policy_rate_7 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_policy_rate value = 7 }
+ } } } }
+szse_banking_set_reserve_policy_10 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_reserve_policy value = 10 }
+ } } } }
+szse_banking_set_reserve_policy_20 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_reserve_policy value = 20 }
+ } } } }
+szse_banking_set_reserve_policy_40 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_reserve_policy value = 40 }
+ } } } }
+szse_banking_set_risk_policy_0 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_risk_policy value = 0 }
+ } } } }
+szse_banking_set_risk_policy_2 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_risk_policy value = 2 }
+ } } } }
+szse_banking_set_risk_policy_5 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_risk_policy value = 5 }
+ } } } }
+szse_banking_set_auto_0 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_auto value = 0 }
+ } } } }
+szse_banking_set_auto_1 = { scope = country
+ is_valid = { is_ai = no OR = { szse_banking_country_ready = yes szse_banking_can_upgrade_empty_history = yes } }
+ effect = { if = { limit = { is_ai = no }
+ szse_banking_upgrade_empty_history_effect = yes
+ szse_banking_policy_initialize_effect = yes
+ if = { limit = { szse_banking_country_ready = yes } set_variable = { name = szse_banking_draft_auto value = 1 }
+ } } } }
+szse_banking_confirm_policy = { scope = country
+ is_valid = { is_ai = no szse_banking_can_enact_policy = yes }
+ effect = { if = { limit = { is_ai = no } szse_banking_enact_policy_effect = yes } }
+}

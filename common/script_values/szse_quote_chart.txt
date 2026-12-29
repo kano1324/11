@@ -1,0 +1,270 @@
+# Registry scope. Only published qh_* records contribute; this never
+# calls the valuation producer and does not synthesize missing history.
+szse_qc_high = { value = 0
+    if = { limit = { has_variable = szse_cap_qh_0_price } min = var:szse_cap_qh_0_price }
+    if = { limit = { has_variable = szse_cap_qh_1_price } min = var:szse_cap_qh_1_price }
+    if = { limit = { has_variable = szse_cap_qh_2_price } min = var:szse_cap_qh_2_price }
+    if = { limit = { has_variable = szse_cap_qh_3_price } min = var:szse_cap_qh_3_price }
+    if = { limit = { has_variable = szse_cap_qh_4_price } min = var:szse_cap_qh_4_price }
+    if = { limit = { has_variable = szse_cap_qh_5_price } min = var:szse_cap_qh_5_price }
+    if = { limit = { has_variable = szse_cap_qh_6_price } min = var:szse_cap_qh_6_price }
+    if = { limit = { has_variable = szse_cap_qh_7_price } min = var:szse_cap_qh_7_price }
+    if = { limit = { has_variable = szse_cap_qh_8_price } min = var:szse_cap_qh_8_price }
+    if = { limit = { has_variable = szse_cap_qh_9_price } min = var:szse_cap_qh_9_price }
+    if = { limit = { has_variable = szse_cap_qh_10_price } min = var:szse_cap_qh_10_price }
+    if = { limit = { has_variable = szse_cap_qh_11_price } min = var:szse_cap_qh_11_price }
+}
+szse_qc_low = { value = szse_qc_high
+    if = { limit = { has_variable = szse_cap_qh_0_price } max = var:szse_cap_qh_0_price }
+    if = { limit = { has_variable = szse_cap_qh_1_price } max = var:szse_cap_qh_1_price }
+    if = { limit = { has_variable = szse_cap_qh_2_price } max = var:szse_cap_qh_2_price }
+    if = { limit = { has_variable = szse_cap_qh_3_price } max = var:szse_cap_qh_3_price }
+    if = { limit = { has_variable = szse_cap_qh_4_price } max = var:szse_cap_qh_4_price }
+    if = { limit = { has_variable = szse_cap_qh_5_price } max = var:szse_cap_qh_5_price }
+    if = { limit = { has_variable = szse_cap_qh_6_price } max = var:szse_cap_qh_6_price }
+    if = { limit = { has_variable = szse_cap_qh_7_price } max = var:szse_cap_qh_7_price }
+    if = { limit = { has_variable = szse_cap_qh_8_price } max = var:szse_cap_qh_8_price }
+    if = { limit = { has_variable = szse_cap_qh_9_price } max = var:szse_cap_qh_9_price }
+    if = { limit = { has_variable = szse_cap_qh_10_price } max = var:szse_cap_qh_10_price }
+    if = { limit = { has_variable = szse_cap_qh_11_price } max = var:szse_cap_qh_11_price }
+}
+szse_qc_range = { value = szse_qc_high subtract = szse_qc_low min = 0.01 }
+szse_qc_high_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count > 0 } value = szse_qc_high } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count > 0 } value = szse_qc_high } }
+szse_qc_low_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count > 0 } value = szse_qc_low } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count > 0 } value = szse_qc_low } }
+szse_qc_count_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = var:szse_cap_quote_history_count } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = var:szse_cap_quote_history_count } }
+szse_qc_0_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 1 has_variable = szse_cap_qh_0_price has_variable = szse_cap_qh_0_week } value = 1 } }
+szse_qc_0_price = { value = 0 if = { limit = { szse_qc_0_valid = 1 } value = var:szse_cap_qh_0_price } }
+szse_qc_0_week = { value = 0 if = { limit = { szse_qc_0_valid = 1 } value = var:szse_cap_qh_0_week } }
+szse_qc_0_y = { value = szse_qc_high subtract = szse_qc_0_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_0_bin = { value = szse_qc_0_y subtract = 8 divide = 4 round = yes }
+szse_qc_0_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_0_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_0_valid } }
+szse_qc_0_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_0_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_0_price } }
+szse_qc_0_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_0_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_0_week } }
+szse_qc_0_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_0_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_0_bin } }
+szse_qc_1_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 2 has_variable = szse_cap_qh_1_price has_variable = szse_cap_qh_1_week } value = 1 } }
+szse_qc_1_price = { value = 0 if = { limit = { szse_qc_1_valid = 1 } value = var:szse_cap_qh_1_price } }
+szse_qc_1_week = { value = 0 if = { limit = { szse_qc_1_valid = 1 } value = var:szse_cap_qh_1_week } }
+szse_qc_1_y = { value = szse_qc_high subtract = szse_qc_1_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_1_bin = { value = szse_qc_1_y subtract = 8 divide = 4 round = yes }
+szse_qc_1_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_1_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_1_valid } }
+szse_qc_1_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_1_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_1_price } }
+szse_qc_1_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_1_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_1_week } }
+szse_qc_1_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_1_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_1_bin } }
+szse_qc_2_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 3 has_variable = szse_cap_qh_2_price has_variable = szse_cap_qh_2_week } value = 1 } }
+szse_qc_2_price = { value = 0 if = { limit = { szse_qc_2_valid = 1 } value = var:szse_cap_qh_2_price } }
+szse_qc_2_week = { value = 0 if = { limit = { szse_qc_2_valid = 1 } value = var:szse_cap_qh_2_week } }
+szse_qc_2_y = { value = szse_qc_high subtract = szse_qc_2_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_2_bin = { value = szse_qc_2_y subtract = 8 divide = 4 round = yes }
+szse_qc_2_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_2_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_2_valid } }
+szse_qc_2_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_2_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_2_price } }
+szse_qc_2_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_2_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_2_week } }
+szse_qc_2_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_2_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_2_bin } }
+szse_qc_3_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 4 has_variable = szse_cap_qh_3_price has_variable = szse_cap_qh_3_week } value = 1 } }
+szse_qc_3_price = { value = 0 if = { limit = { szse_qc_3_valid = 1 } value = var:szse_cap_qh_3_price } }
+szse_qc_3_week = { value = 0 if = { limit = { szse_qc_3_valid = 1 } value = var:szse_cap_qh_3_week } }
+szse_qc_3_y = { value = szse_qc_high subtract = szse_qc_3_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_3_bin = { value = szse_qc_3_y subtract = 8 divide = 4 round = yes }
+szse_qc_3_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_3_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_3_valid } }
+szse_qc_3_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_3_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_3_price } }
+szse_qc_3_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_3_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_3_week } }
+szse_qc_3_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_3_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_3_bin } }
+szse_qc_4_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 5 has_variable = szse_cap_qh_4_price has_variable = szse_cap_qh_4_week } value = 1 } }
+szse_qc_4_price = { value = 0 if = { limit = { szse_qc_4_valid = 1 } value = var:szse_cap_qh_4_price } }
+szse_qc_4_week = { value = 0 if = { limit = { szse_qc_4_valid = 1 } value = var:szse_cap_qh_4_week } }
+szse_qc_4_y = { value = szse_qc_high subtract = szse_qc_4_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_4_bin = { value = szse_qc_4_y subtract = 8 divide = 4 round = yes }
+szse_qc_4_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_4_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_4_valid } }
+szse_qc_4_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_4_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_4_price } }
+szse_qc_4_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_4_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_4_week } }
+szse_qc_4_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_4_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_4_bin } }
+szse_qc_5_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 6 has_variable = szse_cap_qh_5_price has_variable = szse_cap_qh_5_week } value = 1 } }
+szse_qc_5_price = { value = 0 if = { limit = { szse_qc_5_valid = 1 } value = var:szse_cap_qh_5_price } }
+szse_qc_5_week = { value = 0 if = { limit = { szse_qc_5_valid = 1 } value = var:szse_cap_qh_5_week } }
+szse_qc_5_y = { value = szse_qc_high subtract = szse_qc_5_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_5_bin = { value = szse_qc_5_y subtract = 8 divide = 4 round = yes }
+szse_qc_5_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_5_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_5_valid } }
+szse_qc_5_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_5_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_5_price } }
+szse_qc_5_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_5_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_5_week } }
+szse_qc_5_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_5_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_5_bin } }
+szse_qc_6_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 7 has_variable = szse_cap_qh_6_price has_variable = szse_cap_qh_6_week } value = 1 } }
+szse_qc_6_price = { value = 0 if = { limit = { szse_qc_6_valid = 1 } value = var:szse_cap_qh_6_price } }
+szse_qc_6_week = { value = 0 if = { limit = { szse_qc_6_valid = 1 } value = var:szse_cap_qh_6_week } }
+szse_qc_6_y = { value = szse_qc_high subtract = szse_qc_6_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_6_bin = { value = szse_qc_6_y subtract = 8 divide = 4 round = yes }
+szse_qc_6_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_6_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_6_valid } }
+szse_qc_6_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_6_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_6_price } }
+szse_qc_6_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_6_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_6_week } }
+szse_qc_6_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_6_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_6_bin } }
+szse_qc_7_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 8 has_variable = szse_cap_qh_7_price has_variable = szse_cap_qh_7_week } value = 1 } }
+szse_qc_7_price = { value = 0 if = { limit = { szse_qc_7_valid = 1 } value = var:szse_cap_qh_7_price } }
+szse_qc_7_week = { value = 0 if = { limit = { szse_qc_7_valid = 1 } value = var:szse_cap_qh_7_week } }
+szse_qc_7_y = { value = szse_qc_high subtract = szse_qc_7_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_7_bin = { value = szse_qc_7_y subtract = 8 divide = 4 round = yes }
+szse_qc_7_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_7_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_7_valid } }
+szse_qc_7_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_7_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_7_price } }
+szse_qc_7_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_7_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_7_week } }
+szse_qc_7_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_7_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_7_bin } }
+szse_qc_8_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 9 has_variable = szse_cap_qh_8_price has_variable = szse_cap_qh_8_week } value = 1 } }
+szse_qc_8_price = { value = 0 if = { limit = { szse_qc_8_valid = 1 } value = var:szse_cap_qh_8_price } }
+szse_qc_8_week = { value = 0 if = { limit = { szse_qc_8_valid = 1 } value = var:szse_cap_qh_8_week } }
+szse_qc_8_y = { value = szse_qc_high subtract = szse_qc_8_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_8_bin = { value = szse_qc_8_y subtract = 8 divide = 4 round = yes }
+szse_qc_8_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_8_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_8_valid } }
+szse_qc_8_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_8_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_8_price } }
+szse_qc_8_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_8_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_8_week } }
+szse_qc_8_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_8_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_8_bin } }
+szse_qc_9_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 10 has_variable = szse_cap_qh_9_price has_variable = szse_cap_qh_9_week } value = 1 } }
+szse_qc_9_price = { value = 0 if = { limit = { szse_qc_9_valid = 1 } value = var:szse_cap_qh_9_price } }
+szse_qc_9_week = { value = 0 if = { limit = { szse_qc_9_valid = 1 } value = var:szse_cap_qh_9_week } }
+szse_qc_9_y = { value = szse_qc_high subtract = szse_qc_9_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_9_bin = { value = szse_qc_9_y subtract = 8 divide = 4 round = yes }
+szse_qc_9_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_9_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_9_valid } }
+szse_qc_9_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_9_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_9_price } }
+szse_qc_9_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_9_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_9_week } }
+szse_qc_9_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_9_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_9_bin } }
+szse_qc_10_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 11 has_variable = szse_cap_qh_10_price has_variable = szse_cap_qh_10_week } value = 1 } }
+szse_qc_10_price = { value = 0 if = { limit = { szse_qc_10_valid = 1 } value = var:szse_cap_qh_10_price } }
+szse_qc_10_week = { value = 0 if = { limit = { szse_qc_10_valid = 1 } value = var:szse_cap_qh_10_week } }
+szse_qc_10_y = { value = szse_qc_high subtract = szse_qc_10_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_10_bin = { value = szse_qc_10_y subtract = 8 divide = 4 round = yes }
+szse_qc_10_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_10_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_10_valid } }
+szse_qc_10_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_10_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_10_price } }
+szse_qc_10_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_10_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_10_week } }
+szse_qc_10_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_10_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_10_bin } }
+szse_qc_11_valid = { value = 0 if = { limit = { has_variable = szse_cap_quote_history_count var:szse_cap_quote_history_count >= 12 has_variable = szse_cap_qh_11_price has_variable = szse_cap_qh_11_week } value = 1 } }
+szse_qc_11_price = { value = 0 if = { limit = { szse_qc_11_valid = 1 } value = var:szse_cap_qh_11_price } }
+szse_qc_11_week = { value = 0 if = { limit = { szse_qc_11_valid = 1 } value = var:szse_cap_qh_11_week } }
+szse_qc_11_y = { value = szse_qc_high subtract = szse_qc_11_price divide = szse_qc_range multiply = 116 add = 8 min = 8 max = 124 }
+szse_qc_11_bin = { value = szse_qc_11_y subtract = 8 divide = 4 round = yes }
+szse_qc_11_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_11_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_11_valid } }
+szse_qc_11_price_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_11_price } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_11_price } }
+szse_qc_11_week_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_11_week } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_11_week } }
+szse_qc_11_bin_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_11_bin } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_11_bin } }
+szse_qc_edge_0_expected_week = { value = var:szse_cap_qh_11_week add = 1 }
+szse_qc_edge_0_valid = { value = 0 if = { limit = { szse_qc_11_valid = 1 szse_qc_10_valid = 1 var:szse_cap_qh_10_week = szse_qc_edge_0_expected_week } value = 1 } }
+szse_qc_edge_0_tile = { value = szse_qc_11_bin multiply = 30 add = szse_qc_10_bin add = 1 }
+szse_qc_edge_0_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_0_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_0_valid } }
+szse_qc_edge_0_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_0_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_0_tile } }
+szse_qc_edge_1_expected_week = { value = var:szse_cap_qh_10_week add = 1 }
+szse_qc_edge_1_valid = { value = 0 if = { limit = { szse_qc_10_valid = 1 szse_qc_9_valid = 1 var:szse_cap_qh_9_week = szse_qc_edge_1_expected_week } value = 1 } }
+szse_qc_edge_1_tile = { value = szse_qc_10_bin multiply = 30 add = szse_qc_9_bin add = 1 }
+szse_qc_edge_1_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_1_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_1_valid } }
+szse_qc_edge_1_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_1_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_1_tile } }
+szse_qc_edge_2_expected_week = { value = var:szse_cap_qh_9_week add = 1 }
+szse_qc_edge_2_valid = { value = 0 if = { limit = { szse_qc_9_valid = 1 szse_qc_8_valid = 1 var:szse_cap_qh_8_week = szse_qc_edge_2_expected_week } value = 1 } }
+szse_qc_edge_2_tile = { value = szse_qc_9_bin multiply = 30 add = szse_qc_8_bin add = 1 }
+szse_qc_edge_2_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_2_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_2_valid } }
+szse_qc_edge_2_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_2_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_2_tile } }
+szse_qc_edge_3_expected_week = { value = var:szse_cap_qh_8_week add = 1 }
+szse_qc_edge_3_valid = { value = 0 if = { limit = { szse_qc_8_valid = 1 szse_qc_7_valid = 1 var:szse_cap_qh_7_week = szse_qc_edge_3_expected_week } value = 1 } }
+szse_qc_edge_3_tile = { value = szse_qc_8_bin multiply = 30 add = szse_qc_7_bin add = 1 }
+szse_qc_edge_3_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_3_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_3_valid } }
+szse_qc_edge_3_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_3_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_3_tile } }
+szse_qc_edge_4_expected_week = { value = var:szse_cap_qh_7_week add = 1 }
+szse_qc_edge_4_valid = { value = 0 if = { limit = { szse_qc_7_valid = 1 szse_qc_6_valid = 1 var:szse_cap_qh_6_week = szse_qc_edge_4_expected_week } value = 1 } }
+szse_qc_edge_4_tile = { value = szse_qc_7_bin multiply = 30 add = szse_qc_6_bin add = 1 }
+szse_qc_edge_4_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_4_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_4_valid } }
+szse_qc_edge_4_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_4_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_4_tile } }
+szse_qc_edge_5_expected_week = { value = var:szse_cap_qh_6_week add = 1 }
+szse_qc_edge_5_valid = { value = 0 if = { limit = { szse_qc_6_valid = 1 szse_qc_5_valid = 1 var:szse_cap_qh_5_week = szse_qc_edge_5_expected_week } value = 1 } }
+szse_qc_edge_5_tile = { value = szse_qc_6_bin multiply = 30 add = szse_qc_5_bin add = 1 }
+szse_qc_edge_5_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_5_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_5_valid } }
+szse_qc_edge_5_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_5_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_5_tile } }
+szse_qc_edge_6_expected_week = { value = var:szse_cap_qh_5_week add = 1 }
+szse_qc_edge_6_valid = { value = 0 if = { limit = { szse_qc_5_valid = 1 szse_qc_4_valid = 1 var:szse_cap_qh_4_week = szse_qc_edge_6_expected_week } value = 1 } }
+szse_qc_edge_6_tile = { value = szse_qc_5_bin multiply = 30 add = szse_qc_4_bin add = 1 }
+szse_qc_edge_6_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_6_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_6_valid } }
+szse_qc_edge_6_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_6_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_6_tile } }
+szse_qc_edge_7_expected_week = { value = var:szse_cap_qh_4_week add = 1 }
+szse_qc_edge_7_valid = { value = 0 if = { limit = { szse_qc_4_valid = 1 szse_qc_3_valid = 1 var:szse_cap_qh_3_week = szse_qc_edge_7_expected_week } value = 1 } }
+szse_qc_edge_7_tile = { value = szse_qc_4_bin multiply = 30 add = szse_qc_3_bin add = 1 }
+szse_qc_edge_7_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_7_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_7_valid } }
+szse_qc_edge_7_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_7_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_7_tile } }
+szse_qc_edge_8_expected_week = { value = var:szse_cap_qh_3_week add = 1 }
+szse_qc_edge_8_valid = { value = 0 if = { limit = { szse_qc_3_valid = 1 szse_qc_2_valid = 1 var:szse_cap_qh_2_week = szse_qc_edge_8_expected_week } value = 1 } }
+szse_qc_edge_8_tile = { value = szse_qc_3_bin multiply = 30 add = szse_qc_2_bin add = 1 }
+szse_qc_edge_8_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_8_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_8_valid } }
+szse_qc_edge_8_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_8_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_8_tile } }
+szse_qc_edge_9_expected_week = { value = var:szse_cap_qh_2_week add = 1 }
+szse_qc_edge_9_valid = { value = 0 if = { limit = { szse_qc_2_valid = 1 szse_qc_1_valid = 1 var:szse_cap_qh_1_week = szse_qc_edge_9_expected_week } value = 1 } }
+szse_qc_edge_9_tile = { value = szse_qc_2_bin multiply = 30 add = szse_qc_1_bin add = 1 }
+szse_qc_edge_9_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_9_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_9_valid } }
+szse_qc_edge_9_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_9_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_9_tile } }
+szse_qc_edge_10_expected_week = { value = var:szse_cap_qh_1_week add = 1 }
+szse_qc_edge_10_valid = { value = 0 if = { limit = { szse_qc_1_valid = 1 szse_qc_0_valid = 1 var:szse_cap_qh_0_week = szse_qc_edge_10_expected_week } value = 1 } }
+szse_qc_edge_10_tile = { value = szse_qc_1_bin multiply = 30 add = szse_qc_0_bin add = 1 }
+szse_qc_edge_10_valid_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_10_valid } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_10_valid } }
+szse_qc_edge_10_tile_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_cap_quote_history_count } value = szse_qc_edge_10_tile } } } else_if = { limit = { has_variable = szse_sub_listed has_variable = szse_cap_quote_history_count } value = szse_qc_edge_10_tile } }

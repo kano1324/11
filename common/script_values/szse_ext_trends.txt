@@ -1,0 +1,138 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 2: Dynamic Stock Trends & Regime Valuation
+# Breaks flat +-1% monotonic curves via:
+#   1) Vanilla commodity & wartime sector demand pulses
+#   2) Treaty trade-privilege / tariff / monopoly profit->valuation transmission
+#   3) Quarterly earnings re-pricing windows (Jan / Apr / Jul / Oct)
+#   4) Decree audit / free-zone valuation discipline
+# ==============================================================================
+
+# Country scope: commodity supply-demand pulse from vanilla market orders/prices
+# Maps industrial/military/consumer price strength into an interpretable valuation factor.
+szse_ext_commodity_pulse = {
+	value = 0
+	market = {
+		mg:steel = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.04 }
+				subtract = { value = market_goods_cheaper multiply = 0.03 }
+			}
+		}
+		mg:coal = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.025 }
+				subtract = { value = market_goods_cheaper multiply = 0.02 }
+			}
+		}
+		mg:iron = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.025 }
+				subtract = { value = market_goods_cheaper multiply = 0.02 }
+			}
+		}
+		mg:tools = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.03 }
+				subtract = { value = market_goods_cheaper multiply = 0.025 }
+			}
+		}
+		mg:clothes = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.025 }
+				subtract = { value = market_goods_cheaper multiply = 0.02 }
+			}
+		}
+		mg:small_arms = {
+			if = { limit = { market_goods_sell_orders > 0 }
+				add = { value = market_goods_pricier multiply = 0.04 }
+			}
+		}
+	}
+	min = -0.10
+	max = 0.14
+}
+
+# Country scope: war / diplomatic play expectation pulse
+# Wartime boosts industrial/military demand expectation while adding uncertainty discount if losing or in arrears.
+szse_ext_war_pulse = {
+	value = 0
+	if = {
+		limit = { is_at_war = yes }
+		add = 0.06
+		if = { limit = { szse_bond_arrears > 0 } subtract = 0.12 }
+	}
+	else_if = {
+		limit = { is_diplomatic_play_committed_participant = yes }
+		add = 0.03
+	}
+	min = -0.10
+	max = 0.08
+}
+
+# Country scope: combined external/market regime multiplier feeding szse_mkt_target
+# Integrates commodity pulse, wartime pulse, treaty trade-privilege valuation lift, and capital controls discount.
+szse_ext_regime_quote_factor = {
+	value = 1
+	add = szse_ext_commodity_pulse
+	add = szse_ext_war_pulse
+	add = szse_ext_treaty_valuation_uplift
+	add = szse_ext_tech_mania_factor
+	if = { limit = { szse_ext_free_zone_count > 0 } add = 0.03 }
+	if = { limit = { szse_ext_audit_count > 0 } subtract = 0.02 }
+	if = { limit = { szse_ext_capital_controls_active = 1 } subtract = 0.08 }
+	if = { limit = { szse_ext_perm_expropriation_risk > 0 } subtract = { value = szse_ext_perm_expropriation_risk multiply = 0.015 } }
+	min = 0.72
+	max = 1.38
+}
+
+# Quarterly earnings disclosure window: Jan (1), Apr (4), Jul (7), Oct (10)
+# Uses verified mod script_value szse_fin_month_number (1..12).
+szse_ext_is_earnings_month = {
+	value = 0
+	if = {
+		limit = {
+			OR = {
+				szse_fin_month_number = 1
+				szse_fin_month_number = 4
+				szse_fin_month_number = 7
+				szse_fin_month_number = 10
+			}
+		}
+		value = 1
+	}
+}
+
+# Registry scope: dynamic fundamental convergence speed & bounds
+# Normal weeks: 5% gap capped at +-1%. Earnings months: 22% gap capped at +-6%.
+szse_ext_drift_speed = {
+	value = 0.05
+	if = {
+		limit = { exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_ext_is_earnings_month = 1 } }
+		value = 0.22
+	}
+}
+
+szse_ext_drift_bound = {
+	value = 0.01
+	if = {
+		limit = { exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_ext_is_earnings_month = 1 } }
+		value = 0.06
+	}
+}
+
+# Registry scope: weekly max price move band (normal +-8%, earnings window +-15%)
+szse_ext_week_floor_mult = {
+	value = 0.92
+	if = {
+		limit = { exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_ext_is_earnings_month = 1 } }
+		value = 0.85
+	}
+}
+
+szse_ext_week_ceil_mult = {
+	value = 1.08
+	if = {
+		limit = { exists = var:szse_reg_issuer var:szse_reg_issuer = { szse_ext_is_earnings_month = 1 } }
+		value = 1.15
+	}
+}

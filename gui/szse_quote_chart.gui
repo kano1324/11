@@ -1,0 +1,154 @@
+﻿types szse_quote_chart_types {
+type szse_quote_chart_company = flowcontainer {
+    direction = vertical spacing = 6
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3')]"
+    szse_heading = { text = "SZSE_QC_TITLE" tooltip = "SZSE_QC_NOTE" }
+    widget = {
+        size = { 508 170 }
+        background = { using = default_background }
+        background = { using = simple_frame }
+icon = { position = { 64 8 } size = { 440 1 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 37 } size = { 440 1 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 66 } size = { 440 1 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 95 } size = { 440 1 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 124 } size = { 440 1 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 104 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 144 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 184 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 224 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 264 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 304 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 344 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 384 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 424 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 464 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 504 8 } size = { 1 116 } texture = "gfx/lines/white.dds" color = { 0.35 0.33 0.29 0.5 } }
+icon = { position = { 64 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_0_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_0_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_10" }
+icon = { position = { 104 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_1_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_1_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_9" }
+icon = { position = { 144 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_2_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_2_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_8" }
+icon = { position = { 184 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_3_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_3_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_7" }
+icon = { position = { 224 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_4_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_4_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_6" }
+icon = { position = { 264 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_5_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_5_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_5" }
+icon = { position = { 304 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_6_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_6_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_4" }
+icon = { position = { 344 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_7_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_7_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_3" }
+icon = { position = { 384 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_8_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_8_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_2" }
+icon = { position = { 424 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_9_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_9_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_1" }
+icon = { position = { 464 6 } size = { 40 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_edge_10_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/lines.dds" framesize = { 40 120 }
+    frame = "[FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_edge_10_tile_display'))]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_0" }
+icon = { position = { 500 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_0_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_0_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_0" }
+icon = { position = { 460 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_1_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_1_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_1" }
+icon = { position = { 420 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_2_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_2_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_2" }
+icon = { position = { 380 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_3_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_3_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_3" }
+icon = { position = { 340 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_4_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_4_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_4" }
+icon = { position = { 300 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_5_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_5_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_5" }
+icon = { position = { 260 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_6_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_6_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_6" }
+icon = { position = { 220 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_7_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_7_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_7" }
+icon = { position = { 180 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_8_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_8_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_8" }
+icon = { position = { 140 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_9_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_9_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_9" }
+icon = { position = { 100 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_10_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_10_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_10" }
+icon = { position = { 60 6 } size = { 8 120 }
+    visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_11_valid_display'), '(CFixedPoint)1')]"
+    texture = "gfx/interface/szse/charts/points.dds" framesize = { 8 120 }
+    frame = "[Add_int32(FixedPointToInt(Company.MakeScope.ScriptValue('szse_qc_11_bin_display')), '(int32)1')]"
+    color = { 0.96 0.68 0.36 1 } tooltip = "SZSE_QC_POINT_11" }
+textbox = { position = { 2 0 } size = { 62 24 } visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_count_display'), '(CFixedPoint)0')]"
+    align = right|nobaseline fontsize = 18 raw_text = "[Company.MakeScope.ScriptValue('szse_qc_high_display')|2]" }
+textbox = { position = { 2 114 } size = { 62 24 } visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_count_display'), '(CFixedPoint)0')]"
+    align = right|nobaseline fontsize = 18 raw_text = "[Company.MakeScope.ScriptValue('szse_qc_low_display')|2]" }
+textbox = { position = { 64 50 } size = { 440 38 } visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_count_display'), '(CFixedPoint)0')]"
+    fontsize = 18 align = hcenter|nobaseline text = "SZSE_QC_EMPTY" }
+textbox = { position = { 64 141 } size = { 440 24 } visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_qc_count_display'), '(CFixedPoint)0')]"
+    fontsize = 18 align = hcenter|nobaseline text = "SZSE_QC_COUNT" }
+    }
+
+}
+}
+# Reserve safety and readable tables v1

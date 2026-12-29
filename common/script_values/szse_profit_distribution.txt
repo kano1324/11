@@ -1,0 +1,49 @@
+﻿# Profit cash is a provenance subset of issuer cash, never a second asset.
+szse_pd_cash = { value = 0 if = { limit = { has_variable = szse_pd_cash } value = var:szse_pd_cash } }
+szse_pd_spent = { value = 0 if = { limit = { has_variable = szse_pd_month has_variable = szse_pd_spent }
+ if = { limit = { var:szse_pd_month = szse_fin_month_key } value = var:szse_pd_spent } } }
+szse_pd_cb_fresh = { value = 0 if = { limit = { has_variable = szse_pd_cb_month has_variable = szse_pd_cb_day }
+ if = { limit = { var:szse_pd_cb_month = szse_fin_month_key var:szse_pd_cb_day = game_date } value = 1 } } }
+szse_pd_cb_due90 = { value = 0 if = { limit = { has_variable = szse_pd_cb_due90 } value = var:szse_pd_cb_due90 } }
+szse_pd_cb_blocked = { value = 1 if = { limit = { has_variable = szse_pd_cb_blocked } value = var:szse_pd_cb_blocked } }
+szse_pd_bank_blocked = { value = 1 if = { limit = { has_variable = szse_pd_bank_blocked } value = var:szse_pd_bank_blocked } }
+# GUI reads only the latest completed service diagnostic. Payment refreshes it first.
+szse_pd_div_cash = { value = 0 if = { limit = { szse_pd_cb_fresh = 1 has_variable = szse_pd_div_cash }
+ value = var:szse_pd_div_cash max = szse_pd_cash max = { value = var:szse_reg_issuer_cash min = 0 } min = 0 } }
+szse_pd_request_raw = { value = szse_auto_source_allowance multiply = { value = var:szse_pd_share divide = 100 min = 0 max = 1 }
+ max = szse_auto_source_above_reserve max = var:szse_pd_weight_sum min = 0 }
+szse_pd_allocation_raw = { value = 0 if = { limit = { var:szse_reg_issuer.var:szse_pd_weight_sum > 0 var:szse_pd_weight > 0 var:szse_reg_issuer.var:szse_pd_request > 0 }
+ # Scaled weight share (0..1) avoids CFixedPoint * / overflow at all empire sizes.
+ if = { limit = { var:szse_reg_issuer.var:szse_pd_request <= 800000000 }
+  value = var:szse_reg_issuer.var:szse_pd_request
+  multiply = { value = var:szse_pd_weight multiply = 0.001 divide = { value = var:szse_reg_issuer.var:szse_pd_weight_sum multiply = 0.001 min = 0.00001 } min = 0 max = 1 }
+ } else = {
+  value = { value = var:szse_reg_issuer.var:szse_pd_request multiply = 0.25 multiply = { value = var:szse_pd_weight multiply = 0.001 divide = { value = var:szse_reg_issuer.var:szse_pd_weight_sum multiply = 0.001 min = 0.00001 } min = 0 max = 1 } }
+  add = { value = var:szse_reg_issuer.var:szse_pd_request multiply = 0.25 multiply = { value = var:szse_pd_weight multiply = 0.001 divide = { value = var:szse_reg_issuer.var:szse_pd_weight_sum multiply = 0.001 min = 0.00001 } min = 0 max = 1 } }
+  add = { value = var:szse_reg_issuer.var:szse_pd_request multiply = 0.25 multiply = { value = var:szse_pd_weight multiply = 0.001 divide = { value = var:szse_reg_issuer.var:szse_pd_weight_sum multiply = 0.001 min = 0.00001 } min = 0 max = 1 } }
+  add = { value = var:szse_reg_issuer.var:szse_pd_request multiply = 0.25 multiply = { value = var:szse_pd_weight multiply = 0.001 divide = { value = var:szse_reg_issuer.var:szse_pd_weight_sum multiply = 0.001 min = 0.00001 } min = 0 max = 1 } }
+ }
+ max = var:szse_pd_weight
+ max = var:szse_reg_issuer.var:szse_pd_escrow
+ max = { value = 1000000000 subtract = var:szse_reg_issuer_cash min = 0 }
+ } }
+szse_pd_request = { if = { limit = { szse_pd_request_raw <= 800000000 } value = { value = szse_pd_request_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_pd_request_raw subtract = { value = szse_pd_request_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_pd_request_raw floor = yes } }
+szse_pd_allocation = { if = { limit = { szse_pd_allocation_raw <= 800000000 } value = { value = szse_pd_allocation_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_pd_allocation_raw subtract = { value = szse_pd_allocation_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_pd_allocation_raw floor = yes } }
+szse_pd_bank_due90 = { value = 0
+if = { limit = { exists = var:szse_banking_loan_1 } var:szse_banking_loan_1 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_2 } var:szse_banking_loan_2 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+if = { limit = { exists = var:szse_banking_loan_3 } var:szse_banking_loan_3 = { if = { limit = { var:szse_banking_status = 1 } add = var:szse_banking_owed
+ add = { value = var:szse_banking_principal multiply = 0.1 divide = 365 multiply = var:szse_banking_rate divide = 10
+ multiply = { value = var:szse_banking_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_banking_due <= { value = game_date add = 90 } } add = var:szse_banking_principal } } } }
+}
+szse_pd_cb_obligation = { value = 0 if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } add = var:szse_cb_owed
+ add = { value = var:szse_cb_principal multiply = 0.1 divide = 365 multiply = var:szse_cb_rate divide = 10
+ multiply = { value = var:szse_cb_due subtract = game_date min = 0 max = 90 } }
+ if = { limit = { var:szse_cb_due <= { value = game_date add = 90 } } add = var:szse_cb_principal } } }

@@ -1,0 +1,247 @@
+﻿namespace = szse_ipo
+szse_ipo.10 = {
+    type = country_event hidden = yes
+    immediate = {
+        if = { limit = { has_variable = szse_ipo_tick_scheduled has_variable = szse_ipo_next_tick szse_fin_today >= var:szse_ipo_next_tick }
+            remove_variable = szse_ipo_tick_scheduled
+            szse_ipo_tick_effect = yes
+            szse_ipo_ensure_tick_effect = yes
+        }
+    }
+}
+szse_ipo.1 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_1_T desc = SZSE_IPO_1_D flavor = SZSE_IPO_1_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_1_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_1_1
+        hidden_effect = { szse_ipo_choice_1_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_1_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_2
+        hidden_effect = { szse_ipo_choice_1_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_1_3
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_3
+        hidden_effect = { szse_ipo_choice_1_3_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_1_4
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_4
+        hidden_effect = { szse_ipo_choice_1_4_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.21 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_21_T desc = SZSE_IPO_21_D flavor = SZSE_IPO_21_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_1_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_1_1
+        hidden_effect = { szse_ipo_choice_1_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_1_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_2
+        hidden_effect = { szse_ipo_choice_1_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_1_3
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_3
+        hidden_effect = { szse_ipo_choice_1_3_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_1_5
+        
+        custom_tooltip = SZSE_IPO_EFFECT_1_5
+        hidden_effect = { szse_ipo_choice_1_5_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.2 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_2_T desc = SZSE_IPO_2_D flavor = SZSE_IPO_2_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_2_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_2_1
+        hidden_effect = { szse_ipo_choice_2_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_2_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_2
+        hidden_effect = { szse_ipo_choice_2_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_2_3
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_3
+        hidden_effect = { szse_ipo_choice_2_3_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_2_4
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_4
+        hidden_effect = { szse_ipo_choice_2_4_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.22 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_22_T desc = SZSE_IPO_22_D flavor = SZSE_IPO_22_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_2_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_2_1
+        hidden_effect = { szse_ipo_choice_2_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_2_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_2
+        hidden_effect = { szse_ipo_choice_2_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_2_4
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_4
+        hidden_effect = { szse_ipo_choice_2_4_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_2_5
+        
+        custom_tooltip = SZSE_IPO_EFFECT_2_5
+        hidden_effect = { szse_ipo_choice_2_5_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.3 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_3_T desc = SZSE_IPO_3_D flavor = SZSE_IPO_3_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_3_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_3_1
+        hidden_effect = { szse_ipo_choice_3_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_3_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_2
+        hidden_effect = { szse_ipo_choice_3_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_3_4
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_4
+        hidden_effect = { szse_ipo_choice_3_4_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_3_5
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_5
+        hidden_effect = { szse_ipo_choice_3_5_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.23 = {
+    type = country_event
+    duration = 1
+    title = SZSE_IPO_23_T desc = SZSE_IPO_23_D flavor = SZSE_IPO_23_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+    immediate = { if = { limit = { exists = var:szse_ipo_company } var:szse_ipo_company = { save_scope_as = szse_event_company save_scope_value_as = { name = szse_event_generation value = var:szse_ipo_generation } save_scope_value_as = { name = szse_event_roll value = var:szse_ipo_rolls } } } }
+    option = {
+        name = SZSE_IPO_3_1
+        default_option = yes
+        custom_tooltip = SZSE_IPO_EFFECT_3_1
+        hidden_effect = { szse_ipo_choice_3_1_effect = yes }
+        ai_chance = { base = 40 }
+    }
+    option = {
+        name = SZSE_IPO_3_2
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_2
+        hidden_effect = { szse_ipo_choice_3_2_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_3_3
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_3
+        hidden_effect = { szse_ipo_choice_3_3_effect = yes }
+        ai_chance = { base = 20 }
+    }
+    option = {
+        name = SZSE_IPO_3_4
+        
+        custom_tooltip = SZSE_IPO_EFFECT_3_4
+        hidden_effect = { szse_ipo_choice_3_4_effect = yes }
+        ai_chance = { base = 20 }
+    }
+}
+szse_ipo.4 = {
+    type = country_event duration = 1
+    title = SZSE_IPO_4_T desc = SZSE_IPO_4_D flavor = SZSE_IPO_4_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    option = { name = SZSE_IPO_ACK default_option = yes }
+}
+szse_ipo.5 = {
+    type = country_event duration = 1
+    title = SZSE_IPO_5_T desc = SZSE_IPO_5_D flavor = SZSE_IPO_5_F
+    event_image = { video = "europenorthamerica_capitalists_meeting" }
+    icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+    option = { name = SZSE_IPO_ACK default_option = yes }
+}

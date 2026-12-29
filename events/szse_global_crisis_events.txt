@@ -1,0 +1,60 @@
+namespace = szse_global_crisis
+
+# Event 1: 5-Channel Cross-Border Financial Contagion Crisis
+szse_global_crisis.1 = {
+	type = country_event
+	duration = 1
+	title = SZSE_GC_1_T
+	desc = SZSE_GC_1_D
+	flavor = SZSE_GC_1_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_GC_1_A
+		custom_tooltip = SZSE_GC_1_A_TT
+		set_variable = { name = szse_ext_capital_controls_active value = 1 }
+		set_variable = { name = szse_ext_portfolio_open value = 0 }
+		szse_ext_sync_capital_access_instant_effect = yes
+	}
+
+	option = {
+		name = SZSE_GC_1_B
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 30000 }
+		custom_tooltip = SZSE_GC_1_B_TT
+		szse_ext_contagion_rescue_effect = yes
+	}
+
+	option = {
+		name = SZSE_GC_1_C
+		default_option = yes
+		custom_tooltip = SZSE_GC_1_C_TT
+		add_modifier = { name = szse_ext_contagion_shock years = 2 }
+	}
+}
+
+# Event 2: 1931-Style Gold Standard Abandonment Dilemma
+szse_global_crisis.2 = {
+	type = country_event
+	duration = 1
+	title = SZSE_GC_2_T
+	desc = SZSE_GC_2_D
+	flavor = SZSE_GC_2_F
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	option = {
+		name = SZSE_GC_2_A
+		default_option = yes
+		custom_tooltip = SZSE_GC_2_A_TT
+		szse_ext_gold_defend_effect = yes
+	}
+
+	option = {
+		name = SZSE_GC_2_B
+		custom_tooltip = SZSE_GC_2_B_TT
+		szse_ext_gold_abandon_effect = yes
+	}
+}

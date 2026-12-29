@@ -1,0 +1,129 @@
+﻿# One outstanding request per registry entry; no money or construction here.
+szse_nq_request_effect = {
+ if = { limit = { szse_nq_phase = 0 exists = var:szse_nq_hq
+   var:szse_reg_issuer = { NOT = { has_variable = szse_nq_busy } }
+   OR = { NOT = { has_variable = szse_nq_failed_month } var:szse_nq_failed_month < szse_fin_month_key }
+  }
+  set_variable = { name = szse_nq_target value = var:szse_dn_candidate }
+  set_variable = { name = szse_nq_amount value = szse_dn_budget }
+  set_variable = { name = szse_nq_slot value = $SLOT$ }
+  set_variable = { name = szse_nq_phase value = 1 }
+  set_variable = { name = szse_nq_ticket_version value = 2 }
+  save_scope_as = szse_nq_entry
+  var:szse_reg_issuer = { set_variable = { name = szse_nq_busy value = scope:szse_nq_entry } }
+  set_variable = { name = szse_gr_status value = 14 }
+ }
+}
+# Prepare in a separate UI frame, then persist dispatch before the native call.
+# A queued target cannot dispatch again even if the script command arrives late.
+szse_nq_send_effect = {
+ if = { limit = { szse_nq_phase = 1 szse_nq_ticket_valid = yes }
+  set_variable = { name = szse_nq_level_before value = var:szse_nq_target.level }
+  var:szse_reg_issuer = { set_variable = { name = szse_nq_queue_before value = construction_queue_num_queued_private_levels } }
+  set_variable = { name = szse_nq_phase value = 2 }
+ }
+ else = {
+  set_variable = { name = szse_nq_phase value = 0 }
+  set_variable = { name = szse_nq_failed_month value = szse_fin_month_key }
+  var:szse_reg_issuer = { remove_variable = szse_nq_busy }
+ }
+}
+szse_nq_accept_effect = {
+ # Called only after native investor/target identity checks in ScriptedGui.
+ if = { limit = { has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+   OR = { szse_nq_phase = 2 szse_nq_phase = 3 }
+   var:szse_reg_issuer_cash >= var:szse_nq_amount var:szse_reg_restricted >= var:szse_nq_amount
+   szse_dn_available >= var:szse_nq_amount
+   var:szse_nq_target.level = var:szse_nq_level_before
+  }
+  save_scope_as = szse_nq_entry
+  var:szse_reg_issuer = {
+   set_variable = { name = szse_ni_before value = investment_pool }
+   add_investment_pool = scope:szse_nq_entry.var:szse_nq_amount
+   set_variable = { name = szse_ni_actual value = { value = investment_pool subtract = var:szse_ni_before } }
+  }
+  if = { limit = { var:szse_reg_issuer.var:szse_ni_actual = var:szse_nq_amount }
+   set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+change_variable = { name = szse_reg_issuer_cash subtract = var:szse_nq_amount }
+ szse_pd_cash_spent_effect = yes
+   change_variable = { name = szse_reg_restricted subtract = var:szse_nq_amount }
+   set_variable = { name = szse_ni_contributed value = { value = szse_ni_contributed add = var:szse_nq_amount } }
+   change_variable = { name = szse_gr_last_spend add = var:szse_nq_amount }
+   set_variable = { name = szse_dn_total value = { value = szse_dn_total add = 1 } }
+   if = { limit = { var:szse_nq_slot = 1 }
+    set_variable = { name = szse_dn_target_1 value = var:szse_nq_target }
+    set_variable = { name = szse_dn_owner_1 value = var:szse_nq_hq }
+    set_variable = { name = szse_dn_active_1 value = 1 }
+    set_variable = { name = szse_dn_paid_1 value = var:szse_nq_amount }
+    set_variable = { name = szse_dn_date_1 value = game_date }
+   }
+   if = { limit = { var:szse_nq_slot = 2 }
+    set_variable = { name = szse_dn_target_2 value = var:szse_nq_target }
+    set_variable = { name = szse_dn_owner_2 value = var:szse_nq_hq }
+    set_variable = { name = szse_dn_active_2 value = 1 }
+    set_variable = { name = szse_dn_paid_2 value = var:szse_nq_amount }
+    set_variable = { name = szse_dn_date_2 value = game_date }
+   }
+   if = { limit = { var:szse_nq_slot = 3 }
+    set_variable = { name = szse_dn_target_3 value = var:szse_nq_target }
+    set_variable = { name = szse_dn_owner_3 value = var:szse_nq_hq }
+    set_variable = { name = szse_dn_active_3 value = 1 }
+    set_variable = { name = szse_dn_paid_3 value = var:szse_nq_amount }
+    set_variable = { name = szse_dn_date_3 value = game_date }
+   }
+
+   set_variable = { name = szse_nq_phase value = 0 }
+   set_variable = { name = szse_nq_confirmed value = 1 }
+   var:szse_reg_issuer = { remove_variable = szse_nq_busy }
+   set_variable = { name = szse_gr_status value = 7 }
+   var:szse_reg_issuer = { change_variable = { name = szse_transfer_sequence add = 1 } }
+   szse_dn_refresh_effect = yes
+   szse_dn_deploy_effect = yes
+  }
+  else = {
+   # Restore only the measured native receipt. Never retry a queue command.
+   var:szse_reg_issuer = {
+    set_variable = { name = szse_ni_reverse value = { value = var:szse_ni_actual multiply = -1 } }
+    add_investment_pool = var:szse_ni_reverse
+   }
+   szse_nq_quarantine_effect = yes
+  }
+ }
+ else = { szse_nq_quarantine_effect = yes }
+}
+szse_nq_quarantine_effect = {
+ set_variable = { name = szse_nq_phase value = 4 }
+ var:szse_reg_issuer = { remove_variable = szse_nq_busy }
+ set_variable = { name = szse_dn_quarantined value = 1 }
+ set_variable = { name = szse_gr_status value = 12 }
+}
+szse_nq_clear_stale_effect = {
+ # A finished/cancelled command remains historical. Re-arm next month's
+ # planning without retrospectively charging a project we never reconciled.
+ if = { limit = { szse_nq_phase = 4 has_variable = szse_dn_quarantined
+   exists = var:szse_nq_target var:szse_nq_target = { is_under_construction = no }
+  }
+  set_variable = { name = szse_nq_phase value = 0 }
+  set_variable = { name = szse_nq_failed_month value = szse_fin_month_key }
+  remove_variable = szse_dn_quarantined
+  var:szse_reg_issuer = { remove_variable = szse_nq_busy }
+  set_variable = { name = szse_gr_status value = 2 }
+ }
+}
+szse_nq_timeout_effect = {
+ if = { limit = { OR = { szse_nq_phase = 2 szse_nq_phase = 3 } }
+  var:szse_reg_issuer = { set_variable = { name = szse_nq_queue_after value = construction_queue_num_queued_private_levels } }
+  if = { limit = { exists = var:szse_nq_target
+    var:szse_nq_target = { is_under_construction = no }
+    var:szse_nq_target.level = var:szse_nq_level_before
+    var:szse_reg_issuer.var:szse_nq_queue_after = var:szse_reg_issuer.var:szse_nq_queue_before
+   }
+   set_variable = { name = szse_nq_phase value = 0 }
+   set_variable = { name = szse_nq_failed_month value = szse_fin_month_key }
+   set_variable = { name = szse_gr_status value = 11 }
+   var:szse_reg_issuer = { remove_variable = szse_nq_busy }
+  }
+  else = { szse_nq_quarantine_effect = yes }
+ }
+}
+# Pooled owner-profit distribution adapter v2

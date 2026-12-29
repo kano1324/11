@@ -1,0 +1,658 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 3 (Complete & Low-Memory Effects)
+# Strictly double-entry balanced, ZERO new script_containers, ZERO new lists,
+# ZERO leftover scratch variables (uses save_temporary_scope_value_as).
+# ==============================================================================
+
+# 1. Treasury Secondary Market Buyback (Retire Debt at Present Value)
+szse_ext_bond_buyback_effect = {
+	if = {
+		limit = { szse_ext_has_buyback_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_bb_country
+		szse_scan_sv_begin_effect = yes
+		ordered_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_bb_country
+				var:szse_bond_buyer = scope:szse_ext_bb_country
+				OR = {
+					var:szse_bond_account = 1
+					var:szse_bond_account = 2
+					var:szse_bond_account = 5
+					var:szse_bond_account = 6
+					var:szse_bond_account = 7
+				}
+				var:szse_bond_principal >= 1
+				scope:szse_ext_bb_country.var:szse_state_cash >= szse_ext_bond_lot_buyback_cost
+				szse_ext_bb_bank_res_ok = 1
+			}
+			order_by = szse_ext_buyback_priority
+			max = 1
+			save_temporary_scope_value_as = { name = bb_face value = var:szse_bond_principal }
+			save_temporary_scope_value_as = { name = bb_owed value = var:szse_bond_owed }
+			save_temporary_scope_value_as = { name = bb_pv value = { value = szse_ext_bond_lot_buy_price min = 1 } }
+			save_temporary_scope_value_as = { name = bb_total value = { value = scope:bb_pv add = scope:bb_owed } }
+			save_temporary_scope_value_as = { name = bb_pnl value = { value = scope:bb_pv subtract = scope:bb_face } }
+
+			if = {
+				limit = { scope:szse_ext_bb_country.var:szse_state_cash >= scope:bb_total }
+				scope:szse_ext_bb_country = {
+					change_variable = { name = szse_state_cash subtract = scope:bb_total }
+					set_variable = { name = szse_ext_last_buyback_face value = scope:bb_face }
+					set_variable = { name = szse_ext_last_buyback_paid value = scope:bb_total }
+					change_variable = { name = szse_bond_redeemed add = scope:bb_face }
+					change_variable = { name = szse_bond_interest_paid add = scope:bb_owed }
+				}
+				if = { limit = { var:szse_bond_account = 1 } scope:szse_ext_bb_country = { change_variable = { name = szse_company_cash add = scope:bb_total } } }
+				else_if = { limit = { var:szse_bond_account = 2 } scope:szse_ext_bb_country = { change_variable = { name = szse_household_cash add = scope:bb_total } } }
+				else_if = {
+					limit = { var:szse_bond_account = 5 }
+					scope:szse_ext_bb_country = {
+						change_variable = { name = szse_banking_b1_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b1_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b1_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 6 }
+					scope:szse_ext_bb_country = {
+						change_variable = { name = szse_banking_b2_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b2_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b2_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 7 }
+					scope:szse_ext_bb_country = {
+						change_variable = { name = szse_banking_b3_reserves add = scope:bb_total }
+						change_variable = { name = szse_banking_b3_bonds subtract = scope:bb_face }
+						change_variable = { name = szse_banking_b3_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
+					}
+				}
+				set_variable = { name = szse_bond_principal value = 0 }
+				set_variable = { name = szse_bond_owed value = 0 }
+				set_variable = { name = szse_bond_status value = 3 }
+				szse_scan_sv_close_effect = yes
+			}
+		}
+		szse_scan_sv_flush_effect = yes
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 2. Bidirectional Secondary Sell: State Sells Held Bond (account 4) to Company/Household Pool
+# Quoted clean, settled dirty (sell_price + owed); strictly gated by 4-gate private-pool headroom!
+szse_ext_bond_sell_effect = {
+	if = {
+		limit = { szse_ext_has_sell_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_sell_country
+		ordered_in_list = {
+			variable = szse_scan_sv_holdings
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_buyer = scope:szse_ext_sell_country
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1
+				exists = var:szse_bond_issuer
+				var:szse_bond_issuer = { szse_bond_arrears = 0 }
+				OR = {
+					scope:szse_ext_sell_country.szse_ext_company_bond_room >= szse_ext_bond_lot_sell_dirty
+					scope:szse_ext_sell_country.szse_ext_household_bond_room >= szse_ext_bond_lot_sell_dirty
+				}
+			}
+			order_by = szse_ext_sell_priority
+			max = 1
+			save_temporary_scope_value_as = { name = sell_total value = { value = szse_ext_bond_lot_sell_dirty min = 1 } }
+
+			if = {
+				limit = {
+					scope:szse_ext_sell_country.szse_ext_company_bond_room >= scope:sell_total
+					scope:szse_ext_sell_country.var:szse_company_cash >= scope:sell_total
+				}
+				scope:szse_ext_sell_country = {
+					change_variable = { name = szse_company_cash subtract = scope:sell_total }
+					change_variable = { name = szse_state_cash add = scope:sell_total }
+					if = { limit = { has_variable = szse_budget_company_committed } change_variable = { name = szse_budget_company_committed add = scope:sell_total } }
+					set_variable = { name = szse_ext_last_sell_received value = scope:sell_total }
+				}
+				set_variable = { name = szse_bond_account value = 1 }
+			}
+			else_if = {
+				limit = {
+					scope:szse_ext_sell_country.szse_ext_household_bond_room >= scope:sell_total
+					scope:szse_ext_sell_country.var:szse_household_cash >= scope:sell_total
+				}
+				scope:szse_ext_sell_country = {
+					change_variable = { name = szse_household_cash subtract = scope:sell_total }
+					change_variable = { name = szse_state_cash add = scope:sell_total }
+					if = { limit = { has_variable = szse_budget_household_committed } change_variable = { name = szse_budget_household_committed add = scope:sell_total } }
+					set_variable = { name = szse_ext_last_sell_received value = scope:sell_total }
+				}
+				set_variable = { name = szse_bond_account value = 2 }
+			}
+		}
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 3. Forward OMO: State Buys Bank-Held Domestic Sovereign Bond at Dirty Ask Price (buy_price + owed)
+# Strictly balanced: ΔBank Assets = (+B - face) = ΔBank Equity; owed stays on lot for new holder.
+szse_ext_omo_buy_bank_bond_effect = {
+	if = {
+		limit = { szse_ext_has_omo_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_omo_country
+		ordered_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_omo_country
+				var:szse_bond_buyer = scope:szse_ext_omo_country
+				var:szse_bond_account >= 5
+				var:szse_bond_account <= 7
+				var:szse_bond_principal >= 1
+				scope:szse_ext_omo_country.var:szse_state_cash >= szse_ext_bond_lot_buy_dirty
+				szse_ext_omo_bank_res_ok = 1
+			}
+			order_by = szse_ext_bond_lot_buy_dirty
+			max = 1
+			save_temporary_scope_value_as = { name = omo_face value = var:szse_bond_principal }
+			save_temporary_scope_value_as = { name = omo_total value = { value = szse_ext_bond_lot_buy_dirty min = 1 } }
+			save_temporary_scope_value_as = { name = omo_pnl value = { value = scope:omo_total subtract = scope:omo_face } }
+
+			if = {
+				limit = { scope:szse_ext_omo_country.var:szse_state_cash >= scope:omo_total }
+				scope:szse_ext_omo_country = {
+					change_variable = { name = szse_state_cash subtract = scope:omo_total }
+					set_variable = { name = szse_ext_last_omo_paid value = scope:omo_total }
+				}
+				if = {
+					limit = { var:szse_bond_account = 5 }
+					scope:szse_ext_omo_country = {
+						change_variable = { name = szse_banking_b1_reserves add = scope:omo_total }
+						change_variable = { name = szse_banking_b1_bonds subtract = scope:omo_face }
+						change_variable = { name = szse_banking_b1_equity add = scope:omo_pnl }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 6 }
+					scope:szse_ext_omo_country = {
+						change_variable = { name = szse_banking_b2_reserves add = scope:omo_total }
+						change_variable = { name = szse_banking_b2_bonds subtract = scope:omo_face }
+						change_variable = { name = szse_banking_b2_equity add = scope:omo_pnl }
+					}
+				}
+				else_if = {
+					limit = { var:szse_bond_account = 7 }
+					scope:szse_ext_omo_country = {
+						change_variable = { name = szse_banking_b3_reserves add = scope:omo_total }
+						change_variable = { name = szse_banking_b3_bonds subtract = scope:omo_face }
+						change_variable = { name = szse_banking_b3_equity add = scope:omo_pnl }
+					}
+				}
+				set_variable = { name = szse_bond_account value = 4 }
+			}
+		}
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 4. Reverse OMO: State Sells Domestic Sovereign Bond to Liquid Commercial Bank at Dirty Bid Price (sell_price + owed)
+# Strictly balanced: ΔBank Assets = (-S + face) = ΔBank Equity; owed stays on lot for bank.
+szse_ext_omo_sell_bank_bond_effect = {
+	if = {
+		limit = { szse_ext_has_reverse_omo_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_romo_country
+		ordered_in_list = {
+			variable = szse_scan_sv_holdings
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_romo_country
+				var:szse_bond_buyer = scope:szse_ext_romo_country
+				var:szse_bond_account = 4
+				var:szse_bond_principal >= 1
+				OR = {
+					szse_ext_romo_b1_ready = 1
+					szse_ext_romo_b2_ready = 1
+					szse_ext_romo_b3_ready = 1
+				}
+			}
+			order_by = szse_ext_bond_lot_sell_dirty
+			max = 1
+			save_temporary_scope_value_as = { name = romo_face value = var:szse_bond_principal }
+			save_temporary_scope_value_as = { name = romo_total value = { value = szse_ext_bond_lot_sell_dirty min = 1 } }
+			save_temporary_scope_value_as = { name = romo_pnl value = { value = scope:romo_face subtract = scope:romo_total } }
+
+			if = {
+				limit = { szse_ext_romo_b1_ready = 1 }
+				scope:szse_ext_romo_country = {
+					change_variable = { name = szse_banking_b1_reserves subtract = scope:romo_total }
+					change_variable = { name = szse_banking_b1_bonds add = scope:romo_face }
+					change_variable = { name = szse_banking_b1_equity add = scope:romo_pnl }
+					change_variable = { name = szse_state_cash add = scope:romo_total }
+					set_variable = { name = szse_ext_last_sell_received value = scope:romo_total }
+				}
+				set_variable = { name = szse_bond_account value = 5 }
+			}
+			else_if = {
+				limit = { szse_ext_romo_b2_ready = 1 }
+				scope:szse_ext_romo_country = {
+					change_variable = { name = szse_banking_b2_reserves subtract = scope:romo_total }
+					change_variable = { name = szse_banking_b2_bonds add = scope:romo_face }
+					change_variable = { name = szse_banking_b2_equity add = scope:romo_pnl }
+					change_variable = { name = szse_state_cash add = scope:romo_total }
+					set_variable = { name = szse_ext_last_sell_received value = scope:romo_total }
+				}
+				set_variable = { name = szse_bond_account value = 6 }
+			}
+			else_if = {
+				limit = { szse_ext_romo_b3_ready = 1 }
+				scope:szse_ext_romo_country = {
+					change_variable = { name = szse_banking_b3_reserves subtract = scope:romo_total }
+					change_variable = { name = szse_banking_b3_bonds add = scope:romo_face }
+					change_variable = { name = szse_banking_b3_equity add = scope:romo_pnl }
+					change_variable = { name = szse_state_cash add = scope:romo_total }
+					set_variable = { name = szse_ext_last_sell_received value = scope:romo_total }
+				}
+				set_variable = { name = szse_bond_account value = 7 }
+			}
+		}
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 5. In-Place Debt Swap / Refinancing (Zero New Containers!)
+# Pays 2% real call premium from state cash to holder and resets coupon to current lower market rate.
+szse_ext_bond_swap_effect = {
+	if = {
+		limit = { szse_ext_has_swap_candidate = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_swap_country
+		ordered_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_swap_country
+				var:szse_bond_buyer = scope:szse_ext_swap_country
+				OR = {
+					var:szse_bond_account = 1
+					var:szse_bond_account = 2
+					var:szse_bond_account = 5
+					var:szse_bond_account = 6
+					var:szse_bond_account = 7
+				}
+				var:szse_bond_principal >= 100
+				var:szse_bond_coupon >= szse_ext_swap_threshold
+				scope:szse_ext_swap_country.var:szse_state_cash >= szse_ext_swap_fee
+				szse_ext_swap_bank_res_ok = 1
+			}
+			order_by = var:szse_bond_coupon
+			max = 1
+			save_temporary_scope_value_as = { name = swap_fee value = szse_ext_swap_fee }
+
+			scope:szse_ext_swap_country = {
+				change_variable = { name = szse_state_cash subtract = scope:swap_fee }
+			}
+			if = { limit = { var:szse_bond_account = 1 } scope:szse_ext_swap_country = { change_variable = { name = szse_company_cash add = scope:swap_fee } } }
+			else_if = { limit = { var:szse_bond_account = 2 } scope:szse_ext_swap_country = { change_variable = { name = szse_household_cash add = scope:swap_fee } } }
+			else_if = { limit = { var:szse_bond_account = 5 } scope:szse_ext_swap_country = { change_variable = { name = szse_banking_b1_reserves add = scope:swap_fee } change_variable = { name = szse_banking_b1_equity add = scope:swap_fee } } }
+			else_if = { limit = { var:szse_bond_account = 6 } scope:szse_ext_swap_country = { change_variable = { name = szse_banking_b2_reserves add = scope:swap_fee } change_variable = { name = szse_banking_b2_equity add = scope:swap_fee } } }
+			else_if = { limit = { var:szse_bond_account = 7 } scope:szse_ext_swap_country = { change_variable = { name = szse_banking_b3_reserves add = scope:swap_fee } change_variable = { name = szse_banking_b3_equity add = scope:swap_fee } } }
+
+			# Update coupon to lot's OWN maturity curve yield & refresh maturity in-place (zero UI-term exploit!)
+			set_variable = { name = szse_bond_coupon value = szse_bond_lot_yield }
+			set_variable = { name = szse_bond_due value = { value = game_date add = { value = var:szse_bond_term multiply = 365 } } }
+		}
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 6. Sovereign Debt Haircut & Restructuring (30% Principal Cut + 5Y Extension, Balanced Write-Downs)
+szse_ext_bond_haircut_effect = {
+	if = {
+		limit = { szse_ext_can_haircut = 1 }
+		szse_bond_reconcile_effect = yes
+		save_scope_as = szse_ext_hc_country
+		clear_variable_list = szse_ext_hc_buyers
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:szse_ext_hc_country
+				var:szse_bond_principal >= 1
+			}
+			save_temporary_scope_value_as = { name = hc_cut value = { value = var:szse_bond_principal multiply = 0.30 floor = yes min = 0 } }
+			change_variable = { name = szse_bond_principal subtract = scope:hc_cut }
+			set_variable = { name = szse_bond_owed value = 0 }
+			set_variable = { name = szse_bond_status value = 1 }
+			set_variable = { name = szse_bond_last_accrual value = game_date }
+			if = { limit = { var:szse_bond_due < game_date } set_variable = { name = szse_bond_due value = { value = game_date add = 1825 } } }
+			else = { change_variable = { name = szse_bond_due add = 1825 } }
+
+			# Exact double-entry write-down on commercial banks holding these bonds (clamped to bank bonds >= 0)
+			if = {
+				limit = { var:szse_bond_account = 5 exists = var:szse_bond_buyer }
+				var:szse_bond_buyer = {
+					save_temporary_scope_value_as = { name = b_hc value = { value = scope:hc_cut max = var:szse_banking_b1_bonds min = 0 } }
+					change_variable = { name = szse_banking_b1_bonds subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b1_equity subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b1_loss add = scope:b_hc }
+				}
+			}
+			else_if = {
+				limit = { var:szse_bond_account = 6 exists = var:szse_bond_buyer }
+				var:szse_bond_buyer = {
+					save_temporary_scope_value_as = { name = b_hc value = { value = scope:hc_cut max = var:szse_banking_b2_bonds min = 0 } }
+					change_variable = { name = szse_banking_b2_bonds subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b2_equity subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b2_loss add = scope:b_hc }
+				}
+			}
+			else_if = {
+				limit = { var:szse_bond_account = 7 exists = var:szse_bond_buyer }
+				var:szse_bond_buyer = {
+					save_temporary_scope_value_as = { name = b_hc value = { value = scope:hc_cut max = var:szse_banking_b3_bonds min = 0 } }
+					change_variable = { name = szse_banking_b3_bonds subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b3_equity subtract = scope:b_hc }
+					change_variable = { name = szse_banking_b3_loss add = scope:b_hc }
+				}
+			}
+			if = {
+				limit = { has_variable = szse_bond_buyer exists = var:szse_bond_buyer NOT = { var:szse_bond_buyer = scope:szse_ext_hc_country } }
+				var:szse_bond_buyer = { save_temporary_scope_as = hc_b_tmp }
+				scope:szse_ext_hc_country = {
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = szse_ext_hc_buyers target = scope:hc_b_tmp } } }
+						add_to_variable_list = { name = szse_ext_hc_buyers target = scope:hc_b_tmp }
+					}
+				}
+			}
+		}
+		change_variable = { name = szse_bond_reputation add = 2.5 }
+		clamp_variable = { name = szse_bond_reputation min = 0 max = 10 }
+		add_modifier = { name = szse_ext_haircut_stigma years = 3 }
+		set_variable = { name = szse_v09_default_cd_t value = 1 days = 1825 }
+		szse_bond_reconcile_effect = yes
+		if = {
+			limit = { has_variable_list = szse_ext_hc_buyers }
+			every_in_list = {
+				variable = szse_ext_hc_buyers
+				limit = { exists = this }
+				szse_bond_reconcile_effect = yes
+			}
+			clear_variable_list = szse_ext_hc_buyers
+		}
+	}
+}
+
+# 7. Compact 4-Scalar Bond Repo Window (90-Day Collateralized Liquidity Injection, Zero Containers)
+szse_ext_repo_open_effect = {
+	if = {
+		limit = { szse_ext_repo_can_open = 1 }
+		save_temporary_scope_value_as = { name = repo_bank_id value = 0 }
+		save_temporary_scope_value_as = { name = repo_amt value = 0 }
+		if = {
+			limit = { szse_banking_b1_valid = yes has_variable = szse_banking_b1_bonds var:szse_banking_b1_bonds >= 2000 var:szse_banking_b1_reserves <= 999950000 }
+			save_temporary_scope_value_as = { name = repo_bank_id value = 1 }
+			save_temporary_scope_value_as = { name = repo_amt value = { value = var:szse_banking_b1_bonds multiply = 0.50 max = 50000 max = var:szse_state_cash } }
+		}
+		else_if = {
+			limit = { szse_banking_b2_valid = yes has_variable = szse_banking_b2_bonds var:szse_banking_b2_bonds >= 2000 var:szse_banking_b2_reserves <= 999950000 }
+			save_temporary_scope_value_as = { name = repo_bank_id value = 2 }
+			save_temporary_scope_value_as = { name = repo_amt value = { value = var:szse_banking_b2_bonds multiply = 0.50 max = 50000 max = var:szse_state_cash } }
+		}
+		else_if = {
+			limit = { szse_banking_b3_valid = yes has_variable = szse_banking_b3_bonds var:szse_banking_b3_bonds >= 2000 var:szse_banking_b3_reserves <= 999950000 }
+			save_temporary_scope_value_as = { name = repo_bank_id value = 3 }
+			save_temporary_scope_value_as = { name = repo_amt value = { value = var:szse_banking_b3_bonds multiply = 0.50 max = 50000 max = var:szse_state_cash } }
+		}
+
+		if = {
+			limit = { scope:repo_bank_id >= 1 scope:repo_amt >= 1000 }
+			change_variable = { name = szse_state_cash subtract = scope:repo_amt }
+			if = { limit = { scope:repo_bank_id = 1 } change_variable = { name = szse_banking_b1_reserves add = scope:repo_amt } change_variable = { name = szse_banking_b1_state_deposits add = scope:repo_amt } }
+			else_if = { limit = { scope:repo_bank_id = 2 } change_variable = { name = szse_banking_b2_reserves add = scope:repo_amt } change_variable = { name = szse_banking_b2_state_deposits add = scope:repo_amt } }
+			else_if = { limit = { scope:repo_bank_id = 3 } change_variable = { name = szse_banking_b3_reserves add = scope:repo_amt } change_variable = { name = szse_banking_b3_state_deposits add = scope:repo_amt } }
+
+			set_variable = { name = szse_ext_repo_principal value = scope:repo_amt }
+			set_variable = { name = szse_ext_repo_bank value = scope:repo_bank_id }
+			set_variable = { name = szse_ext_repo_open_day value = game_date }
+			set_variable = { name = szse_ext_repo_due value = { value = game_date add = 90 } }
+			set_variable = { name = szse_ext_repo_rate value = { value = szse_ext_bond_rate_1y add = 1.0 } }
+			set_variable = { name = szse_ext_repo_cd_t value = 1 days = 30 }
+		}
+	}
+}
+
+# Settle Repo (Manual Early Unwind or Auto 90-Day Maturity) -> Pro-rata elapsed days interest (0 on day 0!)
+# Safe partial recovery if bank deposits/reserves shrank (NEVER deadlocks permanently!)
+szse_ext_repo_settle_effect = {
+	if = {
+		limit = { has_variable = szse_banking_schema has_variable = szse_ext_repo_principal var:szse_ext_repo_principal > 0 has_variable = szse_ext_repo_bank }
+		save_temporary_scope_value_as = { name = rp_prin value = var:szse_ext_repo_principal }
+		save_temporary_scope_value_as = { name = rp_rate value = 5.0 }
+		if = { limit = { has_variable = szse_ext_repo_rate } save_temporary_scope_value_as = { name = rp_rate value = var:szse_ext_repo_rate } }
+		save_temporary_scope_value_as = { name = rp_days value = 90 }
+		if = {
+			limit = { has_variable = szse_ext_repo_open_day }
+			save_temporary_scope_value_as = { name = rp_days value = { value = game_date subtract = var:szse_ext_repo_open_day min = 0 max = 90 } }
+		}
+		# Exact pro-rata interest = principal * (rate/100) * (elapsed_days / 365) -> 0 on same-day unwind!
+		save_temporary_scope_value_as = { name = rp_int value = { value = scope:rp_prin multiply = scope:rp_rate divide = 100 multiply = scope:rp_days divide = 365 floor = yes min = 0 } }
+		save_temporary_scope_value_as = { name = rp_total value = { value = scope:rp_prin add = scope:rp_int } }
+
+		if = {
+			limit = { var:szse_ext_repo_bank = 1 has_variable = szse_banking_b1_reserves has_variable = szse_banking_b1_state_deposits }
+			save_temporary_scope_value_as = { name = rp_pay_p value = { value = scope:rp_prin max = var:szse_banking_b1_state_deposits max = var:szse_banking_b1_reserves floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_rem_res value = { value = var:szse_banking_b1_reserves subtract = scope:rp_pay_p min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_i value = { value = scope:rp_int max = scope:rp_rem_res max = { value = var:szse_banking_b1_equity min = 0 } floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_tot value = { value = scope:rp_pay_p add = scope:rp_pay_i } }
+			if = {
+				limit = { scope:rp_pay_tot >= 1 }
+				change_variable = { name = szse_banking_b1_reserves subtract = scope:rp_pay_tot }
+				change_variable = { name = szse_banking_b1_state_deposits subtract = scope:rp_pay_p }
+				change_variable = { name = szse_banking_b1_equity subtract = scope:rp_pay_i }
+				change_variable = { name = szse_state_cash add = scope:rp_pay_tot }
+			}
+		}
+		else_if = {
+			limit = { var:szse_ext_repo_bank = 2 has_variable = szse_banking_b2_reserves has_variable = szse_banking_b2_state_deposits }
+			save_temporary_scope_value_as = { name = rp_pay_p value = { value = scope:rp_prin max = var:szse_banking_b2_state_deposits max = var:szse_banking_b2_reserves floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_rem_res value = { value = var:szse_banking_b2_reserves subtract = scope:rp_pay_p min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_i value = { value = scope:rp_int max = scope:rp_rem_res max = { value = var:szse_banking_b2_equity min = 0 } floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_tot value = { value = scope:rp_pay_p add = scope:rp_pay_i } }
+			if = {
+				limit = { scope:rp_pay_tot >= 1 }
+				change_variable = { name = szse_banking_b2_reserves subtract = scope:rp_pay_tot }
+				change_variable = { name = szse_banking_b2_state_deposits subtract = scope:rp_pay_p }
+				change_variable = { name = szse_banking_b2_equity subtract = scope:rp_pay_i }
+				change_variable = { name = szse_state_cash add = scope:rp_pay_tot }
+			}
+		}
+		else_if = {
+			limit = { var:szse_ext_repo_bank = 3 has_variable = szse_banking_b3_reserves has_variable = szse_banking_b3_state_deposits }
+			save_temporary_scope_value_as = { name = rp_pay_p value = { value = scope:rp_prin max = var:szse_banking_b3_state_deposits max = var:szse_banking_b3_reserves floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_rem_res value = { value = var:szse_banking_b3_reserves subtract = scope:rp_pay_p min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_i value = { value = scope:rp_int max = scope:rp_rem_res max = { value = var:szse_banking_b3_equity min = 0 } floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rp_pay_tot value = { value = scope:rp_pay_p add = scope:rp_pay_i } }
+			if = {
+				limit = { scope:rp_pay_tot >= 1 }
+				change_variable = { name = szse_banking_b3_reserves subtract = scope:rp_pay_tot }
+				change_variable = { name = szse_banking_b3_state_deposits subtract = scope:rp_pay_p }
+				change_variable = { name = szse_banking_b3_equity subtract = scope:rp_pay_i }
+				change_variable = { name = szse_state_cash add = scope:rp_pay_tot }
+			}
+		}
+		remove_variable = szse_ext_repo_principal
+		remove_variable = szse_ext_repo_bank
+		remove_variable = szse_ext_repo_open_day
+		remove_variable = szse_ext_repo_due
+		remove_variable = szse_ext_repo_rate
+	}
+}
+
+# 8. Vulture Distressed Buy (35% Face Value Buyout of Foreign Arrears Bonds, Zero New Containers)
+szse_ext_vulture_buy_effect = {
+	if = {
+		limit = { szse_ext_has_vulture_candidate = 1 }
+		save_scope_as = szse_ext_vult_new_buyer
+		random_in_global_list = {
+			variable = szse_bond_issuers
+			limit = {
+				exists = this
+				NOT = { this = scope:szse_ext_vult_new_buyer }
+				szse_bond_country_live = yes
+				szse_bond_arrears > 0
+				has_variable = szse_scan_sv_schema
+				any_in_list = {
+					variable = szse_scan_sv_lots
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					NOT = { var:szse_bond_buyer = scope:szse_ext_vult_new_buyer }
+					var:szse_bond_buyer = { is_ai = yes }
+					OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 3 }
+					var:szse_bond_principal >= 100
+					scope:szse_ext_vult_new_buyer.var:szse_state_cash >= szse_ext_vulture_price
+				}
+			}
+			save_scope_as = szse_ext_vult_issuer
+			ordered_in_list = {
+				variable = szse_scan_sv_lots
+				limit = {
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					NOT = { var:szse_bond_buyer = scope:szse_ext_vult_new_buyer }
+					var:szse_bond_buyer = { is_ai = yes }
+					OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 3 }
+					var:szse_bond_principal >= 100
+					scope:szse_ext_vult_new_buyer.var:szse_state_cash >= szse_ext_vulture_price
+				}
+				order_by = var:szse_bond_principal
+				max = 1
+				save_scope_as = szse_ext_vult_lot
+				save_temporary_scope_value_as = { name = vult_face value = var:szse_bond_principal }
+				save_temporary_scope_value_as = { name = vult_pay value = szse_ext_vulture_price }
+
+				# 1. Debit State Securities Cash (35% distressed price)
+				scope:szse_ext_vult_new_buyer = {
+					change_variable = { name = szse_state_cash subtract = scope:vult_pay }
+					set_variable = { name = szse_ext_last_vulture_face value = scope:vult_face }
+				}
+
+				# 2. Credit Real 35% Buyout Cash to Original Holder & Detach Old Holding Index
+				var:szse_bond_buyer = {
+					save_scope_as = szse_ext_vult_old_buyer
+					if = { limit = { scope:szse_ext_vult_lot.var:szse_bond_account = 1 } change_variable = { name = szse_company_cash add = scope:vult_pay } }
+					else_if = { limit = { scope:szse_ext_vult_lot.var:szse_bond_account = 2 } change_variable = { name = szse_household_cash add = scope:vult_pay } }
+					else_if = { limit = { scope:szse_ext_vult_lot.var:szse_bond_account = 3 } add_investment_pool = scope:vult_pay }
+					remove_list_variable = { name = szse_bond_holdings target = scope:szse_ext_vult_lot }
+					if = { limit = { has_variable_list = szse_scan_sv_holdings } remove_list_variable = { name = szse_scan_sv_holdings target = scope:szse_ext_vult_lot } }
+				}
+
+				# 3. Transfer Ownership In-Place to New Vulture Buyer (Account 4)
+				set_variable = { name = szse_bond_buyer value = scope:szse_ext_vult_new_buyer }
+				set_variable = { name = szse_bond_account value = 4 }
+				scope:szse_ext_vult_new_buyer = {
+					add_to_variable_list = { name = szse_bond_holdings target = scope:szse_ext_vult_lot }
+					if = { limit = { has_variable = szse_scan_sv_schema } add_to_variable_list = { name = szse_scan_sv_holdings target = scope:szse_ext_vult_lot } }
+				}
+			}
+			szse_bond_reconcile_effect = yes
+		}
+		if = { limit = { exists = scope:szse_ext_vult_old_buyer } scope:szse_ext_vult_old_buyer = { szse_bond_reconcile_effect = yes } }
+		szse_bond_reconcile_effect = yes
+	}
+}
+
+# 9. Monthly Bond Extension Housekeeping (Perpetual Consols Auto-Roll + Repo Auto-Settle + Customs Auto-Service)
+szse_ext_bond_month_effect = {
+	if = {
+		limit = { has_variable = szse_bond_schema }
+		# A. True Perpetual Consols: auto-roll maturity whenever < 10 years remain so principal never matures
+		if = {
+			limit = { has_variable = szse_scan_sv_schema }
+			every_in_list = {
+				variable = szse_scan_sv_lots
+				limit = {
+					exists = this
+					has_variable = szse_bond_perpetual
+					var:szse_bond_perpetual = 1
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_lot_days < 3650
+				}
+				change_variable = { name = szse_bond_due add = 3650 }
+			}
+		}
+
+		# B. Auto-settle matured 90-day Repo
+		if = {
+			limit = { has_variable = szse_ext_repo_due szse_fin_today >= var:szse_ext_repo_due }
+			szse_ext_repo_settle_effect = yes
+		}
+
+		# C. Customs-Backed Foreign Bond: forced treasury service if in arrears; auto-cleanup flag when debt = 0
+		if = {
+			limit = { szse_ext_customs_pledged = 1 }
+			if = {
+				limit = { szse_bond_outstanding < 1 }
+				remove_variable = szse_ext_customs_pledged
+				remove_modifier = szse_ext_customs_pledge_mod
+			}
+			else = {
+				if = { limit = { NOT = { has_modifier = szse_ext_customs_pledge_mod } } add_modifier = { name = szse_ext_customs_pledge_mod } }
+				if = { limit = { szse_bond_arrears > 0 szse_state_gold_lower_bound >= 1 } szse_bond_service_effect = yes }
+			}
+		}
+		else = {
+			remove_modifier = szse_ext_customs_pledge_mod
+		}
+
+		# D. Auto-reset issuance mode when eligibility expires (no permanent wartime/consol/foreign bond lock!)
+		if = {
+			limit = { has_variable = szse_ext_bond_mode var:szse_ext_bond_mode > 0 }
+			if = {
+				limit = { var:szse_ext_bond_mode = 1 is_at_war = no is_diplomatic_play_committed_participant = no szse_ext_bond_drive_count <= 0 }
+				set_variable = { name = szse_ext_bond_mode value = 0 }
+			}
+			else_if = {
+				limit = { var:szse_ext_bond_mode = 2 OR = { NOT = { country_rank >= rank_value:major_power } szse_bond_arrears > 0 szse_ext_perm_expropriation_risk > 0 } }
+				set_variable = { name = szse_ext_bond_mode value = 0 }
+			}
+			else_if = {
+				limit = { var:szse_ext_bond_mode = 3 OR = { NOT = { has_technology_researched = railways } szse_bond_arrears > 0 } }
+				set_variable = { name = szse_ext_bond_mode value = 0 }
+			}
+			else_if = {
+				limit = { var:szse_ext_bond_mode = 4 has_law = law_type:law_isolationism }
+				set_variable = { name = szse_ext_bond_mode value = 0 }
+			}
+		}
+	}
+}

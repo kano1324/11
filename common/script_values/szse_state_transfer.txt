@@ -1,0 +1,150 @@
+﻿# Country scope. Overflow-safe treasury transfer bounds for both early-game
+# and mega-empire (1.9B+ GDP) saves in Victoria 3 1.15.x.
+#
+# CRITICAL ENGINE NOTE:
+# In Clausewitz CFixedPoint (scale = 100,000), multiplying raw fixed-point
+# values overflows signed int64 (~9.22e18) once A * B > ~922,337,203, and
+# huge credit/gold_reserves_limit values on 1.9B+ GDP empires can also wrap
+# negative! Clamping operands to <= 200,000,000 before multiplication keeps
+# every intermediate product <= 2e18 (4.6x below INT64_MAX).
+
+szse_state_gold_lower_bound = {
+ value = 0
+ if = {
+  limit = { scaled_gold_reserves > 0 }
+  if = {
+   limit = { gold_reserves_limit > 0 }
+   value = gold_reserves_limit
+   max = 200000000
+   multiply = { value = scaled_gold_reserves min = 0 max = 1 }
+   min = 0
+   floor = yes
+  }
+  else = {
+   # Fallback when gold_reserves_limit wrapped negative on ultra-late-game GDP
+   value = 200000000
+   multiply = { value = scaled_gold_reserves min = 0 max = 1 }
+   min = 0
+   floor = yes
+  }
+ }
+ if = {
+  limit = { gold_reserves > 0 }
+  min = { value = gold_reserves max = 200000000 floor = yes }
+ }
+ min = 0
+ max = 200000000
+}
+
+szse_state_gold_upper_bound = {
+ value = 0
+ if = {
+  limit = { scaled_gold_reserves > 0 }
+  if = {
+   limit = { gold_reserves_limit > 0 }
+   value = gold_reserves_limit
+   max = 200000000
+   add = 1
+   multiply = { value = scaled_gold_reserves min = 0 add = 0.00001 max = 1.00001 }
+   ceiling = yes
+  }
+  else = {
+   value = 200000000
+   multiply = { value = scaled_gold_reserves min = 0 max = 1 }
+   ceiling = yes
+  }
+ }
+ min = 0
+ max = 200000000
+}
+
+szse_state_credit_room = {
+ value = 0
+ if = {
+  limit = { in_default = no scaled_debt < 1.0 }
+  if = {
+   limit = { credit > 0 }
+   value = 1.0
+   subtract = { value = scaled_debt min = 0 max = 1.0 }
+   multiply = { value = credit max = 200000000 }
+   subtract = 1
+   min = 0
+  }
+  else_if = {
+   # Fallback when credit wrapped negative on 1.9B+ GDP mega-empires while not bankrupt
+   limit = { gdp > 100000000 scaled_debt < 0.90 }
+   value = 50000000
+  }
+ }
+ min = 0
+ max = 200000000
+ floor = yes
+}
+
+szse_state_transfer_capacity = {
+ value = szse_state_credit_room
+ add = szse_state_gold_lower_bound
+ min = 0
+ max = 400000000
+ floor = yes
+}
+
+# Safe sovereign debt-service credit headroom: keeps a 15% vanilla bankruptcy
+# buffer and halts immediately when in_default = yes or scaled_debt >= 0.85.
+# Scale-invariant ratio formula prevents >£200M mega-empires from falsely hitting 0!
+szse_bond_safe_credit_room = {
+ value = 0
+ if = {
+  limit = { in_default = no scaled_debt < 0.85 }
+  if = {
+   limit = { credit > 0 }
+   value = 0.85
+   subtract = { value = scaled_debt min = 0 max = 0.85 }
+   multiply = { value = credit max = 200000000 }
+   subtract = 1
+   min = 0
+  }
+  else_if = {
+   # Fallback when credit wrapped negative on 1.9B+ GDP mega-empires while healthy
+   limit = { gdp > 100000000 scaled_debt < 0.85 }
+   value = 50000000
+  }
+ }
+ min = 0
+ max = 200000000
+ floor = yes
+}
+
+# Sovereign bond debt-service capacity: gold reserves first, then safe credit headroom.
+szse_bond_payment_capacity = {
+ value = szse_state_gold_lower_bound
+ add = szse_bond_safe_credit_room
+ min = 0
+ max = 400000000
+ floor = yes
+}
+
+# Restrict withdrawals to debt repayment + free reserve space. Any portion
+# that would incur vanilla excess-reserve loss stays in securities cash.
+szse_state_withdraw_capacity = {
+ value = 0
+ if = {
+  limit = { gold_reserves_limit > 0 }
+  value = gold_reserves_limit
+  max = 200000000
+  subtract = szse_state_gold_upper_bound
+  min = 0
+ }
+ else_if = {
+  # Fallback when gold_reserves_limit wrapped negative on 1.9B+ GDP mega-empires
+  limit = { gdp > 100000000 scaled_gold_reserves < 1.0 }
+  value = 1.0
+  subtract = { value = scaled_gold_reserves min = 0 max = 1.0 }
+  multiply = 200000000
+  min = 0
+ }
+ add = { value = principal min = 0 max = 200000000 }
+ min = 0
+ max = 400000000
+ floor = yes
+}

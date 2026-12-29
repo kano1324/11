@@ -1,0 +1,809 @@
+﻿# No backfill, migration appropriation or automatic buyer.
+szse_cb_initialize_effect = { if = { limit = { NOT = { has_variable = szse_cb_schema }
+ NOT = { has_variable = szse_cb_history_count } NOT = { has_variable_list = szse_cb_contracts } }
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_history_count value = 0 }
+set_variable = { name = szse_cb_tick_day value = game_date }
+} }
+# Registry context: explicit state source, no issuer-profit or bank-inventory money.
+szse_cb_b1_state_subscribe_effect = { if = { limit = { szse_cb_b1_state_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 1 }
+set_variable = { name = szse_cb_sector value = 1 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b1_state_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_state_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b1_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b1_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit company source, no issuer-profit or bank-inventory money.
+szse_cb_b1_company_subscribe_effect = { if = { limit = { szse_cb_b1_company_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 1 }
+set_variable = { name = szse_cb_sector value = 2 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b1_company_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_company_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b1_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b1_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit household source, no issuer-profit or bank-inventory money.
+szse_cb_b1_household_subscribe_effect = { if = { limit = { szse_cb_b1_household_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b1_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 1 }
+set_variable = { name = szse_cb_sector value = 3 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b1_household_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_household_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b1_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b1_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit state source, no issuer-profit or bank-inventory money.
+szse_cb_b2_state_subscribe_effect = { if = { limit = { szse_cb_b2_state_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 2 }
+set_variable = { name = szse_cb_sector value = 1 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b2_state_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_state_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b2_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b2_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit company source, no issuer-profit or bank-inventory money.
+szse_cb_b2_company_subscribe_effect = { if = { limit = { szse_cb_b2_company_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 2 }
+set_variable = { name = szse_cb_sector value = 2 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b2_company_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_company_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b2_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b2_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit household source, no issuer-profit or bank-inventory money.
+szse_cb_b2_household_subscribe_effect = { if = { limit = { szse_cb_b2_household_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b2_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 2 }
+set_variable = { name = szse_cb_sector value = 3 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b2_household_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_household_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b2_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b2_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit state source, no issuer-profit or bank-inventory money.
+szse_cb_b3_state_subscribe_effect = { if = { limit = { szse_cb_b3_state_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 3 }
+set_variable = { name = szse_cb_sector value = 1 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b3_state_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_state_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b3_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b3_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit company source, no issuer-profit or bank-inventory money.
+szse_cb_b3_company_subscribe_effect = { if = { limit = { szse_cb_b3_company_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 3 }
+set_variable = { name = szse_cb_sector value = 2 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b3_company_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_company_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b3_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b3_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Registry context: explicit household source, no issuer-profit or bank-inventory money.
+szse_cb_b3_household_subscribe_effect = { if = { limit = { szse_cb_b3_household_can_subscribe = yes }
+ save_scope_as = szse_cb_issue_record
+ var:szse_reg_issuer = {
+set_variable = { name = szse_cb_pending_record value = scope:szse_cb_issue_record }
+set_variable = { name = szse_cb_pending_company value = scope:szse_cb_issue_record.var:szse_reg_company }
+set_variable = { name = szse_cb_pending_security value = scope:szse_cb_issue_record.var:szse_reg_serial }
+set_variable = { name = szse_cb_pending_face value = szse_cb_amount }
+set_variable = { name = szse_cb_pending_rate value = szse_banking_b3_rate }
+set_variable = { name = szse_cb_pending_fee value = szse_cb_fee }
+set_variable = { name = szse_cb_pending_issue value = { value = var:szse_cb_history_count add = 1 } }
+}
+ create_container = { parent = var:szse_reg_issuer save_scope_as = szse_cb_new_contract
+ on_created = {
+set_variable = { name = szse_cb_schema value = 1 }
+set_variable = { name = szse_cb_owner value = parent }
+set_variable = { name = szse_cb_record value = parent.var:szse_cb_pending_record }
+set_variable = { name = szse_cb_company value = parent.var:szse_cb_pending_company }
+set_variable = { name = szse_cb_security value = parent.var:szse_cb_pending_security }
+set_variable = { name = szse_cb_issue value = parent.var:szse_cb_pending_issue }
+set_variable = { name = szse_cb_bank value = 3 }
+set_variable = { name = szse_cb_sector value = 3 }
+set_variable = { name = szse_cb_face value = parent.var:szse_cb_pending_face }
+set_variable = { name = szse_cb_principal value = 0 }
+set_variable = { name = szse_cb_rate value = parent.var:szse_cb_pending_rate }
+set_variable = { name = szse_cb_fee value = parent.var:szse_cb_pending_fee }
+set_variable = { name = szse_cb_start value = game_date }
+set_variable = { name = szse_cb_due value = { value = game_date add = 182 } }
+set_variable = { name = szse_cb_last_day value = game_date }
+set_variable = { name = szse_cb_contract_tick_day value = game_date }
+set_variable = { name = szse_cb_status value = 0 }
+set_variable = { name = szse_cb_funded value = 0 }
+set_variable = { name = szse_cb_owed value = 0 }
+set_variable = { name = szse_cb_interest_paid value = 0 }
+set_variable = { name = szse_cb_principal_paid value = 0 }
+set_variable = { name = szse_cb_missed value = 0 }
+set_variable = { name = szse_cb_loss value = 0 }
+set_variable = { name = szse_cb_default_interest value = 0 }
+set_variable = { name = szse_cb_close_day value = 0 }
+set_variable = { name = szse_cb_fraction_waived value = 0 }
+set_variable = { name = szse_cb_request value = 0 }
+set_variable = { name = szse_cb_payment value = 0 }
+set_variable = { name = szse_cb_interest_payment value = 0 }
+set_variable = { name = szse_cb_principal_payment value = 0 }
+} }
+ # A stale scope or failed container can NEVER authorize the cash transfer.
+ if = { limit = { exists = scope:szse_cb_new_contract szse_cb_b3_household_can_subscribe = yes
+ scope:szse_cb_new_contract = { var:szse_cb_schema = 1 var:szse_cb_funded = 0 var:szse_cb_status = 0
+ var:szse_cb_record = scope:szse_cb_issue_record
+ var:szse_cb_security = scope:szse_cb_issue_record.var:szse_reg_serial
+ var:szse_cb_owner = scope:szse_cb_issue_record.var:szse_reg_issuer
+ var:szse_cb_issue = var:szse_cb_owner.var:szse_cb_pending_issue } }
+ scope:szse_cb_new_contract = {
+set_variable = { name = szse_cb_funded value = 1 }
+set_variable = { name = szse_cb_status value = 1 }
+set_variable = { name = szse_cb_principal value = var:szse_cb_face }
+}
+ var:szse_reg_issuer = {
+change_variable = { name = szse_household_cash subtract = scope:szse_cb_new_contract.var:szse_cb_face }
+change_variable = { name = szse_banking_b3_reserves add = scope:szse_cb_new_contract.var:szse_cb_fee }
+change_variable = { name = szse_banking_b3_equity add = scope:szse_cb_new_contract.var:szse_cb_fee }
+add_to_variable_list = { name = szse_cb_contracts target = scope:szse_cb_new_contract }
+szse_scan_cb_register_effect = yes
+change_variable = { name = szse_cb_history_count add = 1 }
+}
+ change_variable = { name = szse_reg_issuer_cash add = { value = scope:szse_cb_new_contract.var:szse_cb_face subtract = scope:szse_cb_new_contract.var:szse_cb_fee } }
+ remove_variable = szse_pd_cb_month
+set_variable = { name = szse_cb_latest value = scope:szse_cb_new_contract }
+}
+ var:szse_reg_issuer = {
+remove_variable = szse_cb_pending_record
+remove_variable = szse_cb_pending_company
+remove_variable = szse_cb_pending_security
+remove_variable = szse_cb_pending_face
+remove_variable = szse_cb_pending_rate
+remove_variable = szse_cb_pending_fee
+remove_variable = szse_cb_pending_issue
+} } }
+# Container context. Interest is a payable; no holder cash until issuer pays.
+szse_cb_accrue_effect = { if = { limit = { szse_cb_contract_valid = yes
+ var:szse_cb_last_day < szse_cb_today
+ var:szse_cb_owed <= { value = 1000000000 subtract = szse_cb_accrual } }
+ change_variable = { name = szse_cb_owed add = szse_cb_accrual }
+ set_variable = { name = szse_cb_last_day value = game_date } } }
+szse_cb_pay_effect = { if = { limit = { szse_cb_payment_ready = yes var:szse_cb_request > 0 }
+ save_scope_as = szse_cb_paying
+ set_variable = { name = szse_cb_payment value = szse_cb_pay }
+ # Consume the request before the cash legs; callbacks cannot replay it.
+ set_variable = { name = szse_cb_request value = 0 }
+ set_variable = { name = szse_cb_interest_payment value = szse_cb_interest_pay }
+ set_variable = { name = szse_cb_principal_payment value = szse_cb_principal_pay }
+ if = { limit = { var:szse_cb_payment >= 0.01 }
+ var:szse_cb_record = { set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+change_variable = { name = szse_reg_issuer_cash subtract = scope:szse_cb_paying.var:szse_cb_payment }
+ szse_pd_cash_spent_effect = yes }
+ var:szse_cb_owner = {
+if = { limit = { scope:szse_cb_paying.var:szse_cb_sector = 1 }
+ change_variable = { name = szse_state_cash add = scope:szse_cb_paying.var:szse_cb_payment } }
+if = { limit = { scope:szse_cb_paying.var:szse_cb_sector = 2 }
+ change_variable = { name = szse_company_cash add = scope:szse_cb_paying.var:szse_cb_payment } }
+if = { limit = { scope:szse_cb_paying.var:szse_cb_sector = 3 }
+ change_variable = { name = szse_household_cash add = scope:szse_cb_paying.var:szse_cb_payment } }
+}
+change_variable = { name = szse_cb_owed subtract = var:szse_cb_interest_payment }
+change_variable = { name = szse_cb_interest_paid add = var:szse_cb_interest_payment }
+change_variable = { name = szse_cb_principal subtract = var:szse_cb_principal_payment }
+change_variable = { name = szse_cb_principal_paid add = var:szse_cb_principal_payment }
+}
+ if = { limit = { var:szse_cb_principal = 0 szse_cb_owed_cents = 0 }
+ set_variable = { name = szse_cb_status value = 2 }
+ set_variable = { name = szse_cb_close_day value = game_date }
+ set_variable = { name = szse_cb_fraction_waived value = var:szse_cb_owed }
+ set_variable = { name = szse_cb_owed value = 0 } }
+ }
+ set_variable = { name = szse_cb_request value = 0 }
+ set_variable = { name = szse_cb_payment value = 0 }
+ set_variable = { name = szse_cb_interest_payment value = 0 }
+ set_variable = { name = szse_cb_principal_payment value = 0 } 
+ if = { limit = { has_variable = szse_cb_status } if = { limit = { var:szse_cb_status >= 2 } szse_scan_cb_close_effect = yes } }
+}
+# Claim and obligation are the same retained principal field. Write it off once;
+# all sector NAV queries lose this exact principal, preserving unrelated balances.
+szse_cb_default_effect = { if = { limit = { szse_cb_contract_valid = yes }
+ set_variable = { name = szse_cb_status value = 3 }
+ set_variable = { name = szse_cb_loss value = var:szse_cb_principal }
+save_temporary_scope_as = szse_fe_defaulting
+var:szse_cb_owner = { set_variable = { name = szse_fe_receipt_loss value = scope:szse_fe_defaulting.var:szse_cb_principal }
+szse_fe_record_loss_effect = yes }
+ set_variable = { name = szse_cb_default_interest value = var:szse_cb_owed }
+ set_variable = { name = szse_cb_close_day value = game_date }
+ set_variable = { name = szse_cb_principal value = 0 }
+ set_variable = { name = szse_cb_owed value = 0 }
+ set_variable = { name = szse_cb_request value = 0 }
+ set_variable = { name = szse_cb_payment value = 0 } } 
+ if = { limit = { has_variable = szse_cb_status } if = { limit = { var:szse_cb_status >= 2 } szse_scan_cb_close_effect = yes } }
+}
+szse_cb_contract_tick_effect = { if = { limit = { szse_cb_contract_valid = yes szse_cb_today >= szse_cb_contract_next_tick }
+ set_variable = { name = szse_cb_contract_tick_day value = game_date }
+ if = { limit = { szse_cb_contract_live = yes }
+ if = { limit = { szse_cb_payment_ready = yes }
+ szse_cb_accrue_effect = yes
+ set_variable = { name = szse_cb_request value = szse_cb_owed_cents }
+ if = { limit = { szse_cb_today >= var:szse_cb_due }
+ change_variable = { name = szse_cb_request add = var:szse_cb_principal } }
+ szse_cb_pay_effect = yes
+ if = { limit = { var:szse_cb_status = 1 }
+ if = { limit = { OR = { szse_cb_owed_cents >= 0.01
+ AND = { szse_cb_today >= var:szse_cb_due var:szse_cb_principal > 0 } } }
+ change_variable = { name = szse_cb_missed add = 1 } }
+ else = { set_variable = { name = szse_cb_missed value = 0 } }
+ if = { limit = { var:szse_cb_missed >= 8 } szse_cb_default_effect = yes } } } }
+ else = { szse_cb_default_effect = yes } } 
+ szse_pd_cb_block_effect = yes
+}
+szse_cb_country_tick_effect = {
+ szse_scan_cb_ensure_effect = yes
+
+ szse_cb_initialize_effect = yes
+ if = { limit = { szse_cb_country_ready = yes szse_cb_today >= szse_cb_next_tick }
+ set_variable = { name = szse_cb_tick_day value = game_date }
+ set_variable = { name = szse_fe_cb_credit value = 0 }
+set_variable = { name = szse_fe_cb_arrears value = 0 }
+set_variable = { name = szse_fe_cb_ledger_day value = game_date }
+szse_scan_cb_begin_effect = yes
+every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 }
+ szse_cb_contract_tick_effect = yes
+if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } var:szse_cb_owner = { change_variable = { name = szse_fe_cb_credit add = prev.var:szse_cb_principal }
+change_variable = { name = szse_fe_cb_arrears add = prev.szse_cb_owed_cents }
+ } } } } 
+ szse_scan_cb_flush_effect = yes
+}
+szse_cb_repay_effect = { if = { limit = { szse_cb_can_repay = yes }
+ var:szse_cb_latest = { szse_cb_accrue_effect = yes
+ set_variable = { name = szse_cb_request value = { value = szse_cb_owed_cents add = var:szse_cb_principal } }
+ szse_cb_pay_effect = yes } } }
+# Financial events adapter v1
+# Finance scan adapter v2
+# Pooled owner-profit distribution adapter v2

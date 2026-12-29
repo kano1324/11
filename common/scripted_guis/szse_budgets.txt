@@ -1,0 +1,5 @@
+﻿szse_budget_start = {
+    scope = country
+    is_valid = { is_ai = no has_variable = szse_schema_version var:szse_schema_version = 1 var:szse_exchange_open = 1 NOT = { has_variable = szse_budget_schema } }
+    effect = { szse_macro_start_effect = yes szse_macro_ensure_effect = yes }
+}

@@ -1,0 +1,177 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.0.0 - Central Bank QE/QT, Currency Gold-Backing,
+# Stock Exchange Landmarks & One-Click Refund All Forecast Values
+# ==============================================================================
+
+# --- 1. Central Bank QE Balance Sheet & Currency Gold-Backing Index ---
+szse_cb_qe_balance = {
+	value = 0
+	if = { limit = { has_variable = szse_cb_qe_balance } value = var:szse_cb_qe_balance }
+}
+
+szse_cb_qe_total_interest = {
+	value = 0
+	if = { limit = { has_variable = szse_cb_qe_total_interest } value = var:szse_cb_qe_total_interest }
+}
+
+# Hard QE issuance ceiling: max(30% of capped GDP, £500k) so money printing NEVER overflows 64-bit CFixedPoint!
+szse_cb_qe_cap = {
+	value = gdp
+	max = 1600000000
+	multiply = 0.30
+	min = 500000
+	max = 500000000
+	floor = yes
+}
+
+szse_cb_qe_room = {
+	value = szse_cb_qe_cap
+	subtract = szse_cb_qe_balance
+	min = 0
+}
+
+# Monthly Central Bank interest charge (3.0% p.a. = 0.25%/month)
+szse_cb_qe_monthly_interest = {
+	value = szse_cb_qe_balance
+	multiply = 0.0025
+	floor = yes
+	min = 0
+}
+
+# Currency Gold-Backing / Purchasing Power Index (20.0 .. 100.0):
+# 100 = full parity (100£ paper = 100£ gold); QE over-issuance erodes backing in real time!
+szse_cb_currency_backing = {
+	value = 100
+	if = {
+		limit = { szse_cb_qe_balance > 0 }
+		subtract = {
+			value = szse_cb_qe_balance
+			max = 800000000
+			divide = { value = gdp max = 2000000000 multiply = 0.25 min = 250000 }
+			multiply = 55
+		}
+	}
+	if = { limit = { scaled_gold_reserves >= 0.30 } add = 5 }
+	if = { limit = { szse_ext_monetary_std = 1 } add = 8 }
+	if = { limit = { szse_v11_has_central_banker = 1 } add = 6 }
+	if = { limit = { has_modifier = szse_ext_v11_reserve_hegemon } add = 5 }
+	if = { limit = { szse_v11_fx_policy = 1 } subtract = 6 }
+	if = { limit = { has_modifier = szse_ext_v12_ycc_collapse } subtract = 10 }
+	min = 20
+	max = 100
+}
+
+# Gold Standard (monetary_std = 1) strictly forbids Central Bank QE money printing!
+szse_cb_qe_allowed = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_schema_version NOT = { szse_ext_monetary_std = 1 } }
+		value = 1
+	}
+}
+
+# --- 2. National Stock Exchange & 8 Historic Financial Landmarks ---
+szse_v10_exchange_levels = {
+	value = 0
+	if = { limit = { has_variable = szse_v10_exchange_levels } value = var:szse_v10_exchange_levels }
+}
+
+szse_v10_landmark_count = {
+	value = 0
+	if = { limit = { has_variable = szse_v10_landmark_count } value = var:szse_v10_landmark_count }
+}
+
+# Direct bonus fed into World Financial Center score (up to +30)
+szse_v10_exchange_wfc_bonus = {
+	value = szse_v10_exchange_levels
+	multiply = 5
+	max = 15
+	add = { value = szse_v10_landmark_count multiply = 10 max = 15 }
+}
+
+# --- 3. One-Click Sovereign Bond Refund All Forecast (O(active domestic lots)) ---
+szse_v10_buyback_all_count = {
+	value = 0
+	if = {
+		limit = { has_variable_list = szse_scan_sv_lots }
+		save_temporary_scope_as = v10_bb_owner
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:v10_bb_owner
+				var:szse_bond_buyer = scope:v10_bb_owner
+				OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 5 var:szse_bond_account = 6 var:szse_bond_account = 7 }
+				var:szse_bond_principal >= 1
+			}
+			add = 1
+		}
+	}
+}
+
+szse_v10_buyback_all_cost = {
+	value = 0
+	if = {
+		limit = { has_variable_list = szse_scan_sv_lots }
+		save_temporary_scope_as = v10_bb_owner
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:v10_bb_owner
+				var:szse_bond_buyer = scope:v10_bb_owner
+				OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 5 var:szse_bond_account = 6 var:szse_bond_account = 7 }
+				var:szse_bond_principal >= 1
+			}
+			add = szse_ext_bond_lot_buyback_cost
+		}
+	}
+}
+
+szse_v10_buyback_all_face = {
+	value = 0
+	if = {
+		limit = { has_variable_list = szse_scan_sv_lots }
+		save_temporary_scope_as = v10_bb_owner
+		every_in_list = {
+			variable = szse_scan_sv_lots
+			limit = {
+				exists = this
+				has_variable = szse_bond_status
+				var:szse_bond_status < 3
+				szse_bond_parties_live = yes
+				var:szse_bond_issuer = scope:v10_bb_owner
+				var:szse_bond_buyer = scope:v10_bb_owner
+				OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 5 var:szse_bond_account = 6 var:szse_bond_account = 7 }
+				var:szse_bond_principal >= 1
+			}
+			add = var:szse_bond_principal
+		}
+	}
+}
+
+# Projected Debt Burden D (%) if affordable domestic lots are retired right now (consistent face-value basis, overflow-safe)
+szse_v10_d_after_buyback_all = {
+	value = szse_bus_d
+	if = {
+		limit = { szse_bond_outstanding > 0 szse_v10_buyback_all_cost > 0 szse_v10_buyback_all_face > 0 has_variable = szse_state_cash var:szse_state_cash > 0 }
+		value = szse_bond_outstanding
+		subtract = {
+			value = szse_v10_buyback_all_face
+			multiply = { value = var:szse_state_cash max = szse_v10_buyback_all_cost multiply = 0.001 divide = { value = szse_v10_buyback_all_cost multiply = 0.001 min = 0.001 } min = 0 max = 1 }
+		}
+		min = 0
+		multiply = 0.001
+		divide = { value = fixed_income min = 1000 multiply = 0.001 min = 0.001 }
+		multiply = szse_ext_bond_rate_10y
+		divide = 52
+		min = 0
+		max = 200
+	}
+}

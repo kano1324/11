@@ -1,0 +1,133 @@
+﻿# Queries do not credit cash or recognize unpaid interest as holder income.
+szse_cb_today = { value = game_date }
+szse_cb_next_tick = { value = var:szse_cb_tick_day add = 7 }
+szse_cb_contract_next_tick = { value = var:szse_cb_contract_tick_day add = 7 }
+szse_cb_amount = { value = szse_banking_amount }
+szse_cb_fee_raw = { value = szse_cb_amount divide = 100 }
+szse_cb_fee = { value = { value = szse_cb_fee_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cb_fee_raw subtract = { value = szse_cb_fee_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cb_net = { value = szse_cb_amount subtract = szse_cb_fee }
+szse_cb_active = { value = 0 if = { limit = { has_variable = szse_cb_schema var:szse_cb_schema = 1 }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } add = 1 }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } add = 1 }
+ } } }
+szse_cb_principal = { value = 0 if = { limit = { exists = var:szse_cb_latest }
+ save_temporary_scope_as = szse_cb_query_record
+ var:szse_cb_latest = { if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_cb_query_record var:szse_cb_security = scope:szse_cb_query_record.var:szse_reg_serial }
+ add = var:szse_cb_principal } } } }
+szse_cb_arrears = { value = 0 if = { limit = { exists = var:szse_cb_latest }
+ save_temporary_scope_as = szse_cb_query_record
+ var:szse_cb_latest = { if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+ var:szse_cb_record = scope:szse_cb_query_record var:szse_cb_security = scope:szse_cb_query_record.var:szse_reg_serial }
+ add = var:szse_cb_owed } } } }
+szse_cb_country_arrears = { value = 0 if = { limit = { has_variable = szse_cb_schema var:szse_cb_schema = 1 }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } add = var:szse_cb_owed }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 } add = var:szse_cb_owed }
+ } } }
+# Protected values are overlapping subsets; protect their union's larger amount.
+szse_cb_protected = { value = var:szse_reg_restricted min = szse_pj_reserved_total }
+szse_cb_issuer_free = { value = var:szse_reg_issuer_cash subtract = szse_cb_protected subtract = szse_cr_service_cash min = 0 }
+szse_cb_elapsed = { value = game_date subtract = var:szse_cb_last_day min = 0 }
+szse_cb_accrual = { value = var:szse_cb_principal divide = 365 multiply = var:szse_cb_rate divide = 100 multiply = szse_cb_elapsed }
+szse_cb_owed_cents = { value = { value = var:szse_cb_owed divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cb_owed subtract = { value = var:szse_cb_owed divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cb_holder_room = { value = 0 if = { limit = { exists = var:szse_cb_owner }
+if = { limit = { var:szse_cb_sector = 1 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_state_cash min = 0 } }
+if = { limit = { var:szse_cb_sector = 2 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_company_cash min = 0 } }
+if = { limit = { var:szse_cb_sector = 3 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_household_cash min = 0 } }
+} }
+szse_cb_pay_raw = { value = var:szse_cb_request max = { value = szse_cb_owed_cents add = var:szse_cb_principal }
+ max = var:szse_cb_record.szse_cb_issuer_free max = szse_cb_holder_room min = 0 }
+szse_cb_pay = { value = { value = szse_cb_pay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cb_pay_raw subtract = { value = szse_cb_pay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cb_interest_pay = { value = var:szse_cb_payment max = szse_cb_owed_cents }
+szse_cb_principal_pay = { value = var:szse_cb_payment subtract = var:szse_cb_interest_payment max = var:szse_cb_principal min = 0 }
+# Simple remaining-term present-value proxy; never an executable sale or cash source.
+szse_cb_years = { value = var:szse_cb_due subtract = game_date min = 0 divide = 365 }
+szse_cb_yield = { value = 0 if = { limit = { exists = var:szse_cb_owner }
+if = { limit = { var:szse_cb_bank = 1 } var:szse_cb_owner = { value = szse_banking_b1_rate } }
+if = { limit = { var:szse_cb_bank = 2 } var:szse_cb_owner = { value = szse_banking_b2_rate } }
+if = { limit = { var:szse_cb_bank = 3 } var:szse_cb_owner = { value = szse_banking_b3_rate } }
+} }
+szse_cb_reference = { value = var:szse_cb_principal
+ add = { value = var:szse_cb_principal divide = 100 multiply = var:szse_cb_rate multiply = szse_cb_years }
+ divide = { value = 1 add = { value = szse_cb_yield divide = 100 multiply = szse_cb_years } } }
+szse_cb_state_assets = { value = 0 if = { limit = { has_variable = szse_cb_schema var:szse_cb_schema = 1 }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 1 }
+ add = var:szse_cb_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 1 }
+ add = var:szse_cb_principal }
+ } } }
+szse_cb_company_assets = { value = 0 if = { limit = { has_variable = szse_cb_schema var:szse_cb_schema = 1 }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 2 }
+ add = var:szse_cb_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 2 }
+ add = var:szse_cb_principal }
+ } } }
+szse_cb_household_assets = { value = 0 if = { limit = { has_variable = szse_cb_schema var:szse_cb_schema = 1 }
+ if = { limit = { has_variable = szse_scan_cb_schema }
+ every_in_list = { variable = szse_scan_cb_active limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 3 }
+ add = var:szse_cb_principal }
+ }
+else = {
+ # scan legacy query
+ every_in_list = { variable = szse_cb_contracts limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1 var:szse_cb_sector = 3 }
+ add = var:szse_cb_principal }
+ } } }
+szse_cb_company_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_cb_principal } } }
+szse_cb_company_arrears = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_cb_arrears } } }
+szse_cb_company_free = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { value = szse_cb_issuer_free } } }
+szse_cb_company_contract_status = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_status } } } } }
+szse_cb_company_contract_face = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_face } } } } }
+szse_cb_company_contract_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_principal } } } } }
+szse_cb_company_contract_rate = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_rate } } } } }
+szse_cb_company_contract_due = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_due } } } } }
+szse_cb_company_contract_days_left = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_due subtract = game_date min = 0 } } } } }
+szse_cb_company_contract_fee = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_fee } } } } }
+szse_cb_company_contract_interest_paid = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_interest_paid } } } } }
+szse_cb_company_contract_principal_paid = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_principal_paid } } } } }
+szse_cb_company_contract_loss = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_loss } } } } }
+szse_cb_company_contract_default_interest = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_default_interest } } } } }
+szse_cb_company_contract_sector = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_sector } } } } }
+szse_cb_company_contract_bank = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_bank } } } } }
+szse_cb_company_contract_yield = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = szse_cb_yield } } } } }
+szse_cb_company_contract_reference = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = szse_cb_reference } } } } }
+szse_cb_company_quote_b1 = { value = 0 if = { limit = { exists = owner } owner = { value = szse_banking_b1_rate } } }
+szse_cb_company_quote_b2 = { value = 0 if = { limit = { exists = owner } owner = { value = szse_banking_b2_rate } } }
+szse_cb_company_quote_b3 = { value = 0 if = { limit = { exists = owner } owner = { value = szse_banking_b3_rate } } }
+szse_cb_company_amount = { value = 0 if = { limit = { exists = owner } owner = { value = szse_cb_amount } } }
+szse_cb_company_fee = { value = 0 if = { limit = { exists = owner } owner = { value = szse_cb_fee } } }
+# Credit recovery adapter v1
+# Finance scan adapter v2

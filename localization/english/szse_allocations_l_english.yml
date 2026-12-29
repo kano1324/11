@@ -1,0 +1,9 @@
+﻿l_english:
+ SZSE_ALLOC_TITLE:0 "DEV: proportional batch admission"
+ SZSE_ALLOC_NOTICE:0 "ISOLATED SAVES. Requests A/B/C £180/90/30; minima £80/30/10. Reserves existing state cash only. Checks minima after allocation; no shares or issuer payment. Penny remainders stay in the pool without queue priority."
+ SZSE_ALLOC_STATUS:0 "0 draft / 1 frozen / 2 checked / 3 cancelled / 4 rejected; reverse; checks\nA/B/C allocation; cash/frozen/weekly committed; integer probes\n[GetPlayer.MakeScope.ScriptValue('szse_ab_status_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_reverse_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_evaluations_display')|0]\nA / B / C: @money![GetPlayer.MakeScope.ScriptValue('szse_ab_a_amount_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_ab_b_amount_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_ab_c_amount_display')|2]\n@money![GetPlayer.MakeScope.ScriptValue('szse_state_cash_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_state_frozen_display')|2] / @money![GetPlayer.MakeScope.ScriptValue('szse_budget_state_committed_display')|2]\n[GetPlayer.MakeScope.ScriptValue('szse_ab_math_0_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_math_1_display')|0] / [GetPlayer.MakeScope.ScriptValue('szse_ab_math_2_display')|0]"
+ SZSE_ALLOC_START_0:0 "Create A → B → C queue"
+ SZSE_ALLOC_START_1:0 "Create C → B → A queue"
+ SZSE_ALLOC_ADMIT:0 "Snapshot capacity and reserve pro rata"
+ SZSE_ALLOC_EVALUATE:0 "Check minima and refund (no redistribution)"
+ SZSE_ALLOC_CANCEL:0 "Cancel remaining reservations / repeat"

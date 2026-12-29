@@ -1,0 +1,256 @@
+﻿szse_nq_enable = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ exists = scope:szse_nq_hq
+ scope:szse_nq_hq = { is_building_group = bg_company_headquarter owner = root }
+NOT = { has_variable = szse_nq_input_adapter }
+ scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_phase = 0 } }
+ }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ exists = scope:szse_nq_hq
+ scope:szse_nq_hq = { is_building_group = bg_company_headquarter owner = root }
+NOT = { has_variable = szse_nq_input_adapter }
+ scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_phase = 0 } }
+ }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  set_variable = { name = szse_nq_heartbeat value = game_date }
+ scope:szse_cap_target = { var:szse_registry_entry = {
+  if = { limit = { szse_nq_phase = 0 } set_variable = { name = szse_nq_hq value = scope:szse_nq_hq } }
+  set_variable = { name = szse_nq_bind_day value = game_date }
+ } }
+set_variable = { name = szse_nq_input_adapter value = 2 }
+ scope:szse_cap_target = { var:szse_registry_entry = { szse_dn_refresh_effect = yes szse_dn_deploy_effect = yes } }
+
+ } }
+}
+szse_nq_pulse = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ exists = scope:szse_nq_hq
+ scope:szse_nq_hq = { is_building_group = bg_company_headquarter owner = root }
+scope:szse_cap_target = { var:szse_registry_entry = {
+ OR = { NOT = { has_variable = szse_nq_bind_day } var:szse_nq_bind_day < game_date }
+} } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ exists = scope:szse_nq_hq
+ scope:szse_nq_hq = { is_building_group = bg_company_headquarter owner = root }
+scope:szse_cap_target = { var:szse_registry_entry = {
+ OR = { NOT = { has_variable = szse_nq_bind_day } var:szse_nq_bind_day < game_date }
+} } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  set_variable = { name = szse_nq_heartbeat value = game_date }
+ scope:szse_cap_target = { var:szse_registry_entry = {
+  if = { limit = { szse_nq_phase = 0 } set_variable = { name = szse_nq_hq value = scope:szse_nq_hq } }
+  set_variable = { name = szse_nq_bind_day value = game_date }
+ } }
+if = { limit = { has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2 }
+ scope:szse_cap_target = { var:szse_registry_entry = {
+  if = { limit = { szse_nq_phase = 0 } szse_dn_refresh_effect = yes szse_dn_deploy_effect = yes }
+ } }
+}
+
+ } }
+}
+szse_nq_send = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+ szse_nq_phase = 1 exists = var:szse_nq_target exists = var:szse_nq_hq
+ var:szse_reg_restricted >= var:szse_nq_amount
+ NOT = { has_variable = szse_dn_quarantined }
+} } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+ szse_nq_phase = 1 exists = var:szse_nq_target exists = var:szse_nq_hq
+ var:szse_reg_restricted >= var:szse_nq_amount
+ NOT = { has_variable = szse_dn_quarantined }
+} } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_send_effect = yes } }
+ } }
+}
+szse_nq_dispatch = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+ szse_nq_phase = 2 exists = var:szse_nq_target
+ var:szse_nq_target = { is_under_construction = no }
+ var:szse_reg_restricted >= var:szse_nq_amount szse_dn_available >= var:szse_nq_amount
+ NOT = { has_variable = szse_dn_quarantined }
+} } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+ szse_nq_phase = 2 exists = var:szse_nq_target
+ var:szse_nq_target = { is_under_construction = no }
+ var:szse_reg_restricted >= var:szse_nq_amount szse_dn_available >= var:szse_nq_amount
+ NOT = { has_variable = szse_dn_quarantined }
+} } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  scope:szse_cap_target = { var:szse_registry_entry = { set_variable = { name = szse_nq_phase value = 3 } } }
+ } }
+}
+szse_nq_accept = { scope = country saved_scopes = { szse_nq_country szse_nq_building szse_nq_investor }
+ is_valid = { is_ai = no always = no has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ has_variable = szse_nq_busy
+ exists = scope:szse_nq_country exists = scope:szse_nq_building exists = scope:szse_nq_investor
+ var:szse_nq_busy = {
+  has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+  OR = { szse_nq_phase = 2 szse_nq_phase = 3 }
+  exists = var:szse_reg_company var:szse_reg_company = { owner = scope:szse_nq_country }
+  # The queue row itself proves a native project exists. The building-level
+  # is_under_construction trigger can lag/omit queued private projects, so it
+  # must not veto a receipt whose site and actual investor both match.
+  var:szse_nq_target = scope:szse_nq_building var:szse_nq_hq = scope:szse_nq_investor
+ }
+ }
+ effect = { if = { limit = { is_ai = no always = no has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ has_variable = szse_nq_busy
+ exists = scope:szse_nq_country exists = scope:szse_nq_building exists = scope:szse_nq_investor
+ var:szse_nq_busy = {
+  has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+  OR = { szse_nq_phase = 2 szse_nq_phase = 3 }
+  exists = var:szse_reg_company var:szse_reg_company = { owner = scope:szse_nq_country }
+  # The queue row itself proves a native project exists. The building-level
+  # is_under_construction trigger can lag/omit queued private projects, so it
+  # must not veto a receipt whose site and actual investor both match.
+  var:szse_nq_target = scope:szse_nq_building var:szse_nq_hq = scope:szse_nq_investor
+ }
+ }
+  save_scope_as = szse_nq_country
+  save_temporary_scope_as = szse_eval_country
+  var:szse_nq_busy = {
+   var:szse_reg_company = { save_temporary_scope_as = szse_eval_company }
+   szse_nq_accept_effect = yes
+  }
+ } }
+}
+szse_nq_diagnose = { scope = country saved_scopes = { szse_nq_country szse_nq_building szse_nq_investor }
+ is_valid = { always = yes }
+ effect = { if = { limit = { is_ai = no }
+  save_scope_as = szse_nq_diag_country
+  set_variable = { name = szse_nq_diag_day value = game_date }
+  set_variable = { name = szse_nq_diag_adapter value = 0 }
+  set_variable = { name = szse_nq_diag_busy value = 0 }
+  set_variable = { name = szse_nq_diag_scopes value = 0 }
+  set_variable = { name = szse_nq_diag_ticket value = 0 }
+  set_variable = { name = szse_nq_diag_company value = 0 }
+  set_variable = { name = szse_nq_diag_site value = 0 }
+  set_variable = { name = szse_nq_diag_hq value = 0 }
+  set_variable = { name = szse_nq_diag_cash value = 0 }
+  set_variable = { name = szse_nq_diag_level value = 0 }
+  if = { limit = { has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2 }
+   set_variable = { name = szse_nq_diag_adapter value = 1 } }
+  if = { limit = { exists = scope:szse_nq_building exists = scope:szse_nq_investor }
+   set_variable = { name = szse_nq_diag_scopes value = 1 } }
+  if = { limit = { has_variable = szse_nq_busy }
+   set_variable = { name = szse_nq_diag_busy value = 1 }
+   var:szse_nq_busy = {
+    if = { limit = { has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+      OR = { szse_nq_phase = 2 szse_nq_phase = 3 } }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_ticket value = 1 } } }
+    if = { limit = { exists = var:szse_reg_company var:szse_reg_company = { owner = scope:szse_nq_diag_country } }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_company value = 1 } } }
+    if = { limit = { exists = scope:szse_nq_building var:szse_nq_target = scope:szse_nq_building }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_site value = 1 } } }
+    if = { limit = { exists = scope:szse_nq_investor var:szse_nq_hq = scope:szse_nq_investor }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_hq value = 1 } } }
+    if = { limit = { var:szse_reg_issuer_cash >= var:szse_nq_amount
+      var:szse_reg_restricted >= var:szse_nq_amount szse_dn_available >= var:szse_nq_amount }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_cash value = 1 } } }
+    if = { limit = { exists = var:szse_nq_target var:szse_nq_target.level = var:szse_nq_level_before }
+     scope:szse_nq_diag_country = { set_variable = { name = szse_nq_diag_level value = 1 } } }
+   }
+  }
+ } }
+}
+szse_nq_timeout = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ scope:szse_cap_target = { var:szse_registry_entry = { OR = { szse_nq_phase = 2 szse_nq_phase = 3 } } } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ scope:szse_cap_target = { var:szse_registry_entry = { OR = { szse_nq_phase = 2 szse_nq_phase = 3 } } } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_timeout_effect = yes } }
+ } }
+}
+szse_nq_recover = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2 szse_nq_phase = 3
+ } } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+ has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2 szse_nq_phase = 3
+ } } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_timeout_effect = yes } }
+ } }
+}
+szse_nq_clear_stale = { scope = country saved_scopes = { szse_cap_target szse_nq_hq szse_nq_building szse_nq_investor szse_nq_investor_company }
+ is_valid = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+  szse_nq_phase = 4 has_variable = szse_dn_quarantined
+  exists = var:szse_nq_target var:szse_nq_target = { is_under_construction = no }
+ } } }
+ effect = { if = { limit = { always = no is_ai = no exists = scope:szse_cap_target
+ scope:szse_cap_target = { owner = root exists = var:szse_registry_entry }
+ has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2
+ scope:szse_cap_target = { var:szse_registry_entry = {
+  szse_nq_phase = 4 has_variable = szse_dn_quarantined
+  exists = var:szse_nq_target var:szse_nq_target = { is_under_construction = no }
+ } } }
+  save_scope_as = szse_nq_country
+  scope:szse_cap_target = { save_temporary_scope_as = szse_eval_company }
+  save_temporary_scope_as = szse_eval_country
+  scope:szse_cap_target = { var:szse_registry_entry = { szse_nq_clear_stale_effect = yes } }
+ } }
+}
+szse_nq_sent = { scope = company
+ is_shown = { exists = var:szse_registry_entry var:szse_registry_entry = { OR = { szse_nq_phase = 2 szse_nq_phase = 3 } } }
+}
+szse_nq_dispatchable = { scope = company
+ is_shown = { exists = var:szse_registry_entry var:szse_registry_entry = {
+  OR = { szse_nq_phase = 2 szse_nq_phase = 3 }
+  exists = var:szse_nq_target var:szse_nq_target = { is_under_construction = no }
+  NOT = { has_variable = szse_dn_quarantined }
+ } }
+}
+szse_nq_enabled = { scope = country is_shown = { has_variable = szse_nq_input_adapter var:szse_nq_input_adapter = 2 } }
+szse_nq_prepared = { scope = company is_shown = { exists = var:szse_registry_entry
+ var:szse_registry_entry = { has_variable = szse_nq_ticket_version var:szse_nq_ticket_version = 2
+  exists = var:szse_nq_target OR = { szse_nq_phase = 2 szse_nq_phase = 3 } } } }
+szse_nq_waiting = { scope = company is_shown = { exists = var:szse_registry_entry
+ var:szse_registry_entry = { szse_nq_phase = 3 } } }
+szse_nq_quarantined = { scope = company is_shown = { exists = var:szse_registry_entry
+ var:szse_registry_entry = { szse_nq_phase = 4 has_variable = szse_dn_quarantined } } }

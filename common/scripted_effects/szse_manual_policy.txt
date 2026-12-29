@@ -1,0 +1,195 @@
+﻿szse_mp_initialize_effect = { if = { limit = { NOT = { has_variable = szse_mp_input } } set_variable = { name = szse_mp_input value = 0 }
+set_variable = { name = szse_mp_decimal value = 0 }
+set_variable = { name = szse_mp_places value = 0 }
+ } }
+szse_mp_clear_effect = { szse_mp_initialize_effect = yes
+set_variable = { name = szse_mp_input value = 0 }
+set_variable = { name = szse_mp_decimal value = 0 }
+set_variable = { name = szse_mp_places value = 0 }
+
+}
+szse_mp_dot_effect = { szse_mp_initialize_effect = yes
+set_variable = { name = szse_mp_decimal value = 1 }
+
+}
+szse_mp_restore_effect = { szse_mp_initialize_effect = yes
+set_variable = { name = szse_mp_input value = szse_banking_policy_rate }
+set_variable = { name = szse_mp_decimal value = 1 }
+set_variable = { name = szse_mp_places value = 2 }
+
+}
+szse_mp_apply_effect = { szse_mp_initialize_effect = yes
+szse_banking_policy_initialize_effect = yes
+if = { limit = { szse_mp_input_valid = yes } set_variable = { name = szse_banking_draft_policy_rate value = var:szse_mp_input } }
+}
+szse_mp_back_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_places = 2 }
+ set_variable = { name = szse_mp_input value = { value = var:szse_mp_input multiply = 10 floor = yes divide = 10 } }
+ set_variable = { name = szse_mp_places value = 1 }
+} else_if = { limit = { var:szse_mp_places = 1 }
+ set_variable = { name = szse_mp_input value = { value = var:szse_mp_input floor = yes } }
+ set_variable = { name = szse_mp_places value = 0 }
+} else_if = { limit = { var:szse_mp_decimal = 1 }
+ set_variable = { name = szse_mp_decimal value = 0 }
+} else = { set_variable = { name = szse_mp_input value = { value = var:szse_mp_input divide = 10 floor = yes } } }
+}
+szse_mp_0_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 0 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.00 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.00 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_1_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 1 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.10 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.01 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_2_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 2 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.20 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.02 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_3_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 3 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.30 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.03 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_4_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 4 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.40 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.04 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_5_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 5 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.50 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.05 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_6_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 6 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.60 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.06 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_7_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 7 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.70 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.07 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_8_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 8 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.80 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.08 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}
+szse_mp_9_effect = { szse_mp_initialize_effect = yes
+if = { limit = { var:szse_mp_decimal = 0 }
+ set_variable = { name = szse_mp_next value = { value = var:szse_mp_input multiply = 10 add = 9 } }
+
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+ }
+} else_if = { limit = { var:szse_mp_places < 2 }
+ if = { limit = { var:szse_mp_places = 0 } set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.90 } }
+ }
+ else = { set_variable = { name = szse_mp_next value = { value = var:szse_mp_input add = 0.09 } }
+ }
+ if = { limit = { var:szse_mp_next <= 30 } set_variable = { name = szse_mp_input value = var:szse_mp_next }
+
+ change_variable = { name = szse_mp_places add = 1 } }
+}
+}

@@ -1,0 +1,7 @@
+﻿szse_calendar_month_days = {
+    value = 31
+    if = { limit = { month = 1 } value = 28 }
+    else_if = { limit = { OR = { month = 3 month = 5 month = 8 month = 10 } } value = 30 }
+}
+szse_calendar_delay = { value = szse_calendar_month_days subtract = szse_fin_day_in_month add = 1 }
+szse_calendar_due = { value = game_date add = szse_calendar_delay }

@@ -1,0 +1,237 @@
+# ==============================================================================
+# Stock Exchange Expansion - 12 Victorian Financial Chronicle Events Dispatcher
+# Ultra-low-memory design:
+# - Runs ONCE per month for the player ONLY (zero AI checks, zero new containers).
+# - All cooldowns use auto-expiring native timed variables (zero save bloat).
+# - Every cash transfer is 100% double-entry real-cash conserving.
+# ==============================================================================
+
+# Helper: Safely nudge domestic market mood (clamped 5..95)
+szse_story_nudge_mood_effect = {
+	if = {
+		limit = { has_variable = szse_auto_company_mood }
+		change_variable = { name = szse_auto_company_mood add = $COMP$ }
+		clamp_variable = { name = szse_auto_company_mood min = 5 max = 95 }
+	}
+	if = {
+		limit = { has_variable = szse_auto_household_mood }
+		change_variable = { name = szse_auto_household_mood add = $HOUSE$ }
+		clamp_variable = { name = szse_auto_household_mood min = 5 max = 95 }
+	}
+}
+
+# Helper: Real-cash transfer from State securities account -> native investment_pool
+szse_story_state_to_inv_pool_effect = {
+	if = {
+		limit = { has_variable = szse_state_cash var:szse_state_cash >= $AMT$ }
+		change_variable = { name = szse_state_cash subtract = $AMT$ }
+		add_investment_pool = $AMT$
+	}
+}
+
+# Helper: Real-cash transfer from Company securities pool -> Bank 1 reserves & equity via fair NAV recap (£1B safe!)
+szse_story_company_to_b1_effect = {
+	if = {
+		limit = { has_variable = szse_company_cash var:szse_company_cash >= $AMT$ szse_banking_b1_valid = yes }
+		change_variable = { name = szse_company_cash subtract = $AMT$ }
+		save_temporary_scope_value_as = { name = eq_st value = 0 }
+		save_temporary_scope_value_as = { name = eq_co value = $AMT$ }
+		szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
+	}
+}
+
+# Helper: Real-cash transfer from State securities account -> Bank 1 reserves & state deposits (balanced & £1B safe!)
+szse_story_state_to_b1_deposit_effect = {
+	save_temporary_scope_value_as = { name = st_b1_cap value = { value = 1000000000 subtract = $AMT$ min = 0 } }
+	if = {
+		limit = { has_variable = szse_state_cash var:szse_state_cash >= $AMT$ szse_banking_b1_valid = yes has_variable = szse_banking_b1_state_deposits var:szse_banking_b1_reserves <= scope:st_b1_cap }
+		change_variable = { name = szse_state_cash subtract = $AMT$ }
+		change_variable = { name = szse_banking_b1_reserves add = $AMT$ }
+		change_variable = { name = szse_banking_b1_state_deposits add = $AMT$ }
+	}
+}
+
+# Monthly Financial Chronicle Dispatcher (Player only, 300-day global pacing)
+szse_ext_story_events_month_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = szse_schema_version
+			NOT = { has_variable = szse_story_global_cd }
+			OR = {
+				szse_story_listed_count >= 1
+				szse_ext_bank_building_levels >= 1
+				szse_fex_market_count >= 1
+			}
+		}
+		random_list = {
+			# Quiet month weight (keeps events fresh & immersive, ~1 every 12-18 months)
+			55 = {}
+
+			# 1. Railway Mania
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_1 }
+					has_technology_researched = railways
+					szse_story_listed_count >= 1
+					szse_halt_market_open = yes
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_1 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.1 days = 5 }
+			}
+
+			# 2. The Bucket Shop Scandal
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_2 }
+					szse_story_listed_count >= 1
+					szse_ext_reg_law < 3
+					szse_auto_household_mood_display >= 52
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_2 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.2 days = 6 }
+			}
+
+			# 3. Insider Telegraph Scandal
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_3 }
+					szse_story_listed_count >= 2
+					OR = {
+						has_technology_researched = electric_telegraph
+						has_technology_researched = central_banking
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_3 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.3 days = 7 }
+			}
+
+			# 4. The Bankers' Syndicate
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_4 }
+					szse_ext_bank_building_levels >= 3
+					szse_banking_b1_valid = yes
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_4 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.4 days = 4 }
+			}
+
+			# 5. Clerks on the Trading Floor
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_5 }
+					szse_story_listed_count >= 2
+					average_sol >= 12
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_5 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.5 days = 8 }
+			}
+
+			# 6. Workers Protest Speculation
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_6 }
+					szse_story_listed_count >= 1
+					OR = {
+						szse_ext_stamp_tax = 0
+						szse_fe_bubble_days > 0
+						szse_fe_debt_days > 0
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_6 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.6 days = 6 }
+			}
+
+			# 7. Wartime Patriotic Bond Rally
+			18 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_7 }
+					is_at_war = yes
+					has_variable = szse_bond_schema
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 270 }
+				set_variable = { name = szse_story_cd_7 value = 1 days = 1825 }
+				trigger_event = { id = szse_story.7 days = 3 }
+			}
+
+			# 8. Foreign Sovereign Default Shockwave
+			12 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_8 }
+					szse_fex_market_count >= 1
+					NOT = { has_law = law_type:law_isolationism }
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_8 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.8 days = 5 }
+			}
+
+			# 9. Gold Rush & Bullion Inflow
+			10 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_9 }
+					OR = {
+						szse_ext_monetary_std = 1
+						szse_ext_monetary_std = 2
+						gdp >= 20000000
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_9 value = 1 days = 2555 }
+				trigger_event = { id = szse_story.9 days = 9 }
+			}
+
+			# 10. Foreign ADR Roadshow
+			14 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_10 }
+					OR = {
+						szse_fex_adr_listed_count >= 1
+						szse_ext_portfolio_open = 1
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_10 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.10 days = 6 }
+			}
+
+			# 11. Offshore Bear Raid
+			14 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_11 }
+					szse_story_listed_count >= 1
+					szse_halt_market_open = yes
+					OR = {
+						szse_ext_portfolio_open = 1
+						szse_fe_bubble_days > 0
+						szse_auto_company_mood_display >= 58
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 300 }
+				set_variable = { name = szse_story_cd_11 value = 1 days = 2190 }
+				trigger_event = { id = szse_story.11 days = 4 }
+			}
+
+			# 12. The World Financial Congress
+			14 = {
+				trigger = {
+					NOT = { has_variable = szse_story_cd_12 }
+					OR = {
+						szse_ext_wfc_score >= 55
+						AND = { gdp >= 80000000 szse_story_listed_count >= 3 }
+					}
+				}
+				set_variable = { name = szse_story_global_cd value = 1 days = 330 }
+				set_variable = { name = szse_story_cd_12 value = 1 days = 2920 }
+				trigger_event = { id = szse_story.12 days = 10 }
+			}
+		}
+	}
+}

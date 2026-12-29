@@ -1,0 +1,3 @@
+﻿szse_mp_current_rate_valid = { has_variable = szse_banking_policy_rate var:szse_banking_policy_rate >= 0 var:szse_banking_policy_rate <= 30 var:szse_banking_policy_rate = { value = var:szse_banking_policy_rate multiply = 100 floor = yes divide = 100 } }
+szse_mp_draft_rate_valid = { has_variable = szse_banking_draft_policy_rate var:szse_banking_draft_policy_rate >= 0 var:szse_banking_draft_policy_rate <= 30 var:szse_banking_draft_policy_rate = { value = var:szse_banking_draft_policy_rate multiply = 100 floor = yes divide = 100 } }
+szse_mp_input_valid = { has_variable = szse_mp_input var:szse_mp_input >= 0 var:szse_mp_input <= 30 var:szse_mp_input = { value = var:szse_mp_input multiply = 100 floor = yes divide = 100 } }

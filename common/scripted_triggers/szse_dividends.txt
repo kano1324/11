@@ -1,0 +1,28 @@
+﻿szse_div_can_pay = {
+    # Pooled-profit receipt cash is required; HQ profit supplies only eligibility/weight.
+    szse_pd_cash > 0 szse_pd_cb_fresh = 1
+    szse_pd_cb_blocked = 0 szse_pd_bank_blocked = 0
+    szse_cap_live = yes szse_cap_book_valid = yes
+    var:szse_reg_listed = 1 var:szse_cap_status = 3
+    var:szse_reg_shares > 0 var:szse_cap_price > 0
+    var:szse_reg_company = {
+        has_variable = szse_fin_h_0_profit
+        has_variable = szse_fin_h_0_valid
+        has_variable = szse_fin_h_0_end_month
+        var:szse_fin_h_0_valid = 1
+        var:szse_fin_h_0_end_month = szse_fin_month_key
+        var:szse_fin_h_0_profit > 0
+    }
+    OR = { NOT = { has_variable = szse_div_last_month }
+        var:szse_div_last_month < szse_fin_month_key }
+    szse_div_per_share >= 0.01 szse_div_total > 0
+    szse_div_per_share <= var:szse_cap_price
+    szse_cap_price_raw_base > 0
+    szse_pd_div_cash >= szse_div_total
+    OR = {
+        NOT = { has_variable = szse_tr_order_schema }
+        AND = { has_variable = szse_tr_order_schema var:szse_tr_order_status != 1 }
+        szse_tr_funds_valid = yes
+    }
+}
+# Pooled owner-profit distribution adapter v2

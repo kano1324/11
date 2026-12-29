@@ -1,0 +1,696 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Layer 3 (Complete & Low-Memory):
+# Dynamic Yield Curve, 5 Bond Modes (incl. True Consols & Customs-Backed),
+# Bidirectional Secondary Market (Buyback & Sell), Forward/Reverse OMO,
+# Compact 4-Scalar Repo, In-Place Debt Swap, Haircut & Vulture Distressed Buy.
+#
+# Memory design:
+# - ZERO new script_containers, ZERO new lists.
+# - Scans active szse_scan_sv_lots / szse_scan_sv_holdings indexes.
+# - Temporary math uses save_temporary_scope_value_as (0 persistent RAM).
+# ==============================================================================
+
+# Bond issuance mode:
+# 0 = Standard Sovereign Bond
+# 1 = Patriotic War Bond
+# 2 = Imperial Consols (True Perpetual: interest-only, auto-rolling maturity)
+# 3 = Infrastructure Special Bond
+# 4 = Customs-Backed Foreign Bond (lower coupon, forced arrears service + radicalism)
+szse_ext_bond_mode_display = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_bond_mode } value = var:szse_ext_bond_mode }
+}
+
+szse_ext_customs_pledged = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_customs_pledged } value = var:szse_ext_customs_pledged }
+}
+
+# Sovereign credit / structural risk premium adjustment (percentage points)
+szse_ext_sovereign_risk_adj = {
+	value = 0
+	add = szse_ext_perm_expropriation_risk
+	if = { limit = { szse_ext_capital_controls_active = 1 } add = 2.0 }
+	if = { limit = { szse_ext_discount_count > 0 } add = 0.75 }
+	if = { limit = { szse_ext_treaty_law_commitment_count > 0 } subtract = 0.60 }
+	if = { limit = { szse_ext_charter_count > 0 } subtract = 0.40 }
+	if = { limit = { szse_ext_free_zone_count > 0 } subtract = 0.35 }
+	if = { limit = { szse_ext_treaty_prohibit_global_count > 0 } add = 0.50 }
+	if = { limit = { has_modifier = szse_ext_moratorium_credit_hit } add = 1.50 }
+	if = { limit = { has_modifier = szse_ext_haircut_stigma } add = 2.00 }
+	subtract = szse_ext_bank_infra_discount
+	if = { limit = { szse_ext_monetary_std = 1 } subtract = 0.80 }
+	else_if = { limit = { szse_ext_monetary_std = 2 } subtract = 0.40 }
+	if = { limit = { szse_ext_reg_law = 2 } subtract = 0.40 }
+	else_if = { limit = { szse_ext_reg_law = 3 } subtract = 1.00 }
+	if = { limit = { has_modifier = szse_ext_v10_infl_t3 } add = 3.50 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t2 } add = 1.50 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t1 } add = 0.50 }
+	# v1.1 Deep Coupling: Hegemony, Monetary Union, Magnates, FX & Capital Strike
+	if = { limit = { has_modifier = szse_ext_v11_reserve_hegemon } subtract = 0.80 }
+	if = { limit = { has_modifier = szse_ext_v11_monetary_union_leader } subtract = 0.45 }
+	else_if = { limit = { has_modifier = szse_ext_v11_monetary_union_member } subtract = 0.30 }
+	if = { limit = { OR = { szse_v11_has_banking_dynasty = 1 szse_v11_has_central_banker = 1 } } subtract = 0.50 }
+	if = { limit = { szse_v11_fx_policy = 2 } subtract = 0.35 }
+	else_if = { limit = { szse_v11_fx_policy = 1 } add = 0.60 }
+	if = { limit = { has_modifier = szse_ext_v11_capital_strike } add = 1.20 }
+	# v1.2 YCC Peg Collapse credibility penalty
+	if = { limit = { has_modifier = szse_ext_v12_ycc_collapse } add = 3.00 }
+	min = -2.8
+	max = 12.0
+}
+
+# Dynamic 1-Year Short-End Yield
+szse_ext_bond_rate_1y = {
+	value = 3
+	if = { limit = { has_variable = szse_banking_policy_rate } value = szse_banking_policy_rate }
+	add = { value = szse_bond_ratio multiply = 0.035 }
+	add = { value = szse_bond_reputation multiply = 0.80 }
+	add = { value = szse_ext_sovereign_risk_adj multiply = 0.60 }
+	if = { limit = { szse_fe_debt_days > 0 } add = 2.0 }
+	if = { limit = { szse_fe_bubble_days > 0 } add = 1.0 }
+	min = 1.5
+	max = 20
+}
+
+# O(1) cached competitiveness score (refreshed monthly; eliminates 60-FPS company list scans on Bonds UI!)
+szse_ext_comp_fast = {
+	value = 50
+	if = { limit = { has_variable = szse_ext_cached_comp } value = var:szse_ext_cached_comp }
+}
+
+# Dynamic 5-Year Medium-End Yield (partially pulled down ONLY by realized YCC cut!)
+szse_ext_bond_rate_5y = {
+	value = szse_ext_bond_rate_1y
+	multiply = 0.50
+	add = {
+		value = 3.2
+		add = { value = szse_bond_ratio multiply = 0.055 }
+		add = { value = 50 subtract = szse_ext_comp_fast multiply = 0.035 }
+		add = szse_bond_reputation
+		add = szse_ext_sovereign_risk_adj
+		multiply = 0.50
+	}
+	if = {
+		limit = { szse_v12_ycc_active = 1 szse_v12_ycc_effective_cut > 0 }
+		subtract = { value = szse_v12_ycc_effective_cut multiply = 0.50 }
+	}
+	min = 1.8
+	max = 20
+}
+
+# Natural (Uncapped Market) 10-Year Benchmark Yield
+szse_ext_bond_rate_10y_natural = {
+	value = 3.6
+	add = { value = szse_bond_ratio multiply = 0.06 }
+	add = { value = 50 subtract = szse_ext_comp_fast multiply = 0.04 }
+	add = szse_bond_reputation
+	add = szse_ext_sovereign_risk_adj
+	add = szse_ext_war_yield_penalty
+	# Optional zero-error REO macro-stress yield surcharge
+	if = {
+		limit = { has_variable = reo_credit_tier }
+		if = { limit = { var:reo_credit_tier <= 0 } add = 3.0 }
+		else_if = { limit = { var:reo_credit_tier <= 1 } add = 1.2 }
+	}
+	if = {
+		limit = { has_variable = reo_inflation_index }
+		if = { limit = { var:reo_inflation_index > 35 } add = 2.0 }
+		else_if = { limit = { var:reo_inflation_index > 20 } add = 0.8 }
+	}
+	min = 2.0
+	max = 20
+}
+
+# Effective 10-Year Long-End Benchmark Yield:
+# natural - (natural - target) * achieved_ratio (0 suppression if no real bonds purchased!)
+szse_ext_bond_rate_10y = {
+	value = szse_ext_bond_rate_10y_natural
+	if = {
+		limit = { szse_v12_ycc_active = 1 szse_v12_ycc_effective_cut > 0 }
+		subtract = szse_v12_ycc_effective_cut
+	}
+	min = 2.0
+	max = 20
+}
+
+# Dynamic 30-Year Ultra-Long Yield (65% pass-through from realized 10Y YCC cut, retaining 35% steepness)
+szse_ext_bond_rate_30y = {
+	value = szse_ext_bond_rate_10y
+	add = 0.85
+	add = { value = szse_bond_ratio multiply = 0.015 }
+	if = {
+		limit = { szse_v12_ycc_active = 1 szse_v12_ycc_effective_cut > 0 }
+		add = { value = szse_v12_ycc_effective_cut multiply = 0.35 }
+	}
+	min = 2.2
+	max = 20
+}
+
+szse_ext_yield_curve_spread = {
+	value = szse_ext_bond_rate_10y
+	subtract = szse_ext_bond_rate_1y
+}
+
+szse_ext_yield_curve_inverted = {
+	value = 0
+	if = { limit = { szse_ext_yield_curve_spread < 0 } value = 1 }
+}
+
+# Mode-adjusted effective coupon discount/premium
+szse_ext_bond_mode_rate_adj = {
+	value = 0
+	if = {
+		limit = { szse_ext_bond_mode_display = 1 }
+		value = -1.25
+		subtract = { value = szse_ext_bond_drive_count multiply = 0.25 max = 0.75 }
+	}
+	else_if = {
+		limit = { szse_ext_bond_mode_display = 2 }
+		value = -0.35
+	}
+	else_if = {
+		limit = { szse_ext_bond_mode_display = 3 }
+		value = -0.45
+		if = { limit = { szse_ext_infra_guarantee_count > 0 } subtract = 0.25 }
+	}
+	else_if = {
+		limit = { szse_ext_bond_mode_display = 4 }
+		# Customs-Backed Foreign Bond: sharp coupon reduction via hard revenue pledge
+		value = -2.25
+	}
+}
+
+# --- Telemetry (Compact Scalars) ---
+szse_ext_last_buyback_face = { value = 0 if = { limit = { has_variable = szse_ext_last_buyback_face } value = var:szse_ext_last_buyback_face } }
+szse_ext_last_buyback_paid = { value = 0 if = { limit = { has_variable = szse_ext_last_buyback_paid } value = var:szse_ext_last_buyback_paid } }
+szse_ext_last_omo_paid = { value = 0 if = { limit = { has_variable = szse_ext_last_omo_paid } value = var:szse_ext_last_omo_paid } }
+szse_ext_last_sell_received = { value = 0 if = { limit = { has_variable = szse_ext_last_sell_received } value = var:szse_ext_last_sell_received } }
+szse_ext_last_vulture_face = { value = 0 if = { limit = { has_variable = szse_ext_last_vulture_face } value = var:szse_ext_last_vulture_face } }
+
+# --- Compact 4-Scalar Repo State ---
+szse_ext_repo_principal = { value = 0 if = { limit = { has_variable = szse_ext_repo_principal } value = var:szse_ext_repo_principal } }
+szse_ext_repo_rate = { value = 0 if = { limit = { has_variable = szse_ext_repo_rate } value = var:szse_ext_repo_rate } }
+szse_ext_repo_days = {
+	value = 0
+	if = { limit = { has_variable = szse_ext_repo_due var:szse_ext_repo_due > game_date }
+		value = var:szse_ext_repo_due
+		subtract = game_date
+		min = 0
+	}
+}
+
+# Repo eligibility check: valid active bank holds >= £2,000 in bonds, reserves <= £999.95M, and state cash >= £1,000
+szse_ext_repo_can_open = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_banking_schema
+			has_variable = szse_state_cash
+			szse_ext_repo_principal = 0
+			NOT = { has_variable = szse_ext_repo_cd_t }
+			var:szse_state_cash >= 1000
+			OR = {
+				AND = { szse_banking_b1_valid = yes has_variable = szse_banking_b1_bonds var:szse_banking_b1_bonds >= 2000 var:szse_banking_b1_reserves <= 999950000 }
+				AND = { szse_banking_b2_valid = yes has_variable = szse_banking_b2_bonds var:szse_banking_b2_bonds >= 2000 var:szse_banking_b2_reserves <= 999950000 }
+				AND = { szse_banking_b3_valid = yes has_variable = szse_banking_b3_bonds var:szse_banking_b3_bonds >= 2000 var:szse_banking_b3_reserves <= 999950000 }
+			}
+		}
+		value = 1
+	}
+}
+
+# --- Dynamic Bid-Ask Spread & Slippage-Protected Secondary Pricing (Anti-Arbitrage!) ---
+# Country scope half-spread: 1.5% normal (tightened to 1.2% with Electric Telegraph), 3.0% under crisis/panic/arrears/high fragility
+szse_ext_bond_spread_half = {
+	value = 0.015
+	if = {
+		limit = {
+			OR = {
+				szse_fe_debt_days > 0
+				szse_fe_bubble_days > 0
+				szse_bond_arrears > 0
+				has_modifier = szse_ext_bank_run_panic
+				szse_fr_fragility >= 0.35
+			}
+		}
+		value = 0.03
+	}
+	else_if = {
+		limit = { szse_v13_has_telegraph = 1 }
+		value = 0.012
+	}
+	min = 0.012
+	max = 0.05
+}
+
+# Lot scope: Ask price (when buying / repurchasing / Forward OMO) = PV * (1 + max(buyer_spread, issuer_spread) + large_lot_slippage)
+szse_ext_bond_lot_buy_price = {
+	value = 0.015
+	if = {
+		limit = { exists = var:szse_bond_buyer }
+		value = var:szse_bond_buyer.szse_ext_bond_spread_half
+	}
+	if = {
+		limit = { exists = var:szse_bond_issuer }
+		min = var:szse_bond_issuer.szse_ext_bond_spread_half
+	}
+	if = { limit = { var:szse_bond_principal >= 100000 } add = 0.005 }
+	add = 1
+	multiply = szse_bond_lot_indicative
+	min = 1
+}
+
+# Lot scope: Bid price (when selling / Reverse OMO) = PV * (1 - max(buyer_spread, issuer_spread) - large_lot_slippage)
+szse_ext_bond_lot_sell_price = {
+	value = 0.015
+	if = {
+		limit = { exists = var:szse_bond_buyer }
+		value = var:szse_bond_buyer.szse_ext_bond_spread_half
+	}
+	if = {
+		limit = { exists = var:szse_bond_issuer }
+		min = var:szse_bond_issuer.szse_ext_bond_spread_half
+	}
+	if = { limit = { var:szse_bond_principal >= 100000 } add = 0.005 }
+	multiply = -1
+	add = 1
+	min = 0.90
+	max = 0.99
+	multiply = szse_bond_lot_indicative
+	min = 1
+}
+
+# Domestic Private Pool Secondary Bond Absorption Headroom (4-Gate Strict Risk Control):
+#   1. Bond allocation target gap (target% * total_assets - sovereign_bonds - corp_bonds)
+#   2. Combined equity+bond 90% cap (90% * total_assets - securities - sovereign_bonds - corp_bonds)
+#   3. 5% cash reserve floor (cash - 5% * total_assets)
+#   4. Weekly committed budget ceiling (szse_budget_*_usable)
+szse_ext_company_bond_room = {
+	value = szse_mkt_company_assets
+	max = 900000000
+	multiply = { value = szse_auto_company_bond_target multiply = 0.01 }
+	subtract = szse_bond_company_assets
+	subtract = szse_cb_company_assets
+	min = 0
+	max = {
+		value = szse_mkt_company_assets
+		max = 900000000
+		multiply = 0.90
+		subtract = szse_mkt_company_securities
+		subtract = szse_bond_company_assets
+		subtract = szse_cb_company_assets
+		min = 0
+	}
+	max = { value = szse_company_cash_display subtract = { value = szse_mkt_company_assets max = 900000000 multiply = 0.05 } min = 0 }
+	max = szse_budget_company_usable
+	max = szse_company_cash_display
+	min = 0
+}
+
+szse_ext_household_bond_room = {
+	value = szse_mkt_household_assets
+	max = 900000000
+	multiply = { value = szse_auto_household_bond_target multiply = 0.01 }
+	subtract = szse_bond_household_assets
+	subtract = szse_cb_household_assets
+	min = 0
+	max = {
+		value = szse_mkt_household_assets
+		max = 900000000
+		multiply = 0.90
+		subtract = szse_mkt_household_securities
+		subtract = szse_bond_household_assets
+		subtract = szse_cb_household_assets
+		min = 0
+	}
+	max = { value = szse_household_cash_display subtract = { value = szse_mkt_household_assets max = 900000000 multiply = 0.05 } min = 0 }
+	max = szse_budget_household_usable
+	max = szse_household_cash_display
+	min = 0
+}
+
+# --- Lot-Scope Helper Values (Zero Persistent Variables) ---
+# Dirty settlement prices: Clean Quote (with bid-ask spread & slippage) + Accrued Unpaid Interest
+szse_ext_bond_lot_buy_dirty = {
+	value = szse_ext_bond_lot_buy_price
+	min = 1
+	add = var:szse_bond_owed
+}
+
+szse_ext_bond_lot_sell_dirty = {
+	value = szse_ext_bond_lot_sell_price
+	min = 1
+	add = var:szse_bond_owed
+}
+
+szse_ext_bond_lot_buyback_cost = {
+	value = szse_ext_bond_lot_buy_dirty
+}
+
+szse_ext_buyback_priority = {
+	value = var:szse_bond_principal
+	subtract = szse_bond_lot_indicative
+	add = { value = var:szse_bond_coupon multiply = 100 }
+}
+
+szse_ext_sell_priority = {
+	value = szse_bond_lot_indicative
+	subtract = var:szse_bond_principal
+	add = { value = szse_bond_lot_indicative multiply = 0.01 }
+}
+
+szse_ext_swap_fee = {
+	value = var:szse_bond_principal
+	multiply = 0.02
+	min = 10
+}
+
+szse_ext_vulture_price = {
+	value = var:szse_bond_principal
+	multiply = 0.35
+	min = 10
+}
+
+# --- Bank £1B Cap & Solvency Guards for Lot-Scope Secondary Ops ---
+szse_ext_bb_res_cap = { value = 1000000000 subtract = szse_ext_bond_lot_buyback_cost min = 0 }
+szse_ext_bb_eq_loss = { value = var:szse_bond_principal subtract = szse_ext_bond_lot_buyback_cost min = 0 }
+szse_ext_bb_bank_res_ok = {
+	value = 0
+	if = {
+		limit = {
+			OR = {
+				var:szse_bond_account = 1
+				var:szse_bond_account = 2
+				AND = { var:szse_bond_account = 5 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b1_reserves <= szse_ext_bb_res_cap var:szse_bond_buyer.var:szse_banking_b1_equity > szse_ext_bb_eq_loss }
+				AND = { var:szse_bond_account = 6 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b2_reserves <= szse_ext_bb_res_cap var:szse_bond_buyer.var:szse_banking_b2_equity > szse_ext_bb_eq_loss }
+				AND = { var:szse_bond_account = 7 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b3_reserves <= szse_ext_bb_res_cap var:szse_bond_buyer.var:szse_banking_b3_equity > szse_ext_bb_eq_loss }
+			}
+		}
+		value = 1
+	}
+}
+
+szse_ext_omo_res_cap = { value = 1000000000 subtract = szse_ext_bond_lot_buy_dirty min = 0 }
+szse_ext_omo_eq_loss = { value = var:szse_bond_principal subtract = szse_ext_bond_lot_buy_dirty min = 0 }
+szse_ext_omo_bank_res_ok = {
+	value = 0
+	if = {
+		limit = {
+			exists = var:szse_bond_buyer
+			OR = {
+				AND = { var:szse_bond_account = 5 var:szse_bond_buyer.var:szse_banking_b1_reserves <= szse_ext_omo_res_cap var:szse_bond_buyer.var:szse_banking_b1_equity > szse_ext_omo_eq_loss }
+				AND = { var:szse_bond_account = 6 var:szse_bond_buyer.var:szse_banking_b2_reserves <= szse_ext_omo_res_cap var:szse_bond_buyer.var:szse_banking_b2_equity > szse_ext_omo_eq_loss }
+				AND = { var:szse_bond_account = 7 var:szse_bond_buyer.var:szse_banking_b3_reserves <= szse_ext_omo_res_cap var:szse_bond_buyer.var:szse_banking_b3_equity > szse_ext_omo_eq_loss }
+			}
+		}
+		value = 1
+	}
+}
+
+szse_ext_swap_res_cap = { value = 1000000000 subtract = szse_ext_swap_fee min = 0 }
+szse_ext_swap_bank_res_ok = {
+	value = 0
+	if = {
+		limit = {
+			OR = {
+				var:szse_bond_account = 1
+				var:szse_bond_account = 2
+				AND = { var:szse_bond_account = 5 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b1_reserves <= szse_ext_swap_res_cap }
+				AND = { var:szse_bond_account = 6 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b2_reserves <= szse_ext_swap_res_cap }
+				AND = { var:szse_bond_account = 7 exists = var:szse_bond_buyer var:szse_bond_buyer.var:szse_banking_b3_reserves <= szse_ext_swap_res_cap }
+			}
+		}
+		value = 1
+	}
+}
+
+szse_ext_romo_eq_loss = { value = szse_ext_bond_lot_sell_dirty subtract = var:szse_bond_principal min = 0 }
+szse_ext_romo_bonds_cap = { value = 1000000000 subtract = var:szse_bond_principal min = 0 }
+szse_ext_romo_b1_ready = {
+	value = 0
+	if = {
+		limit = {
+			exists = var:szse_bond_buyer
+			var:szse_bond_buyer = { szse_banking_b1_valid = yes }
+			var:szse_bond_buyer.var:szse_banking_b1_reserves >= szse_ext_romo_min_reserve
+			var:szse_bond_buyer.szse_banking_b1_loan_room >= szse_ext_bond_lot_sell_dirty
+			var:szse_bond_buyer.szse_banking_b1_credit_room >= var:szse_bond_principal
+			var:szse_bond_buyer.var:szse_banking_b1_bonds <= szse_ext_romo_bonds_cap
+			var:szse_bond_buyer.var:szse_banking_b1_equity > szse_ext_romo_eq_loss
+		}
+		value = 1
+	}
+}
+szse_ext_romo_b2_ready = {
+	value = 0
+	if = {
+		limit = {
+			exists = var:szse_bond_buyer
+			var:szse_bond_buyer = { szse_banking_b2_valid = yes }
+			var:szse_bond_buyer.var:szse_banking_b2_reserves >= szse_ext_romo_min_reserve
+			var:szse_bond_buyer.szse_banking_b2_loan_room >= szse_ext_bond_lot_sell_dirty
+			var:szse_bond_buyer.szse_banking_b2_credit_room >= var:szse_bond_principal
+			var:szse_bond_buyer.var:szse_banking_b2_bonds <= szse_ext_romo_bonds_cap
+			var:szse_bond_buyer.var:szse_banking_b2_equity > szse_ext_romo_eq_loss
+		}
+		value = 1
+	}
+}
+szse_ext_romo_b3_ready = {
+	value = 0
+	if = {
+		limit = {
+			exists = var:szse_bond_buyer
+			var:szse_bond_buyer = { szse_banking_b3_valid = yes }
+			var:szse_bond_buyer.var:szse_banking_b3_reserves >= szse_ext_romo_min_reserve
+			var:szse_bond_buyer.szse_banking_b3_loan_room >= szse_ext_bond_lot_sell_dirty
+			var:szse_bond_buyer.szse_banking_b3_credit_room >= var:szse_bond_principal
+			var:szse_bond_buyer.var:szse_banking_b3_bonds <= szse_ext_romo_bonds_cap
+			var:szse_bond_buyer.var:szse_banking_b3_equity > szse_ext_romo_eq_loss
+		}
+		value = 1
+	}
+}
+
+# --- Candidate Checks (Scan Active szse_scan_sv_* Indexes Only!) ---
+szse_ext_has_buyback_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_scan_sv_schema has_variable = szse_state_cash var:szse_state_cash >= 100 }
+		save_temporary_scope_as = szse_ext_bb_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_lots
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_issuer = scope:szse_ext_bb_owner
+					var:szse_bond_buyer = scope:szse_ext_bb_owner
+					OR = {
+						var:szse_bond_account = 1
+						var:szse_bond_account = 2
+						var:szse_bond_account = 5
+						var:szse_bond_account = 6
+						var:szse_bond_account = 7
+					}
+					var:szse_bond_principal >= 1
+					scope:szse_ext_bb_owner.var:szse_state_cash >= szse_ext_bond_lot_buyback_cost
+					szse_ext_bb_bank_res_ok = 1
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+szse_ext_has_omo_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_scan_sv_schema has_variable = szse_banking_schema has_variable = szse_state_cash var:szse_state_cash >= 100 }
+		save_temporary_scope_as = szse_ext_omo_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_lots
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_issuer = scope:szse_ext_omo_owner
+					var:szse_bond_buyer = scope:szse_ext_omo_owner
+					var:szse_bond_account >= 5
+					var:szse_bond_account <= 7
+					var:szse_bond_principal >= 1
+					scope:szse_ext_omo_owner.var:szse_state_cash >= szse_ext_bond_lot_buy_dirty
+					szse_ext_omo_bank_res_ok = 1
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Bidirectional Secondary Sell: State sells a held bond (account 4) to domestic company/household pool
+# Strictly gated by 4-gate private-pool headroom (target gap, 90% cap, 5% cash floor, weekly budget) at dirty price!
+szse_ext_has_sell_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_scan_sv_schema has_variable = szse_company_cash has_variable = szse_household_cash }
+		save_temporary_scope_as = szse_ext_sell_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_holdings
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_buyer = scope:szse_ext_sell_owner
+					var:szse_bond_account = 4
+					var:szse_bond_principal >= 1
+					exists = var:szse_bond_issuer
+					var:szse_bond_issuer = { szse_bond_arrears = 0 }
+					OR = {
+						scope:szse_ext_sell_owner.szse_ext_company_bond_room >= szse_ext_bond_lot_sell_dirty
+						scope:szse_ext_sell_owner.szse_ext_household_bond_room >= szse_ext_bond_lot_sell_dirty
+					}
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Reverse OMO: State sells a performing state-held domestic bond (account 4) to a valid liquid commercial bank
+szse_ext_has_reverse_omo_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_scan_sv_schema has_variable = szse_banking_schema szse_bond_arrears = 0 }
+		save_temporary_scope_as = szse_ext_romo_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_holdings
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_issuer = scope:szse_ext_romo_owner
+					var:szse_bond_buyer = scope:szse_ext_romo_owner
+					var:szse_bond_account = 4
+					var:szse_bond_principal >= 1
+					OR = {
+						szse_ext_romo_b1_ready = 1
+						szse_ext_romo_b2_ready = 1
+						szse_ext_romo_b3_ready = 1
+					}
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Helper for Reverse OMO bank reserve threshold (uses canonical dirty sell price + £1,000 buffer)
+szse_ext_romo_min_reserve = {
+	value = szse_ext_bond_lot_sell_dirty
+	add = 1000
+}
+
+# Debt Swap / Refinancing (Lot scope): domestic bond whose coupon is >= 1.0 pp above its OWN maturity curve yield!
+szse_ext_swap_threshold = {
+	value = szse_bond_lot_yield
+	add = 1.0
+}
+
+szse_ext_has_swap_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_scan_sv_schema has_variable = szse_state_cash szse_bond_arrears = 0 }
+		save_temporary_scope_as = szse_ext_swap_owner
+		if = {
+			limit = {
+				any_in_list = {
+					variable = szse_scan_sv_lots
+					exists = this
+					has_variable = szse_bond_status
+					var:szse_bond_status < 3
+					szse_bond_parties_live = yes
+					var:szse_bond_issuer = scope:szse_ext_swap_owner
+					var:szse_bond_buyer = scope:szse_ext_swap_owner
+					OR = {
+						var:szse_bond_account = 1
+						var:szse_bond_account = 2
+						var:szse_bond_account = 5
+						var:szse_bond_account = 6
+						var:szse_bond_account = 7
+					}
+					var:szse_bond_principal >= 100
+					var:szse_bond_coupon >= szse_ext_swap_threshold
+					scope:szse_ext_swap_owner.var:szse_state_cash >= szse_ext_swap_fee
+					szse_ext_swap_bank_res_ok = 1
+				}
+			}
+			value = 1
+		}
+	}
+}
+
+# Haircut / Restructuring eligibility: in arrears or Debt/GDP >= 80% with active debt
+szse_ext_can_haircut = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = szse_bond_schema
+			szse_bond_active_lots > 0
+			szse_bond_outstanding >= 1000
+			NOT = { has_modifier = szse_ext_haircut_stigma }
+			NOT = { has_variable = szse_v09_default_cd_t }
+			NOT = { has_modifier = szse_ext_v09_orderly_restruct_mod }
+			NOT = { has_modifier = szse_ext_v09_forced_haircut_mod }
+			NOT = { has_modifier = szse_ext_v09_repudiation_pariah }
+			OR = {
+				szse_bond_arrears > 0
+				szse_bond_ratio >= 80
+			}
+		}
+		value = 1
+	}
+}
+
+# Vulture Distressed Foreign Bond Buy: any foreign issuer in global szse_bond_issuers currently in arrears
+szse_ext_has_vulture_candidate = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_schema has_variable = szse_state_cash var:szse_state_cash >= 50 }
+		save_temporary_scope_as = szse_ext_vult_buyer
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = szse_bond_issuers
+					exists = this
+					NOT = { this = scope:szse_ext_vult_buyer }
+					szse_bond_country_live = yes
+					szse_bond_arrears > 0
+					has_variable = szse_scan_sv_schema
+					any_in_list = {
+						variable = szse_scan_sv_lots
+						exists = this
+						has_variable = szse_bond_status
+						var:szse_bond_status < 3
+						szse_bond_parties_live = yes
+						NOT = { var:szse_bond_buyer = scope:szse_ext_vult_buyer }
+						var:szse_bond_buyer = { is_ai = yes }
+						OR = { var:szse_bond_account = 1 var:szse_bond_account = 2 var:szse_bond_account = 3 }
+						var:szse_bond_principal >= 100
+						scope:szse_ext_vult_buyer.var:szse_state_cash >= szse_ext_vulture_price
+					}
+				}
+			}
+			value = 1
+		}
+	}
+}

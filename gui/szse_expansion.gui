@@ -1,0 +1,18 @@
+﻿types szse_expansion_types {
+ type szse_expansion_company = flowcontainer { direction = vertical spacing = 5
+  szse_heading = { text = "SZSE_XP_TITLE" }
+  szse_text = { text = "SZSE_XP_BOUNDARY" }
+  szse_text = { text = "SZSE_XP_COUNT" tooltip = "SZSE_XP_RULE" }
+  szse_text = { text = "SZSE_XP_DATE"
+   visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_assessed_display'), '(CFixedPoint)1')]" }
+  szse_text = { text = "SZSE_XP_DIAGNOSTICS" tooltip = "SZSE_XP_DIAGNOSTICS_TT"
+   visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_assessed_display'), '(CFixedPoint)1')]" }
+  szse_text = { text = "SZSE_XP_RANK_1"
+   visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_1_display'), '(CFixedPoint)1')]" }
+  szse_text = { text = "SZSE_XP_RANK_2"
+   visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_2_display'), '(CFixedPoint)1')]" }
+  szse_text = { text = "SZSE_XP_RANK_3"
+   visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_xp_ready_3_display'), '(CFixedPoint)1')]" }
+ }
+}
+# Reserve safety and readable tables v1

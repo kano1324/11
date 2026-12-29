@@ -1,0 +1,12 @@
+﻿# Building scope. Cache identity includes both market and evaluation day.
+szse_fp_cache_current = {
+ exists = market exists = market.owner
+ market = { save_temporary_scope_as = szse_fp_check_market }
+ market.owner = { has_variable = szse_fp_cache_day var:szse_fp_cache_day = game_date
+  exists = var:szse_fp_cache_market var:szse_fp_cache_market = scope:szse_fp_check_market }
+}
+szse_fp_profit_viable = {
+ exists = scope:szse_eval_record
+ level > 0 weekly_profit > 0 szse_fp_cache_current = yes szse_fp_capacity > 0
+ szse_fp_profit_per_level > szse_fp_min_profit szse_fp_profit_after > szse_fp_min_profit
+}

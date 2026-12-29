@@ -1,0 +1,76 @@
+﻿types szse_trading_types {
+type szse_order_quantity_selector = flowcontainer { direction = vertical spacing = 4
+ szse_text = { text = "SZSE_CAP_ORDER_LOT" }
+ flowcontainer = { direction = horizontal spacing = 4
+button = { using = default_button size = { 124 32 } text = "SZSE_CAP_LOT_100"
+ enabled = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_lot_display'), '(CFixedPoint)100'))]"
+ onclick = "[GetScriptedGui('szse_cap_order_lot_100').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 32 } text = "SZSE_CAP_LOT_1000"
+ enabled = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_lot_display'), '(CFixedPoint)1000'))]"
+ onclick = "[GetScriptedGui('szse_cap_order_lot_1000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 32 } text = "SZSE_CAP_LOT_10000"
+ enabled = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_lot_display'), '(CFixedPoint)10000'))]"
+ onclick = "[GetScriptedGui('szse_cap_order_lot_10000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 124 32 } text = "SZSE_CAP_LOT_1000000"
+ enabled = "[Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_tr_lot_display'), '(CFixedPoint)1000000'))]"
+ onclick = "[GetScriptedGui('szse_cap_order_lot_1000000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+}
+}
+type szse_trading_company = flowcontainer { direction = vertical spacing = 6
+visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3')]"
+szse_heading = { text = "SZSE_CAP_TRADING" }
+szse_text = { text = "SZSE_CAP_TRADING_RULE" }
+szse_text = { text = "SZSE_CAP_TRADING_RESULT" }
+szse_order_quantity_selector = {}
+szse_text = { text = "SZSE_CAP_ORDER_FOUNDER" }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_FOUNDER_BUY"
+enabled = "[GetScriptedGui('szse_cap_order_founder_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_founder_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_FOUNDER_SELL"
+enabled = "[GetScriptedGui('szse_cap_order_founder_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_founder_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_FOUNDER_CANCEL"
+enabled = "[GetScriptedGui('szse_cap_order_founder_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_founder_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+szse_text = { text = "SZSE_CAP_ORDER_STATE" }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_STATE_BUY"
+enabled = "[GetScriptedGui('szse_cap_order_state_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_state_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_STATE_SELL"
+enabled = "[GetScriptedGui('szse_cap_order_state_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_state_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_STATE_CANCEL"
+enabled = "[GetScriptedGui('szse_cap_order_state_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_state_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+szse_text = { text = "SZSE_CAP_ORDER_COMPANY" }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_COMPANY_BUY"
+enabled = "[GetScriptedGui('szse_cap_order_company_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_company_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_COMPANY_SELL"
+enabled = "[GetScriptedGui('szse_cap_order_company_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_company_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_COMPANY_CANCEL"
+enabled = "[GetScriptedGui('szse_cap_order_company_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_company_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+szse_text = { text = "SZSE_CAP_ORDER_HOUSEHOLD" }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_HOUSEHOLD_BUY"
+enabled = "[GetScriptedGui('szse_cap_order_household_buy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_household_buy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_HOUSEHOLD_SELL"
+enabled = "[GetScriptedGui('szse_cap_order_household_sell').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_household_sell').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_HOUSEHOLD_CANCEL"
+enabled = "[GetScriptedGui('szse_cap_order_household_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_household_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+button = { using = default_button size = { 508 34 } text = "SZSE_CAP_ORDER_CANCEL"
+enabled = "[GetScriptedGui('szse_cap_order_cancel').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"
+onclick = "[GetScriptedGui('szse_cap_order_cancel').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cap_target', Company.MakeScope).End)]"  fontsize = 18 }
+}
+type szse_trading_row = szse_card {
+visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3')]"
+szse_heading = { text = "[Company.GetNameNoFormatting]" }
+szse_text = { text = "SZSE_CAP_QUOTE" }
+szse_trading_company = {}
+}
+}
+# Reserve safety and readable tables v1

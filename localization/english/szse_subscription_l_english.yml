@@ -1,0 +1,13 @@
+﻿l_english:
+ SZSE_SUB_TITLE:0 "DEV: primary subscriptions"
+ SZSE_SUB_NOTICE:0 "ISOLATED TEST ECONOMY: £10,000 seed cash and 1,000 founder shares. No treasury, real company, production pool or index connection. £8/share, maximum 500, minimum 400. Checked after 7 days; not a production IPO."
+ SZSE_SUB_START:0 "Initialize isolated book (once)"
+ SZSE_SUB_OVERSUBSCRIBED:0 "Case 1: 600 / 300 / 100 oversubscribed"
+ SZSE_SUB_SHORTFALL:0 "Case 2: 100 / 200 / 0 shortfall"
+ SZSE_SUB_REPEAT:0 "Try settlement / repeat callback"
+ SZSE_SUB_STATUS:0 "Contract [GetPlayer.MakeScope.ScriptValue('szse_sub_serial_display')|0]   Status [GetPlayer.MakeScope.ScriptValue('szse_sub_status_display')|0] (0 idle / 1 frozen / 2 issued / 3 refunded)\nDays left [GetPlayer.MakeScope.ScriptValue('szse_sub_days')|0]   Settlements [GetPlayer.MakeScope.ScriptValue('szse_sub_settlements_display')|0]"
+ SZSE_SUB_ISSUER:0 "Issuer £[GetPlayer.MakeScope.ScriptValue('szse_sub_issuer_cash_display')|0]   Shares [GetPlayer.MakeScope.ScriptValue('szse_sub_total_display')|0]   Founders [GetPlayer.MakeScope.ScriptValue('szse_sub_founder_display')|0]\nThis offer: [GetPlayer.MakeScope.ScriptValue('szse_sub_last_volume_display')|0] shares / £[GetPlayer.MakeScope.ScriptValue('szse_sub_last_proceeds_display')|0]"
+ SZSE_SUB_AUDIT:0 "Audit [GetPlayer.MakeScope.ScriptValue('szse_sub_ok_display')|0] (1 pass)   Total test cash £[GetPlayer.MakeScope.ScriptValue('szse_sub_cash_total_display')|0]"
+ SZSE_SUB_STATE:0 "State: available £[GetPlayer.MakeScope.ScriptValue('szse_sub_state_cash_display')|0] / frozen £[GetPlayer.MakeScope.ScriptValue('szse_sub_state_frozen_display')|0] / shares [GetPlayer.MakeScope.ScriptValue('szse_sub_state_shares_display')|0]"
+ SZSE_SUB_CORP:0 "Corporate: available £[GetPlayer.MakeScope.ScriptValue('szse_sub_corp_cash_display')|0] / frozen £[GetPlayer.MakeScope.ScriptValue('szse_sub_corp_frozen_display')|0] / shares [GetPlayer.MakeScope.ScriptValue('szse_sub_corp_shares_display')|0]"
+ SZSE_SUB_HH:0 "Household: available £[GetPlayer.MakeScope.ScriptValue('szse_sub_hh_cash_display')|0] / frozen £[GetPlayer.MakeScope.ScriptValue('szse_sub_hh_frozen_display')|0] / shares [GetPlayer.MakeScope.ScriptValue('szse_sub_hh_shares_display')|0]"

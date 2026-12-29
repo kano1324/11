@@ -1,0 +1,4 @@
+﻿szse_pool_company_standing_enable = { scope = country is_valid = { has_variable = szse_schema_version has_variable = szse_exchange_open always = no } effect = { } }
+szse_pool_company_standing_disable = { scope = country is_valid = { has_variable = szse_schema_version has_variable = szse_exchange_open always = no } effect = { } }
+szse_pool_household_standing_enable = { scope = country is_valid = { has_variable = szse_schema_version has_variable = szse_exchange_open always = no } effect = { } }
+szse_pool_household_standing_disable = { scope = country is_valid = { has_variable = szse_schema_version has_variable = szse_exchange_open always = no } effect = { } }

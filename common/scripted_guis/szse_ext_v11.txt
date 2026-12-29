@@ -1,0 +1,82 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion v1.1.0 - Scripted GUIs
+# FX Policy (0/1/2), Power Bloc Monetary Union, Campaign Finance,
+# Difficulty Presets (0/1/2) & SWF Smart Auto-Pilot (Stance 4)
+# ==============================================================================
+
+# --- Module A: Exchange Rate Policy (0 = Parity, 1 = Devaluation, 2 = Strong) ---
+szse_ext_v11_fx_set_0 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version }
+	effect = { set_variable = { name = szse_v11_fx_policy value = 0 } szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+szse_ext_v11_fx_set_1 = {
+	scope = country
+	# Gold Standard strictly forbids Competitive Devaluation!
+	is_valid = { is_ai = no has_variable = szse_schema_version NOT = { szse_ext_monetary_std = 1 } }
+	effect = { set_variable = { name = szse_v11_fx_policy value = 1 } szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+szse_ext_v11_fx_set_2 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version szse_bond_arrears = 0 }
+	effect = { set_variable = { name = szse_v11_fx_policy value = 2 } szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+# --- Module A: Power Bloc Monetary Union Toggle ---
+szse_ext_v11_union_toggle = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		is_in_power_bloc = yes
+		is_power_bloc_leader = yes
+		OR = {
+			szse_v11_monetary_union_on = 1
+			szse_bond_arrears = 0
+		}
+	}
+	effect = { szse_ext_v11_toggle_monetary_union_effect = yes }
+}
+
+# --- Module B: Electoral Campaign Finance (Syndicate Donations) ---
+szse_ext_v11_campaign_finance_start = {
+	scope = country
+	is_valid = {
+		is_ai = no
+		has_variable = szse_schema_version
+		NOT = { has_modifier = szse_ext_v11_campaign_finance }
+		NOT = { has_modifier = szse_ext_v11_capital_strike }
+		NOT = { has_variable = szse_v11_campaign_cd_t }
+		NOT = { szse_ext_reg_law = 3 }
+		NOT = { szse_ext_stamp_tax = 2 }
+	}
+	effect = { szse_ext_v11_accept_campaign_finance_effect = yes }
+}
+
+# --- Module D: SWF Stance 4 - Smart Comprehensive Auto-Pilot ---
+szse_ext_swf_set_4 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version }
+	effect = { set_variable = { name = szse_ext_swf_stance value = 4 } }
+}
+
+# --- Module D: 3-Tier Difficulty Presets (0 = Casual, 1 = Standard, 2 = Hardcore) ---
+szse_ext_v11_diff_set_0 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version }
+	effect = { set_variable = { name = szse_v11_difficulty value = 0 } szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+szse_ext_v11_diff_set_1 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version }
+	effect = { set_variable = { name = szse_v11_difficulty value = 1 } szse_ext_v11_sync_fx_instant_effect = yes }
+}
+
+szse_ext_v11_diff_set_2 = {
+	scope = country
+	is_valid = { is_ai = no has_variable = szse_schema_version }
+	effect = { set_variable = { name = szse_v11_difficulty value = 2 } szse_ext_v11_sync_fx_instant_effect = yes }
+}

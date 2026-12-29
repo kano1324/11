@@ -1,0 +1,10 @@
+﻿l_english:
+ SZSE_OFFER_TITLE:0 "Subscription contract preparation"
+ SZSE_OFFER_NOTICE:0 "This section only verifies and stores company and application terms, without payment or issuance. Use Share capital and public issuance above to subscribe. Assets, debt and pledge enforcement remain limited to the stated proxy scope."
+ SZSE_OFFER_PREPARE:0 "Verify and snapshot issuance terms"
+ SZSE_OFFER_SNAPSHOT:0 "Terms [Company.MakeScope.ScriptValue('szse_offer_serial_display')|0]   Application [Company.MakeScope.ScriptValue('szse_offer_generation_display')|0]\nStored in the security record; no payment or issuance implied."
+ SZSE_OFFER_LAB_TITLE:0 "DEV: company-bound subscriptions"
+ SZSE_OFFER_LAB_NOTICE:0 "ISOLATED SAVES ONLY. Reuses the isolated cash book; never issues real shares or pays real company cash. A funding shortfall adds an IPO setback. Changed identity or terms refund immediately without penalizing a new application."
+ SZSE_OFFER_FUNDED:0 "Bind company: paid requests 250 / 100 / 50"
+ SZSE_OFFER_SHORTFALL:0 "Bind company: shortfall 100 / 100 / 0"
+ SZSE_OFFER_LAB_STATE:0 "Bound [GetPlayer.MakeScope.ScriptValue('szse_sub_bound_display')|0]   Terms [GetPlayer.MakeScope.ScriptValue('szse_sub_bound_serial_display')|0]\nOpen binding valid [GetPlayer.MakeScope.ScriptValue('szse_offer_bound_usable')|0] (0 after close)"

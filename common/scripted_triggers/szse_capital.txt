@@ -1,0 +1,82 @@
+﻿szse_cap_book_valid = {
+    has_variable = szse_cap_schema var:szse_cap_schema = 1
+    var:szse_reg_shares > 0 var:szse_reg_shares <= 100000000
+    var:szse_reg_shares = szse_reg_owned_sum
+    var:szse_reg_issuer_cash >= 0 var:szse_reg_restricted >= 0
+    var:szse_reg_restricted <= var:szse_reg_issuer_cash
+    var:szse_cap_founder_cash >= 0
+    OR = { var:szse_reg_listed = 0 var:szse_reg_listed = 1 }
+var:szse_reg_founder >= 0 var:szse_reg_founder = szse_cap_integer_founder var:szse_reg_frozen_founder >= 0 var:szse_reg_frozen_founder <= var:szse_reg_founder
+var:szse_reg_state >= 0 var:szse_reg_state = szse_cap_integer_state var:szse_reg_frozen_state >= 0 var:szse_reg_frozen_state <= var:szse_reg_state
+var:szse_reg_company_shares >= 0 var:szse_reg_company_shares = szse_cap_integer_company var:szse_reg_frozen_company >= 0 var:szse_reg_frozen_company <= var:szse_reg_company_shares
+var:szse_reg_household >= 0 var:szse_reg_household = szse_cap_integer_household var:szse_reg_frozen_household >= 0 var:szse_reg_frozen_household <= var:szse_reg_household
+}
+szse_cap_live = {
+    szse_reg_record_valid = yes var:szse_reg_status = 1
+    exists = var:szse_reg_company exists = var:szse_reg_issuer
+    save_temporary_scope_as = szse_cap_identity
+    var:szse_reg_company = { szse_reg_company_is_current = yes owner = scope:szse_cap_identity.var:szse_reg_issuer var:szse_registry_entry = scope:szse_cap_identity }
+}
+szse_cap_offer_valid = {
+    szse_cap_live = yes szse_cap_book_valid = yes var:szse_reg_listed = 0
+    save_temporary_scope_as = szse_cap_offer_identity
+    var:szse_reg_company = { szse_offer_company_ready = yes
+        var:szse_ipo_generation = scope:szse_cap_offer_identity.var:szse_cap_generation
+        var:szse_ipo_rolls = scope:szse_cap_offer_identity.var:szse_cap_rolls
+        var:szse_ipo_failures = scope:szse_cap_offer_identity.var:szse_cap_failures
+var:szse_ipo_public_share = scope:szse_cap_offer_identity.var:szse_cap_public_share
+var:szse_ipo_discount = scope:szse_cap_offer_identity.var:szse_cap_discount
+var:szse_ipo_expansion_share = scope:szse_cap_offer_identity.var:szse_cap_expansion_share
+var:szse_ipo_guarantee_required = scope:szse_cap_offer_identity.var:szse_cap_guarantee_required
+var:szse_ipo_redisclosure_required = scope:szse_cap_offer_identity.var:szse_cap_redisclosure_required
+    }
+}
+szse_cap_can_disclose = {
+    szse_reg_usable = 1 owner = { szse_offer_country_locked = 0 szse_halt_market_open = yes }
+    var:szse_fin_owned > 0
+    var:szse_registry_entry = { OR = { NOT = { has_variable = szse_cap_schema } AND = { var:szse_cap_status != 1 var:szse_cap_status != 2 var:szse_reg_listed = 0 } } }
+}
+szse_cap_can_queue = {
+    szse_offer_company_ready = yes owner = { szse_offer_country_locked = 0 szse_halt_market_open = yes }
+    var:szse_ipo_guarantee_required = 0
+    var:szse_registry_entry = { szse_cap_live = yes has_variable = szse_cap_schema
+        var:szse_reg_listed = 0 var:szse_cap_price >= 0.01
+        var:szse_cap_status != 1 var:szse_cap_status != 2
+        var:szse_cap_disclosed_generation = prev.var:szse_ipo_generation
+    }
+}
+szse_cap_can_begin = {
+    szse_offer_company_ready = yes
+    owner = { szse_offer_country_locked = 0 szse_halt_market_open = yes }
+    var:szse_ipo_guarantee_required = 0
+    OR = {
+        szse_cap_can_disclose = yes
+        szse_cap_can_queue = yes
+        var:szse_registry_entry = { szse_cap_offer_valid = yes var:szse_cap_status = 1 }
+    }
+}
+szse_cap_can_strategic = {
+    szse_offer_company_ready = yes owner = { szse_offer_country_locked = 0 szse_halt_market_open = yes }
+    var:szse_registry_entry = {
+        szse_cap_offer_valid = yes var:szse_cap_status = 1
+        var:szse_cap_public_share = 0
+        var:szse_cap_minimum > 0 var:szse_cap_minimum <= 33333333300
+        szse_cap_strategic_pounds >= 0.01 szse_cap_strategic_pounds <= 333333333
+        var:szse_reg_issuer = {
+            szse_commit_ready = 1
+            var:szse_state_cash >= prev.szse_cap_strategic_pounds
+            szse_budget_state_deployable >= prev.szse_cap_strategic_pounds
+        }
+    }
+}
+szse_cap_frozen_valid = {
+    has_variable = szse_cap_schema
+    var:szse_cap_schema = 1 var:szse_cap_status = 2 exists = var:szse_reg_issuer
+    save_temporary_scope_as = szse_cap_frozen_check
+var:szse_cap_state_amount >= 0 var:szse_cap_state_amount <= 333333333 var:szse_cap_state_amount = szse_cap_state_cent
+var:szse_reg_issuer = { var:szse_state_cash >= 0 var:szse_state_frozen >= scope:szse_cap_frozen_check.var:szse_cap_state_amount }
+var:szse_cap_company_amount >= 0 var:szse_cap_company_amount <= 333333333 var:szse_cap_company_amount = szse_cap_company_cent
+var:szse_reg_issuer = { var:szse_company_cash >= 0 var:szse_company_frozen >= scope:szse_cap_frozen_check.var:szse_cap_company_amount }
+var:szse_cap_household_amount >= 0 var:szse_cap_household_amount <= 333333333 var:szse_cap_household_amount = szse_cap_household_cent
+var:szse_reg_issuer = { var:szse_household_cash >= 0 var:szse_household_frozen >= scope:szse_cap_frozen_check.var:szse_cap_household_amount }
+}

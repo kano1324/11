@@ -1,0 +1,66 @@
+﻿# Registry scope; month h_0 was closed by the natural-month cache.
+szse_div_observed_profit = { value = var:szse_reg_company.var:szse_fin_h_0_profit }
+# A mature profitable firm returns more cash; a strong growth report retains
+# more for construction. Distress and very small profits conserve liquidity.
+szse_div_ratio = { value = 0.50 subtract = { value = szse_gr_score subtract = 30 min = 0 multiply = 0.006 }
+ min = 0.10 max = 0.50
+ if = { limit = { has_variable = szse_gr_ready var:szse_gr_ready = 1 szse_gr_profit_change < -0.10 } value = 0.10 }
+ if = { limit = { szse_div_observed_profit < 1000 } value = 0.10 } }
+# The observed HQ number is only a sizing signal. A shared country-month
+# budget prevents hundreds of listed firms from draining the native pool.
+szse_div_budget_slice = { value = 0 if = { limit = { var:szse_reg_issuer = {
+ has_variable = szse_div_source_budget_count var:szse_div_source_budget_count > 0
+ has_variable = szse_div_source_budget_initial
+ has_variable = szse_div_source_budget_month var:szse_div_source_budget_month = szse_fin_month_key } }
+ value = { value = var:szse_reg_issuer.var:szse_div_source_budget_initial
+ divide = var:szse_reg_issuer.var:szse_div_source_budget_count } } }
+szse_div_budget_remaining = { value = 0 if = { limit = { var:szse_reg_issuer = {
+ has_variable = szse_div_source_budget_remaining has_variable = szse_div_source_budget_month
+ var:szse_div_source_budget_month = szse_fin_month_key } }
+ value = var:szse_reg_issuer.var:szse_div_source_budget_remaining } }
+szse_div_gross_raw = { value = szse_pd_div_cash max = { value = var:szse_cap_price multiply = 0.0001 multiply = var:szse_reg_shares max = 800000 multiply = 1000 } max = 800000000 min = 0 }
+szse_div_gross = { value = { value = szse_div_gross_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_gross_raw subtract = { value = szse_div_gross_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_proposal_raw = { value = szse_div_gross multiply = szse_div_ratio }
+szse_div_proposal = { value = { value = szse_div_proposal_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_proposal_raw subtract = { value = szse_div_proposal_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_per_share_raw = { value = szse_div_proposal divide = var:szse_reg_shares }
+szse_div_per_share = { value = { value = szse_div_per_share_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_per_share_raw subtract = { value = szse_div_per_share_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_founder_amount_raw = { value = szse_div_per_share multiply = var:szse_reg_founder }
+szse_div_founder_amount = { value = { value = szse_div_founder_amount_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_founder_amount_raw subtract = { value = szse_div_founder_amount_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_state_amount_raw = { value = szse_div_per_share multiply = var:szse_reg_state }
+szse_div_state_amount = { value = { value = szse_div_state_amount_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_state_amount_raw subtract = { value = szse_div_state_amount_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_company_amount_raw = { value = szse_div_per_share multiply = var:szse_reg_company_shares }
+szse_div_company_amount = { value = { value = szse_div_company_amount_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_company_amount_raw subtract = { value = szse_div_company_amount_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_household_amount_raw = { value = szse_div_per_share multiply = var:szse_reg_household }
+szse_div_household_amount = { value = { value = szse_div_household_amount_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_household_amount_raw subtract = { value = szse_div_household_amount_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+# Every recorded share receives the displayed penny-rounded per-share amount.
+# The remaining proposal rounding cash stays in the issuer account.
+szse_div_total = { value = szse_div_founder_amount add = szse_div_state_amount
+ add = szse_div_company_amount add = szse_div_household_amount }
+szse_div_retained = { value = szse_div_gross subtract = szse_div_total min = 0 }
+szse_div_ex_raw = { value = var:szse_div_price_before subtract = { value = var:szse_div_total_plan divide = var:szse_reg_shares } min = 0 }
+szse_div_ex_price = { value = { value = szse_div_ex_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_ex_raw subtract = { value = szse_div_ex_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_div_profit_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = szse_div_observed_profit } } } }
+szse_div_gross_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = szse_div_gross } } } }
+szse_div_ratio_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = { value = szse_div_ratio multiply = 100 } } } } }
+szse_div_proposal_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = szse_div_proposal } } } }
+szse_div_per_share_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = szse_div_per_share } } } }
+szse_div_retained_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema var:szse_reg_shares > 0 var:szse_reg_company = { has_variable = szse_fin_h_0_profit has_variable = szse_fin_h_0_valid var:szse_fin_h_0_valid = 1 has_variable = szse_fin_h_0_end_month var:szse_fin_h_0_end_month = szse_fin_month_key } } value = szse_div_retained } } } }
+szse_div_last_total_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_last_total } value = var:szse_div_last_total } } } }
+szse_div_last_per_share_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_last_per_share } value = var:szse_div_last_per_share } } } }
+szse_div_last_ratio_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_last_ratio } value = { value = var:szse_div_last_ratio multiply = 100 } } } } }
+szse_div_last_retained_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_last_retained } value = var:szse_div_last_retained } } } }
+szse_div_cumulative_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_cumulative } value = var:szse_div_cumulative } } } }
+szse_div_retained_cumulative_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
+    var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema has_variable = szse_div_retained_cumulative } value = var:szse_div_retained_cumulative } } } }
+# Pooled owner-profit distribution adapter v2

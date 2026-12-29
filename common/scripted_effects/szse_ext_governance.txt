@@ -1,0 +1,440 @@
+﻿# ==============================================================================
+# Stock Exchange Expansion - Module 9 & 10 Effects:
+# - State Shareholding Control Actions (20% Dividend Policy, 35% Debt-to-Equity, 51% Strategic Directive)
+# - Sovereign Stabilization Fund Monthly Auto-Operations (Strictly Cash-Conserving!)
+# - 3-Bank Personality Buffs, Building Level Scaling, Window Guidance & Bank Run Crisis
+# ==============================================================================
+
+# --- Module 9A: Company-Level Shareholder Actions (Company Scope) ---
+
+# >=20% Shareholder: Cycle Dividend Policy (0 Balanced -> 1 High Payout -> 2 Retain for Expansion)
+szse_ext_co_cycle_div_policy_effect = {
+	if = {
+		limit = { szse_ext_co_control_tier >= 1 exists = var:szse_registry_entry }
+		var:szse_registry_entry = {
+			if = { limit = { NOT = { has_variable = szse_ext_co_div_policy } } set_variable = { name = szse_ext_co_div_policy value = 1 } }
+			else_if = { limit = { var:szse_ext_co_div_policy = 0 } set_variable = { name = szse_ext_co_div_policy value = 1 } }
+			else_if = { limit = { var:szse_ext_co_div_policy = 1 } set_variable = { name = szse_ext_co_div_policy value = 2 } }
+			else = { set_variable = { name = szse_ext_co_div_policy value = 0 } }
+		}
+	}
+}
+
+# >=35% Shareholder: Debt-to-Equity Buyout (80% Cash Buyout of Company's Bank 1 Loan -> New State Shares)
+# Strictly double-entry balanced for State, Company, and Bank (with 365-day cooldown & £1B cap guard)!
+szse_ext_co_debt_to_equity_effect = {
+	if = {
+		limit = { szse_ext_co_d2e_ready = 1 }
+		save_scope_as = szse_d2e_company
+		owner = { save_scope_as = szse_d2e_owner }
+		var:szse_registry_entry = {
+			var:szse_banking_loan_1 = {
+				save_temporary_scope_value_as = { name = d2e_face value = var:szse_banking_principal }
+				save_temporary_scope_value_as = { name = d2e_pay value = { value = scope:d2e_face multiply = 0.80 floor = yes min = 1 } }
+				save_temporary_scope_value_as = { name = d2e_haircut value = { value = scope:d2e_face subtract = scope:d2e_pay min = 0 } }
+				save_temporary_scope_value_as = { name = d2e_res_cap value = { value = 1000000000 subtract = scope:d2e_pay min = 0 } }
+				if = {
+					limit = {
+						var:szse_banking_status = 1
+						scope:szse_d2e_owner = {
+							szse_banking_b1_valid = yes
+							var:szse_state_cash >= scope:d2e_pay
+							var:szse_banking_b1_loans >= scope:d2e_face
+							var:szse_banking_b1_reserves <= scope:d2e_res_cap
+							var:szse_banking_b1_equity > scope:d2e_haircut
+						}
+					}
+					save_scope_as = szse_d2e_loan
+					# 1. Exact double-entry: ΔAssets (+pay - face = -haircut) == ΔEquity (-haircut); NO truncation!
+					scope:szse_d2e_owner = {
+						change_variable = { name = szse_state_cash subtract = scope:d2e_pay }
+						change_variable = { name = szse_banking_b1_reserves add = scope:d2e_pay }
+						change_variable = { name = szse_banking_b1_loans subtract = scope:d2e_face }
+						change_variable = { name = szse_banking_b1_equity subtract = scope:d2e_haircut }
+						change_variable = { name = szse_banking_b1_loss add = scope:d2e_haircut }
+						if = { limit = { has_variable = szse_banking_active_count var:szse_banking_active_count > 0 } change_variable = { name = szse_banking_active_count subtract = 1 } }
+						if = { limit = { has_variable_list = szse_bh_active } remove_list_variable = { name = szse_bh_active target = scope:szse_d2e_loan } }
+					}
+					# 2. Clear Loan Contract properly (release debt-service reserve + close_day so GC can reclaim!)
+					szse_cr_release_service_effect = yes
+					if = { limit = { has_variable = szse_cr_first_unpaid } remove_variable = szse_cr_first_unpaid }
+					set_variable = { name = szse_cr_stage value = 0 }
+					set_variable = { name = szse_cr_recovery_complete value = 0 }
+					set_variable = { name = szse_banking_principal value = 0 }
+					set_variable = { name = szse_banking_owed value = 0 }
+					set_variable = { name = szse_banking_status value = 2 }
+					set_variable = { name = szse_banking_close_day value = game_date }
+					# 3. Issue Equivalent New Shares strictly within 100M szse_cap_book_valid cap + full mechanical sync & 365d cooldown!
+					scope:szse_d2e_company.var:szse_registry_entry = {
+						if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
+						set_variable = { name = szse_ext_co_d2e_cd_t value = 1 days = 365 }
+						save_temporary_scope_value_as = { name = d2e_sh_room value = { value = 100000000 subtract = var:szse_reg_shares min = 0 } }
+						save_temporary_scope_value_as = { name = d2e_new_sh value = { value = scope:d2e_pay divide = var:szse_cap_price floor = yes min = 0 max = 1000000 max = scope:d2e_sh_room } }
+						if = {
+							limit = { scope:d2e_new_sh >= 1 }
+							change_variable = { name = szse_reg_shares add = scope:d2e_new_sh }
+							change_variable = { name = szse_reg_state add = scope:d2e_new_sh }
+							set_variable = { name = szse_cap_basis value = { value = var:szse_cap_price add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
+							if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+							change_variable = { name = szse_cap_mechanical_revision add = 1 }
+							set_variable = { name = szse_cap_mechanical_day value = game_date }
+							set_variable = { name = szse_cap_mechanical_kind value = 2 }
+							scope:szse_d2e_owner = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# >=51% Absolute Control: State Strategic Expansion Directive (£10,000 State Cash -> Restricted Expansion Cash + HQ Boost)
+szse_ext_co_strategic_directive_effect = {
+	if = {
+		limit = {
+			szse_ext_co_control_tier >= 3
+			exists = var:szse_registry_entry
+			exists = owner
+			owner = { has_variable = szse_state_cash var:szse_state_cash >= 10000 }
+		}
+		owner = { change_variable = { name = szse_state_cash subtract = 10000 } }
+		var:szse_registry_entry = {
+			change_variable = { name = szse_reg_issuer_cash add = 10000 }
+			change_variable = { name = szse_reg_restricted add = 10000 }
+		}
+		if = {
+			limit = { exists = var:szse_fin_hq }
+			var:szse_fin_hq = {
+				add_modifier = { name = szse_ext_state_directive_hq years = 3 }
+			}
+		}
+	}
+}
+
+# --- Module 9B & 10: Monthly Governance, SWF Auto-Pilot, Bank Personality & Bank Run Check ---
+szse_ext_governance_month_effect = {
+	if = {
+		limit = { has_variable = szse_schema_version }
+		save_scope_as = szse_gov_country
+
+		# 1. Count Total Commercial Bank Building Levels (O(states), once per month)
+		set_variable = { name = szse_ext_bank_building_levels value = 0 }
+		every_scope_state = {
+			limit = { is_incorporated = yes }
+			every_scope_building = {
+				limit = { is_building_type = building_szse_commercial_bank }
+				scope:szse_gov_country = { change_variable = { name = szse_ext_bank_building_levels add = prev.level } }
+			}
+		}
+
+		# 2. Apply Per-Company Dividend Policy (ONLY while State still holds >=20% shares; auto-reset if sold below 20%!)
+		if = {
+			limit = { has_variable = szse_reg_schema }
+			every_in_list = {
+				variable = szse_reg_entries
+				limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 has_variable = szse_ext_co_div_policy var:szse_ext_co_div_policy > 0 }
+				save_temporary_scope_value_as = { name = co_div_min_sh value = { value = var:szse_reg_shares multiply = 0.20 } }
+				if = {
+					limit = { OR = { NOT = { has_variable = szse_reg_state } var:szse_reg_state < scope:co_div_min_sh } }
+					set_variable = { name = szse_ext_co_div_policy value = 0 }
+				}
+				else = {
+					# Free cash respects both restricted expansion reserve AND debt-service reserve
+					save_temporary_scope_value_as = { name = co_free_cash value = szse_banking_issuer_free }
+					if = {
+						# Policy 1: High Special Dividend Payout (8% of free cash distributed STRICTLY PRO-RATA to ALL shareholders: State, Founder, Company, Household — zero minority dilution!)
+						limit = { var:szse_ext_co_div_policy = 1 scope:co_free_cash >= 2000 var:szse_reg_shares > 0 }
+						save_temporary_scope_value_as = { name = sp_pool value = { value = scope:co_free_cash multiply = 0.08 max = 200000 floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = sp_sh_k value = { value = var:szse_reg_shares multiply = 0.001 min = 0.001 } }
+						save_temporary_scope_value_as = { name = sp_st value = { value = var:szse_reg_state multiply = 0.001 divide = scope:sp_sh_k multiply = scope:sp_pool floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = sp_fd value = { value = var:szse_reg_founder multiply = 0.001 divide = scope:sp_sh_k multiply = scope:sp_pool floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = sp_co value = { value = var:szse_reg_company_shares multiply = 0.001 divide = scope:sp_sh_k multiply = scope:sp_pool floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = sp_hh value = { value = var:szse_reg_household multiply = 0.001 divide = scope:sp_sh_k multiply = scope:sp_pool floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = sp_tot value = { value = scope:sp_st add = scope:sp_fd add = scope:sp_co add = scope:sp_hh min = 0 } }
+						if = {
+							limit = { scope:sp_tot >= 100 var:szse_reg_issuer_cash >= scope:sp_tot }
+							set_variable = { name = szse_pd_cash_before value = var:szse_reg_issuer_cash }
+							change_variable = { name = szse_reg_issuer_cash subtract = scope:sp_tot }
+							szse_pd_cash_spent_effect = yes
+							if = { limit = { scope:sp_fd >= 1 } change_variable = { name = szse_cap_founder_cash add = scope:sp_fd } }
+							scope:szse_gov_country = {
+								if = { limit = { scope:sp_st >= 1 } change_variable = { name = szse_state_cash add = scope:sp_st } }
+								if = { limit = { scope:sp_co >= 1 } change_variable = { name = szse_company_cash add = scope:sp_co } }
+								if = { limit = { scope:sp_hh >= 1 } change_variable = { name = szse_household_cash add = scope:sp_hh } }
+							}
+						}
+					}
+					else_if = {
+						# Policy 2: Retain & Reinvest (20% of free cash earmarked directly into restricted expansion cash)
+						limit = { var:szse_ext_co_div_policy = 2 scope:co_free_cash >= 2000 }
+						save_temporary_scope_value_as = { name = sp_ret value = { value = scope:co_free_cash multiply = 0.20 max = 100000 floor = yes } }
+						if = {
+							limit = { scope:sp_ret >= 100 }
+							change_variable = { name = szse_reg_restricted add = scope:sp_ret }
+						}
+					}
+				}
+			}
+		}
+
+		# 3. Sovereign Stabilization Fund (SWF) Automated Monthly Stance (Zero Magic Money!)
+		set_variable = { name = szse_ext_swf_last_action value = 0 }
+		set_variable = { name = szse_ext_swf_last_amount value = 0 }
+		if = {
+			limit = { is_ai = no szse_ext_swf_stance > 0 has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+			if = {
+				# Stance 1: Conservative Yield -> Auto-buy safe sovereign bond offer if available
+				limit = { szse_ext_swf_stance = 1 }
+				random_in_global_list = {
+					variable = szse_bond_issuers
+					limit = {
+						exists = this
+						NOT = { this = scope:szse_gov_country }
+						NOT = { has_war_with = scope:szse_gov_country }
+						szse_bond_country_live = yes
+						szse_bond_arrears = 0
+						szse_bond_offer_live = yes
+						szse_bond_offer_remaining >= 10000
+					}
+					save_scope_as = szse_swf_bond_target
+					scope:szse_gov_country = {
+						save_scope_as = szse_bond_buyer
+						set_variable = { name = szse_ext_swf_last_action value = 1 }
+						set_variable = { name = szse_ext_swf_last_amount value = 10000 }
+					}
+					set_variable = { name = szse_bond_pool value = 4 }
+					set_variable = { name = szse_bond_request value = 10000 }
+					szse_bond_subscribe_effect = yes
+				}
+			}
+			else_if = {
+				# Stance 2: Counter-Cyclical Stabilization -> Buyback bonds in panic / Sell bonds in overheating
+				limit = { szse_ext_swf_stance = 2 }
+				if = {
+					limit = { OR = { szse_fe_bubble_days > 0 szse_fe_debt_days > 0 szse_fr_bubble < 30 } szse_ext_has_buyback_candidate = 1 }
+					szse_ext_bond_buyback_effect = yes
+					set_variable = { name = szse_ext_swf_last_action value = 2 }
+					set_variable = { name = szse_ext_swf_last_amount value = szse_ext_last_buyback_paid }
+				}
+				else_if = {
+					limit = { szse_fr_bubble >= 60 szse_ext_has_reverse_omo_candidate = 1 }
+					szse_ext_omo_sell_bank_bond_effect = yes
+					set_variable = { name = szse_ext_swf_last_action value = 2 }
+					set_variable = { name = szse_ext_swf_last_amount value = szse_ext_last_sell_received }
+				}
+			}
+			else_if = {
+				# Stance 3: Industrial Support -> Inject £10k real cash into an under-funded listed company's expansion pool in exchange for new shares
+				limit = { szse_ext_swf_stance = 3 has_variable = szse_reg_schema var:szse_state_cash >= 25000 }
+				ordered_in_list = {
+					variable = szse_reg_entries
+					limit = {
+						has_variable = szse_cap_schema
+						szse_cap_live = yes
+						szse_cap_book_valid = yes
+						var:szse_reg_listed = 1
+						has_variable = szse_cap_price
+						var:szse_cap_price >= 0.10
+						var:szse_cap_price <= 10000
+						var:szse_reg_shares < 90000000
+					}
+					order_by = szse_ext_swf_ind_priority
+					max = 1
+					save_temporary_scope_value_as = { name = swf_new_sh value = { value = 10000 divide = var:szse_cap_price floor = yes min = 0 max = 500000 } }
+					save_temporary_scope_value_as = { name = swf_pay value = { value = scope:swf_new_sh multiply = var:szse_cap_price floor = yes max = 10000 min = 0 } }
+					if = {
+						limit = { scope:swf_new_sh >= 1 scope:swf_pay >= 1 scope:szse_gov_country.var:szse_state_cash >= scope:swf_pay }
+						if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
+						scope:szse_gov_country = {
+							change_variable = { name = szse_state_cash subtract = scope:swf_pay }
+							set_variable = { name = szse_ext_swf_last_action value = 3 }
+							set_variable = { name = szse_ext_swf_last_amount value = scope:swf_pay }
+						}
+						change_variable = { name = szse_reg_issuer_cash add = scope:swf_pay }
+						change_variable = { name = szse_reg_restricted add = scope:swf_pay }
+						change_variable = { name = szse_reg_shares add = scope:swf_new_sh }
+						change_variable = { name = szse_reg_state add = scope:swf_new_sh }
+						set_variable = { name = szse_cap_basis value = { value = var:szse_cap_price add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
+						if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+						change_variable = { name = szse_cap_mechanical_revision add = 1 }
+						set_variable = { name = szse_cap_mechanical_day value = game_date }
+						set_variable = { name = szse_cap_mechanical_kind value = 2 }
+						scope:szse_gov_country = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
+					}
+				}
+			}
+			else_if = {
+				# Stance 4: v1.1.0 Smart Comprehensive Auto-Pilot (Strictly Cash-Conserving!)
+				limit = { szse_ext_swf_stance = 4 }
+				szse_ext_v11_swf_smart_month_effect = yes
+			}
+		}
+
+		# 4. Module 10: Three-Bank Personality Modifiers & Window Guidance Coupling
+		szse_ext_sync_wg_modifiers_instant_effect = yes
+
+		# 5. Bank Run Event Trigger (730-day native timed cooldown, zero spam!)
+		if = {
+			limit = {
+				is_ai = no
+				szse_ext_bank_run_risk = 1
+				NOT = { has_variable = szse_ext_bank_run_cd_t }
+			}
+			remove_variable = szse_ext_bank_run_cd
+			set_variable = { name = szse_ext_bank_run_cd_t value = 1 days = 730 }
+			trigger_event = { id = szse_bank_run.1 }
+		}
+	}
+}
+
+# --- Module 10: Bank Run Crisis Resolution Effects (Strictly Double-Entry Balanced!) ---
+
+# Option A: Emergency Discount Injection (£25k State Cash -> Bank 1 Reserves & State Deposits; £1B safe!)
+szse_ext_bank_run_inject_effect = {
+	if = {
+		limit = { has_variable = szse_banking_schema szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999975000 has_variable = szse_state_cash var:szse_state_cash >= 25000 }
+		change_variable = { name = szse_state_cash subtract = 25000 }
+		change_variable = { name = szse_banking_b1_reserves add = 25000 }
+		change_variable = { name = szse_banking_b1_state_deposits add = 25000 }
+	}
+	add_modifier = { name = szse_ext_bailout_moral_hazard years = 2 }
+}
+
+# Pure O(1) idempotent Window Guidance & Bank Personality modifier sync (safe for instant GUI toggles!)
+szse_ext_sync_wg_modifiers_instant_effect = {
+	remove_modifier = szse_ext_industrial_bank_support
+	if = {
+		limit = { has_variable = szse_banking_schema szse_banking_b2_reserves_display >= 50000 szse_banking_auto_display = 1 }
+		add_modifier = { name = szse_ext_industrial_bank_support }
+	}
+	remove_modifier = szse_ext_merchant_bank_hub
+	if = {
+		limit = { has_variable = szse_banking_schema szse_banking_b3_reserves_display >= 50000 szse_ext_portfolio_open = 1 szse_ext_wg_merchant_cap = 0 }
+		add_modifier = { name = szse_ext_merchant_bank_hub }
+	}
+	remove_modifier = szse_ext_wg_industrial_mod
+	if = { limit = { szse_ext_wg_industrial_push = 1 } add_modifier = { name = szse_ext_wg_industrial_mod } }
+	remove_modifier = szse_ext_wg_merchant_mod
+	if = { limit = { szse_ext_wg_merchant_cap = 1 } add_modifier = { name = szse_ext_wg_merchant_mod } }
+}
+
+# Option B: Interbank Syndicate Liquidity Transfer (Up to £15k matched reserves+deposits from Bank 2/3 -> Bank 1; ΔSibling Equity == 0!)
+szse_ext_bank_run_syndicate_effect = {
+	if = {
+		limit = { has_variable = szse_banking_schema var:szse_banking_b1_reserves <= 999985000 }
+		save_temporary_scope_value_as = { name = br_rem value = 15000 }
+		if = {
+			limit = { szse_banking_b2_valid = yes szse_banking_b2_reserves_display >= 20000 var:szse_banking_b2_equity >= 20000 szse_ext_b2_transferable_deposits >= 1000 }
+			save_temporary_scope_value_as = { name = br_st value = { value = var:szse_banking_b2_state_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_st >= 1 } change_variable = { name = szse_banking_b2_reserves subtract = scope:br_st } change_variable = { name = szse_banking_b2_state_deposits subtract = scope:br_st } change_variable = { name = szse_banking_b1_reserves add = scope:br_st } change_variable = { name = szse_banking_b1_state_deposits add = scope:br_st } save_temporary_scope_value_as = { name = br_rem value = { value = scope:br_rem subtract = scope:br_st min = 0 } } }
+			save_temporary_scope_value_as = { name = br_co value = { value = var:szse_banking_b2_company_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_co >= 1 } change_variable = { name = szse_banking_b2_reserves subtract = scope:br_co } change_variable = { name = szse_banking_b2_company_deposits subtract = scope:br_co } change_variable = { name = szse_banking_b1_reserves add = scope:br_co } change_variable = { name = szse_banking_b1_company_deposits add = scope:br_co } save_temporary_scope_value_as = { name = br_rem value = { value = scope:br_rem subtract = scope:br_co min = 0 } } }
+			save_temporary_scope_value_as = { name = br_hh value = { value = var:szse_banking_b2_household_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_hh >= 1 } change_variable = { name = szse_banking_b2_reserves subtract = scope:br_hh } change_variable = { name = szse_banking_b2_household_deposits subtract = scope:br_hh } change_variable = { name = szse_banking_b1_reserves add = scope:br_hh } change_variable = { name = szse_banking_b1_household_deposits add = scope:br_hh } }
+		}
+		else_if = {
+			limit = { szse_banking_b3_valid = yes szse_banking_b3_reserves_display >= 20000 var:szse_banking_b3_equity >= 20000 szse_ext_b3_transferable_deposits >= 1000 }
+			save_temporary_scope_value_as = { name = br_st value = { value = var:szse_banking_b3_state_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_st >= 1 } change_variable = { name = szse_banking_b3_reserves subtract = scope:br_st } change_variable = { name = szse_banking_b3_state_deposits subtract = scope:br_st } change_variable = { name = szse_banking_b1_reserves add = scope:br_st } change_variable = { name = szse_banking_b1_state_deposits add = scope:br_st } save_temporary_scope_value_as = { name = br_rem value = { value = scope:br_rem subtract = scope:br_st min = 0 } } }
+			save_temporary_scope_value_as = { name = br_co value = { value = var:szse_banking_b3_company_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_co >= 1 } change_variable = { name = szse_banking_b3_reserves subtract = scope:br_co } change_variable = { name = szse_banking_b3_company_deposits subtract = scope:br_co } change_variable = { name = szse_banking_b1_reserves add = scope:br_co } change_variable = { name = szse_banking_b1_company_deposits add = scope:br_co } save_temporary_scope_value_as = { name = br_rem value = { value = scope:br_rem subtract = scope:br_co min = 0 } } }
+			save_temporary_scope_value_as = { name = br_hh value = { value = var:szse_banking_b3_household_deposits max = scope:br_rem floor = yes min = 0 } }
+			if = { limit = { scope:br_hh >= 1 } change_variable = { name = szse_banking_b3_reserves subtract = scope:br_hh } change_variable = { name = szse_banking_b3_household_deposits subtract = scope:br_hh } change_variable = { name = szse_banking_b1_reserves add = scope:br_hh } change_variable = { name = szse_banking_b1_household_deposits add = scope:br_hh } }
+		}
+	}
+	add_modifier = { name = szse_ext_credit_crunch_t1 years = 1 }
+}
+
+# Option C: Bank Suspension & Deposit Haircut (No Public Cash Spent; Severe Petty Bourgeoisie Radicalism)
+szse_ext_bank_run_suspend_effect = {
+	add_modifier = { name = szse_ext_bank_run_panic years = 2 }
+	if = {
+		limit = { has_variable = szse_bond_schema }
+		change_variable = { name = szse_bond_reputation add = 1.0 }
+		clamp_variable = { name = szse_bond_reputation min = 0 max = 10 }
+	}
+}
+
+# --- Parameterized Stock Split (100x or 1000x; strictly value-conserving, 0 fake cash, 0 index drop!) ---
+szse_ext_stock_split_effect = {
+	if = {
+		limit = {
+			exists = var:szse_registry_entry
+			var:szse_registry_entry = {
+				has_variable = szse_cap_schema
+				szse_cap_live = yes
+				var:szse_reg_listed = 1
+				var:szse_cap_status = 3
+			}
+		}
+		var:szse_registry_entry = {
+			# Release any pending orders first so frozen shares = 0 and all escrows return intact
+			if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
+
+			# Multiply all share buckets by $FACTOR$ (exact total conservation!)
+			change_variable = { name = szse_reg_shares multiply = $FACTOR$ }
+			change_variable = { name = szse_reg_founder multiply = $FACTOR$ }
+			change_variable = { name = szse_reg_state multiply = $FACTOR$ }
+			change_variable = { name = szse_reg_company_shares multiply = $FACTOR$ }
+			change_variable = { name = szse_reg_household multiply = $FACTOR$ }
+
+			# Divide current price, previous price, auto_price & 12-week quote history cleanly by $FACTOR$
+			# NOTE: Never use clamp_variable with only min= (without max=) in V3; missing max defaults to 0!
+			change_variable = { name = szse_cap_price divide = $FACTOR$ }
+			if = { limit = { var:szse_cap_price < 0.10 } set_variable = { name = szse_cap_price value = 0.10 } }
+			if = { limit = { has_variable = szse_mkt_previous_price } change_variable = { name = szse_mkt_previous_price divide = $FACTOR$ } if = { limit = { var:szse_mkt_previous_price < 0.10 } set_variable = { name = szse_mkt_previous_price value = 0.10 } } }
+			if = { limit = { has_variable = szse_auto_price } change_variable = { name = szse_auto_price divide = $FACTOR$ } if = { limit = { var:szse_auto_price < 0.10 } set_variable = { name = szse_auto_price value = 0.10 } } }
+			if = { limit = { has_variable = szse_tr_last_price } change_variable = { name = szse_tr_last_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_0_price } change_variable = { name = szse_cap_qh_0_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_1_price } change_variable = { name = szse_cap_qh_1_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_2_price } change_variable = { name = szse_cap_qh_2_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_3_price } change_variable = { name = szse_cap_qh_3_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_4_price } change_variable = { name = szse_cap_qh_4_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_5_price } change_variable = { name = szse_cap_qh_5_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_6_price } change_variable = { name = szse_cap_qh_6_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_7_price } change_variable = { name = szse_cap_qh_7_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_8_price } change_variable = { name = szse_cap_qh_8_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_9_price } change_variable = { name = szse_cap_qh_9_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_10_price } change_variable = { name = szse_cap_qh_10_price divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_cap_qh_11_price } change_variable = { name = szse_cap_qh_11_price divide = $FACTOR$ } }
+			# Also rebase securities-credit 12-month price & per-share dividend history so dividend yield never inflates 100-1000x!
+			if = { limit = { has_variable = szse_sc_price_0 } change_variable = { name = szse_sc_price_0 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_1 } change_variable = { name = szse_sc_price_1 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_2 } change_variable = { name = szse_sc_price_2 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_3 } change_variable = { name = szse_sc_price_3 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_4 } change_variable = { name = szse_sc_price_4 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_5 } change_variable = { name = szse_sc_price_5 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_6 } change_variable = { name = szse_sc_price_6 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_7 } change_variable = { name = szse_sc_price_7 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_8 } change_variable = { name = szse_sc_price_8 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_9 } change_variable = { name = szse_sc_price_9 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_10 } change_variable = { name = szse_sc_price_10 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_price_11 } change_variable = { name = szse_sc_price_11 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_0 } change_variable = { name = szse_sc_div_0 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_1 } change_variable = { name = szse_sc_div_1 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_2 } change_variable = { name = szse_sc_div_2 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_3 } change_variable = { name = szse_sc_div_3 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_4 } change_variable = { name = szse_sc_div_4 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_5 } change_variable = { name = szse_sc_div_5 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_6 } change_variable = { name = szse_sc_div_6 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_7 } change_variable = { name = szse_sc_div_7 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_8 } change_variable = { name = szse_sc_div_8 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_9 } change_variable = { name = szse_sc_div_9 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_10 } change_variable = { name = szse_sc_div_10 divide = $FACTOR$ } }
+			if = { limit = { has_variable = szse_sc_div_11 } change_variable = { name = szse_sc_div_11 divide = $FACTOR$ } }
+
+			# Mark mechanical revision so autonomy/index/drawdown trackers recognize the clean split
+			if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+			change_variable = { name = szse_cap_mechanical_revision add = 1 }
+			set_variable = { name = szse_cap_mechanical_day value = game_date }
+			set_variable = { name = szse_cap_mechanical_kind value = 3 }
+		}
+		# Update Company scope directly (guarantees index baseline & quote chart cache stay 100% split-neutral!)
+		set_variable = { name = szse_security_reference_price value = var:szse_registry_entry.var:szse_cap_price }
+		set_variable = { name = szse_security_quote_month value = szse_fin_month_key }
+		set_variable = { name = szse_tr_last_price value = var:szse_registry_entry.var:szse_cap_price }
+		set_variable = { name = szse_split_rebase_month value = szse_fin_month_key }
+		remove_variable = szse_viz_quote_cache_version
+		szse_viz_quote_cache_effect = yes
+	}
+}
