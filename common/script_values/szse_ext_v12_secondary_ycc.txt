@@ -38,7 +38,7 @@ szse_v12_sec_ask_clean = {
 szse_v12_sec_ask_dirty = {
 	value = szse_v12_sec_ask_clean
 	min = 1
-	add = var:szse_bond_owed
+	add = szse_ext_bond_lot_interest
 }
 
 # Lot scope: Effective remaining maturity T = max(szse_bond_lot_years, 0.5)
@@ -170,7 +170,7 @@ szse_v12_ai_max_bid_clean = {
 szse_v12_ai_max_bid_dirty = {
 	value = szse_v12_ai_max_bid_clean
 	min = 1
-	add = var:szse_bond_owed
+	add = szse_ext_bond_lot_interest
 }
 
 # Country scope (AI counterparty): Domestic construction cash buffer preserved in investment_pool

@@ -228,7 +228,7 @@ szse_banking_b1_can_buy_bond = { szse_banking_b1_valid = yes szse_bank_facility_
 szse_banking_b1_can_repay = { exists = var:szse_banking_loan_1
  var:szse_banking_loan_1 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
  szse_cap_book_valid = yes
- var:szse_banking_loan_1 = { szse_cr_contract_payment_cash >= 0.01 } }
+ var:szse_banking_loan_1 = { szse_cr_contract_payment_cash >= 0.01 szse_banking_payment_room >= 0.01 } }
 szse_banking_b2_valid = { szse_banking_country_ready = yes
  var:szse_banking_b2_reserves >= 0 var:szse_banking_b2_reserves <= 1000000000
  var:szse_banking_b2_loans >= 0 var:szse_banking_b2_loans <= 1000000000
@@ -336,7 +336,7 @@ szse_banking_b2_can_buy_bond = { szse_banking_b2_valid = yes szse_bank_facility_
 szse_banking_b2_can_repay = { exists = var:szse_banking_loan_2
  var:szse_banking_loan_2 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
  szse_cap_book_valid = yes
- var:szse_banking_loan_2 = { szse_cr_contract_payment_cash >= 0.01 } }
+ var:szse_banking_loan_2 = { szse_cr_contract_payment_cash >= 0.01 szse_banking_payment_room >= 0.01 } }
 szse_banking_b3_valid = { szse_banking_country_ready = yes
  var:szse_banking_b3_reserves >= 0 var:szse_banking_b3_reserves <= 1000000000
  var:szse_banking_b3_loans >= 0 var:szse_banking_b3_loans <= 1000000000
@@ -444,7 +444,7 @@ szse_banking_b3_can_buy_bond = { szse_banking_b3_valid = yes szse_bank_facility_
 szse_banking_b3_can_repay = { exists = var:szse_banking_loan_3
  var:szse_banking_loan_3 = { var:szse_banking_status = 1 szse_banking_contract_live = yes szse_banking_contract_ledger_valid = yes }
  szse_cap_book_valid = yes
- var:szse_banking_loan_3 = { szse_cr_contract_payment_cash >= 0.01 } }
+ var:szse_banking_loan_3 = { szse_cr_contract_payment_cash >= 0.01 szse_banking_payment_room >= 0.01 } }
 szse_banking_contract_ledger_valid = { exists = var:szse_banking_owner save_temporary_scope_as = szse_banking_ledger_check
  OR = {
  AND = { var:szse_banking_bank = 1 var:szse_banking_owner = { szse_banking_b1_valid = yes } }

@@ -1,3 +1,14 @@
 ﻿namespace = szse_capital
 szse_capital.1 = { type = country_event hidden = yes
-immediate = { remove_variable = szse_cap_scheduled szse_cap_tick_effect = yes szse_cap_schedule_effect = yes } }
+    immediate = {
+        # Older saves only have the scheduled flag. After the first callback,
+        # duplicate events cannot consume the new deadline.
+        if = { limit = { has_variable = szse_cap_scheduled
+            OR = { NOT = { has_variable = szse_cap_next_tick } szse_cap_today >= var:szse_cap_next_tick } }
+            remove_variable = szse_cap_scheduled
+            remove_variable = szse_cap_next_tick
+            szse_cap_tick_effect = yes
+            szse_cap_schedule_effect = yes
+        }
+    }
+}

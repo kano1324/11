@@ -97,5 +97,5 @@ if = { limit = { var:szse_banking_bank = 3 }
  max = { value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b3_equity min = 0 } }
 }
 szse_cr_recovery_payable_raw = { value = var:szse_banking_loss subtract = var:szse_cr_recovered_after_loss max = var:szse_banking_record.szse_banking_issuer_free max = szse_cr_recovery_bank_room min = 0 }
-szse_cr_recovery_payable = { if = { limit = { szse_cr_recovery_payable_raw <= 800000000 } value = { value = szse_cr_recovery_payable_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cr_recovery_payable_raw subtract = { value = szse_cr_recovery_payable_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_cr_recovery_payable_raw floor = yes } }
+szse_cr_recovery_payable = { value = szse_cr_recovery_payable_raw floor = yes add = { value = szse_cr_recovery_payable_raw modulo = 1 multiply = 100 floor = yes divide = 100 } }
 # Business lending adapter v2

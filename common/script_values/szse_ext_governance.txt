@@ -148,12 +148,40 @@ szse_ext_bank_infra_discount = {
 	else_if = { limit = { szse_ext_bank_building_levels >= 3 } value = 0.15 }
 }
 
+# Repo deposits are locked to their originating bank until settlement.
+szse_ext_b1_free_state_deposits = {
+	value = var:szse_banking_b1_state_deposits
+	if = {
+		limit = { has_variable = szse_ext_repo_bank var:szse_ext_repo_bank = 1 }
+		subtract = szse_ext_repo_principal
+		min = 0
+	}
+}
+
+szse_ext_b2_free_state_deposits = {
+	value = var:szse_banking_b2_state_deposits
+	if = {
+		limit = { has_variable = szse_ext_repo_bank var:szse_ext_repo_bank = 2 }
+		subtract = szse_ext_repo_principal
+		min = 0
+	}
+}
+
+szse_ext_b3_free_state_deposits = {
+	value = var:szse_banking_b3_state_deposits
+	if = {
+		limit = { has_variable = szse_ext_repo_bank var:szse_ext_repo_bank = 3 }
+		subtract = szse_ext_repo_principal
+		min = 0
+	}
+}
+
 # Transferable non-borrower deposits for sibling bank syndicate support (state + company + household)
 szse_ext_b2_transferable_deposits = {
 	value = 0
 	if = {
 		limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
-		value = var:szse_banking_b2_state_deposits
+		value = szse_ext_b2_free_state_deposits
 		add = var:szse_banking_b2_company_deposits
 		add = var:szse_banking_b2_household_deposits
 	}
@@ -163,7 +191,7 @@ szse_ext_b3_transferable_deposits = {
 	value = 0
 	if = {
 		limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
-		value = var:szse_banking_b3_state_deposits
+		value = szse_ext_b3_free_state_deposits
 		add = var:szse_banking_b3_company_deposits
 		add = var:szse_banking_b3_household_deposits
 	}

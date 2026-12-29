@@ -28,7 +28,7 @@ szse_ext_v09_can_restructure_menu = {
 szse_ext_v09_has_reparations_candidate = {
 	value = 0
 	if = {
-		limit = { has_variable = szse_schema_version }
+		limit = { has_variable = szse_schema_version has_variable = szse_state_cash }
 		save_temporary_scope_as = v09_rep_owner
 		if = {
 			limit = {

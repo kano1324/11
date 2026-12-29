@@ -545,7 +545,7 @@ szse_ext_v08_month_effect = {
 					var:szse_fex_lot_co_shares >= 10000
 					var:szse_fex_lot_co = {
 						exists = owner
-						owner = { is_subject_of = scope:szse_v08_country NOT = { has_variable = szse_v08_sub_ld_tick } }
+						owner = { is_ai = yes is_subject_of = scope:szse_v08_country NOT = { has_variable = szse_v08_sub_ld_tick } }
 					}
 				}
 				var:szse_fex_lot_co.owner = {

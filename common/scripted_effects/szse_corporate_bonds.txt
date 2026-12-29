@@ -768,8 +768,8 @@ szse_fe_record_loss_effect = yes }
 szse_cb_contract_tick_effect = { if = { limit = { szse_cb_contract_valid = yes szse_cb_today >= szse_cb_contract_next_tick }
  set_variable = { name = szse_cb_contract_tick_day value = game_date }
  if = { limit = { szse_cb_contract_live = yes }
- if = { limit = { szse_cb_payment_ready = yes }
  szse_cb_accrue_effect = yes
+ if = { limit = { szse_cb_payment_ready = yes }
  set_variable = { name = szse_cb_request value = szse_cb_owed_cents }
  if = { limit = { szse_cb_today >= var:szse_cb_due }
  change_variable = { name = szse_cb_request add = var:szse_cb_principal } }
@@ -777,7 +777,9 @@ szse_cb_contract_tick_effect = { if = { limit = { szse_cb_contract_valid = yes s
  if = { limit = { var:szse_cb_status = 1 }
  if = { limit = { OR = { szse_cb_owed_cents >= 0.01
  AND = { szse_cb_today >= var:szse_cb_due var:szse_cb_principal > 0 } } }
- change_variable = { name = szse_cb_missed add = 1 } }
+ # An exhausted holder account alone is not a missed issuer payment.
+ if = { limit = { OR = { szse_cb_holder_room >= 0.01 var:szse_cb_record.szse_cb_issuer_free < 0.01 } }
+ change_variable = { name = szse_cb_missed add = 1 } } }
  else = { set_variable = { name = szse_cb_missed value = 0 } }
  if = { limit = { var:szse_cb_missed >= 8 } szse_cb_default_effect = yes } } } }
  else = { szse_cb_default_effect = yes } } 

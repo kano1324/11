@@ -18,7 +18,9 @@ szse_household_grant_returned_display = { value = 0 if = { limit = { has_variabl
 szse_household_grant_repayable = {
     value = 0
     if = { limit = { has_variable = szse_household_grant_outstanding } value = var:szse_household_grant_outstanding }
-    else_if = { limit = { has_variable = szse_household_grant_inflow } value = var:szse_household_grant_inflow }
+    else_if = { limit = { has_variable = szse_household_grant_inflow }
+        value = var:szse_household_grant_inflow subtract = szse_household_grant_returned_display min = 0
+    }
 }
 szse_pool_source_status_display = { value = 0 if = { limit = { has_variable = szse_pool_source_status } value = var:szse_pool_source_status } }
 

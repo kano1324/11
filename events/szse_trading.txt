@@ -1,7 +1,9 @@
 ﻿namespace = szse_trading
 szse_trading.1 = { type = country_event hidden = yes
 immediate = {
-if = { limit = { has_variable = szse_tr_order_next szse_cap_today >= var:szse_tr_order_next }
+if = { limit = { has_variable = szse_tr_order_scheduled has_variable = szse_tr_order_next szse_cap_today >= var:szse_tr_order_next }
+    # Consume the deadline once, even when there are no orders left to schedule.
+    remove_variable = szse_tr_order_next
     set_variable = szse_tr_order_processing
     # Natural-month finance precedes the weekly quote and the locked auction.
     szse_fin_sample_country_effect = yes

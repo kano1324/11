@@ -1,23 +1,12 @@
 ﻿# Country-scoped, one scheduled event per enabled country, one company scan per month.
 # Vanilla on_monthly_pulse_country is staggered; it is only a recovery hook.
 szse_calendar_ensure_effect = {
-    if = { limit = { has_variable = szse_calendar_scheduled szse_fin_today > var:szse_calendar_next }
-        # Recover an expired timer after upgrading a live save. Never backfill months.
+    if = { limit = { has_variable = szse_calendar_scheduled NOT = { has_variable = szse_calendar_next } }
         remove_variable = szse_calendar_scheduled
-        if = { limit = { has_variable = szse_fin_enabled } szse_fin_sample_country_effect = yes }
-        if = { limit = { has_variable = szse_macro_schema } szse_macro_sample_effect = yes szse_macro_ensure_effect = yes }
-        szse_bond_reconcile_banks_effect = yes
-        szse_fe_initialize_effect = yes
-        szse_banking_tick_effect = yes
-        szse_cb_country_tick_effect = yes
-        if = { limit = { has_variable = szse_schema_version } szse_cycle_country_tick_effect = yes }
-        szse_cap_quote_country_effect = yes
-        szse_cap_schedule_effect = yes
-        szse_tr_order_schedule_effect = yes
-        szse_pool_standing_tick_effect = yes
-            szse_bond_month_effect = yes
-            szse_pj_country_tick_effect = yes
-            if = { limit = { has_variable = szse_schema_version } szse_tr_sample_effect = yes szse_fe_month_effect = yes szse_ext_treaty_month_effect = yes szse_ext_macro_month_effect = yes szse_ext_global_markets_month_effect = yes szse_ext_governance_month_effect = yes szse_ext_global_systems_month_effect = yes szse_ext_v08_month_effect = yes szse_ext_v09_month_effect = yes szse_ext_v10_month_effect = yes szse_ext_v12_month_effect = yes szse_ext_v13_month_effect = yes szse_ext_v11_month_effect = yes szse_ext_story_events_month_effect = yes }
+    }
+    else_if = { limit = { has_variable = szse_calendar_scheduled szse_fin_today > var:szse_calendar_next }
+        # Recover an expired timer after upgrading a live save. Never backfill months.
+        szse_calendar_tick_effect = yes
     }
     if = { limit = { NOT = { has_variable = szse_calendar_scheduled } }
         set_variable = szse_calendar_scheduled
@@ -56,3 +45,39 @@ szse_calendar_ensure_effect = {
     }
 }
 # Financial events adapter v1
+
+# Reconcile the registry before bank, project and liquidation processing,
+# including the first tick recovered from an expired save-game timer.
+szse_calendar_tick_effect = {
+    remove_variable = szse_calendar_scheduled
+    if = { limit = { has_variable = szse_fin_enabled } szse_fin_sample_country_effect = yes }
+    if = { limit = { has_variable = szse_macro_schema } szse_macro_sample_effect = yes szse_macro_ensure_effect = yes }
+    if = { limit = { has_variable = szse_reg_schema } szse_reg_reconcile_effect = yes }
+    szse_bond_reconcile_banks_effect = yes
+    szse_fe_initialize_effect = yes
+    szse_banking_tick_effect = yes
+    szse_cb_country_tick_effect = yes
+    if = { limit = { has_variable = szse_schema_version } szse_cycle_country_tick_effect = yes }
+    szse_cap_quote_country_effect = yes
+    szse_cap_schedule_effect = yes
+    szse_tr_order_schedule_effect = yes
+    szse_pool_standing_tick_effect = yes
+    szse_bond_month_effect = yes
+    szse_pj_country_tick_effect = yes
+    if = { limit = { has_variable = szse_schema_version }
+        szse_tr_sample_effect = yes
+        szse_fe_month_effect = yes
+        szse_ext_treaty_month_effect = yes
+        szse_ext_macro_month_effect = yes
+        szse_ext_global_markets_month_effect = yes
+        szse_ext_governance_month_effect = yes
+        szse_ext_global_systems_month_effect = yes
+        szse_ext_v08_month_effect = yes
+        szse_ext_v09_month_effect = yes
+        szse_ext_v10_month_effect = yes
+        szse_ext_v12_month_effect = yes
+        szse_ext_v13_month_effect = yes
+        szse_ext_v11_month_effect = yes
+        szse_ext_story_events_month_effect = yes
+    }
+}

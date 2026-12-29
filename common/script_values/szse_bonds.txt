@@ -131,8 +131,15 @@ szse_bond_demand = { value = 0.25 add = { value = szse_bond_competitiveness mult
 szse_bond_offer_days = { value = szse_bond_offer_until subtract = game_date min = 0 }
 szse_bond_lot_days = { value = var:szse_bond_due subtract = game_date min = 0 }
 szse_bond_lot_accrual_day = { value = game_date max = var:szse_bond_due }
+# Interest locked before a mid-period principal/coupon change is payable
+# on the next service day. It must not flag the issuer as already in arrears.
+szse_bond_lot_carry = {
+ value = 0
+ if = { limit = { has_variable = szse_bond_coupon_carry } value = var:szse_bond_coupon_carry }
+}
 szse_bond_lot_accrual = { value = szse_bond_lot_accrual_day subtract = var:szse_bond_last_accrual min = 0
- multiply = { value = var:szse_bond_principal divide = 365 multiply = var:szse_bond_coupon divide = 100 } }
+ multiply = { value = var:szse_bond_principal divide = 365 multiply = var:szse_bond_coupon divide = 100 }
+ add = szse_bond_lot_carry }
 szse_bond_lot_pay_raw = { value = szse_bond_owed_cents
  if = { limit = { szse_fin_today >= var:szse_bond_due } add = var:szse_bond_principal }
  max = { value = var:szse_bond_issuer.szse_bond_payment_capacity min = 0 } min = 0 }

@@ -8,7 +8,7 @@ szse_pool_funding_initialize_effect = {
     # Older saves may already contain Treasury-funded retail cash. Preserve
     # that source as repayable principal without creating a new cash balance.
     if = { limit = { NOT = { has_variable = szse_household_grant_outstanding } }
-        set_variable = { name = szse_household_grant_outstanding value = var:szse_household_grant_inflow }
+        set_variable = { name = szse_household_grant_outstanding value = szse_household_grant_repayable }
     }
     if = { limit = { NOT = { has_variable = szse_pool_source_sequence } } set_variable = { name = szse_pool_source_sequence value = 0 } }
 }
@@ -65,50 +65,40 @@ szse_company_source_withdraw_effect = {
 # Retail pilot money has a real Treasury debit but no POP-savings debit.
 # No effect here claims to raise POP income or to pay vanilla dividends again.
 szse_household_grant_effect = {
-    if = { limit = { var:szse_schema_version = 1 var:szse_exchange_open = 1 gold_reserves >= szse_household_grant_amount }
+    if = { limit = { var:szse_schema_version = 1 var:szse_exchange_open = 1 szse_state_gold_lower_bound >= szse_household_grant_amount }
         szse_pool_funding_initialize_effect = yes
-        set_variable = { name = szse_pool_source_status value = 1 }
         set_variable = { name = szse_pool_source_before value = gold_reserves }
+        set_variable = { name = szse_pool_source_actual value = szse_household_grant_amount }
         add_treasury = szse_household_grant_negative
-        set_variable = { name = szse_pool_source_actual value = { value = var:szse_pool_source_before subtract = gold_reserves } }
-        if = { limit = { var:szse_pool_source_actual = szse_household_grant_amount }
-            change_variable = { name = szse_household_cash add = var:szse_pool_source_actual }
-            change_variable = { name = szse_household_grant_inflow add = var:szse_pool_source_actual }
-            change_variable = { name = szse_household_grant_outstanding add = var:szse_pool_source_actual }
-            change_variable = { name = szse_pool_source_sequence add = 1 }
-            change_variable = { name = szse_transfer_sequence add = 1 }
-            set_variable = { name = szse_pool_source_status value = 2 }
-        }
-        else = {
-            add_treasury = var:szse_pool_source_actual
-            set_variable = { name = szse_pool_source_status value = 3 }
-        }
+        change_variable = { name = szse_household_cash add = var:szse_pool_source_actual }
+        change_variable = { name = szse_household_grant_inflow add = var:szse_pool_source_actual }
+        change_variable = { name = szse_household_grant_outstanding add = var:szse_pool_source_actual }
+        change_variable = { name = szse_pool_source_sequence add = 1 }
+        change_variable = { name = szse_transfer_sequence add = 1 }
+        set_variable = { name = szse_pool_source_status value = 2 }
         set_variable = { name = szse_pool_source_after value = gold_reserves }
     }
 }
 
-# Return only the Treasury-funded principal that is still uncommitted. This
-# is a pilot reversal, not a POP-income payment or a realized-profit payout.
+# Treasury receipts can reduce principal while gold reserves stay unchanged.
+# Require room for one entire instalment before posting both sides.
 szse_household_grant_return_effect = {
-    if = { limit = { var:szse_schema_version = 1 var:szse_exchange_open = 1 var:szse_household_cash >= szse_household_grant_amount szse_household_grant_repayable >= szse_household_grant_amount }
+    if = { limit = {
+        var:szse_schema_version = 1 var:szse_exchange_open = 1
+        var:szse_household_cash >= szse_household_grant_amount
+        szse_household_grant_repayable >= szse_household_grant_amount
+        szse_state_withdraw_capacity >= szse_household_grant_amount
+    }
         szse_pool_funding_initialize_effect = yes
-        set_variable = { name = szse_pool_source_status value = 1 }
         set_variable = { name = szse_pool_source_before value = gold_reserves }
-        add_treasury = szse_household_grant_amount
-        set_variable = { name = szse_pool_source_actual value = { value = gold_reserves subtract = var:szse_pool_source_before } }
-        if = { limit = { var:szse_pool_source_actual = szse_household_grant_amount }
-            change_variable = { name = szse_household_cash subtract = var:szse_pool_source_actual }
-            change_variable = { name = szse_household_grant_returned add = var:szse_pool_source_actual }
-            change_variable = { name = szse_household_grant_outstanding subtract = var:szse_pool_source_actual }
-            change_variable = { name = szse_pool_source_sequence add = 1 }
-            change_variable = { name = szse_transfer_sequence add = 1 }
-            set_variable = { name = szse_pool_source_status value = 2 }
-        }
-        else = {
-            set_variable = { name = szse_pool_source_reverse value = { value = var:szse_pool_source_actual multiply = -1 } }
-            add_treasury = var:szse_pool_source_reverse
-            set_variable = { name = szse_pool_source_status value = 3 }
-        }
+        set_variable = { name = szse_pool_source_actual value = szse_household_grant_amount }
+        change_variable = { name = szse_household_cash subtract = var:szse_pool_source_actual }
+        change_variable = { name = szse_household_grant_returned add = var:szse_pool_source_actual }
+        change_variable = { name = szse_household_grant_outstanding subtract = var:szse_pool_source_actual }
+        add_treasury = var:szse_pool_source_actual
+        change_variable = { name = szse_pool_source_sequence add = 1 }
+        change_variable = { name = szse_transfer_sequence add = 1 }
+        set_variable = { name = szse_pool_source_status value = 2 }
         set_variable = { name = szse_pool_source_after value = gold_reserves }
     }
 }

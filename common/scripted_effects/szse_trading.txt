@@ -715,8 +715,10 @@ if = { limit = { has_variable = szse_reg_schema }
         szse_tr_order_migrate_effect = yes
     }
 }
-if = { limit = { has_variable = szse_tr_order_scheduled has_variable = szse_tr_order_next szse_cap_today > var:szse_tr_order_next }
+if = { limit = { has_variable = szse_tr_order_scheduled
+ OR = { NOT = { has_variable = szse_tr_order_next } szse_cap_today > var:szse_tr_order_next } }
 remove_variable = szse_tr_order_scheduled
+remove_variable = szse_tr_order_next
 }
 if = { limit = { NOT = { has_variable = szse_tr_order_scheduled } szse_tr_order_active_count > 0 }
 szse_tr_clock_initialize_effect = yes

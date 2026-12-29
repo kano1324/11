@@ -133,13 +133,38 @@ set_variable = { name = szse_banking_auto value = var:szse_banking_draft_auto }
 set_variable = { name = szse_banking_policy_enacted_day value = game_date }
 szse_fe_policy_after_effect = yes
 } }
+# At most £100k, in £1k steps. Issue cash * old units / old equity
+# to five decimals. Move the fixed-point scale onto the integer cash
+# before long division so small subscriptions do not round to zero.
+szse_banking_capitalize_effect = {
+ set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
+ set_variable = { name = szse_banking_units_transfer value = var:szse_banking_transfer }
+ if = { limit = { szse_banking_$BANK$_units > 0 }
+  set_variable = { name = szse_ap_src value = { value = var:szse_banking_transfer divide = 0.00001 } }
+  set_variable = { name = szse_ap_den value = var:szse_banking_$BANK$_equity }
+  set_variable = { name = szse_ap_mul value = { value = szse_banking_$BANK$_units modulo = var:szse_ap_den } }
+  # The quotient is integral. Quarter the exact multiple only when the
+  # numerator could overflow division. Such banks passed the room check
+  # above 800M units and must have at least £4k equity for a £1k order.
+  if = { limit = { szse_banking_$BANK$_units > 800000000 }
+   save_temporary_scope_value_as = { name = bank_issue_q value = { value = szse_banking_$BANK$_units subtract = var:szse_ap_mul multiply = 0.25 divide = var:szse_ap_den divide = 0.25 round = yes } } }
+  else = { save_temporary_scope_value_as = { name = bank_issue_q value = { value = szse_banking_$BANK$_units divide = var:szse_ap_den floor = yes } } }
+  szse_ap_divide_bits_effect = yes
+  set_variable = { name = szse_banking_units_transfer value = { value = scope:bank_issue_q multiply = var:szse_banking_transfer
+   add = { value = var:szse_ap_result multiply = 0.00001 } } }
+  remove_variable = szse_ap_result
+ }
+ if = { limit = { var:szse_banking_units_transfer > 0 var:szse_banking_units_transfer <= 800000000
+  var:szse_banking_units_transfer <= { value = 1000000000 subtract = szse_banking_$BANK$_units } }
+  change_variable = { name = szse_$POOL$_cash subtract = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_$BANK$_reserves add = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_$BANK$_equity add = var:szse_banking_transfer }
+  change_variable = { name = szse_banking_$BANK$_$POOL$_units add = var:szse_banking_units_transfer }
+ }
+ else = { set_variable = { name = szse_banking_transfer value = 0 } }
+}
 szse_banking_b1_state_capitalize_effect = { if = { limit = { szse_banking_b1_state_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
-change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_state_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b1 POOL = state }
 } }
 szse_banking_b1_state_deposit_effect = { if = { limit = { szse_banking_b1_state_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -154,12 +179,7 @@ change_variable = { name = szse_banking_b1_state_deposits subtract = var:szse_ba
 change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b1_company_capitalize_effect = { if = { limit = { szse_banking_b1_company_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
-change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_company_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b1 POOL = company }
 } }
 szse_banking_b1_company_deposit_effect = { if = { limit = { szse_banking_b1_company_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -174,12 +194,7 @@ change_variable = { name = szse_banking_b1_company_deposits subtract = var:szse_
 change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b1_household_capitalize_effect = { if = { limit = { szse_banking_b1_household_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b1_new_units }
-change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b1_household_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b1 POOL = household }
 } }
 szse_banking_b1_household_deposit_effect = { if = { limit = { szse_banking_b1_household_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -310,12 +325,7 @@ szse_banking_b1_repay_effect = { if = { limit = { szse_banking_b1_can_repay = ye
  set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
  szse_banking_pay_effect = yes } } }
 szse_banking_b2_state_capitalize_effect = { if = { limit = { szse_banking_b2_state_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
-change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_state_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b2 POOL = state }
 } }
 szse_banking_b2_state_deposit_effect = { if = { limit = { szse_banking_b2_state_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -330,12 +340,7 @@ change_variable = { name = szse_banking_b2_state_deposits subtract = var:szse_ba
 change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b2_company_capitalize_effect = { if = { limit = { szse_banking_b2_company_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
-change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_company_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b2 POOL = company }
 } }
 szse_banking_b2_company_deposit_effect = { if = { limit = { szse_banking_b2_company_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -350,12 +355,7 @@ change_variable = { name = szse_banking_b2_company_deposits subtract = var:szse_
 change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b2_household_capitalize_effect = { if = { limit = { szse_banking_b2_household_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b2_new_units }
-change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b2_household_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b2 POOL = household }
 } }
 szse_banking_b2_household_deposit_effect = { if = { limit = { szse_banking_b2_household_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -486,12 +486,7 @@ szse_banking_b2_repay_effect = { if = { limit = { szse_banking_b2_can_repay = ye
  set_variable = { name = szse_banking_request value = { value = szse_banking_owed_cents add = var:szse_banking_principal } }
  szse_banking_pay_effect = yes } } }
 szse_banking_b3_state_capitalize_effect = { if = { limit = { szse_banking_b3_state_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
-change_variable = { name = szse_state_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_state_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b3 POOL = state }
 } }
 szse_banking_b3_state_deposit_effect = { if = { limit = { szse_banking_b3_state_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -506,12 +501,7 @@ change_variable = { name = szse_banking_b3_state_deposits subtract = var:szse_ba
 change_variable = { name = szse_state_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b3_company_capitalize_effect = { if = { limit = { szse_banking_b3_company_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
-change_variable = { name = szse_company_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_company_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b3 POOL = company }
 } }
 szse_banking_b3_company_deposit_effect = { if = { limit = { szse_banking_b3_company_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -526,12 +516,7 @@ change_variable = { name = szse_banking_b3_company_deposits subtract = var:szse_
 change_variable = { name = szse_company_cash add = var:szse_banking_transfer }
 } }
 szse_banking_b3_household_capitalize_effect = { if = { limit = { szse_banking_b3_household_can_capitalize = yes }
-set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
-set_variable = { name = szse_banking_units_transfer value = szse_banking_b3_new_units }
-change_variable = { name = szse_household_cash subtract = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_reserves add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_equity add = var:szse_banking_transfer }
-change_variable = { name = szse_banking_b3_household_units add = var:szse_banking_units_transfer }
+ szse_banking_capitalize_effect = { BANK = b3 POOL = household }
 } }
 szse_banking_b3_household_deposit_effect = { if = { limit = { szse_banking_b3_household_can_deposit = yes }
 set_variable = { name = szse_banking_transfer value = szse_banking_transfer_amount }
@@ -1243,7 +1228,11 @@ szse_bl_trim_service_effect = yes
  set_variable = { name = szse_banking_request value = szse_banking_owed_cents }
  if = { limit = { szse_cap_today >= var:szse_banking_due } change_variable = { name = szse_banking_request add = var:szse_banking_principal } }
  szse_banking_pay_effect = yes
- if = { limit = { var:szse_banking_status = 1 } szse_cr_update_stage_effect = yes }
+ # A bank with no remaining reserve room cannot collect from a liquid borrower.
+ if = { limit = { var:szse_banking_status = 1
+  OR = { szse_banking_payment_room >= 0.01 szse_cr_contract_payment_cash < 0.01
+   AND = { szse_banking_owed_cents = 0 szse_cap_today < var:szse_banking_due } } }
+  szse_cr_update_stage_effect = yes }
  }
  else = { set_variable = { name = szse_cr_quarantine value = 1 } set_variable = { name = szse_cr_stage value = 4 } }
  } }

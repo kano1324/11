@@ -331,17 +331,28 @@ szse_ext_household_bond_room = {
 }
 
 # --- Lot-Scope Helper Values (Zero Persistent Variables) ---
+# Include the current stub period once. Trading changes the beneficiary,
+# not the issuer's service date. Closed and void lots have no claim.
+szse_ext_bond_lot_interest = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_bond_status var:szse_bond_status < 3 }
+		value = var:szse_bond_owed
+		add = szse_bond_lot_accrual
+	}
+}
+
 # Dirty settlement prices: Clean Quote (with bid-ask spread & slippage) + Accrued Unpaid Interest
 szse_ext_bond_lot_buy_dirty = {
 	value = szse_ext_bond_lot_buy_price
 	min = 1
-	add = var:szse_bond_owed
+	add = szse_ext_bond_lot_interest
 }
 
 szse_ext_bond_lot_sell_dirty = {
 	value = szse_ext_bond_lot_sell_price
 	min = 1
-	add = var:szse_bond_owed
+	add = szse_ext_bond_lot_interest
 }
 
 szse_ext_bond_lot_buyback_cost = {
