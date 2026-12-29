@@ -107,7 +107,7 @@ szse_ext_v10_bond_buyback_all_effect = {
 				var:szse_bond_principal >= 1
 			}
 			save_temporary_scope_value_as = { name = bb_face value = var:szse_bond_principal }
-			save_temporary_scope_value_as = { name = bb_owed value = var:szse_bond_owed }
+			save_temporary_scope_value_as = { name = bb_owed value = szse_ext_bond_lot_interest }
 			save_temporary_scope_value_as = { name = bb_pv value = { value = szse_ext_bond_lot_buy_price min = 1 } }
 			save_temporary_scope_value_as = { name = bb_total value = { value = scope:bb_pv add = scope:bb_owed } }
 			save_temporary_scope_value_as = { name = bb_pnl value = { value = scope:bb_pv subtract = scope:bb_face } }
@@ -159,7 +159,10 @@ szse_ext_v10_bond_buyback_all_effect = {
 						change_variable = { name = szse_banking_b3_equity add = { value = scope:bb_pnl add = scope:bb_owed } }
 					}
 				}
+				change_variable = { name = szse_bond_redeemed add = scope:bb_face }
+				change_variable = { name = szse_bond_interest_paid add = scope:bb_owed }
 				set_variable = { name = szse_bond_principal value = 0 }
+				remove_variable = szse_bond_coupon_carry
 				set_variable = { name = szse_bond_owed value = 0 }
 				set_variable = { name = szse_bond_status value = 3 }
 				szse_scan_sv_close_effect = yes

@@ -89,13 +89,13 @@ szse_card = {
 szse_heading = { text = "SZSE_BOND_DEBT_LOTS" }
 szse_text = { text = "SZSE_BOND_LOTS_NOTE"  }
 szse_rt_bond_header = {}
-flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)64', '(int32)0'))]" item = { szse_bond_lot = {} } }
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_bond_lots')), '(int32)0'))]" item = { szse_bond_lot = {} } }
 }
 szse_card = {
 szse_heading = { text = "SZSE_BOND_HOLDINGS" }
 szse_text = { text = "SZSE_BOND_ASSETS"  }
 szse_rt_bond_header = {}
-flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_holdings'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)64', '(int32)0'))]" item = { szse_bond_lot = {} } }
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_holdings'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_bond_holdings')), '(int32)0'))]" item = { szse_bond_lot = {} } }
 }
 szse_bond_foreign_card = {}
 }
@@ -105,7 +105,7 @@ button = { using = default_button size = { 508 30 } text = "SZSE_EXT_BTN_REFRESH
  tooltip = "SZSE_EXT_BTN_REFRESH_INTL_TT"
  enabled = "[GetScriptedGui('szse_ext_refresh_global_markets').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
  onclick = "[GetScriptedGui('szse_ext_refresh_global_markets').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" fontsize = 15 }
-flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetGlobalList('szse_bond_issuers'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), '(int32)32', '(int32)0'))]" item = { szse_bond_foreign_offer = {} } }
+flowcontainer = { direction = vertical spacing = 6 datamodel = "[DataModelFirst(GetGlobalList('szse_bond_issuers'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'bonds'))), GetDataModelSize(GetGlobalList('szse_bond_issuers')), '(int32)0'))]" item = { szse_bond_foreign_offer = {} } }
 }
 type szse_bonds_panel = flowcontainer { direction = vertical spacing = 10
 szse_bond_controls = {}

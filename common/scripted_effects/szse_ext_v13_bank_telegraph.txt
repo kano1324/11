@@ -158,7 +158,7 @@ szse_ext_v13_interbank_liquidity_transfer_effect = {
 	}
 	save_temporary_scope_value_as = {
 		name = ib_st_mv
-		value = { value = var:szse_banking_$SRC$_state_deposits max = scope:ib_max_res floor = yes min = 0 }
+		value = { value = szse_ext_$SRC$_free_state_deposits max = scope:ib_max_res floor = yes min = 0 }
 	}
 	if = {
 		limit = { scope:ib_st_mv >= 1000 }
@@ -332,7 +332,13 @@ szse_ext_v13_bank_bailin_single_effect = {
 	}
 
 	# Step 2: Exact proportional depositor bail-in (0% floor, 40% cap — only cut what is needed!)
-	save_temporary_scope_value_as = { name = b_dep value = szse_banking_$BANK$_deposits }
+	# Repo principal is pledged to a separate settlement. Exclude it
+	# from both the eligible base and the state's convertible balance.
+	save_temporary_scope_value_as = { name = b_dep value = {
+		value = szse_banking_$BANK$_deposits
+		subtract = var:szse_banking_$BANK$_state_deposits
+		add = szse_ext_$BANK$_free_state_deposits
+	} }
 	save_temporary_scope_value_as = { name = b_need value = { value = 5000 subtract = var:szse_banking_$BANK$_equity min = 0 } }
 	if = {
 		limit = { scope:rc_pre_eq > 0 scope:rc_pre_u > 0 }
@@ -342,7 +348,7 @@ szse_ext_v13_bank_bailin_single_effect = {
 		limit = { scope:b_dep >= 100 scope:b_need >= 1 }
 		save_temporary_scope_value_as = { name = cut_frac value = { value = scope:b_need multiply = 0.001 divide = { value = scope:b_dep multiply = 0.001 min = 0.00001 } min = 0 max = 0.40 } }
 		save_temporary_scope_value_as = { name = cut_half value = { value = scope:cut_frac multiply = 0.5 } }
-		save_temporary_scope_value_as = { name = c_st value = { value = var:szse_banking_$BANK$_state_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_state_deposits multiply = scope:cut_half } floor = yes min = 0 } }
+		save_temporary_scope_value_as = { name = c_st value = { value = szse_ext_$BANK$_free_state_deposits multiply = scope:cut_half add = { value = szse_ext_$BANK$_free_state_deposits multiply = scope:cut_half } floor = yes min = 0 } }
 		save_temporary_scope_value_as = { name = c_co value = { value = var:szse_banking_$BANK$_company_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_company_deposits multiply = scope:cut_half } floor = yes min = 0 } }
 		save_temporary_scope_value_as = { name = c_hh value = { value = var:szse_banking_$BANK$_household_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_household_deposits multiply = scope:cut_half } floor = yes min = 0 } }
 		save_temporary_scope_value_as = { name = c_br value = { value = var:szse_banking_$BANK$_borrower_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_borrower_deposits multiply = scope:cut_half } floor = yes min = 0 } }

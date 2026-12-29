@@ -118,7 +118,7 @@ szse_cycle_growth_source = { value = var:szse_reg_company.szse_cycle_recent_sour
 szse_cycle_justified_pe = { value = var:szse_cycle_growth add = 1 multiply = 15 }
 szse_cycle_overvaluation_source = { value = var:szse_cycle_pe divide = szse_cycle_justified_pe subtract = 1 min = 0 }
 szse_cycle_leverage_source = { value = var:szse_cycle_debt multiply = 0.001 divide = { value = var:szse_cycle_ttm multiply = 0.001 min = 0.00001 } }
-szse_cycle_fragility_source = { value = szse_cycle_leverage_source divide = 5 min = 0 max = 1 }
+szse_cycle_fragility_source = { value = szse_cycle_leverage_source min = 0 max = 5 divide = 5 }
 szse_cycle_factor_source = { value = 1 divide = { value = 1 add = { value = var:szse_cycle_overvaluation multiply = 0.04 } add = { value = var:szse_cycle_fragility multiply = 0.05 } } min = 0.85 max = 1.05 }
 szse_cycle_bubble_source = { value = szse_cycle_bubble_display multiply = 0.9 add = { value = var:szse_cycle_overvaluation multiply = 8 } add = { value = var:szse_cycle_fragility multiply = 4 } min = 0 max = 100 }
 # Public registry quote factor: legacy, inactive or stale metrics are neutral.

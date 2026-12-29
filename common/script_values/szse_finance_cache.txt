@@ -9,7 +9,13 @@ szse_fin_prosperity_source = { value = company_prosperity }
 szse_fin_weekly_source = { value = weekly_profit }
 szse_fin_cash_source = { value = cash_reserves_available }
 szse_fin_period_days = { value = game_date subtract = var:szse_fin_day }
-szse_fin_period_estimate = { value = var:szse_fin_weekly multiply = szse_fin_period_days divide = 7 }
+# Split at whole multiples of seven to avoid overflowing weekly profit x days.
+# Scale back during division, retaining the original fractional weekly profit.
+szse_fin_period_estimate = {
+    value = var:szse_fin_weekly subtract = { value = var:szse_fin_weekly modulo = 7000 }
+    multiply = 0.00001 multiply = szse_fin_period_days divide = 0.00007
+    add = { value = var:szse_fin_weekly modulo = 7000 multiply = szse_fin_period_days divide = 7 }
+}
 szse_fin_next_month = { value = var:szse_fin_month add = 1 }
 szse_fin_ema_next = { value = var:szse_fin_ema multiply = 0.75 add = { value = var:szse_fin_h_0_profit multiply = 0.25 } }
 szse_fin_day_in_month = {

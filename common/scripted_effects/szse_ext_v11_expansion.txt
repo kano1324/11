@@ -259,13 +259,14 @@ szse_ext_v11_swf_smart_month_effect = {
 		# Priority 2: Counter-cyclical domestic bond buyback during market panic / stress
 		else_if = {
 			limit = { OR = { szse_fe_bubble_days > 0 szse_fe_debt_days > 0 szse_fr_fragility >= 0.30 } szse_ext_has_buyback_candidate = 1 }
+			save_temporary_scope_value_as = { name = swf_before value = var:szse_state_cash }
 			szse_ext_bond_buyback_effect = yes
-			set_variable = { name = szse_ext_swf_last_action value = 4 }
-			set_variable = { name = szse_ext_swf_last_amount value = szse_ext_last_buyback_paid }
+			szse_ext_swf_cash_result_effect = yes
 		}
 		# Priority 3: Allocate £10k into high-grade peaceful foreign sovereign bond if available
 		else_if = {
 			limit = {
+				szse_ext_capital_controls_active = 0
 				any_in_global_list = {
 					variable = szse_bond_issuers
 					exists = this
@@ -292,12 +293,12 @@ szse_ext_v11_swf_smart_month_effect = {
 				}
 				scope:v11_swf_owner = {
 					save_scope_as = szse_bond_buyer
-					set_variable = { name = szse_ext_swf_last_action value = 4 }
-					set_variable = { name = szse_ext_swf_last_amount value = 10000 }
+					save_temporary_scope_value_as = { name = swf_before value = var:szse_state_cash }
 				}
 				set_variable = { name = szse_bond_pool value = 4 }
 				set_variable = { name = szse_bond_request value = 10000 }
 				szse_bond_subscribe_effect = yes
+				scope:v11_swf_owner = { szse_ext_swf_cash_result_effect = yes }
 			}
 		}
 		# Priority 4: Support domestic listed company expansion via £10k new-share injection
@@ -314,6 +315,7 @@ szse_ext_v11_swf_smart_month_effect = {
 					var:szse_cap_price >= 0.10
 					var:szse_cap_price <= 10000
 					var:szse_reg_shares < 90000000
+					var:szse_reg_issuer_cash <= 999990000
 				}
 				order_by = szse_ext_swf_ind_priority
 				max = 1

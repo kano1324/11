@@ -81,10 +81,11 @@ set_variable = { name = szse_cap_redisclosure_required value = prev.var:szse_ipo
 }
 # Registry: the same pure share plan is used before reservation and at delivery.
 szse_cap_plan_effect = {
-set_variable = { name = szse_cp_state_cents value = { value = var:szse_cap_state_amount max = 9000000 multiply = 100 } }
-set_variable = { name = szse_cp_company_cents value = { value = var:szse_cap_company_amount max = 9000000 multiply = 100 } }
-set_variable = { name = szse_cp_household_cents value = { value = var:szse_cap_household_amount max = 9000000 multiply = 100 } }
-set_variable = { name = szse_cp_price value = { value = var:szse_cap_issue_price max = 9000000 multiply = 100 } }
+# Convert the entire reserved balance to pence, including strategic subscriptions above £9M.
+set_variable = { name = szse_cp_state_cents value = { value = var:szse_cap_state_amount divide = 0.01 } }
+set_variable = { name = szse_cp_company_cents value = { value = var:szse_cap_company_amount divide = 0.01 } }
+set_variable = { name = szse_cp_household_cents value = { value = var:szse_cap_household_amount divide = 0.01 } }
+set_variable = { name = szse_cp_price value = { value = var:szse_cap_issue_price divide = 0.01 } }
 set_variable = { name = szse_cp_minimum value = var:szse_cap_minimum }
 set_variable = { name = szse_cp_maximum value = var:szse_cap_maximum }
     szse_primary_plan_effect = yes
@@ -223,17 +224,17 @@ szse_cap_deliver_effect = {
 change_variable = { name = szse_reg_state add = var:szse_cp_state_fill }
 var:szse_reg_issuer = {
 change_variable = { name = szse_state_frozen subtract = prev.var:szse_cap_state_amount }
-change_variable = { name = szse_state_cash add = { value = prev.var:szse_cp_state_refund divide = 100 } }
+change_variable = { name = szse_state_cash add = { value = prev.var:szse_cp_state_refund multiply = 0.01 } }
 }
 change_variable = { name = szse_reg_company_shares add = var:szse_cp_company_fill }
 var:szse_reg_issuer = {
 change_variable = { name = szse_company_frozen subtract = prev.var:szse_cap_company_amount }
-change_variable = { name = szse_company_cash add = { value = prev.var:szse_cp_company_refund divide = 100 } }
+change_variable = { name = szse_company_cash add = { value = prev.var:szse_cp_company_refund multiply = 0.01 } }
 }
 change_variable = { name = szse_reg_household add = var:szse_cp_household_fill }
 var:szse_reg_issuer = {
 change_variable = { name = szse_household_frozen subtract = prev.var:szse_cap_household_amount }
-change_variable = { name = szse_household_cash add = { value = prev.var:szse_cp_household_refund divide = 100 } }
+change_variable = { name = szse_household_cash add = { value = prev.var:szse_cp_household_refund multiply = 0.01 } }
 }
             var:szse_reg_company = { set_variable = { name = szse_security_listed value = 1 } }
             # The first post-issue quote is a publication, including week zero.
@@ -348,15 +349,25 @@ szse_sc_cache_finish_effect = yes
 
 szse_cap_tick_effect = {
     if = { limit = { has_variable = szse_reg_schema }
-        every_in_list = { variable = szse_reg_entries limit = { has_variable = szse_cap_schema var:szse_cap_status = 2 }
+        save_temporary_scope_as = szse_cap_pending_country
+        every_in_list = { variable = szse_reg_entries limit = { exists = this has_variable = szse_cap_schema
+            var:szse_cap_status = 2 var:szse_reg_issuer = scope:szse_cap_pending_country }
             if = { limit = { NOT = { szse_cap_offer_valid = yes } } szse_cap_refund_effect = yes }
             else = { szse_cap_deliver_effect = yes }
         }
     }
 }
 szse_cap_schedule_effect = {
+    # Do not replace a callback that may still run later today.
+    if = { limit = { has_variable = szse_cap_scheduled
+        OR = { NOT = { has_variable = szse_cap_next_tick } szse_cap_today > var:szse_cap_next_tick } }
+        remove_variable = szse_cap_scheduled
+        remove_variable = szse_cap_next_tick
+    }
     if = { limit = { NOT = { has_variable = szse_cap_scheduled } szse_cap_active_count > 0 }
-        set_variable = szse_cap_scheduled trigger_event = { id = szse_capital.1 days = 1 }
+        set_variable = szse_cap_scheduled
+        set_variable = { name = szse_cap_next_tick value = szse_ipo_tomorrow }
+        trigger_event = { id = szse_capital.1 days = 1 }
     }
 }
 

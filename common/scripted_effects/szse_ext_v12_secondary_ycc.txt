@@ -12,6 +12,7 @@
 # scope:szse_v12_sec_seller (account 4) to THIS (AI buyer, account 3)
 # ------------------------------------------------------------------------------
 szse_ext_v12_sec_execute_buyer_transfer_effect = {
+	set_variable = { name = szse_v12_transfer_ok value = 0 }
 	if = {
 		limit = {
 			exists = scope:szse_v12_sec_seller
@@ -32,6 +33,8 @@ szse_ext_v12_sec_execute_buyer_transfer_effect = {
 
 			if = {
 				limit = {
+					var:szse_v12_pool_delta > 0
+					investment_pool >= szse_v12_ai_ip_floor
 					var:szse_v12_pool_delta >= scope:sec_lo
 					var:szse_v12_pool_delta <= scope:sec_hi
 				}

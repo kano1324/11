@@ -970,7 +970,7 @@ types szse_ext_panel_types {
 			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = shrinking
 			spacing = 6
-			datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_fex_mkt_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')))), '(int32)32', '(int32)0'))]"
+			datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_fex_mkt_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_fex_mkt_lots')), '(int32)0'))]"
 			item = {
 				szse_ext_full_fex_row = {}
 			}
@@ -1094,7 +1094,7 @@ types szse_ext_panel_types {
 							layoutpolicy_horizontal = expanding
 							layoutpolicy_vertical = shrinking
 							spacing = 8
-							datamodel = "[DataModelFirst(Country.GetCompanies, Select_int32(GetVariableSystem.Exists(Concatenate('szse_fex_co_', Country.GetIDString)), '(int32)16', '(int32)0'))]"
+							datamodel = "[DataModelFirst(Country.GetCompanies, Select_int32(GetVariableSystem.Exists(Concatenate('szse_fex_co_', Country.GetIDString)), GetDataModelSize(Country.GetCompanies), '(int32)0'))]"
 							item = {
 								szse_ext_full_fex_company_item = {}
 							}

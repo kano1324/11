@@ -7,6 +7,7 @@
 # Helper: Private-placement Diplomatic Bond Registration (NEVER mutates public offer_remaining/offer_rate/offer_term!)
 # Caller sets scope:szse_bond_issuer, scope:szse_bond_buyer, scope:mint_principal, scope:mint_rate, scope:mint_term
 szse_ext_v09_mint_diplomatic_bond_effect = {
+	save_temporary_scope_value_as = { name = mint_ok value = 0 }
 	scope:szse_bond_buyer = { szse_bond_initialize_effect = yes }
 	scope:szse_bond_issuer = {
 		szse_bond_initialize_effect = yes
@@ -15,6 +16,7 @@ szse_ext_v09_mint_diplomatic_bond_effect = {
 		set_variable = { name = szse_v09_priv_rate value = scope:mint_rate }
 		set_variable = { name = szse_v09_priv_term value = scope:mint_term }
 		change_variable = { name = szse_bond_serial add = 1 }
+		clear_saved_scope = szse_bond_new
 		create_container = {
 			parent = scope:szse_bond_issuer
 			save_scope_as = szse_bond_new
@@ -36,7 +38,18 @@ szse_ext_v09_mint_diplomatic_bond_effect = {
 			}
 		}
 		if = {
-			limit = { exists = scope:szse_bond_new }
+			limit = {
+				exists = scope:szse_bond_new
+				scope:szse_bond_new = {
+					var:szse_bond_id = scope:szse_bond_issuer.var:szse_bond_serial
+					var:szse_bond_issuer = scope:szse_bond_issuer
+					var:szse_bond_buyer = scope:szse_bond_buyer
+					var:szse_bond_principal = scope:mint_principal
+					var:szse_bond_account = 4
+					szse_bond_parties_live = yes
+				}
+			}
+			save_temporary_scope_value_as = { name = mint_ok value = 1 }
 			add_to_variable_list = { name = szse_bond_lots target = scope:szse_bond_new }
 			szse_scan_sv_register_lot_effect = yes
 			scope:szse_bond_buyer = {
@@ -74,27 +87,29 @@ szse_ext_v09_directed_loan_effect = {
 		}
 		save_scope_as = szse_bond_buyer
 		scope:target_country = { save_scope_as = szse_bond_issuer }
-		# Real cash debit from lender State Securities Cash -> borrower Treasury/Investment Pool
-		change_variable = { name = szse_state_cash subtract = 50000 }
-		if = { limit = { NOT = { has_variable = szse_ext_v09_loan_diplomacy_count } } set_variable = { name = szse_ext_v09_loan_diplomacy_count value = 0 } }
-		change_variable = { name = szse_ext_v09_loan_diplomacy_count add = 1 }
-
-		scope:target_country = {
-			if = { limit = { szse_state_withdraw_capacity >= 50000 } add_treasury = 50000 }
-			else = { add_investment_pool = 50000 }
-			change_relations = { country = scope:szse_bond_buyer value = 20 }
-			if = {
-				limit = { scope:szse_bond_buyer = { OR = { has_modifier = szse_ext_v11_reserve_hegemon szse_v11_has_banking_dynasty = 1 } } }
-				change_relations = { country = scope:szse_bond_buyer value = 10 }
-			}
-			add_modifier = { name = szse_ext_v09_directed_loan_bond years = 5 }
-			set_variable = { name = szse_v09_loan_cd value = 1 days = 365 }
-		}
-
 		save_temporary_scope_value_as = { name = mint_principal value = 50000 }
 		save_temporary_scope_value_as = { name = mint_rate value = { value = scope:target_country.szse_ext_bond_rate_10y min = 3.5 max = 14.0 } }
 		save_temporary_scope_value_as = { name = mint_term value = 10 }
 		szse_ext_v09_mint_diplomatic_bond_effect = yes
+		if = {
+			limit = { scope:mint_ok = 1 }
+			# Real cash debit from lender State Securities Cash -> borrower Treasury/Investment Pool
+			change_variable = { name = szse_state_cash subtract = 50000 }
+			if = { limit = { NOT = { has_variable = szse_ext_v09_loan_diplomacy_count } } set_variable = { name = szse_ext_v09_loan_diplomacy_count value = 0 } }
+			change_variable = { name = szse_ext_v09_loan_diplomacy_count add = 1 }
+
+			scope:target_country = {
+				if = { limit = { szse_state_withdraw_capacity >= 50000 } add_treasury = 50000 }
+				else = { add_investment_pool = 50000 }
+				change_relations = { country = scope:szse_bond_buyer value = 20 }
+				if = {
+					limit = { scope:szse_bond_buyer = { OR = { has_modifier = szse_ext_v11_reserve_hegemon szse_v11_has_banking_dynasty = 1 } } }
+					change_relations = { country = scope:szse_bond_buyer value = 10 }
+				}
+				add_modifier = { name = szse_ext_v09_directed_loan_bond years = 5 }
+				set_variable = { name = szse_v09_loan_cd value = 1 days = 365 }
+			}
+		}
 	}
 }
 
@@ -268,6 +283,7 @@ szse_ext_v09_collect_debt_to_equity_effect = {
 		}
 		save_scope_as = szse_d2e_creditor
 		scope:szse_debt_target = {
+			save_scope_as = szse_fex_target
 			save_temporary_scope_value_as = { name = p_px value = { value = szse_fex_price min = 5 max = 500 } }
 			if = { limit = { NOT = { has_variable = szse_fex_d2e_float_bonus } } set_variable = { name = szse_fex_d2e_float_bonus value = 0 } }
 			save_temporary_scope_value_as = { name = sh_rem value = { value = 10000000 subtract = var:szse_fex_d2e_float_bonus min = 0 max = 5000000 floor = yes } }
@@ -276,12 +292,25 @@ szse_ext_v09_collect_debt_to_equity_effect = {
 
 		# Write down ONLY the exact bond principal converted into minted shares (within remaining sh_rem & 40% cap per lot)
 		if = {
-			limit = { scope:sh_rem >= 1 has_variable_list = szse_scan_sv_holdings }
+			limit = { is_ai = no scope:sh_rem >= 1 has_variable_list = szse_scan_sv_holdings }
+			szse_fex_ensure_mkt_lot_effect = yes
+		}
+		if = {
+			limit = {
+				is_ai = no scope:sh_rem >= 1 has_variable_list = szse_scan_sv_holdings
+				exists = scope:szse_fex_lot
+				scope:szse_fex_lot = {
+					var:szse_fex_lot_owner = scope:szse_d2e_creditor
+					var:szse_fex_lot_target = scope:szse_debt_target
+				}
+			}
 			every_in_list = {
 				variable = szse_scan_sv_holdings
 				limit = {
 					exists = this
 					scope:sh_rem >= 1
+					szse_bond_parties_live = yes
+					var:szse_bond_buyer = scope:szse_d2e_creditor
 					has_variable = szse_bond_status
 					var:szse_bond_status < 3
 					has_variable = szse_bond_issuer
@@ -296,6 +325,7 @@ szse_ext_v09_collect_debt_to_equity_effect = {
 					save_temporary_scope_value_as = { name = real_cut value = { value = scope:lot_sh multiply = 0.001 multiply = scope:p_px min = 0 max = 800000 multiply = 1000 max = scope:max_cut } }
 					if = {
 						limit = { scope:real_cut >= 1 var:szse_bond_principal > scope:real_cut }
+						szse_ext_lock_coupon_effect = yes
 						change_variable = { name = szse_bond_principal subtract = scope:real_cut }
 						save_temporary_scope_value_as = { name = new_sh value = { value = scope:new_sh add = scope:lot_sh } }
 						save_temporary_scope_value_as = { name = sh_rem value = { value = scope:sh_rem subtract = scope:lot_sh min = 0 } }
@@ -314,14 +344,7 @@ szse_ext_v09_collect_debt_to_equity_effect = {
 				if = { limit = { NOT = { has_variable = szse_fex_float_shares } } set_variable = { name = szse_fex_float_shares value = 100000 } }
 				change_variable = { name = szse_fex_float_shares add = scope:new_sh }
 				change_variable = { name = szse_fex_d2e_float_bonus add = scope:new_sh }
-				save_scope_as = szse_fex_target
-				scope:szse_d2e_creditor = {
-					if = {
-						limit = { is_ai = no }
-						szse_fex_ensure_mkt_lot_effect = yes
-						scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_shares add = scope:new_sh } }
-					}
-				}
+				scope:szse_fex_lot = { change_variable = { name = szse_fex_lot_shares add = scope:new_sh } }
 				add_modifier = { name = szse_ext_v09_debt_equity_backlash years = 3 }
 				change_relations = { country = scope:szse_d2e_creditor value = -30 }
 				set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
@@ -352,9 +375,9 @@ szse_ext_v09_default_orderly_effect = {
 			limit = { exists = this has_variable = szse_bond_status var:szse_bond_status < 3 szse_bond_parties_live = yes OR = { var:szse_bond_principal >= 1 var:szse_bond_owed > 0 } }
 			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.25 floor = yes min = 0 } }
 			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
+			szse_ext_lock_coupon_effect = yes
 			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
 			set_variable = { name = szse_bond_status value = 1 }
-			set_variable = { name = szse_bond_last_accrual value = game_date }
 			if = { limit = { var:szse_bond_due < game_date } set_variable = { name = szse_bond_due value = { value = game_date add = 1095 } } }
 			else = { change_variable = { name = szse_bond_due add = 1095 } }
 			if = { limit = { scope:cut_p >= 1 var:szse_bond_account = 5 exists = var:szse_bond_buyer } var:szse_bond_buyer = { save_temporary_scope_value_as = { name = b_cut value = { value = scope:cut_p max = var:szse_banking_b1_bonds min = 0 } } change_variable = { name = szse_banking_b1_bonds subtract = scope:b_cut } change_variable = { name = szse_banking_b1_equity subtract = scope:b_cut } change_variable = { name = szse_banking_b1_loss add = scope:b_cut } } }
@@ -404,6 +427,7 @@ szse_ext_v09_default_forced_effect = {
 			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.50 floor = yes min = 0 } }
 			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
 			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
+			remove_variable = szse_bond_coupon_carry
 			set_variable = { name = szse_bond_owed value = 0 }
 			set_variable = { name = szse_bond_status value = 1 }
 			set_variable = { name = szse_bond_last_accrual value = game_date }
@@ -458,6 +482,7 @@ szse_ext_v09_default_repudiate_effect = {
 			save_temporary_scope_value_as = { name = cut_p value = { value = var:szse_bond_principal multiply = 0.75 floor = yes min = 0 } }
 			if = { limit = { var:szse_bond_principal >= 2 scope:cut_p < 1 } save_temporary_scope_value_as = { name = cut_p value = 1 } }
 			change_variable = { name = szse_bond_principal subtract = scope:cut_p }
+			remove_variable = szse_bond_coupon_carry
 			set_variable = { name = szse_bond_owed value = 0 }
 			set_variable = { name = szse_bond_status value = 1 }
 			set_variable = { name = szse_bond_last_accrual value = game_date }
@@ -512,7 +537,7 @@ szse_ext_v09_default_repudiate_effect = {
 # 4.6 Securitize Active 1.15.3 Money-Transfer / War-Reparations Treaties into a Real Tradeable 10Y Sovereign Bond Lot!
 szse_ext_v09_securitize_reparations_effect = {
 	if = {
-		limit = { szse_ext_v09_has_reparations_candidate = 1 }
+		limit = { szse_ext_v09_has_reparations_candidate = 1 has_variable = szse_state_cash }
 		save_scope_as = szse_bond_buyer
 		random_country = {
 			limit = {
@@ -541,8 +566,6 @@ szse_ext_v09_securitize_reparations_effect = {
 				}
 			}
 			save_scope_as = szse_bond_issuer
-			set_variable = { name = szse_v09_rep_securitized value = 1 days = 3650 }
-			add_modifier = { name = szse_ext_v09_reparations_burden years = 5 }
 			save_temporary_scope_value_as = {
 				name = mint_principal
 				value = { value = gdp multiply = 0.05 min = 50000 max = 5000000 divide = 1000 floor = yes multiply = 1000 }
@@ -550,25 +573,32 @@ szse_ext_v09_securitize_reparations_effect = {
 		}
 		if = {
 			limit = { exists = scope:szse_bond_issuer }
-			# Remove legacy war_reparations pact if present (1.15.3 money_transfer treaty kept intact to avoid vanilla infamy penalty on break, gated by 10Y unique cooldown!)
-			if = {
-				limit = {
-					has_diplomatic_pact = {
-						who = scope:szse_bond_issuer
-						type = war_reparations
-						is_initiator = yes
-					}
-				}
-				remove_diplomatic_pact = {
-					country = scope:szse_bond_issuer
-					type = war_reparations
-				}
-			}
 			save_temporary_scope_value_as = { name = mint_rate value = 5.5 }
 			save_temporary_scope_value_as = { name = mint_term value = 10 }
 			szse_ext_v09_mint_diplomatic_bond_effect = yes
-			if = { limit = { NOT = { has_variable = szse_ext_v09_reparations_minted_total } } set_variable = { name = szse_ext_v09_reparations_minted_total value = 0 } }
-			change_variable = { name = szse_ext_v09_reparations_minted_total add = scope:mint_principal }
+			if = {
+				limit = { scope:mint_ok = 1 }
+				scope:szse_bond_issuer = {
+					set_variable = { name = szse_v09_rep_securitized value = 1 days = 3650 }
+					add_modifier = { name = szse_ext_v09_reparations_burden years = 5 }
+				}
+				# Remove legacy war_reparations pact if present (1.15.3 money_transfer treaty kept intact to avoid vanilla infamy penalty on break, gated by 10Y unique cooldown!)
+				if = {
+					limit = {
+						has_diplomatic_pact = {
+							who = scope:szse_bond_issuer
+							type = war_reparations
+							is_initiator = yes
+						}
+					}
+					remove_diplomatic_pact = {
+						country = scope:szse_bond_issuer
+						type = war_reparations
+					}
+				}
+				if = { limit = { NOT = { has_variable = szse_ext_v09_reparations_minted_total } } set_variable = { name = szse_ext_v09_reparations_minted_total value = 0 } }
+				change_variable = { name = szse_ext_v09_reparations_minted_total add = scope:mint_principal }
+			}
 		}
 	}
 }

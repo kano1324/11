@@ -200,7 +200,7 @@ type szse_finance_panel = default_block_window {
                         szse_card = { visible = "[IsDataModelEmpty(AccessPlayer.GetCompanies)]" szse_text = { text = "SZSE_NO_COMPANIES" } }
                         
 flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.GetCompanies, Multiply_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)12')), Select_int32(And(IsInGame, And(Not(IsPauseMenuShown), And(Not(IsGameOverScreenShown), And(GetPlayer.IsValid, And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.HasValue('szse_ui_tab', 'companies'), Not(GetVariableSystem.Exists('szse_ui_details')))))))), '(int32)12', '(int32)0'))]" item = { szse_company_row = {} } }
-flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'companies'))), '(int32)24', '(int32)0'))]" item = { szse_ext_subject_unified_row = {} } }
+flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'companies'))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_ext_subject_companies')), '(int32)0'))]" item = { szse_ext_subject_unified_row = {} } }
                         szse_card = {
                         visible = "[Or(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cap_queued_count'), '(CFixedPoint)0'), GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cap_active_count'), '(CFixedPoint)0'))]"
                         szse_heading = { text = "SZSE_D_PRIMARY" }
@@ -221,7 +221,7 @@ flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(
                         }
                         
 flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.GetCompanies, Multiply_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)12')), Select_int32(And(IsInGame, And(Not(IsPauseMenuShown), And(Not(IsGameOverScreenShown), And(GetPlayer.IsValid, And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), Not(GetVariableSystem.Exists('szse_ui_details')))))))), '(int32)12', '(int32)0'))]" item = { szse_pg_trade_row = {} } }
-flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'orders'))), '(int32)24', '(int32)0'))]" item = { szse_ext_subject_unified_row = {} } }
+flowcontainer = { direction = vertical spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(Not(GetVariableSystem.Exists('szse_ui_details')), GetVariableSystem.HasValue('szse_ui_tab', 'orders'))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_ext_subject_companies')), '(int32)0'))]" item = { szse_ext_subject_unified_row = {} } }
                         szse_ext_short_card = {}
                         szse_ext_international_board = {}
                         }
@@ -1374,7 +1374,7 @@ vbox = {
                       spacing = 8 datamodel = "[DataModelFirst(AccessPlayer.GetCompanies, Select_int32(And(IsInGame, And(Not(IsPauseMenuShown), And(Not(IsGameOverScreenShown), And(GetPlayer.IsValid, And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.HasValue('szse_ui_tab', 'exchange'), And(GetVariableSystem.Exists('szse_ui_details'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'macro')), Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'policy')))))))))), GetDataModelSize(AccessPlayer.GetCompanies), '(int32)0'))]" item = { szse_full_dashboard_quote = {
                      layoutpolicy_horizontal = expanding
                     } } }
-                    vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'exchange'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'macro')), Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'policy')))))), '(int32)24', '(int32)0'))]" item = { szse_ext_full_subject_dash_quote = { layoutpolicy_horizontal = expanding } } }
+                    vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'exchange'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'macro')), Not(GetVariableSystem.HasValue('szse_ui_sub_ov', 'policy')))))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_ext_subject_companies')), '(int32)0'))]" item = { szse_ext_full_subject_dash_quote = { layoutpolicy_horizontal = expanding } } }
 
                     }
 
@@ -1789,7 +1789,7 @@ vbox = {
                       spacing = 8 datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.GetCompanies, Multiply_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_companies')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)12')), Select_int32(And(IsInGame, And(Not(IsPauseMenuShown), And(Not(IsGameOverScreenShown), And(GetPlayer.IsValid, And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.HasValue('szse_ui_tab', 'companies'), GetVariableSystem.Exists('szse_ui_details'))))))), '(int32)12', '(int32)0'))]" item = { szse_full_company_row = {
                      layoutpolicy_horizontal = expanding
                     } } }
-                    vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), GetVariableSystem.HasValue('szse_ui_tab', 'companies'))), '(int32)24', '(int32)0'))]" item = { szse_ext_full_subject_row = { layoutpolicy_horizontal = expanding } } }
+                    vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), GetVariableSystem.HasValue('szse_ui_tab', 'companies'))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_ext_subject_companies')), '(int32)0'))]" item = { szse_ext_full_subject_row = { layoutpolicy_horizontal = expanding } } }
                     szse_full_card = {
                      layoutpolicy_horizontal = expanding
 
@@ -2041,7 +2041,7 @@ vbox = {
                     }
                     
 vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6 datamodel = "[DataModelFirst(DataModelSkipFirst(AccessPlayer.GetCompanies, Multiply_int32(Min_int32(Max_int32(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('szse_pg_orders')), '(int32)0'), Max_int32(Divide_int32(Subtract_int32(GetDataModelSize(AccessPlayer.GetCompanies), '(int32)1'), '(int32)12'), '(int32)0')), '(int32)12')), Select_int32(And(IsInGame, And(Not(IsPauseMenuShown), And(Not(IsGameOverScreenShown), And(GetPlayer.IsValid, And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), And(GetVariableSystem.Exists('szse_ui_details'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')), Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'short')))))))))), '(int32)12', '(int32)0'))]" item = { szse_full_company_row = { layoutpolicy_horizontal = expanding } } }
-vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')), Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'short')))))), '(int32)24', '(int32)0'))]" item = { szse_ext_full_subject_row = { layoutpolicy_horizontal = expanding } } }
+vbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_ext_subject_companies'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'orders'), And(Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'intl')), Not(GetVariableSystem.HasValue('szse_ui_sub_tr', 'short')))))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_ext_subject_companies')), '(int32)0'))]" item = { szse_ext_full_subject_row = { layoutpolicy_horizontal = expanding } } }
                     
 
                      widget = { size = { 0 0 } layoutpolicy_vertical = expanding }
@@ -2389,7 +2389,7 @@ vbox = {
  
 
                      layoutpolicy_horizontal = expanding
-                      spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), '(int32)64', '(int32)0'))]" item = { szse_full_bond_lot = {
+                      spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_lots'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_bond_lots')), '(int32)0'))]" item = { szse_full_bond_lot = {
                      layoutpolicy_horizontal = expanding
                     } } }
                     }
@@ -2424,7 +2424,7 @@ vbox = {
  
 
                      layoutpolicy_horizontal = expanding
-                      spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_holdings'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), '(int32)64', '(int32)0'))]" item = { szse_full_bond_lot = {
+                      spacing = 6 datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('szse_bond_holdings'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), GetDataModelSize(GetPlayer.MakeScope.GetList('szse_bond_holdings')), '(int32)0'))]" item = { szse_full_bond_lot = {
                      layoutpolicy_horizontal = expanding
                     } } }
                     }
@@ -2557,7 +2557,7 @@ vbox = {
  
 
                      layoutpolicy_horizontal = expanding
-                      spacing = 6 datamodel = "[DataModelFirst(GetGlobalList('szse_bond_issuers'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), '(int32)32', '(int32)0'))]" item = { szse_full_bond_foreign_offer = {
+                      spacing = 6 datamodel = "[DataModelFirst(GetGlobalList('szse_bond_issuers'), Select_int32(And(GetVariableSystem.Exists('szse_ui_open'), And(GetVariableSystem.Exists('szse_ui_details'), And(GetVariableSystem.HasValue('szse_ui_tab', 'bonds'), GetVariableSystem.HasValue('szse_ui_sub_bd', 'ledger')))), GetDataModelSize(GetGlobalList('szse_bond_issuers')), '(int32)0'))]" item = { szse_full_bond_foreign_offer = {
                      layoutpolicy_horizontal = expanding
                     } } }
                     }

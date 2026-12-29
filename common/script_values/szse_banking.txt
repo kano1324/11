@@ -58,11 +58,17 @@ szse_banking_elapsed = { value = game_date subtract = var:szse_banking_last_day 
 # Contract context. Interest is a payable record, not bank cash/equity until paid.
 szse_banking_accrual = { value = var:szse_banking_principal multiply = 0.1 divide = 365
  multiply = var:szse_banking_rate divide = 10 multiply = szse_banking_elapsed }
-szse_banking_owed_cents = { if = { limit = { var:szse_banking_owed <= 800000000 } value = { value = var:szse_banking_owed divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_banking_owed subtract = { value = var:szse_banking_owed divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = var:szse_banking_owed floor = yes } }
+szse_banking_owed_cents = { value = var:szse_banking_owed floor = yes add = { value = var:szse_banking_owed modulo = 1 multiply = 100 floor = yes divide = 100 } }
 szse_banking_bond_request_cents = { if = { limit = { var:szse_banking_bond_request <= 800000000 } value = { value = var:szse_banking_bond_request divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_banking_bond_request subtract = { value = var:szse_banking_bond_request divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = var:szse_banking_bond_request floor = yes } }
+# The recipient may only have room for part of the installment.
+szse_banking_payment_room = { value = 0
+ if = { limit = { var:szse_banking_bank = 1 } value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b1_reserves }
+ if = { limit = { var:szse_banking_bank = 2 } value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b2_reserves }
+ if = { limit = { var:szse_banking_bank = 3 } value = 1000000000 subtract = var:szse_banking_owner.var:szse_banking_b3_reserves }
+ min = 0 }
 szse_banking_pay_raw = { value = var:szse_banking_request max = { value = szse_banking_owed_cents add = var:szse_banking_principal }
- max = szse_cr_contract_payment_cash min = 0 }
-szse_banking_pay = { if = { limit = { szse_banking_pay_raw <= 800000000 } value = { value = szse_banking_pay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_pay_raw subtract = { value = szse_banking_pay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_pay_raw floor = yes } }
+ max = szse_cr_contract_payment_cash max = szse_banking_payment_room min = 0 }
+szse_banking_pay = { value = szse_banking_pay_raw floor = yes add = { value = szse_banking_pay_raw modulo = 1 multiply = 100 floor = yes divide = 100 } }
 szse_banking_interest_pay = { value = var:szse_banking_payment max = szse_banking_owed_cents }
 szse_banking_principal_pay = { value = var:szse_banking_payment subtract = var:szse_banking_interest_payment max = var:szse_banking_principal min = 0 }
 szse_banking_b1_deposits = { value = var:szse_banking_b1_borrower_deposits
@@ -79,7 +85,10 @@ szse_banking_b1_bond_room = { value = 0 if = { limit = { has_variable = szse_ban
 szse_banking_b1_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b1_equity }
 szse_banking_b1_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b1_issue_ratio multiply = var:szse_banking_b1_equity } min = 0 }
 szse_banking_b1_issue_units_raw = { value = szse_banking_b1_issue_ratio multiply = szse_banking_b1_units
- add = { value = szse_banking_b1_issue_remainder divide = { value = var:szse_banking_b1_equity min = 0.00001 } multiply = szse_banking_b1_units } }
+ # Carry four extra decimal places in the admission estimate. The actual
+ # settlement uses exact binary division before any money changes hands.
+ add = { value = szse_banking_b1_issue_remainder multiply = 10000 divide = { value = var:szse_banking_b1_equity min = 0.00001 }
+  multiply = { value = szse_banking_b1_units multiply = 0.0001 } } }
 # Quotient/remainder compensation keeps every product inside fixed-point range.
 # Reject before q*units is evaluated; -1 is an unusable request sentinel.
 szse_banking_b1_new_units = { value = szse_banking_transfer_amount
@@ -187,7 +196,10 @@ szse_banking_b2_bond_room = { value = 0 if = { limit = { has_variable = szse_ban
 szse_banking_b2_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b2_equity }
 szse_banking_b2_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b2_issue_ratio multiply = var:szse_banking_b2_equity } min = 0 }
 szse_banking_b2_issue_units_raw = { value = szse_banking_b2_issue_ratio multiply = szse_banking_b2_units
- add = { value = szse_banking_b2_issue_remainder divide = { value = var:szse_banking_b2_equity min = 0.00001 } multiply = szse_banking_b2_units } }
+ # Carry four extra decimal places in the admission estimate. The actual
+ # settlement uses exact binary division before any money changes hands.
+ add = { value = szse_banking_b2_issue_remainder multiply = 10000 divide = { value = var:szse_banking_b2_equity min = 0.00001 }
+  multiply = { value = szse_banking_b2_units multiply = 0.0001 } } }
 # Quotient/remainder compensation keeps every product inside fixed-point range.
 # Reject before q*units is evaluated; -1 is an unusable request sentinel.
 szse_banking_b2_new_units = { value = szse_banking_transfer_amount
@@ -295,7 +307,10 @@ szse_banking_b3_bond_room = { value = 0 if = { limit = { has_variable = szse_ban
 szse_banking_b3_issue_ratio = { value = szse_banking_transfer_amount divide = var:szse_banking_b3_equity }
 szse_banking_b3_issue_remainder = { value = szse_banking_transfer_amount subtract = { value = szse_banking_b3_issue_ratio multiply = var:szse_banking_b3_equity } min = 0 }
 szse_banking_b3_issue_units_raw = { value = szse_banking_b3_issue_ratio multiply = szse_banking_b3_units
- add = { value = szse_banking_b3_issue_remainder divide = { value = var:szse_banking_b3_equity min = 0.00001 } multiply = szse_banking_b3_units } }
+ # Carry four extra decimal places in the admission estimate. The actual
+ # settlement uses exact binary division before any money changes hands.
+ add = { value = szse_banking_b3_issue_remainder multiply = 10000 divide = { value = var:szse_banking_b3_equity min = 0.00001 }
+  multiply = { value = szse_banking_b3_units multiply = 0.0001 } } }
 # Quotient/remainder compensation keeps every product inside fixed-point range.
 # Reject before q*units is evaluated; -1 is an unusable request sentinel.
 szse_banking_b3_new_units = { value = szse_banking_transfer_amount
@@ -502,7 +517,7 @@ szse_banking_self_fund = { value = szse_credit_project_gap
  subtract = { value = szse_credit_project_gap multiply = szse_credit_reserve_fraction } min = 0 } } }
 szse_banking_self_fund_cents = { if = { limit = { szse_banking_self_fund <= 800000000 } value = { value = szse_banking_self_fund divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_self_fund subtract = { value = szse_banking_self_fund divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_self_fund floor = yes } }
 szse_banking_project_request = { value = szse_bl_project_quote }
-szse_banking_loan_amount_cents = { if = { limit = { szse_banking_loan_amount <= 800000000 } value = { value = szse_banking_loan_amount divide = 100000 floor = yes multiply = 100000 } add = { value = szse_banking_loan_amount subtract = { value = szse_banking_loan_amount divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } } else = { value = szse_banking_loan_amount floor = yes } }
+szse_banking_loan_amount_cents = { value = szse_banking_loan_amount floor = yes add = { value = szse_banking_loan_amount modulo = 1 multiply = 100 floor = yes divide = 100 } }
 szse_banking_managed_in_display = { value = 0 if = { limit = { has_variable = szse_banking_managed_in } value = var:szse_banking_managed_in } }
 szse_banking_managed_out_display = { value = 0 if = { limit = { has_variable = szse_banking_managed_out } value = var:szse_banking_managed_out } }
 szse_banking_management_budget_snapshot_display = { value = 0 if = { limit = { has_variable = szse_banking_management_budget_snapshot } value = var:szse_banking_management_budget_snapshot } }

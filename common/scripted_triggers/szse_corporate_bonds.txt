@@ -26,7 +26,7 @@ szse_cb_contract_valid = { var:szse_cb_schema = 1 var:szse_cb_funded = 1 var:szs
  OR = { var:szse_cb_sector = 1 var:szse_cb_sector = 2 var:szse_cb_sector = 3 } }
 szse_cb_payment_ready = { szse_cb_contract_valid = yes szse_cb_contract_live = yes
  var:szse_cb_record = { szse_cap_book_valid = yes
- var:szse_reg_issuer_cash <= 1000000000 szse_pj_reserved_total >= 0
+ szse_pj_reserved_total >= 0
  szse_pj_reserved_total <= var:szse_reg_issuer_cash }
  save_temporary_scope_as = szse_cb_holder_check
  var:szse_cb_owner = { OR = {

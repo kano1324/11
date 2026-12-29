@@ -3,9 +3,15 @@
 # so updating the mod cannot reprice securities already listed in a save.
 szse_cap_asset_unit = { value = 10000
  if = { limit = { has_variable = szse_cap_asset_unit } value = var:szse_cap_asset_unit } }
-szse_cap_assets = { value = var:szse_reg_company.var:szse_fin_owned multiply = szse_cap_asset_unit min = 0 max = 1000000000 }
+# At the current £12500 per level, a direct product overflows before
+# reaching the £1B asset cap. Both supported unit values are at least £10000.
+szse_cap_assets = {
+ value = var:szse_reg_company.var:szse_fin_owned min = 0 max = 100000
+ multiply = { value = szse_cap_asset_unit multiply = 0.1 } max = 100000000 divide = 0.1
+}
 szse_cap_profit_factor = { value = 1 if = { limit = { szse_cap_assets > 0 var:szse_reg_company = { has_variable = szse_fin_ema } }
-    value = var:szse_reg_company.var:szse_fin_ema multiply = 6 divide = szse_cap_assets add = 1 min = 0.7 max = 1.3 } }
+    # At the £1B asset cap, ±£50M already reaches the full ±30% adjustment.
+    value = var:szse_reg_company.var:szse_fin_ema min = -50000000 max = 50000000 multiply = 6 divide = szse_cap_assets add = 1 min = 0.7 max = 1.3 } }
 # Debt proceeds are an asset and a liability; borrowing cannot mint stock equity.
 szse_cap_equity_proxy = { value = szse_cap_assets add = var:szse_reg_issuer_cash
  subtract = szse_banking_principal subtract = szse_cb_principal
@@ -21,7 +27,19 @@ szse_cap_today = { value = game_date }
 szse_cap_new_due = { value = game_date add = 7 }
 szse_cap_days = { value = 0 if = { limit = { var:szse_cap_status = 2 } value = var:szse_cap_due subtract = game_date min = 0 } }
 szse_cap_queued_count = { value = 0 every_company = { limit = { exists = var:szse_registry_entry var:szse_registry_entry = { has_variable = szse_cap_schema var:szse_cap_status = 1 } } add = 1 } }
-szse_cap_active_count = { value = 0 every_company = { limit = { exists = var:szse_registry_entry var:szse_registry_entry = { has_variable = szse_cap_schema var:szse_cap_status = 2 } } add = 1 } }
+# Count frozen books, not live companies. A lost company still needs a refund.
+szse_cap_active_count = {
+    value = 0
+    if = { limit = { has_variable = szse_reg_schema }
+        save_temporary_scope_as = szse_cap_pending_country
+        every_in_list = {
+            variable = szse_reg_entries
+            limit = { exists = this has_variable = szse_cap_schema var:szse_cap_status = 2
+                var:szse_reg_issuer = scope:szse_cap_pending_country }
+            add = 1
+        }
+    }
+}
 szse_cap_price_next = { value = { value = szse_cap_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cap_price_raw subtract = { value = szse_cap_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
 szse_cap_offer_price_next = { value = { value = szse_cap_offer_price_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cap_offer_price_raw subtract = { value = szse_cap_offer_price_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
 szse_cap_integer_founder = { value = { value = var:szse_reg_founder divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_reg_founder subtract = { value = var:szse_reg_founder divide = 100000 floor = yes multiply = 100000 } floor = yes } }
@@ -85,7 +103,13 @@ szse_cap_issue_request = { value = 800000000
 szse_cap_issue_minimum = { value = var:szse_cap_issue_price divide = 0.0001 }
 szse_cap_public_actual = { value = 0 if = { limit = { var:szse_cp_shares > 0 } value = var:szse_cp_household_fill multiply = 0.001 divide = { value = var:szse_cp_shares multiply = 0.001 min = 0.001 } multiply = 100 } }
 szse_cap_pay_pounds = { value = var:szse_cp_proceeds multiply = 0.005 add = { value = var:szse_cp_proceeds multiply = 0.005 } }
-szse_cap_restrict_pounds = { value = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } subtract = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+# Proceeds are integer pence. Each full 100000p block contributes £10
+# per percentage point. Round only the remainder down to the nearest penny.
+szse_cap_restrict_pounds = {
+ value = var:szse_cp_proceeds multiply = 0.00001 floor = yes
+ multiply = var:szse_cap_expansion_share divide = 0.1
+ add = { value = var:szse_cp_proceeds modulo = 100000 multiply = var:szse_cap_expansion_share divide = 100 floor = yes multiply = 0.01 }
+}
 szse_cap_state_usable_x10 = { value = szse_budget_state_usable max = 900000000 add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } add = { value = szse_budget_state_usable max = 900000000 } }
 szse_cap_state_usable_cents = { value = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 add = szse_cap_state_usable_x10 }
 szse_cap_company_usable_x10 = { value = szse_auto_company_buy_budget max = 900000000 add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } add = { value = szse_auto_company_buy_budget max = 900000000 } }
