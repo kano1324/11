@@ -1,4 +1,4 @@
-﻿"""Offline checks for the exchange scripts. Run python -m unittest discover -s tests."""
+"""Offline checks for the exchange scripts. Run python -m unittest discover -s tests."""
 import re
 import unittest
 from decimal import Decimal
@@ -267,7 +267,12 @@ class Settlement(unittest.TestCase):
             env = {"scope:nav_n": count*SCALE, "scope:nav_rate": rate*SCALE,
                    "scope:nav_base": base*SCALE, "$LIMIT$": limit*SCALE}
             env["scope:nav_r"] = calculate(block(nav, "name = nav_r value"), env)
-            quotient = nav if rate > 800_000_000 else nav.split("else = {", 1)[1]
+            if rate > 800_000_000 and base < 1:
+                quotient = nav
+            elif rate > 800_000_000:
+                quotient = nav.split("else_if = {", 1)[1]
+            else:
+                quotient = nav.split("else = {", 1)[1]
             env["scope:nav_q"] = calculate(block(quotient, "name = nav_q value"), env)
             if env["scope:nav_q"]*count > limit*SCALE:
                 return limit
@@ -322,3 +327,46 @@ class Settlement(unittest.TestCase):
             labels = read(f"localization/{lang}/szse_corporate_bonds_l_{lang}.yml")
             for key in re.findall(r'text = "(SZSE_CB_\w+)"', gui):
                 self.assertIn(key+":", labels)
+        for amount in (1000, 10000, 100000):
+            self.assertIn(
+                f"EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_banking_amount'), '(CFixedPoint){amount}')",
+                gui,
+            )
+
+    def test_pr1_p2_followup_guards(self):
+        # 1. Event recap options check reserve/unit headroom & require real spent >= threshold
+        v08_ev = read("events/szse_v08_crisis_events.txt")
+        self.assertIn("var:szse_banking_b1_reserves <= 999990000", v08_ev)
+        self.assertIn("var:szse_banking_b2_reserves <= 999985000", v08_ev)
+        self.assertIn("scope:recap_spent >= 10000", v08_ev)
+        self.assertIn("scope:recap_spent >= 5000", v08_ev)
+        story_ev = read("events/szse_story_events.txt")
+        self.assertIn("var:szse_banking_b1_reserves <= 999985000", story_ev)
+        self.assertIn("var:szse_banking_b1_reserves <= 999980000", story_ev)
+        self.assertEqual(story_ev.count("scope:recap_spent >= 5000"), 2)
+
+        # 2. NAV floor extreme fractional-unit guard returns LIMIT+1; syndicate takeover requires real equity injection
+        bank = effect("ext_v13_bank_telegraph")
+        self.assertIn("name = nav_q value = { value = $LIMIT$ add = 1 }", bank)
+        self.assertIn("scope:nav_q > scope:nav_q_lim", bank)
+        res = block(bank, "szse_ext_v13_resolution_funding_effect")
+        self.assertIn("limit = { OR = { scope:eq_st >= 1 scope:eq_co >= 1 } }", res)
+
+        # 3. Autonomy bond_ratio & free_units and corporate_bonds cents use overflow-safe reciprocal scaling
+        auto = read("common/script_values/szse_autonomy.txt")
+        self.assertEqual(auto.count("szse_as_company_assets > 800000000000"), 2)
+        self.assertEqual(auto.count("szse_as_household_assets > 800000000000"), 2)
+        for fn in ("szse_auto_company_free_units", "szse_auto_household_free_units"):
+            self.assertNotIn("divide = 100000", formula("autonomy", fn))
+        for fn in ("szse_cb_owed_cents", "szse_cb_pay", "szse_cb_owed_today_cents"):
+            self.assertNotIn("divide = 100000", formula("corporate_bonds", fn))
+        # Numerical check at 950M (above 922.34M divide=100000 cliff)
+        preview = formula("corporate_bonds", "szse_cb_owed_today_cents")
+        rounded = preview[preview.index("value = {"):preview.rindex("}")]
+        self.assertEqual(calculate(rounded, {"szse_cb_owed_today_raw": 950_000_000_12345}), 950_000_000_12000)
+
+        # 4. Fullscreen company & subject rows clear szse_ui_sub_tr
+        ext_gui = read("gui/szse_ext_panels.gui")
+        vis_gui = read("gui/szse_visuals.gui")
+        self.assertIn("Clear('szse_ui_sub_tr')", ext_gui.split("type szse_ext_full_subject_row", 1)[1].split("type szse_ext_full_subject_order", 1)[0])
+        self.assertIn("Clear('szse_ui_sub_tr')", vis_gui.split("type szse_full_company_row", 1)[1].split("text = \"SZSE_D_LISTED\"", 1)[0])

@@ -31,7 +31,7 @@ szse_ext_v13_nav_floor_effect = {
 		# scale by 1/4 before division, then restore the integer quotient.
 		if = {
 			limit = { scope:nav_rate > 800000000 scope:nav_base < 1 }
-			save_temporary_scope_value_as = { name = nav_q value = $LIMIT$ }
+			save_temporary_scope_value_as = { name = nav_q value = { value = $LIMIT$ add = 1 } }
 		}
 		else_if = {
 			limit = { scope:nav_rate > 800000000 }
@@ -43,8 +43,9 @@ szse_ext_v13_nav_floor_effect = {
 		else = {
 			save_temporary_scope_value_as = { name = nav_q value = { value = scope:nav_rate divide = scope:nav_base floor = yes } }
 		}
+		save_temporary_scope_value_as = { name = nav_q_lim value = { value = $LIMIT$ divide = scope:nav_n } }
 		if = {
-			limit = { scope:nav_q > { value = $LIMIT$ divide = scope:nav_n } }
+			limit = { scope:nav_q > scope:nav_q_lim }
 			save_temporary_scope_value_as = { name = nav_value value = $LIMIT$ }
 		}
 		else = {
@@ -253,7 +254,10 @@ szse_ext_v13_resolution_funding_effect = {
 		}
 		if = {
 			limit = { scope:res_syn = 1 }
-			add_modifier = { name = szse_ext_v13_syndicate_takeover years = 3 }
+			if = {
+				limit = { OR = { scope:eq_st >= 1 scope:eq_co >= 1 } }
+				add_modifier = { name = szse_ext_v13_syndicate_takeover years = 3 }
+			}
 		}
 		else = {
 			remove_modifier = szse_ext_bank_run_panic

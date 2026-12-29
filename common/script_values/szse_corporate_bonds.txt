@@ -37,7 +37,7 @@ szse_cb_protected = { value = var:szse_reg_restricted min = szse_pj_reserved_tot
 szse_cb_issuer_free = { value = var:szse_reg_issuer_cash subtract = szse_cb_protected subtract = szse_cr_service_cash min = 0 }
 szse_cb_elapsed = { value = game_date subtract = var:szse_cb_last_day min = 0 }
 szse_cb_accrual = { value = var:szse_cb_principal divide = 365 multiply = var:szse_cb_rate divide = 100 multiply = szse_cb_elapsed }
-szse_cb_owed_cents = { value = { value = var:szse_cb_owed divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_cb_owed subtract = { value = var:szse_cb_owed divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cb_owed_cents = { value = { value = var:szse_cb_owed multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_cb_owed subtract = { value = var:szse_cb_owed multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_cb_holder_room = { value = 0 if = { limit = { exists = var:szse_cb_owner }
 if = { limit = { var:szse_cb_sector = 1 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_state_cash min = 0 } }
 if = { limit = { var:szse_cb_sector = 2 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_company_cash min = 0 } }
@@ -45,7 +45,7 @@ if = { limit = { var:szse_cb_sector = 3 } var:szse_cb_owner = { value = 10000000
 } }
 szse_cb_pay_raw = { value = var:szse_cb_request max = { value = szse_cb_owed_cents add = var:szse_cb_principal }
  max = var:szse_cb_record.szse_cb_issuer_free max = szse_cb_holder_room min = 0 }
-szse_cb_pay = { value = { value = szse_cb_pay_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_cb_pay_raw subtract = { value = szse_cb_pay_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_cb_pay = { value = { value = szse_cb_pay_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_cb_pay_raw subtract = { value = szse_cb_pay_raw multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_cb_interest_pay = { value = var:szse_cb_payment max = szse_cb_owed_cents }
 szse_cb_principal_pay = { value = var:szse_cb_payment subtract = var:szse_cb_interest_payment max = var:szse_cb_principal min = 0 }
 # Simple remaining-term present-value proxy; never an executable sale or cash source.
@@ -97,8 +97,8 @@ szse_cb_owed_today_cents = {
  if = { limit = { szse_cb_contract_valid = yes
   var:szse_cb_last_day < szse_cb_today
   var:szse_cb_owed <= { value = 1000000000 subtract = szse_cb_accrual } }
-  value = { value = szse_cb_owed_today_raw divide = 100000 floor = yes multiply = 100000 }
-  add = { value = szse_cb_owed_today_raw subtract = { value = szse_cb_owed_today_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 }
+  value = { value = szse_cb_owed_today_raw multiply = 0.00001 floor = yes divide = 0.00001 }
+  add = { value = szse_cb_owed_today_raw subtract = { value = szse_cb_owed_today_raw multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 }
  }
 }
 szse_cb_company_arrears = { value = 0 if = { limit = { exists = var:szse_registry_entry }

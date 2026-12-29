@@ -20,13 +20,14 @@ szse_v08_crisis.1 = {
 	# Option A: Full State Bailout (Real Cash Transfer to Bank Reserves with Fair NAV State Units; £1B safe!)
 	option = {
 		name = SZSE_V08_EV1_A
-		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 25000 has_variable = szse_banking_schema szse_banking_b1_valid = yes szse_banking_b2_valid = yes }
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 25000 has_variable = szse_banking_schema szse_banking_b1_valid = yes szse_banking_b2_valid = yes var:szse_banking_b1_reserves <= 999990000 var:szse_banking_b2_reserves <= 999985000 szse_banking_b1_units < 1000000000 szse_banking_b2_units < 1000000000 }
 		custom_tooltip = SZSE_V08_EV1_A_TT
 		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_state_cash }
 		szse_ext_v13_single_recap_effect = { BANK = b1 AMT = 10000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
 		szse_ext_v13_single_recap_effect = { BANK = b2 AMT = 15000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
+		save_temporary_scope_value_as = { name = recap_spent value = { value = scope:recap_cash_before subtract = var:szse_state_cash min = 0 } }
 		if = {
-			limit = { var:szse_state_cash < scope:recap_cash_before }
+			limit = { scope:recap_spent >= 10000 }
 			remove_modifier = szse_ext_bank_run_panic
 			add_modifier = { name = szse_ext_v08_bank_rescue_mod years = 2 }
 			if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 0.5 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
@@ -51,12 +52,13 @@ szse_v08_crisis.1 = {
 	# Option C: Partial Deposit Guarantee (Moderate real cash injection with Fair NAV State Units; £1B safe!)
 	option = {
 		name = SZSE_V08_EV1_C
-		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 10000 has_variable = szse_banking_schema szse_banking_b1_valid = yes }
+		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 10000 has_variable = szse_banking_schema szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999990000 szse_banking_b1_units < 1000000000 }
 		custom_tooltip = SZSE_V08_EV1_C_TT
 		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_state_cash }
 		szse_ext_v13_single_recap_effect = { BANK = b1 AMT = 10000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
+		save_temporary_scope_value_as = { name = recap_spent value = { value = scope:recap_cash_before subtract = var:szse_state_cash min = 0 } }
 		if = {
-			limit = { var:szse_state_cash < scope:recap_cash_before }
+			limit = { scope:recap_spent >= 5000 }
 			add_modifier = { name = szse_ext_v08_bank_partial_mod years = 2 }
 			ordered_scope_state = {
 				limit = { is_incorporated = yes is_capital = yes }

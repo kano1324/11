@@ -106,12 +106,13 @@ szse_story.3 = {
 
 	option = {
 		name = SZSE_ST_3_B
-		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 15000 szse_banking_b1_valid = yes }
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 15000 szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999985000 szse_banking_b1_units < 1000000000 }
 		custom_tooltip = SZSE_ST_3_B_TT
 		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_company_cash }
 		szse_story_company_to_b1_effect = { AMT = 15000 }
+		save_temporary_scope_value_as = { name = recap_spent value = { value = scope:recap_cash_before subtract = var:szse_company_cash min = 0 } }
 		if = {
-			limit = { var:szse_company_cash < scope:recap_cash_before }
+			limit = { scope:recap_spent >= 5000 }
 			szse_story_nudge_mood_effect = { COMP = -4 HOUSE = 2 }
 		}
 	}
@@ -154,12 +155,13 @@ szse_story.4 = {
 
 	option = {
 		name = SZSE_ST_4_C
-		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 20000 szse_banking_b1_valid = yes }
+		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 20000 szse_banking_b1_valid = yes var:szse_banking_b1_reserves <= 999980000 szse_banking_b1_units < 1000000000 }
 		custom_tooltip = SZSE_ST_4_C_TT
 		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_company_cash }
 		szse_story_company_to_b1_effect = { AMT = 20000 }
+		save_temporary_scope_value_as = { name = recap_spent value = { value = scope:recap_cash_before subtract = var:szse_company_cash min = 0 } }
 		if = {
-			limit = { var:szse_company_cash < scope:recap_cash_before }
+			limit = { scope:recap_spent >= 5000 }
 			add_modifier = { name = szse_story_capitalized_banks_mod years = 3 }
 		}
 	}

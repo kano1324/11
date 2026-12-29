@@ -1343,7 +1343,8 @@ types szse_ext_panel_types {
 				using = default_button size = { 0 40 } minimumsize = { 0 0 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed
 				text = "[Company.GetNameNoFormatting]" tooltip = "SZSE_EXT_SUB_OPEN_TT"
 				onclick = "[GetScriptedGui('szse_ext_sub_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_sub_company', Company.MakeScope).End)]"
-				onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]" fontsize = 16
+				onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+				onclick = "[GetVariableSystem.Clear('szse_ui_sub_tr')]" fontsize = 16
 				icon = { size = { 100% 100% } visible = "[GetVariableSystem.HasValue('szse_ui_company_detail', Company.GetNameNoFormatting)]" using = highlighted_selected_square_selection }
 			}
 		}

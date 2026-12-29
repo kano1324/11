@@ -63,7 +63,7 @@ szse_auto_company_fundable_cash = { value = szse_company_cash_display
  subtract = { value = var:szse_auto_company_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
   add = { value = var:szse_auto_company_assets_snapshot modulo = 100000 multiply = 0.10 } } min = 0
  max = { value = var:szse_auto_company_assets_snapshot subtract = szse_auto_company_exposure subtract = szse_auto_company_exposure_reserve min = 0 } }
-szse_auto_company_free_units = { value = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_company_free_snapshot subtract = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_free_units = { value = { value = var:szse_auto_company_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_auto_company_free_snapshot subtract = { value = var:szse_auto_company_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 # Apply the 60% target to cumulative principal in 100k blocks plus the remainder.
 szse_auto_principal_after_in = { value = szse_auto_paid_principal add = szse_auto_total_in }
 szse_auto_company_in_raw = {
@@ -85,7 +85,12 @@ szse_auto_company_equity_ratio = { value = 0 if = { limit = { szse_as_company_as
  else = { multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } }
  max = 8000000 multiply = 100 } }
 szse_auto_company_bond_ratio = { value = 0 if = { limit = { szse_as_company_assets > 0 }
- value = szse_as_company_sovereign add = szse_as_company_corporate multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+ value = szse_as_company_sovereign add = szse_as_company_corporate
+ if = { limit = { szse_as_company_assets > 800000000000 }
+  multiply = 0.00001 divide = { value = szse_as_company_assets multiply = 0.00001 min = 0.00001 }
+ }
+ else = { multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } }
+ max = 8000000 multiply = 100 } }
 # Small funded rotation window for underweight issuers even above the soft target.
 # Existing pending bids consume this allowance; the hard ceiling always wins.
 szse_auto_company_buy_budget = { value = szse_as_company_assets max = 900000000 multiply = { value = szse_auto_company_equity_target multiply = 0.01 }
@@ -131,7 +136,7 @@ szse_auto_household_fundable_cash = { value = szse_household_cash_display subtra
  subtract = { value = var:szse_auto_household_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
   add = { value = var:szse_auto_household_assets_snapshot modulo = 100000 multiply = 0.10 } } min = 0
  max = { value = var:szse_auto_household_assets_snapshot subtract = szse_auto_household_exposure subtract = szse_auto_household_exposure_reserve subtract = szse_auto_household_exposure_reserve min = 0 } }
-szse_auto_household_free_units = { value = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_household_free_snapshot subtract = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_household_free_units = { value = { value = var:szse_auto_household_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_auto_household_free_snapshot subtract = { value = var:szse_auto_household_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 szse_auto_household_in_raw = { value = szse_auto_total_in subtract = szse_auto_company_in min = 0 }
 szse_auto_household_in = { value = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_in_raw subtract = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
 szse_auto_household_out_raw = { value = 0 }
@@ -147,7 +152,12 @@ szse_auto_household_equity_ratio = { value = 0 if = { limit = { szse_as_househol
  else = { multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } }
  max = 8000000 multiply = 100 } }
 szse_auto_household_bond_ratio = { value = 0 if = { limit = { szse_as_household_assets > 0 }
- value = szse_as_household_sovereign add = szse_as_household_corporate multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+ value = szse_as_household_sovereign add = szse_as_household_corporate
+ if = { limit = { szse_as_household_assets > 800000000000 }
+  multiply = 0.00001 divide = { value = szse_as_household_assets multiply = 0.00001 min = 0.00001 }
+ }
+ else = { multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } }
+ max = 8000000 multiply = 100 } }
 # Small funded rotation window for underweight issuers even above the soft target.
 # Existing pending bids consume this allowance; the hard ceiling always wins.
 szse_auto_household_buy_budget = { value = szse_as_household_assets max = 900000000 multiply = { value = szse_auto_household_equity_target multiply = 0.01 }
