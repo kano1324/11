@@ -53,12 +53,24 @@ szse_auto_surplus_display = { value = 0 if = { limit = { has_variable = szse_aut
 szse_auto_reserve_display = { value = 0 if = { limit = { has_variable = szse_auto_reserve_snapshot } value = var:szse_auto_reserve_snapshot } }
 szse_auto_total_in = { value = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_in_raw subtract = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
 szse_auto_total_out = { value = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_out_raw subtract = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+# Monthly snapshot. Apply the reserve percentages in £100k blocks.
+szse_auto_company_exposure = { value = szse_as_company_securities add = szse_company_frozen_display }
+szse_auto_company_exposure_reserve = {
+ value = szse_auto_company_exposure multiply = 0.00001 floor = yes multiply = 0.25 divide = 0.00001
+ add = { value = szse_auto_company_exposure modulo = 100000 multiply = 0.25 }
+}
 szse_auto_company_fundable_cash = { value = szse_company_cash_display
- subtract = { value = szse_as_company_assets multiply = 0.10 } min = 0
- max = { value = szse_as_company_assets subtract = { value = szse_as_company_securities
- add = szse_company_frozen_display add = { value = szse_as_company_securities add = szse_company_frozen_display multiply = 0.25 } } min = 0 } }
+ subtract = { value = var:szse_auto_company_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
+  add = { value = var:szse_auto_company_assets_snapshot modulo = 100000 multiply = 0.10 } } min = 0
+ max = { value = var:szse_auto_company_assets_snapshot subtract = szse_auto_company_exposure subtract = szse_auto_company_exposure_reserve min = 0 } }
 szse_auto_company_free_units = { value = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_company_free_snapshot subtract = { value = var:szse_auto_company_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
-szse_auto_company_in_raw = { value = szse_auto_paid_principal add = szse_auto_total_in multiply = 0.6 subtract = var:szse_auto_company_principal_snapshot min = 0 max = szse_auto_total_in }
+# Apply the 60% target to cumulative principal in 100k blocks plus the remainder.
+szse_auto_principal_after_in = { value = szse_auto_paid_principal add = szse_auto_total_in }
+szse_auto_company_in_raw = {
+ value = szse_auto_principal_after_in multiply = 0.00001 floor = yes multiply = 0.6 divide = 0.00001
+ add = { value = szse_auto_principal_after_in modulo = 100000 multiply = 0.6 }
+ subtract = var:szse_auto_company_principal_snapshot min = 0 max = szse_auto_total_in
+}
 szse_auto_company_in = { value = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_in_raw subtract = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
 szse_auto_company_out_raw = { value = 0 }
 szse_auto_company_out = { value = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_out_raw subtract = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
@@ -66,7 +78,12 @@ szse_auto_company_equity_target = { value = szse_auto_company_mood_display min =
 szse_auto_company_bond_target = { value = 45 subtract = { value = szse_auto_company_mood_display min = 0 max = 100 multiply = 0.20 } max = { value = 95 subtract = szse_auto_company_equity_target } min = 0 }
 # Country scope. Sentiment rotates stocks/bonds within each pool's band.
 szse_auto_company_equity_ratio = { value = 0 if = { limit = { szse_as_company_assets > 0 }
- value = szse_as_company_securities multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+ value = szse_as_company_securities
+ if = { limit = { szse_as_company_assets > 800000000000 }
+  multiply = 0.00001 divide = { value = szse_as_company_assets multiply = 0.00001 min = 0.00001 }
+ }
+ else = { multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } }
+ max = 8000000 multiply = 100 } }
 szse_auto_company_bond_ratio = { value = 0 if = { limit = { szse_as_company_assets > 0 }
  value = szse_as_company_sovereign add = szse_as_company_corporate multiply = 0.001 divide = { value = szse_as_company_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
 # Small funded rotation window for underweight issuers even above the soft target.
@@ -104,10 +121,16 @@ szse_auto_company_sell_lot = {
   divide = var:szse_cap_price
  }
  max = szse_tr_company_free_shares min = 0 max = 1000000 divide = 100 floor = yes multiply = 100 }
+# Monthly snapshot. Apply the reserve percentages in £100k blocks.
+szse_auto_household_exposure = { value = szse_as_household_securities add = szse_household_frozen_display }
+szse_auto_household_exposure_reserve = {
+ value = szse_auto_household_exposure multiply = 0.00001 floor = yes multiply = 0.33333 divide = 0.00001
+ add = { value = szse_auto_household_exposure modulo = 100000 multiply = 0.33333 }
+}
 szse_auto_household_fundable_cash = { value = szse_household_cash_display subtract = var:szse_household_grant_outstanding min = 0
- subtract = { value = szse_as_household_assets multiply = 0.10 } min = 0
- max = { value = szse_as_household_assets subtract = { value = szse_as_household_securities
- add = szse_household_frozen_display add = { value = szse_as_household_securities add = szse_household_frozen_display multiply = 0.33333 } add = { value = szse_as_household_securities add = szse_household_frozen_display multiply = 0.33333 } } min = 0 } }
+ subtract = { value = var:szse_auto_household_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
+  add = { value = var:szse_auto_household_assets_snapshot modulo = 100000 multiply = 0.10 } } min = 0
+ max = { value = var:szse_auto_household_assets_snapshot subtract = szse_auto_household_exposure subtract = szse_auto_household_exposure_reserve subtract = szse_auto_household_exposure_reserve min = 0 } }
 szse_auto_household_free_units = { value = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_auto_household_free_snapshot subtract = { value = var:szse_auto_household_free_snapshot divide = 100000 floor = yes multiply = 100000 } floor = yes } }
 szse_auto_household_in_raw = { value = szse_auto_total_in subtract = szse_auto_company_in min = 0 }
 szse_auto_household_in = { value = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_in_raw subtract = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
@@ -117,7 +140,12 @@ szse_auto_household_equity_target = { value = szse_auto_household_mood_display m
 szse_auto_household_bond_target = { value = 25 subtract = { value = szse_auto_household_mood_display min = 0 max = 100 multiply = 0.10 } max = { value = 95 subtract = szse_auto_household_equity_target } min = 0 }
 # Country scope. Sentiment rotates stocks/bonds within each pool's band.
 szse_auto_household_equity_ratio = { value = 0 if = { limit = { szse_as_household_assets > 0 }
- value = szse_as_household_securities multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
+ value = szse_as_household_securities
+ if = { limit = { szse_as_household_assets > 800000000000 }
+  multiply = 0.00001 divide = { value = szse_as_household_assets multiply = 0.00001 min = 0.00001 }
+ }
+ else = { multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } }
+ max = 8000000 multiply = 100 } }
 szse_auto_household_bond_ratio = { value = 0 if = { limit = { szse_as_household_assets > 0 }
  value = szse_as_household_sovereign add = szse_as_household_corporate multiply = 0.001 divide = { value = szse_as_household_assets multiply = 0.001 min = 0.001 } multiply = 100 } }
 # Small funded rotation window for underweight issuers even above the soft target.

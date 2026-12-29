@@ -607,13 +607,14 @@ change_variable = { name = szse_reg_state add = var:szse_tr_state_fill }
 var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 } change_variable = { name = szse_sc_state_collateral add = { value = prev.szse_sc_state_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_state_shares add = prev.var:szse_tr_state_fill } } }
 }
 else_if = { limit = { var:szse_tr_state_closed_side = 2 }
+# Repayment must see the post-sale position, never both the old shares and their proceeds.
+change_variable = { name = szse_reg_state subtract = var:szse_tr_state_fill }
+var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 } change_variable = { name = szse_sc_state_collateral add = { value = prev.szse_sc_state_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_state_shares subtract = prev.var:szse_tr_state_fill } } }
+change_variable = { name = szse_reg_frozen_state subtract = szse_tr_state_quantity }
 var:szse_reg_issuer = {
 change_variable = { name = szse_state_cash add = prev.var:szse_tr_state_pay }
 szse_sc_state_repay_effect = yes
 }
-change_variable = { name = szse_reg_state subtract = var:szse_tr_state_fill }
-var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_state_dirty = 0 } change_variable = { name = szse_sc_state_collateral add = { value = prev.szse_sc_state_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_state_shares subtract = prev.var:szse_tr_state_fill } } }
-change_variable = { name = szse_reg_frozen_state subtract = szse_tr_state_quantity }
 }
 szse_sc_state_release_effect = yes
 set_variable = { name = szse_tr_state_escrow value = 0 }
@@ -634,13 +635,13 @@ change_variable = { name = szse_reg_company_shares add = var:szse_tr_company_fil
 var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_company_dirty = 0 } change_variable = { name = szse_sc_company_collateral add = { value = prev.szse_sc_company_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_company_shares add = prev.var:szse_tr_company_fill } } }
 }
 else_if = { limit = { var:szse_tr_company_closed_side = 2 }
+change_variable = { name = szse_reg_company_shares subtract = var:szse_tr_company_fill }
+var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_company_dirty = 0 } change_variable = { name = szse_sc_company_collateral add = { value = prev.szse_sc_company_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_company_shares subtract = prev.var:szse_tr_company_fill } } }
+change_variable = { name = szse_reg_frozen_company subtract = szse_tr_company_quantity }
 var:szse_reg_issuer = {
 change_variable = { name = szse_company_cash add = prev.var:szse_tr_company_pay }
 szse_sc_company_repay_effect = yes
 }
-change_variable = { name = szse_reg_company_shares subtract = var:szse_tr_company_fill }
-var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_company_dirty = 0 } change_variable = { name = szse_sc_company_collateral add = { value = prev.szse_sc_company_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_company_shares subtract = prev.var:szse_tr_company_fill } } }
-change_variable = { name = szse_reg_frozen_company subtract = szse_tr_company_quantity }
 }
 szse_sc_company_release_effect = yes
 set_variable = { name = szse_tr_company_escrow value = 0 }
@@ -661,13 +662,13 @@ change_variable = { name = szse_reg_household add = var:szse_tr_household_fill }
 var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_household_dirty = 0 } change_variable = { name = szse_sc_household_collateral add = { value = prev.szse_sc_household_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_household_shares add = prev.var:szse_tr_household_fill } } }
 }
 else_if = { limit = { var:szse_tr_household_closed_side = 2 }
+change_variable = { name = szse_reg_household subtract = var:szse_tr_household_fill }
+var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_household_dirty = 0 } change_variable = { name = szse_sc_household_collateral add = { value = prev.szse_sc_household_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_household_shares subtract = prev.var:szse_tr_household_fill } } }
+change_variable = { name = szse_reg_frozen_household subtract = szse_tr_household_quantity }
 var:szse_reg_issuer = {
 change_variable = { name = szse_household_cash add = prev.var:szse_tr_household_pay }
 szse_sc_household_repay_effect = yes
 }
-change_variable = { name = szse_reg_household subtract = var:szse_tr_household_fill }
-var:szse_reg_issuer = { if = { limit = { has_variable = szse_sc_schema szse_fr_household_dirty = 0 } change_variable = { name = szse_sc_household_collateral add = { value = prev.szse_sc_household_position subtract = scope:szse_tr_prior_collateral } } change_variable = { name = szse_sc_household_shares subtract = prev.var:szse_tr_household_fill } } }
-change_variable = { name = szse_reg_frozen_household subtract = szse_tr_household_quantity }
 }
 szse_sc_household_release_effect = yes
 set_variable = { name = szse_tr_household_escrow value = 0 }

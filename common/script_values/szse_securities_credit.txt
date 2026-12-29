@@ -501,7 +501,7 @@ szse_sc_b3_loss_display = {
 value = 0 if = { limit = { has_variable = szse_sc_schema } value = var:szse_sc_b3_loss }
 }
 szse_sc_history_ready_safe = {
-value = 0 if = { limit = { has_variable = szse_sc_history_ready } value = var:szse_sc_history_ready }
+value = 0 if = { limit = { has_variable = szse_sc_history_ready szse_sc_revision_safe = szse_auto_revision } value = var:szse_sc_history_ready }
 }
 szse_sc_month_safe = {
 value = -1 if = { limit = { has_variable = szse_sc_month } value = var:szse_sc_month }

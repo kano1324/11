@@ -15,138 +15,125 @@
 # 3. Electric Telegraph 2-Month Lagged Yield Snapshots
 # ==============================================================================
 
-# ------------------------------------------------------------------------------
-# Parameterized Helper: Issue Bank Equity Units Fairly by Contributor
-# Caller provides:
-#   BANK          = b1 | b2 | b3
-#   scope:eq_st   = state / treasury / QE cash injected into equity (>= 0)
-#   scope:eq_co   = company pool cash injected into equity (>= 0)
-#   scope:dilute_priv = 1 (Option B 80% private dilution if pre_equity > 0) or 0
-# Invariants:
-#   - If pre_equity > 0 & pre_units > 0:
-#       Uses quotient/remainder NAV formula: new_u = floor(q*pre_u + (rem/pre_eq)*pre_u)
-#       -> Post-NAV == Pre-NAV; NO shareholder expropriated!
-#   - If pre_equity <= 0 (insolvent):
-#       Prior shareholders absorbed 100% first loss (units wiped to 0);
-#       New shares issued strictly in proportion to (eq_st, eq_co) out of total inject!
-# ------------------------------------------------------------------------------
-szse_ext_v13_bank_apply_recap_effect = {
-	save_temporary_scope_value_as = { name = rc_res_room value = { value = 1000000000 subtract = var:szse_banking_$BANK$_reserves min = 0 floor = yes } }
-	save_temporary_scope_value_as = { name = rc_eq_st value = { value = scope:eq_st min = 0 } }
-	save_temporary_scope_value_as = { name = rc_eq_co value = { value = scope:eq_co min = 0 } }
-	save_temporary_scope_value_as = { name = rc_tot value = { value = scope:rc_eq_st add = scope:rc_eq_co min = 0 } }
-	# Preserve £1B reserves invariant: if any excess remains, retire QE liability first (never launder QE/gold into cash!)
+# NAV settlement for positive-equity banks. Compute floor(COUNT * RATE / BASE)
+# with integer COUNT and fixed-point RATE/BASE. The allocation helper normally
+# floors both factors, so feed its bit step the *unrounded* remainder instead.
+# COUNT <= 800M. No product larger than LIMIT is evaluated.
+szse_ext_v13_nav_floor_effect = {
+	save_temporary_scope_value_as = { name = nav_n value = $COUNT$ }
+	save_temporary_scope_value_as = { name = nav_rate value = $RATE$ }
+	save_temporary_scope_value_as = { name = nav_base value = $BASE$ }
+	save_temporary_scope_value_as = { name = nav_value value = 0 }
 	if = {
-		limit = { scope:rc_tot > scope:rc_res_room }
-		save_temporary_scope_value_as = { name = rc_excess value = { value = scope:rc_tot subtract = scope:rc_res_room min = 0 } }
-		save_temporary_scope_value_as = { name = rc_ref_st value = { value = scope:rc_excess max = scope:rc_eq_st min = 0 } }
+		limit = { scope:nav_n >= 1 scope:nav_base > 0 }
+		save_temporary_scope_value_as = { name = nav_r value = { value = scope:nav_rate modulo = scope:nav_base } }
+		# Divide only the exact multiple. For a large numerator (up to £3B)
+		# scale by 1/4 before division, then restore the integer quotient.
 		if = {
-			limit = { scope:rc_ref_st >= 1 }
-			save_temporary_scope_value_as = { name = rc_eq_st value = { value = scope:rc_eq_st subtract = scope:rc_ref_st min = 0 } }
+			limit = { scope:nav_rate > 800000000 scope:nav_base < 1 }
+			save_temporary_scope_value_as = { name = nav_q value = $LIMIT$ }
+		}
+		else_if = {
+			limit = { scope:nav_rate > 800000000 }
+			save_temporary_scope_value_as = { name = nav_q value = {
+				value = scope:nav_rate subtract = scope:nav_r multiply = 0.25
+				divide = scope:nav_base max = 200000000 divide = 0.25 round = yes
+			} }
+		}
+		else = {
+			save_temporary_scope_value_as = { name = nav_q value = { value = scope:nav_rate divide = scope:nav_base floor = yes } }
+		}
+		if = {
+			limit = { scope:nav_q > { value = $LIMIT$ divide = scope:nav_n } }
+			save_temporary_scope_value_as = { name = nav_value value = $LIMIT$ }
+		}
+		else = {
+			save_temporary_scope_value_as = { name = nav_value value = { value = scope:nav_q multiply = scope:nav_n } }
 			if = {
-				limit = { has_variable = szse_cb_qe_balance var:szse_cb_qe_balance >= 1 }
-				save_temporary_scope_value_as = { name = rc_qe_ret value = { value = scope:rc_ref_st max = var:szse_cb_qe_balance min = 0 } }
-				change_variable = { name = szse_cb_qe_balance subtract = scope:rc_qe_ret }
-				save_temporary_scope_value_as = { name = rc_ref_st_cash value = { value = scope:rc_ref_st subtract = scope:rc_qe_ret min = 0 } }
-				if = { limit = { scope:rc_ref_st_cash >= 1 has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:rc_ref_st_cash } }
+				limit = { scope:nav_r > 0 }
+				set_variable = { name = szse_ap_src value = scope:nav_n }
+				set_variable = { name = szse_ap_mul value = scope:nav_r }
+				set_variable = { name = szse_ap_den value = scope:nav_base }
+				szse_ap_divide_bits_effect = yes
+				save_temporary_scope_value_as = { name = nav_value value = { value = scope:nav_value add = var:szse_ap_result max = $LIMIT$ } }
+				remove_variable = szse_ap_result
 			}
-			else_if = { limit = { has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:rc_ref_st } }
-			save_temporary_scope_value_as = { name = rc_excess value = { value = scope:rc_excess subtract = scope:rc_ref_st min = 0 } }
 		}
-		save_temporary_scope_value_as = { name = rc_ref_co value = { value = scope:rc_excess max = scope:rc_eq_co min = 0 } }
-		if = {
-			limit = { scope:rc_ref_co >= 1 }
-			save_temporary_scope_value_as = { name = rc_eq_co value = { value = scope:rc_eq_co subtract = scope:rc_ref_co min = 0 } }
-			if = { limit = { has_variable = szse_company_cash } change_variable = { name = szse_company_cash add = scope:rc_ref_co } }
-		}
-		save_temporary_scope_value_as = { name = rc_tot value = { value = scope:rc_eq_st add = scope:rc_eq_co min = 0 } }
 	}
+}
+
+# Check the available whole units at the original NAV *before* taking cash.
+# Positive banks need a full unit for each contributor. Nonpositive equity
+# uses the original first-loss path and a fresh unit scale.
+szse_ext_v13_recap_room_effect = {
+	save_temporary_scope_value_as = { name = rc_pre_eq value = var:szse_banking_$BANK$_equity }
+	save_temporary_scope_value_as = { name = rc_pre_u value = szse_banking_$BANK$_units }
+	save_temporary_scope_value_as = { name = rc_cap value = 500000 }
+	save_temporary_scope_value_as = { name = rc_min value = 1 }
+	if = {
+		limit = { scope:rc_pre_eq > 0 scope:rc_pre_u > 0 }
+		szse_ext_v13_nav_floor_effect = { COUNT = szse_v13_recap_unit_room RATE = scope:rc_pre_eq BASE = scope:rc_pre_u LIMIT = 500000 }
+		save_temporary_scope_value_as = { name = rc_cap value = scope:nav_value }
+		if = {
+			limit = { scope:rc_pre_eq > scope:rc_pre_u scope:rc_cap >= 1 }
+			save_temporary_scope_value_as = { name = rc_min value = scope:nav_q }
+			if = {
+				limit = { scope:nav_r > 0 }
+				save_temporary_scope_value_as = { name = rc_min value = { value = scope:rc_min add = 1 } }
+			}
+		}
+	}
+	save_temporary_scope_value_as = { name = rc_res_room value = { value = 1000000000 subtract = var:szse_banking_$BANK$_reserves max = scope:rc_cap min = 0 floor = yes } }
+}
+
+# Single-source calls from story events and monetary policy book only the
+# accepted amount against the actual funding account. Do not retire old QE.
+szse_ext_v13_single_recap_effect = {
+	szse_ext_v13_recap_room_effect = { BANK = $BANK$ }
+	save_temporary_scope_value_as = { name = rc_paid value = { value = $AMT$ max = scope:rc_res_room floor = yes } }
+	if = {
+		limit = { scope:rc_paid >= scope:rc_min }
+		change_variable = { name = $ACCOUNT$ add = { value = scope:rc_paid multiply = $SIGN$ } }
+		save_temporary_scope_value_as = { name = eq_st value = 0 }
+		save_temporary_scope_value_as = { name = eq_co value = 0 }
+		save_temporary_scope_value_as = { name = eq_$POOL$ value = scope:rc_paid }
+		szse_ext_v13_bank_apply_recap_effect = { BANK = $BANK$ }
+	}
+}
+
+# All callers have reserved both cash and whole units at the same pre-NAV.
+szse_ext_v13_bank_apply_recap_effect = {
+	save_temporary_scope_value_as = { name = rc_tot value = { value = scope:eq_st add = scope:eq_co } }
 	if = {
 		limit = { scope:rc_tot >= 1 }
-		save_temporary_scope_value_as = { name = rc_pre_eq value = var:szse_banking_$BANK$_equity }
-		save_temporary_scope_value_as = { name = rc_pre_u value = szse_banking_$BANK$_units }
-
-		# Apply exact double-entry asset & equity injection (NO arbitrary shareholder expropriation when pre_equity > 0!)
 		change_variable = { name = szse_banking_$BANK$_reserves add = scope:rc_tot }
 		change_variable = { name = szse_banking_$BANK$_equity add = scope:rc_tot }
 
 		if = {
 			limit = { scope:rc_pre_eq > 0 scope:rc_pre_u > 0 }
-			# Case 1: Positive pre-equity -> Overflow-safe Quotient/Remainder NAV-preserving issuance
-			# Equal integer quotients still require the remainder. Split its product
-			# over half the units twice to stay below the fixed-point product limit.
-			save_temporary_scope_value_as = { name = rc_room value = { value = 1000000000 subtract = scope:rc_pre_u max = 800000000 min = 0 } }
-			save_temporary_scope_value_as = { name = rc_q_cap value = { value = scope:rc_room multiply = 0.001 divide = { value = scope:rc_pre_u multiply = 0.001 min = 0.001 } floor = yes min = 0 } }
 			if = {
-				limit = { scope:rc_eq_st >= 1 scope:rc_room >= 1 }
-				save_temporary_scope_value_as = { name = rc_q_st value = { value = scope:rc_eq_st divide = { value = scope:rc_pre_eq min = 0.00001 } floor = yes min = 0 } }
-				if = {
-					limit = { scope:rc_q_st > scope:rc_q_cap }
-					save_temporary_scope_value_as = { name = rc_u_st value = { value = scope:rc_room min = 1 } }
-				}
-				else = {
-					save_temporary_scope_value_as = { name = rc_r_st value = { value = scope:rc_eq_st subtract = { value = scope:rc_q_st multiply = scope:rc_pre_eq } min = 0 } }
-					save_temporary_scope_value_as = { name = rc_half_st value = { value = scope:rc_r_st divide = { value = scope:rc_pre_eq min = 0.00001 } max = 1 multiply = { value = scope:rc_pre_u multiply = 0.5 } } }
-					save_temporary_scope_value_as = {
-						name = rc_u_st
-						value = {
-							value = scope:rc_q_st
-							multiply = scope:rc_pre_u
-							add = scope:rc_half_st
-							add = scope:rc_half_st
-							floor = yes
-							min = 1
-							max = scope:rc_room
-						}
-					}
-				}
-				# Leave at least one unit for a funded private leg.
-				if = {
-					limit = { scope:rc_eq_co >= 1 scope:rc_u_st >= scope:rc_room }
-					save_temporary_scope_value_as = { name = rc_u_st value = { value = scope:rc_room subtract = 1 } }
-				}
-				change_variable = { name = szse_banking_$BANK$_state_units add = scope:rc_u_st }
-				save_temporary_scope_value_as = { name = rc_room value = { value = scope:rc_room subtract = scope:rc_u_st min = 0 } }
-				save_temporary_scope_value_as = { name = rc_q_cap value = { value = scope:rc_room multiply = 0.001 divide = { value = scope:rc_pre_u multiply = 0.001 min = 0.001 } floor = yes min = 0 } }
+				limit = { scope:eq_st >= 1 }
+				szse_ext_v13_nav_floor_effect = { COUNT = scope:eq_st RATE = scope:rc_pre_u BASE = scope:rc_pre_eq LIMIT = 800000000 }
+				change_variable = { name = szse_banking_$BANK$_state_units add = scope:nav_value }
 			}
 			if = {
-				limit = { scope:rc_eq_co >= 1 scope:rc_room >= 1 }
-				save_temporary_scope_value_as = { name = rc_q_co value = { value = scope:rc_eq_co divide = { value = scope:rc_pre_eq min = 0.00001 } floor = yes min = 0 } }
-				if = {
-					limit = { scope:rc_q_co > scope:rc_q_cap }
-					save_temporary_scope_value_as = { name = rc_u_co value = { value = scope:rc_room min = 1 } }
-				}
-				else = {
-					save_temporary_scope_value_as = { name = rc_r_co value = { value = scope:rc_eq_co subtract = { value = scope:rc_q_co multiply = scope:rc_pre_eq } min = 0 } }
-					save_temporary_scope_value_as = { name = rc_half_co value = { value = scope:rc_r_co divide = { value = scope:rc_pre_eq min = 0.00001 } max = 1 multiply = { value = scope:rc_pre_u multiply = 0.5 } } }
-					save_temporary_scope_value_as = {
-						name = rc_u_co
-						value = {
-							value = scope:rc_q_co
-							multiply = scope:rc_pre_u
-							add = scope:rc_half_co
-							add = scope:rc_half_co
-							floor = yes
-							min = 1
-							max = scope:rc_room
-						}
-					}
-				}
-				change_variable = { name = szse_banking_$BANK$_company_units add = scope:rc_u_co }
+				limit = { scope:eq_co >= 1 }
+				szse_ext_v13_nav_floor_effect = { COUNT = scope:eq_co RATE = scope:rc_pre_u BASE = scope:rc_pre_eq LIMIT = 800000000 }
+				change_variable = { name = szse_banking_$BANK$_company_units add = scope:nav_value }
 			}
 		}
 		else = {
 			# Case 2: Insolvent (pre_equity <= 0) -> Old shareholders take 100% first loss;
-			# ALWAYS issue new shares strictly by (rc_eq_st, rc_eq_co) contribution ratio (no ownerless equity vacuum even if post_eq <= 0!).
+			# ALWAYS issue new shares strictly by (eq_st, eq_co) contribution ratio (no ownerless equity vacuum even if post_eq <= 0!).
 			set_variable = { name = szse_banking_$BANK$_state_units value = 0 }
 			set_variable = { name = szse_banking_$BANK$_company_units value = 0 }
 			set_variable = { name = szse_banking_$BANK$_household_units value = 0 }
 			save_temporary_scope_value_as = { name = rc_post_eq value = var:szse_banking_$BANK$_equity }
 			save_temporary_scope_value_as = { name = rc_base_u value = { value = scope:rc_post_eq min = scope:rc_tot min = 1000 max = 10000000 floor = yes } }
-			save_temporary_scope_value_as = { name = rc_st_sh value = { value = scope:rc_eq_st multiply = 0.001 divide = { value = scope:rc_tot multiply = 0.001 min = 0.00001 } multiply = scope:rc_base_u floor = yes min = 0 } }
+			save_temporary_scope_value_as = { name = rc_st_sh value = { value = scope:eq_st multiply = 0.001 divide = { value = scope:rc_tot multiply = 0.001 min = 0.00001 } multiply = scope:rc_base_u floor = yes min = 0 } }
 			save_temporary_scope_value_as = { name = rc_co_sh value = { value = scope:rc_base_u subtract = scope:rc_st_sh min = 0 } }
-			if = { limit = { scope:rc_eq_co < 1 } save_temporary_scope_value_as = { name = rc_st_sh value = scope:rc_base_u } save_temporary_scope_value_as = { name = rc_co_sh value = 0 } }
-			if = { limit = { scope:rc_eq_st < 1 } save_temporary_scope_value_as = { name = rc_co_sh value = scope:rc_base_u } save_temporary_scope_value_as = { name = rc_st_sh value = 0 } }
+			if = { limit = { scope:eq_co < 1 } save_temporary_scope_value_as = { name = rc_st_sh value = scope:rc_base_u } save_temporary_scope_value_as = { name = rc_co_sh value = 0 } }
+			if = { limit = { scope:eq_st < 1 } save_temporary_scope_value_as = { name = rc_co_sh value = scope:rc_base_u } save_temporary_scope_value_as = { name = rc_st_sh value = 0 } }
 			set_variable = { name = szse_banking_$BANK$_state_units value = scope:rc_st_sh }
 			set_variable = { name = szse_banking_$BANK$_company_units value = scope:rc_co_sh }
 		}
@@ -174,6 +161,7 @@ szse_ext_v13_interbank_liquidity_transfer_effect = {
 	}
 	if = {
 		limit = { scope:ib_st_mv >= 1000 }
+		save_temporary_scope_value_as = { name = ib_moved value = 1 }
 		change_variable = { name = szse_banking_$SRC$_reserves subtract = scope:ib_st_mv }
 		change_variable = { name = szse_banking_$SRC$_state_deposits subtract = scope:ib_st_mv }
 		change_variable = { name = szse_banking_$DST$_reserves add = scope:ib_st_mv }
@@ -186,6 +174,7 @@ szse_ext_v13_interbank_liquidity_transfer_effect = {
 	}
 	if = {
 		limit = { scope:ib_co_mv >= 1000 }
+		save_temporary_scope_value_as = { name = ib_moved value = 1 }
 		change_variable = { name = szse_banking_$SRC$_reserves subtract = scope:ib_co_mv }
 		change_variable = { name = szse_banking_$SRC$_company_deposits subtract = scope:ib_co_mv }
 		change_variable = { name = szse_banking_$DST$_reserves add = scope:ib_co_mv }
@@ -193,50 +182,57 @@ szse_ext_v13_interbank_liquidity_transfer_effect = {
 	}
 }
 
-# ------------------------------------------------------------------------------
-# Helper: Option A (Central Bank Nationalization & Recapitalization)
-# 100% state/treasury/QE funded -> strictly credits state_units via NAV formula
-# ------------------------------------------------------------------------------
-szse_ext_v13_bank_resolve_nationalize_effect = {
+# Use the same snapshot for both subscribers, including after a matched
+# transfer of deposits and reserves. The funding order is cash, QE, gold.
+szse_ext_v13_resolution_funding_effect = {
+	if = { limit = { szse_v13_insolvent_bank = 1 } szse_ext_v13_recap_room_effect = { BANK = b1 } }
+	else_if = { limit = { szse_v13_insolvent_bank = 2 } szse_ext_v13_recap_room_effect = { BANK = b2 } }
+	else_if = { limit = { szse_v13_insolvent_bank = 3 } szse_ext_v13_recap_room_effect = { BANK = b3 } }
+	save_temporary_scope_value_as = { name = res_gap value = { value = szse_v13_insolvent_gap max = scope:rc_res_room } }
+	save_temporary_scope_value_as = { name = eq_co value = 0 }
+	save_temporary_scope_value_as = { name = eq_st value = 0 }
 	if = {
-		limit = { has_variable = szse_banking_schema szse_v13_insolvent_bank >= 1 }
-		save_temporary_scope_value_as = { name = res_room value = 1000000000 }
-		if = { limit = { szse_v13_insolvent_bank = 1 } save_temporary_scope_value_as = { name = res_room value = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 floor = yes } } }
-		else_if = { limit = { szse_v13_insolvent_bank = 2 } save_temporary_scope_value_as = { name = res_room value = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 floor = yes } } }
-		else_if = { limit = { szse_v13_insolvent_bank = 3 } save_temporary_scope_value_as = { name = res_room value = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 floor = yes } } }
-		save_temporary_scope_value_as = { name = res_gap value = { value = szse_v13_insolvent_gap max = scope:res_room min = 0 floor = yes } }
-		if = { limit = { szse_v13_recap_unit_room < 1 } save_temporary_scope_value_as = { name = res_gap value = 0 } }
-		save_temporary_scope_value_as = { name = res_state_pay value = 0 }
-		save_temporary_scope_value_as = { name = res_qe_pay value = 0 }
-		save_temporary_scope_value_as = { name = res_gold_pay value = 0 }
-
+		limit = { scope:res_syn = 1 has_variable = szse_company_cash var:szse_company_cash >= 1000 }
+		save_temporary_scope_value_as = { name = syn_co_cap value = { value = scope:res_gap multiply = 0.60 max = var:szse_company_cash max = 150000 floor = yes min = 0 } }
 		if = {
-			limit = { has_variable = szse_state_cash var:szse_state_cash >= 1000 }
-			save_temporary_scope_value_as = { name = res_state_pay value = { value = scope:res_gap max = var:szse_state_cash floor = yes min = 0 } }
-			if = { limit = { scope:res_state_pay >= 1 } change_variable = { name = szse_state_cash subtract = scope:res_state_pay } }
+			limit = { scope:syn_co_cap >= scope:rc_min }
+			change_variable = { name = szse_company_cash subtract = scope:syn_co_cap }
+			save_temporary_scope_value_as = { name = eq_co value = scope:syn_co_cap }
 		}
-
-		save_temporary_scope_value_as = { name = res_rem value = { value = scope:res_gap subtract = scope:res_state_pay min = 0 } }
+	}
+	save_temporary_scope_value_as = { name = res_rem value = { value = scope:res_gap subtract = scope:eq_co } }
+	save_temporary_scope_value_as = { name = res_state_pay value = 0 }
+	save_temporary_scope_value_as = { name = res_qe_pay value = 0 }
+	save_temporary_scope_value_as = { name = res_gold_pay value = 0 }
+	if = {
+		limit = { OR = { scope:res_syn = 0 scope:res_rem >= 1000 } has_variable = szse_state_cash var:szse_state_cash >= 1000 }
+		save_temporary_scope_value_as = { name = res_state_pay value = { value = scope:res_rem max = var:szse_state_cash floor = yes min = 0 } }
+		save_temporary_scope_value_as = { name = res_rem value = { value = scope:res_rem subtract = scope:res_state_pay } }
+	}
+	if = {
+		limit = { scope:res_rem >= 1000 szse_cb_qe_allowed = 1 szse_cb_qe_room >= 1000 }
+		save_temporary_scope_value_as = { name = res_qe_pay value = { value = scope:res_rem max = szse_cb_qe_room floor = yes min = 0 } }
+		save_temporary_scope_value_as = { name = res_rem value = { value = scope:res_rem subtract = scope:res_qe_pay } }
+	}
+	if = {
+		limit = { scope:res_rem >= 1000 szse_state_gold_lower_bound >= 1000 }
+		save_temporary_scope_value_as = { name = res_gold_pay value = { value = scope:res_rem max = szse_state_gold_lower_bound floor = yes min = 0 } }
+	}
+	save_temporary_scope_value_as = { name = res_total value = { value = scope:res_state_pay add = scope:res_qe_pay add = scope:res_gold_pay } }
+	if = {
+		limit = { scope:res_total >= scope:rc_min }
+		save_temporary_scope_value_as = { name = eq_st value = scope:res_total }
+		if = { limit = { scope:res_state_pay >= 1 } change_variable = { name = szse_state_cash subtract = scope:res_state_pay } }
 		if = {
-			limit = { scope:res_rem >= 1000 szse_cb_qe_allowed = 1 szse_cb_qe_room >= 1000 }
-			save_temporary_scope_value_as = { name = res_qe_pay value = { value = scope:res_rem max = szse_cb_qe_room floor = yes min = 0 } }
-			if = {
-				limit = { scope:res_qe_pay >= 1 }
-				if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
-				change_variable = { name = szse_cb_qe_balance add = scope:res_qe_pay }
-				save_temporary_scope_value_as = { name = res_rem value = { value = scope:res_rem subtract = scope:res_qe_pay min = 0 } }
-			}
+			limit = { scope:res_qe_pay >= 1 }
+			if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
+			change_variable = { name = szse_cb_qe_balance add = scope:res_qe_pay }
 		}
-		if = {
-			limit = { scope:res_rem >= 1000 szse_state_gold_lower_bound >= 1000 }
-			save_temporary_scope_value_as = { name = res_gold_pay value = { value = scope:res_rem max = szse_state_gold_lower_bound floor = yes min = 0 } }
-			if = { limit = { scope:res_gold_pay >= 1 } add_treasury = { value = scope:res_gold_pay multiply = -1 } }
-		}
+		if = { limit = { scope:res_gold_pay >= 1 } add_treasury = { value = scope:res_gold_pay multiply = -1 } }
+	}
 
-		save_temporary_scope_value_as = { name = eq_st value = { value = scope:res_state_pay add = scope:res_qe_pay add = scope:res_gold_pay } }
-		save_temporary_scope_value_as = { name = eq_co value = 0 }
-		save_temporary_scope_value_as = { name = dilute_priv value = 0 }
-
+	if = {
+		limit = { OR = { scope:eq_st >= 1 scope:eq_co >= 1 scope:ib_moved = 1 } }
 		if = {
 			limit = { szse_v13_insolvent_bank = 1 }
 			szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
@@ -255,11 +251,27 @@ szse_ext_v13_bank_resolve_nationalize_effect = {
 			set_variable = { name = szse_v13_b3_low_res_months value = 0 }
 			if = { limit = { var:szse_banking_b3_equity <= 0 } set_variable = { name = szse_v13_bank_insolvency_cd_t value = 1 days = 120 } }
 		}
-
-		remove_modifier = szse_ext_bank_run_panic
-		add_modifier = { name = szse_ext_v13_bank_nationalized years = 3 }
-		set_variable = { name = szse_v13_insolvent_bank value = 0 }
+		if = {
+			limit = { scope:res_syn = 1 }
+			add_modifier = { name = szse_ext_v13_syndicate_takeover years = 3 }
+		}
+		else = {
+			remove_modifier = szse_ext_bank_run_panic
+			add_modifier = { name = szse_ext_v13_bank_nationalized years = 3 }
+		}
 		szse_ext_v10_sync_inflation_effect = yes
+	}
+	else = { set_variable = { name = szse_v13_bank_insolvency_cd_t value = 1 days = 120 } }
+	set_variable = { name = szse_v13_insolvent_bank value = 0 }
+}
+
+# Option A: fully state funded.
+szse_ext_v13_bank_resolve_nationalize_effect = {
+	if = {
+		limit = { has_variable = szse_banking_schema szse_v13_insolvent_bank >= 1 }
+		save_temporary_scope_value_as = { name = res_syn value = 0 }
+		save_temporary_scope_value_as = { name = ib_moved value = 0 }
+		szse_ext_v13_resolution_funding_effect = yes
 	}
 }
 
@@ -272,10 +284,8 @@ szse_ext_v13_bank_resolve_nationalize_effect = {
 szse_ext_v13_bank_resolve_syndicate_effect = {
 	if = {
 		limit = { has_variable = szse_banking_schema szse_v13_insolvent_bank >= 1 }
-		save_temporary_scope_value_as = { name = syn_gap value = szse_v13_insolvent_gap }
-		save_temporary_scope_value_as = { name = eq_st value = 0 }
-		save_temporary_scope_value_as = { name = eq_co value = 0 }
-		save_temporary_scope_value_as = { name = dilute_priv value = 1 }
+		save_temporary_scope_value_as = { name = res_syn value = 1 }
+		save_temporary_scope_value_as = { name = ib_moved value = 0 }
 
 		# Step 1: Balanced Interbank Liquidity Transfer from Healthy Sibling Bank (ΔSibling Equity == 0!)
 		if = {
@@ -294,79 +304,7 @@ szse_ext_v13_bank_resolve_syndicate_effect = {
 			else_if = { limit = { var:szse_banking_b2_equity >= 40000 var:szse_banking_b2_reserves >= 30000 } szse_ext_v13_interbank_liquidity_transfer_effect = { SRC = b2 DST = b3 } }
 		}
 
-		# Step 2: Real Equity Recapitalization (Pre-capped to post-transfer £1B reserves room so QE/gold NEVER over-draws!)
-		save_temporary_scope_value_as = { name = syn_res_room value = 1000000000 }
-		if = { limit = { szse_v13_insolvent_bank = 1 } save_temporary_scope_value_as = { name = syn_res_room value = { value = 1000000000 subtract = var:szse_banking_b1_reserves min = 0 floor = yes } } }
-		else_if = { limit = { szse_v13_insolvent_bank = 2 } save_temporary_scope_value_as = { name = syn_res_room value = { value = 1000000000 subtract = var:szse_banking_b2_reserves min = 0 floor = yes } } }
-		else_if = { limit = { szse_v13_insolvent_bank = 3 } save_temporary_scope_value_as = { name = syn_res_room value = { value = 1000000000 subtract = var:szse_banking_b3_reserves min = 0 floor = yes } } }
-		save_temporary_scope_value_as = { name = syn_gap value = { value = scope:syn_gap max = scope:syn_res_room min = 0 floor = yes } }
-		if = { limit = { szse_v13_recap_unit_room < 1 } save_temporary_scope_value_as = { name = syn_gap value = 0 } }
-		# 2A. Private Syndicate (Company Pool cash -> company_units)
-		if = {
-			limit = { szse_v13_recap_unit_room >= 2 has_variable = szse_company_cash var:szse_company_cash >= 1000 }
-			save_temporary_scope_value_as = { name = syn_co_cap value = { value = scope:syn_gap multiply = 0.60 max = var:szse_company_cash max = 150000 floor = yes min = 0 } }
-			if = {
-				limit = { scope:syn_co_cap >= 1 }
-				change_variable = { name = szse_company_cash subtract = scope:syn_co_cap }
-				save_temporary_scope_value_as = { name = eq_co value = scope:syn_co_cap }
-			}
-		}
-
-		# 2B. State / Fiscal Backstop (State Securities Cash -> Treasury Gold -> Non-Gold QE -> state_units)
-		save_temporary_scope_value_as = { name = syn_rem value = { value = scope:syn_gap subtract = scope:eq_co min = 0 } }
-		if = {
-			limit = { scope:syn_rem >= 1000 has_variable = szse_state_cash var:szse_state_cash >= 1000 }
-			save_temporary_scope_value_as = { name = syn_st_cash value = { value = scope:syn_rem max = var:szse_state_cash floor = yes min = 0 } }
-			if = {
-				limit = { scope:syn_st_cash >= 1 }
-				change_variable = { name = szse_state_cash subtract = scope:syn_st_cash }
-				save_temporary_scope_value_as = { name = eq_st value = { value = scope:eq_st add = scope:syn_st_cash } }
-				save_temporary_scope_value_as = { name = syn_rem value = { value = scope:syn_rem subtract = scope:syn_st_cash min = 0 } }
-			}
-		}
-		if = {
-			limit = { scope:syn_rem >= 1000 szse_cb_qe_allowed = 1 szse_cb_qe_room >= 1000 }
-			save_temporary_scope_value_as = { name = syn_st_qe value = { value = scope:syn_rem max = szse_cb_qe_room floor = yes min = 0 } }
-			if = {
-				limit = { scope:syn_st_qe >= 1 }
-				if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
-				change_variable = { name = szse_cb_qe_balance add = scope:syn_st_qe }
-				save_temporary_scope_value_as = { name = eq_st value = { value = scope:eq_st add = scope:syn_st_qe } }
-				save_temporary_scope_value_as = { name = syn_rem value = { value = scope:syn_rem subtract = scope:syn_st_qe min = 0 } }
-			}
-		}
-		if = {
-			limit = { scope:syn_rem >= 1000 szse_state_gold_lower_bound >= 1000 }
-			save_temporary_scope_value_as = { name = syn_st_gold value = { value = scope:syn_rem max = szse_state_gold_lower_bound floor = yes min = 0 } }
-			if = {
-				limit = { scope:syn_st_gold >= 1 }
-				add_treasury = { value = scope:syn_st_gold multiply = -1 }
-				save_temporary_scope_value_as = { name = eq_st value = { value = scope:eq_st add = scope:syn_st_gold } }
-			}
-		}
-
-		if = {
-			limit = { szse_v13_insolvent_bank = 1 }
-			szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
-			set_variable = { name = szse_v13_b1_low_res_months value = 0 }
-			if = { limit = { var:szse_banking_b1_equity <= 0 } set_variable = { name = szse_v13_bank_insolvency_cd_t value = 1 days = 120 } }
-		}
-		else_if = {
-			limit = { szse_v13_insolvent_bank = 2 }
-			szse_ext_v13_bank_apply_recap_effect = { BANK = b2 }
-			set_variable = { name = szse_v13_b2_low_res_months value = 0 }
-			if = { limit = { var:szse_banking_b2_equity <= 0 } set_variable = { name = szse_v13_bank_insolvency_cd_t value = 1 days = 120 } }
-		}
-		else_if = {
-			limit = { szse_v13_insolvent_bank = 3 }
-			szse_ext_v13_bank_apply_recap_effect = { BANK = b3 }
-			set_variable = { name = szse_v13_b3_low_res_months value = 0 }
-			if = { limit = { var:szse_banking_b3_equity <= 0 } set_variable = { name = szse_v13_bank_insolvency_cd_t value = 1 days = 120 } }
-		}
-
-		add_modifier = { name = szse_ext_v13_syndicate_takeover years = 3 }
-		set_variable = { name = szse_v13_insolvent_bank value = 0 }
-		szse_ext_v10_sync_inflation_effect = yes
+		szse_ext_v13_resolution_funding_effect = yes
 	}
 }
 
@@ -378,13 +316,12 @@ szse_ext_v13_bank_resolve_syndicate_effect = {
 #   4. If post-equity STILL <= 0 -> shorten cooldown to 120 days for continued restructuring!
 # ------------------------------------------------------------------------------
 szse_ext_v13_bank_bailin_single_effect = {
-	save_temporary_scope_value_as = { name = bi_pre_eq value = var:szse_banking_$BANK$_equity }
-	save_temporary_scope_value_as = { name = bi_pre_u value = szse_banking_$BANK$_units }
+	szse_ext_v13_recap_room_effect = { BANK = $BANK$ }
 
 	# Step 1: If insolvent (pre_equity <= 0), prior shareholders take 100% FIRST LOSS immediately!
 	# (If pre_equity > 0, never arbitrarily wipe/shrink units before confirming real depositor bail-in.)
 	if = {
-		limit = { scope:bi_pre_eq <= 0 }
+		limit = { scope:rc_pre_eq <= 0 }
 		set_variable = { name = szse_banking_$BANK$_state_units value = 0 }
 		set_variable = { name = szse_banking_$BANK$_company_units value = 0 }
 		set_variable = { name = szse_banking_$BANK$_household_units value = 0 }
@@ -394,6 +331,10 @@ szse_ext_v13_bank_bailin_single_effect = {
 	save_temporary_scope_value_as = { name = b_dep value = szse_banking_$BANK$_deposits }
 	save_temporary_scope_value_as = { name = b_need value = { value = 5000 subtract = var:szse_banking_$BANK$_equity min = 0 } }
 	if = {
+		limit = { scope:rc_pre_eq > 0 scope:rc_pre_u > 0 }
+		save_temporary_scope_value_as = { name = b_need value = { value = scope:b_need max = scope:rc_cap } }
+	}
+	if = {
 		limit = { scope:b_dep >= 100 scope:b_need >= 1 }
 		save_temporary_scope_value_as = { name = cut_frac value = { value = scope:b_need multiply = 0.001 divide = { value = scope:b_dep multiply = 0.001 min = 0.00001 } min = 0 max = 0.40 } }
 		save_temporary_scope_value_as = { name = cut_half value = { value = scope:cut_frac multiply = 0.5 } }
@@ -401,6 +342,10 @@ szse_ext_v13_bank_bailin_single_effect = {
 		save_temporary_scope_value_as = { name = c_co value = { value = var:szse_banking_$BANK$_company_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_company_deposits multiply = scope:cut_half } floor = yes min = 0 } }
 		save_temporary_scope_value_as = { name = c_hh value = { value = var:szse_banking_$BANK$_household_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_household_deposits multiply = scope:cut_half } floor = yes min = 0 } }
 		save_temporary_scope_value_as = { name = c_br value = { value = var:szse_banking_$BANK$_borrower_deposits multiply = scope:cut_half add = { value = var:szse_banking_$BANK$_borrower_deposits multiply = scope:cut_half } floor = yes min = 0 } }
+		# No depositor pays for a fraction below the minimum whole unit.
+		if = { limit = { scope:c_st < scope:rc_min } save_temporary_scope_value_as = { name = c_st value = 0 } }
+		if = { limit = { scope:c_co < scope:rc_min } save_temporary_scope_value_as = { name = c_co value = 0 } }
+		if = { limit = { scope:c_hh < scope:rc_min } save_temporary_scope_value_as = { name = c_hh value = 0 } }
 		save_temporary_scope_value_as = { name = liq_cut_total value = { value = scope:c_st add = scope:c_co add = scope:c_hh add = scope:c_br } }
 
 		if = {
@@ -414,54 +359,41 @@ szse_ext_v13_bank_bailin_single_effect = {
 			# Step 3: Bail-in debt-to-equity on a STRICTLY CONSISTENT unit scale!
 			save_temporary_scope_value_as = { name = bi_owner_cut value = { value = scope:c_st add = scope:c_co add = scope:c_hh min = 0 } }
 			if = {
-				limit = { scope:bi_owner_cut >= 1 OR = { var:szse_banking_$BANK$_equity > 0 scope:bi_pre_eq <= 0 } }
-				save_temporary_scope_value_as = { name = bi_base_u value = 0 }
+				limit = { scope:bi_owner_cut >= 1 OR = { var:szse_banking_$BANK$_equity > 0 scope:rc_pre_eq <= 0 } }
 				if = {
-					limit = { scope:bi_pre_eq > 0 scope:bi_pre_u > 0 }
-					# As in recap, compare whole multiples strictly and split the fractional product.
-					save_temporary_scope_value_as = { name = bi_room value = { value = 1000000000 subtract = scope:bi_pre_u max = 800000000 min = 0 } }
+					limit = { scope:rc_pre_eq > 0 scope:rc_pre_u > 0 }
 					if = {
-						limit = { scope:bi_room >= 1 }
-						save_temporary_scope_value_as = { name = bi_q_cap value = { value = scope:bi_room multiply = 0.001 divide = { value = scope:bi_pre_u multiply = 0.001 min = 0.001 } floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = bi_q value = { value = scope:bi_owner_cut divide = { value = scope:bi_pre_eq min = 0.00001 } floor = yes min = 0 } }
-						if = {
-							limit = { scope:bi_q > scope:bi_q_cap }
-							save_temporary_scope_value_as = { name = bi_base_u value = { value = scope:bi_room min = 1 } }
-						}
-						else = {
-							save_temporary_scope_value_as = { name = bi_rem value = { value = scope:bi_owner_cut subtract = { value = scope:bi_q multiply = scope:bi_pre_eq } min = 0 } }
-							save_temporary_scope_value_as = { name = bi_half value = { value = scope:bi_rem divide = { value = scope:bi_pre_eq min = 0.00001 } max = 1 multiply = { value = scope:bi_pre_u multiply = 0.5 } } }
-							save_temporary_scope_value_as = {
-								name = bi_base_u
-								value = {
-									value = scope:bi_q
-									multiply = scope:bi_pre_u
-									add = scope:bi_half
-									add = scope:bi_half
-									floor = yes
-									min = 1
-									max = scope:bi_room
-								}
-							}
-						}
+						limit = { scope:c_st >= 1 }
+						szse_ext_v13_nav_floor_effect = { COUNT = scope:c_st RATE = scope:rc_pre_u BASE = scope:rc_pre_eq LIMIT = 800000000 }
+						change_variable = { name = szse_banking_$BANK$_state_units add = scope:nav_value }
+					}
+					if = {
+						limit = { scope:c_co >= 1 }
+						szse_ext_v13_nav_floor_effect = { COUNT = scope:c_co RATE = scope:rc_pre_u BASE = scope:rc_pre_eq LIMIT = 800000000 }
+						change_variable = { name = szse_banking_$BANK$_company_units add = scope:nav_value }
+					}
+					if = {
+						limit = { scope:c_hh >= 1 }
+						szse_ext_v13_nav_floor_effect = { COUNT = scope:c_hh RATE = scope:rc_pre_u BASE = scope:rc_pre_eq LIMIT = 800000000 }
+						change_variable = { name = szse_banking_$BANK$_household_units add = scope:nav_value }
 					}
 				}
 				else = {
 					# Insolvent pre-equity: old units were wiped to 0 -> anchor fresh unit scale (never ownerless vacuum!)
 					save_temporary_scope_value_as = { name = bi_base_u value = { value = var:szse_banking_$BANK$_equity min = scope:bi_owner_cut min = 1000 max = 10000000 floor = yes } }
-				}
-				if = {
-					limit = { scope:bi_base_u >= 1 }
-					save_temporary_scope_value_as = { name = bi_u_st value = { value = scope:c_st multiply = 0.001 divide = { value = scope:bi_owner_cut multiply = 0.001 min = 0.00001 } multiply = scope:bi_base_u floor = yes min = 0 } }
-					save_temporary_scope_value_as = { name = bi_u_co value = { value = scope:c_co multiply = 0.001 divide = { value = scope:bi_owner_cut multiply = 0.001 min = 0.00001 } multiply = scope:bi_base_u floor = yes min = 0 } }
-					save_temporary_scope_value_as = { name = bi_u_rem value = { value = scope:bi_base_u subtract = scope:bi_u_st subtract = scope:bi_u_co min = 0 } }
-					save_temporary_scope_value_as = { name = bi_u_hh value = 0 }
-					if = { limit = { scope:c_hh >= 1 } save_temporary_scope_value_as = { name = bi_u_hh value = scope:bi_u_rem } }
-					else_if = { limit = { scope:c_co >= 1 } save_temporary_scope_value_as = { name = bi_u_co value = { value = scope:bi_u_co add = scope:bi_u_rem } } }
-					else = { save_temporary_scope_value_as = { name = bi_u_st value = { value = scope:bi_u_st add = scope:bi_u_rem } } }
-					change_variable = { name = szse_banking_$BANK$_state_units add = scope:bi_u_st }
-					change_variable = { name = szse_banking_$BANK$_company_units add = scope:bi_u_co }
-					change_variable = { name = szse_banking_$BANK$_household_units add = scope:bi_u_hh }
+					if = {
+						limit = { scope:bi_base_u >= 1 }
+						save_temporary_scope_value_as = { name = bi_u_st value = { value = scope:c_st multiply = 0.001 divide = { value = scope:bi_owner_cut multiply = 0.001 min = 0.00001 } multiply = scope:bi_base_u floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = bi_u_co value = { value = scope:c_co multiply = 0.001 divide = { value = scope:bi_owner_cut multiply = 0.001 min = 0.00001 } multiply = scope:bi_base_u floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = bi_u_rem value = { value = scope:bi_base_u subtract = scope:bi_u_st subtract = scope:bi_u_co min = 0 } }
+						save_temporary_scope_value_as = { name = bi_u_hh value = 0 }
+						if = { limit = { scope:c_hh >= 1 } save_temporary_scope_value_as = { name = bi_u_hh value = scope:bi_u_rem } }
+						else_if = { limit = { scope:c_co >= 1 } save_temporary_scope_value_as = { name = bi_u_co value = { value = scope:bi_u_co add = scope:bi_u_rem } } }
+						else = { save_temporary_scope_value_as = { name = bi_u_st value = { value = scope:bi_u_st add = scope:bi_u_rem } } }
+						change_variable = { name = szse_banking_$BANK$_state_units add = scope:bi_u_st }
+						change_variable = { name = szse_banking_$BANK$_company_units add = scope:bi_u_co }
+						change_variable = { name = szse_banking_$BANK$_household_units add = scope:bi_u_hh }
+					}
 				}
 			}
 			# Edge fallback: if only borrower_deposits existed (bi_owner_cut == 0) yet equity turned positive with 0 units, assign receiver ownership to State!

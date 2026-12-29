@@ -51,6 +51,9 @@ def calculate(expr, env):
             if op == "}":
                 return acc
             arg = next(tokens)
+            if op == "round" and arg == "yes":
+                acc = (acc + SCALE//2)//SCALE * SCALE
+                continue
             if op == "floor" and arg == "yes":
                 acc -= acc % SCALE
                 continue
@@ -164,20 +167,137 @@ class Settlement(unittest.TestCase):
 
     def test_delisting_conserves_cash(self):
         text = effect("ext_macro_impact")
-        parts = {n: block(text, f"name = liq_{n} value") for n in ("scaled", "st", "co", "hh", "rem")}
-        for shares in [(100_000_000, 0, 0, 0), (1, 1, 1, 0), (0, 0, 0, 1), (3, 5, 7, 11)]:
-            for cash in (1, 999_999_999*SCALE+12345, 1_000_000_000*SCALE):
-                env = {"var:szse_reg_issuer_cash": cash, "var:szse_reg_shares": sum(shares)*SCALE}
-                for field, q in zip(("state", "company_shares", "household", "founder"), shares):
-                    env["var:szse_reg_"+field] = q*SCALE
-                for name, expr in parts.items():
-                    env["scope:liq_"+name] = calculate(expr, env)
-                payouts = [env["scope:liq_"+n] for n in ("st", "co", "hh", "rem")]
-                self.assertGreaterEqual(min(payouts), 0)
-                self.assertEqual(sum(payouts), cash)
-                if shares[0] == sum(shares) and cash % SCALE == 0:
-                    self.assertEqual(payouts[0], cash)
+        payout = block(text, "szse_ext_liquidation_share_effect")
+        self.assertIn("szse_ap_divide_effect = yes", payout)
+        self.assertIn("name = szse_ap_total value = var:szse_reg_shares", text)
+        self.assertIn("name = szse_ap_request value = var:$HOLDING$", payout)
+        calls = re.findall(r"HOLDING = szse_reg_(\w+) PAYOUT = liq_(\w+)", text)
+        self.assertEqual(calls, [("state", "st"), ("company_shares", "co"), ("household", "hh")])
+        pennies = block(text, "name = szse_ap_budget value")
+        pounds = block(payout, "name = $PAYOUT$ value")
+        balance = block(text, "name = liq_rem value")
+        divide = block(effect("allocations"), "szse_ap_divide_bits_effect")
+        bits = [int(b) for b in re.findall(r"szse_ap_bit value = (\d+) \} szse_ap_bit_step_effect", divide)]
+        self.assertEqual(bits, [1 << i for i in reversed(range(47))])
+
+        for shares in [(1, 99_999_999, 0, 0), (1, 1, 1, 0), (0, 0, 0, 1), (3, 5, 7, 11)]:
+            for cash in (1, 99_000, 999_999_999*SCALE+12345, 10**9*SCALE, 10**12*SCALE):
+                env = {"var:szse_reg_issuer_cash": cash}
+                use_cents = cash <= 10**9*SCALE
+                budget = calculate(pennies, env)//SCALE if use_cents else cash//SCALE
+                for (_, tag), q in zip(calls, shares):
+                    # Mirror the binary allocator with the bit sequence read from the mod.
+                    result = rem = 0
+                    for bit in bits:
+                        carry, rem = divmod(2*rem + (q if budget & bit else 0), sum(shares))
+                        result = 2*result + carry
+                    env["var:szse_ap_result"] = checked(result*SCALE)
+                    value = calculate(pounds, env) if use_cents else result*SCALE
+                    self.assertEqual(value, budget*q//sum(shares) * (1000 if use_cents else SCALE))
+                    env["scope:liq_"+tag] = value
+                residue = calculate(balance, env)
+                self.assertGreaterEqual(residue, 0)
+                self.assertEqual(sum(env["scope:liq_"+tag] for _, tag in calls) + residue, cash)
         self.assertLess(text.index("add = scope:liq_hh"), text.index("name = szse_reg_issuer_cash value = 0"))
+
+    def test_delisted_positions_leave_nav_and_credit(self):
+        archive = block(effect("registry"), "szse_reg_reconcile_effect")
+        self.assertIn("name = szse_reg_listed value = 0", archive)
+        self.assertIn("szse_fr_issue_invalidate_effect = yes", archive)
+        for pool in POOLS:
+            self.assertIn("var:szse_reg_listed = 1", formula("market", f"szse_mkt_{pool}_securities"))
+        cache = block(effect("securities_credit"), "szse_sc_cache_record_effect")
+        self.assertIn("OR = { var:szse_reg_status = 1 var:szse_reg_issuer_cash > 0 }", cache)
+
+    def test_sale_removes_collateral_before_repayment(self):
+        for pool in POOLS:
+            sale = effect("trading").split(f"szse_tr_{pool}_closed_side = 2", 1)[1]
+            repay = sale.index(f"szse_sc_{pool}_repay_effect = yes")
+            self.assertLess(sale.index(f"szse_sc_{pool}_collateral add"), repay)
+            self.assertLess(sale.index(f"szse_sc_{pool}_shares subtract"), repay)
+            self.assertLess(sale.index(f"szse_{pool}_cash add"), repay)
+
+    def test_split_keeps_dividend_base_and_only_current_history(self):
+        price = formula("cycle", "szse_cycle_market_cap_source")
+        dividend = formula("dividends", "szse_div_gross_raw")
+        for q, px, expected in [(10**6, 29*SCALE, 2_900_000), (10**8, 29_000, 2_900_000),
+                                (10**8, 100_000*SCALE, 800_000_000)]:
+            cap = calculate(price, {"var:szse_reg_shares": q*SCALE, "var:szse_cap_price": px})
+            env = {"szse_cycle_market_cap_source": cap, "szse_pd_div_cash": 800_000_000*SCALE,
+                   "var:szse_reg_shares": q*SCALE, "var:szse_cap_price": px}
+            self.assertEqual(calculate(dividend, env), expected*SCALE)
+        split = block(effect("ext_governance"), "szse_ext_stock_split_effect")
+        ready = formula("securities_credit", "szse_sc_history_ready_safe")
+        for body in (split, ready):
+            self.assertIn("szse_sc_revision_safe = szse_auto_revision", body)
+        self.assertLess(split.index("name = szse_sc_revision add"), split.index("name = szse_cap_mechanical_revision add"))
+
+    def test_high_value_market_and_capital(self):
+        macro = effect("ext_v08_coupling")
+        cap = calculate(block(macro, "name = co_mcap value"), {
+            "szse_cycle_market_cap_source": 10**13*SCALE,
+            "var:szse_reg_shares": 10**8*SCALE, "var:szse_cap_price": 100_000*SCALE})
+        ratio = block(macro.split("name = w_ratio_now", 1)[1], "value")
+        self.assertEqual(calculate(ratio, {"scope:mcap_sum": cap, "gdp": 5_000_000*SCALE}), 400*SCALE)
+        self.assertEqual(calculate(formula("capital", "szse_cap_strategic_pounds"),
+                                   {"var:szse_cap_minimum": 10**9*SCALE}), 10_000_000*SCALE)
+        env = {"szse_auto_paid_principal": 1_500_000_000*SCALE, "szse_auto_total_in": 100_000_000*SCALE,
+               "var:szse_auto_company_principal_snapshot": 900_000_000*SCALE}
+        env["szse_auto_principal_after_in"] = calculate(formula("autonomy", "szse_auto_principal_after_in"), env)
+        self.assertEqual(calculate(formula("autonomy", "szse_auto_company_in_raw"), env), 60_000_000*SCALE)
+
+    def test_large_funding_buffers(self):
+        for pool, rate in (("company", 25000), ("household", 33333)):
+            name = f"szse_auto_{pool}_exposure"
+            reserve = formula("autonomy", name+"_reserve")
+            for exposure in (1, 99999*SCALE+678, 10**10*SCALE+99, 10**13*SCALE):
+                self.assertEqual(calculate(reserve, {name: exposure}), exposure*rate//SCALE)
+
+    def test_bank_recap_respects_room_at_original_nav(self):
+        bank = effect("ext_v13_bank_telegraph")
+        nav = block(bank, "szse_ext_v13_nav_floor_effect")
+        room = formula("ext_v13_bank_telegraph", "szse_v13_recap_unit_room")
+        self.assertIn("szse_ap_divide_bits_effect = yes", nav)
+        self.assertIn("max = scope:rc_res_room", block(bank, "szse_ext_v13_resolution_funding_effect"))
+        self.assertIn("max = scope:rc_cap", block(bank, "szse_ext_v13_bank_bailin_single_effect"))
+
+        def allocation(count, rate, base, limit):
+            if not count:
+                return 0
+            env = {"scope:nav_n": count*SCALE, "scope:nav_rate": rate*SCALE,
+                   "scope:nav_base": base*SCALE, "$LIMIT$": limit*SCALE}
+            env["scope:nav_r"] = calculate(block(nav, "name = nav_r value"), env)
+            quotient = nav if rate > 800_000_000 else nav.split("else = {", 1)[1]
+            env["scope:nav_q"] = calculate(block(quotient, "name = nav_q value"), env)
+            if env["scope:nav_q"]*count > limit*SCALE:
+                return limit
+            env["scope:nav_value"] = calculate(block(nav, "name = nav_value value"), env)
+            env["var:szse_ap_result"] = (count*env["scope:nav_r"]//env["scope:nav_base"])*SCALE
+            tail = nav.split("szse_ap_divide_bits_effect = yes", 1)[1]
+            return calculate(block(tail, "name = nav_value value"), env)//SCALE
+
+        for units, expected in [(750_000_000, 3333), (900_000_000, 1111), (10**9, 0)]:
+            available = calculate(room, {"scope:rc_pre_u": units*SCALE})//SCALE
+            cash = allocation(available, 10_000, units, 500_000)
+            self.assertEqual(cash, expected)
+            company = cash*60//100
+            state = cash-company if cash-company >= 1000 else 0
+            issued = [allocation(x, units, 10_000, 800_000_000) for x in (state, company)]
+            self.assertEqual(issued, [x*units//10_000 for x in (state, company)])
+            self.assertLessEqual(sum(issued), available)
+
+    def test_repayment_preview_matches_accrual(self):
+        preview = formula("corporate_bonds", "szse_cb_owed_today_cents")
+        accrue = block(effect("corporate_bonds"), "szse_cb_accrue_effect")
+        self.assertEqual(block(preview, "limit").split(), block(accrue, "limit").split())
+        self.assertIn("value = szse_cb_owed_cents", preview)
+        rounded = preview[preview.index("value = {"):preview.rindex("}")]
+        raw = formula("corporate_bonds", "szse_cb_owed_today_raw")
+        for owed, accrual in [(0, 0), (900, 13698), (9_999_999_900, 1200)]:
+            due = calculate(raw, {"var:szse_cb_owed": owed, "szse_cb_accrual": accrual})
+            self.assertEqual(calculate(rounded, {"szse_cb_owed_today_raw": due}), (owed+accrual)//1000*1000)
+        days = formula("corporate_bonds", "szse_cb_company_contract_days_left")
+        self.assertIn("var:szse_cb_status = 1", days)
 
     def test_conversion_and_issuance_guards(self):
         body = block(effect("ext_governance"), "szse_ext_co_debt_to_equity_effect")

@@ -60,6 +60,16 @@ szse_reg_reconcile_effect = {
                 limit = { exists = var:szse_reg_company }
                 var:szse_reg_company = { szse_ipo_validate_identity_effect = yes }
             }
+            # An archived record keeps the ownership ledger for liquidation, but
+            # must not keep contributing its last quote to NAV or market depth.
+            if = { limit = { var:szse_reg_status = 2 var:szse_reg_listed = 1
+                var:szse_reg_issuer = scope:szse_reg_country }
+                if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 }
+                    szse_tr_order_release_effect = yes
+                }
+                set_variable = { name = szse_reg_listed value = 0 }
+                szse_fr_issue_invalidate_effect = yes
+            }
             if = {
                 limit = { var:szse_reg_status = 2 has_variable = szse_reg_company }
                 remove_variable = szse_reg_company

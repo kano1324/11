@@ -46,14 +46,9 @@ szse_ext_v10_qe_rescue_banks_effect = {
 		limit = { szse_cb_qe_allowed = 1 szse_cb_qe_room >= 100000 has_variable = szse_banking_schema }
 		if = { limit = { NOT = { has_variable = szse_cb_qe_balance } } set_variable = { name = szse_cb_qe_balance value = 0 } }
 		save_temporary_scope_value_as = { name = qe_pre value = var:szse_cb_qe_balance }
-		change_variable = { name = szse_cb_qe_balance add = 100000 }
-		save_temporary_scope_value_as = { name = eq_co value = 0 }
-		save_temporary_scope_value_as = { name = eq_st value = 40000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
-		save_temporary_scope_value_as = { name = eq_st value = 40000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b2 }
-		save_temporary_scope_value_as = { name = eq_st value = 20000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b3 }
+		szse_ext_v13_single_recap_effect = { BANK = b1 AMT = 40000 ACCOUNT = szse_cb_qe_balance SIGN = 1 POOL = st }
+		szse_ext_v13_single_recap_effect = { BANK = b2 AMT = 40000 ACCOUNT = szse_cb_qe_balance SIGN = 1 POOL = st }
+		szse_ext_v13_single_recap_effect = { BANK = b3 AMT = 20000 ACCOUNT = szse_cb_qe_balance SIGN = 1 POOL = st }
 		if = { limit = { var:szse_cb_qe_balance > scope:qe_pre } remove_modifier = szse_ext_bank_run_panic }
 		szse_ext_v10_sync_inflation_effect = yes
 	}

@@ -49,8 +49,8 @@ szse_cap_unit_display = { value = 0 if = { limit = { exists = var:szse_registry_
  var:szse_registry_entry = { if = { limit = { has_variable = szse_cap_schema } value = szse_cap_asset_unit } } } }
 szse_cap_required_pounds_display = { value = 0
     if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
-        if = { limit = { has_variable = szse_cap_minimum } value = { value = var:szse_cap_minimum divide = 100 } } } } }
-szse_cap_strategic_pounds = { value = var:szse_cap_minimum divide = 100 }
+        if = { limit = { has_variable = szse_cap_minimum } value = { value = var:szse_cap_minimum multiply = 0.01 } } } } }
+szse_cap_strategic_pounds = { value = var:szse_cap_minimum multiply = 0.01 }
 szse_cap_strategy_display = { value = 0
     if = { limit = { exists = var:szse_registry_entry } var:szse_registry_entry = {
         if = { limit = { has_variable = szse_cap_strategy } value = var:szse_cap_strategy } } } }

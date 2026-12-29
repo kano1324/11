@@ -90,8 +90,23 @@ else = {
  } } }
 szse_cb_company_principal = { value = 0 if = { limit = { exists = var:szse_registry_entry }
  var:szse_registry_entry = { value = szse_cb_principal } } }
+# UI only. Preview the same accrual and cent truncation as a manual repayment.
+szse_cb_owed_today_raw = { value = var:szse_cb_owed add = szse_cb_accrual }
+szse_cb_owed_today_cents = {
+ value = szse_cb_owed_cents
+ if = { limit = { szse_cb_contract_valid = yes
+  var:szse_cb_last_day < szse_cb_today
+  var:szse_cb_owed <= { value = 1000000000 subtract = szse_cb_accrual } }
+  value = { value = szse_cb_owed_today_raw divide = 100000 floor = yes multiply = 100000 }
+  add = { value = szse_cb_owed_today_raw subtract = { value = szse_cb_owed_today_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 }
+ }
+}
 szse_cb_company_arrears = { value = 0 if = { limit = { exists = var:szse_registry_entry }
- var:szse_registry_entry = { value = szse_cb_arrears } } }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest }
+  save_temporary_scope_as = szse_cb_query_record
+  var:szse_cb_latest = { if = { limit = { var:szse_cb_status = 1 var:szse_cb_funded = 1
+   var:szse_cb_record = scope:szse_cb_query_record var:szse_cb_security = scope:szse_cb_query_record.var:szse_reg_serial }
+   value = szse_cb_owed_today_cents } } } } } }
 szse_cb_company_free = { value = 0 if = { limit = { exists = var:szse_registry_entry }
  var:szse_registry_entry = { value = szse_cb_issuer_free } } }
 szse_cb_company_contract_status = { value = 0 if = { limit = { exists = var:szse_registry_entry }
@@ -105,7 +120,8 @@ szse_cb_company_contract_rate = { value = 0 if = { limit = { exists = var:szse_r
 szse_cb_company_contract_due = { value = 0 if = { limit = { exists = var:szse_registry_entry }
  var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_due } } } } }
 szse_cb_company_contract_days_left = { value = 0 if = { limit = { exists = var:szse_registry_entry }
- var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_due subtract = game_date min = 0 } } } } }
+ var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = {
+  if = { limit = { var:szse_cb_status = 1 } value = var:szse_cb_due subtract = game_date min = 0 } } } } } }
 szse_cb_company_contract_fee = { value = 0 if = { limit = { exists = var:szse_registry_entry }
  var:szse_registry_entry = { if = { limit = { exists = var:szse_cb_latest } var:szse_cb_latest = { value = var:szse_cb_fee } } } } }
 szse_cb_company_contract_interest_paid = { value = 0 if = { limit = { exists = var:szse_registry_entry }

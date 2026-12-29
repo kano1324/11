@@ -108,8 +108,12 @@ szse_story.3 = {
 		name = SZSE_ST_3_B
 		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 15000 szse_banking_b1_valid = yes }
 		custom_tooltip = SZSE_ST_3_B_TT
+		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_company_cash }
 		szse_story_company_to_b1_effect = { AMT = 15000 }
-		szse_story_nudge_mood_effect = { COMP = -4 HOUSE = 2 }
+		if = {
+			limit = { var:szse_company_cash < scope:recap_cash_before }
+			szse_story_nudge_mood_effect = { COMP = -4 HOUSE = 2 }
+		}
 	}
 
 	option = {
@@ -152,8 +156,12 @@ szse_story.4 = {
 		name = SZSE_ST_4_C
 		trigger = { has_variable = szse_company_cash var:szse_company_cash >= 20000 szse_banking_b1_valid = yes }
 		custom_tooltip = SZSE_ST_4_C_TT
+		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_company_cash }
 		szse_story_company_to_b1_effect = { AMT = 20000 }
-		add_modifier = { name = szse_story_capitalized_banks_mod years = 3 }
+		if = {
+			limit = { var:szse_company_cash < scope:recap_cash_before }
+			add_modifier = { name = szse_story_capitalized_banks_mod years = 3 }
+		}
 	}
 }
 

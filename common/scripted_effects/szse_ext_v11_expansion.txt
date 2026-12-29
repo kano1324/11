@@ -205,11 +205,8 @@ szse_ext_v11_syndicate_accept_effect = {
 			save_temporary_scope_value_as = { name = syn_bank value = { value = scope:syn_cash multiply = 0.20 max = scope:syn_b1_room max = szse_cb_qe_room min = 0 floor = yes } }
 			if = {
 				limit = { scope:syn_bank >= 1 }
-				change_variable = { name = szse_cb_qe_balance add = scope:syn_bank }
-				save_temporary_scope_value_as = { name = eq_st value = scope:syn_bank }
-				save_temporary_scope_value_as = { name = eq_co value = 0 }
-				szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
-				remove_modifier = szse_ext_bank_run_panic
+				szse_ext_v13_single_recap_effect = { BANK = b1 AMT = scope:syn_bank ACCOUNT = szse_cb_qe_balance SIGN = 1 POOL = st }
+				if = { limit = { scope:rc_paid >= scope:rc_min } remove_modifier = szse_ext_bank_run_panic }
 			}
 		}
 		szse_ext_v10_sync_inflation_effect = yes

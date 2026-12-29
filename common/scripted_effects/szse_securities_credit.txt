@@ -326,7 +326,10 @@ set_variable = { name = szse_fr_company_samples value = 0 }
 set_variable = { name = szse_fr_state_samples value = 0 }
 }
 szse_sc_cache_record_effect = {
-if = { limit = { var:szse_reg_issuer = { has_variable = szse_sc_schema } }
+# Retain the recovery guard until the last distribution, then stop counting
+# archived holdings as unsold shares for every subsequent credit review.
+if = { limit = { OR = { var:szse_reg_status = 1 var:szse_reg_issuer_cash > 0 }
+ var:szse_reg_issuer = { has_variable = szse_sc_schema } }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_household_shares add = prev.var:szse_reg_household }
 change_variable = { name = szse_sc_company_shares add = prev.var:szse_reg_company_shares }

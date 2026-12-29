@@ -230,17 +230,18 @@ szse_ext_v08_month_effect = {
 					var:szse_cap_price > 0
 					var:szse_reg_shares > 0
 				}
-				# Measure in k£ (divide shares by 1000 FIRST) so 100M-share mega-caps NEVER overflow 64-bit CFixedPoint!
+				# All three sums and GDP use £100k units. Price in integer blocks
+				# before scaling so a 100M-share issuer can safely trade at £100k.
 				# Do NOT add szse_reg_frozen_* (frozen shares are already a subset of szse_reg_state / szse_reg_household!)
-				save_temporary_scope_value_as = { name = co_mcap value = { value = var:szse_reg_shares divide = 1000 multiply = var:szse_cap_price } }
+				save_temporary_scope_value_as = { name = co_mcap value = { value = szse_cycle_market_cap_source multiply = 0.00001 } }
 				save_temporary_scope_value_as = { name = mcap_sum value = { value = scope:mcap_sum add = scope:co_mcap } }
 				if = {
 					limit = { has_variable = szse_reg_state var:szse_reg_state > 0 }
-					save_temporary_scope_value_as = { name = own_state_sum value = { value = scope:own_state_sum add = { value = var:szse_reg_state divide = 1000 multiply = var:szse_cap_price } } }
+					save_temporary_scope_value_as = { name = own_state_sum value = { value = scope:own_state_sum add = { value = szse_mkt_reg_state_value multiply = 0.00001 } } }
 				}
 				if = {
 					limit = { has_variable = szse_reg_household var:szse_reg_household > 0 }
-					save_temporary_scope_value_as = { name = own_hh_sum value = { value = scope:own_hh_sum add = { value = var:szse_reg_household divide = 1000 multiply = var:szse_cap_price } } }
+					save_temporary_scope_value_as = { name = own_hh_sum value = { value = scope:own_hh_sum add = { value = szse_mkt_reg_household_value multiply = 0.00001 } } }
 				}
 				# Ownership Coupling on Company HQ: State >= 51% -> direct Government Dividends (months = 2 auto-expiry!)
 				if = {
@@ -267,7 +268,7 @@ szse_ext_v08_month_effect = {
 		}
 
 		if = {
-			limit = { scope:mcap_sum >= 1 }
+			limit = { scope:mcap_sum >= 0.01 }
 			set_variable = { name = szse_ext_own_state_pct value = { value = scope:own_state_sum divide = scope:mcap_sum multiply = 100 round = yes min = 0 max = 100 } }
 			set_variable = { name = szse_ext_own_household_pct value = { value = scope:own_hh_sum divide = scope:mcap_sum multiply = 100 round = yes min = 0 max = 100 } }
 			save_temporary_scope_value_as = { name = own_sh_sum value = { value = var:szse_ext_own_state_pct add = var:szse_ext_own_household_pct } }
@@ -287,10 +288,9 @@ szse_ext_v08_month_effect = {
 			name = w_ratio_now
 			value = {
 				value = scope:mcap_sum
-				divide = { value = gdp multiply = 0.001 min = 50 }
+				divide = { value = gdp multiply = 0.00001 min = 0.5 }
+				min = 0 max = 4
 				multiply = 100
-				min = 0
-				max = 400
 			}
 		}
 		set_variable = { name = szse_bus_w_ratio value = scope:w_ratio_now }

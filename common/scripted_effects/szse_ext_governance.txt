@@ -440,6 +440,11 @@ szse_ext_stock_split_effect = {
 
 			# Mark mechanical revision so autonomy/index/drawdown trackers recognize the clean split
 			if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+			# Only advance a series that was current before the split. Do not
+			# revive pre-issuance observations if a dilution is still pending.
+			if = { limit = { has_variable = szse_sc_revision szse_sc_revision_safe = szse_auto_revision }
+				change_variable = { name = szse_sc_revision add = 1 }
+			}
 			change_variable = { name = szse_cap_mechanical_revision add = 1 }
 			set_variable = { name = szse_cap_mechanical_day value = game_date }
 			set_variable = { name = szse_cap_mechanical_kind value = 3 }

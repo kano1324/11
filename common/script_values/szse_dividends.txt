@@ -18,7 +18,7 @@ szse_div_budget_remaining = { value = 0 if = { limit = { var:szse_reg_issuer = {
  has_variable = szse_div_source_budget_remaining has_variable = szse_div_source_budget_month
  var:szse_div_source_budget_month = szse_fin_month_key } }
  value = var:szse_reg_issuer.var:szse_div_source_budget_remaining } }
-szse_div_gross_raw = { value = szse_pd_div_cash max = { value = var:szse_cap_price multiply = 0.0001 multiply = var:szse_reg_shares max = 800000 multiply = 1000 } max = 800000000 min = 0 }
+szse_div_gross_raw = { value = szse_pd_div_cash max = { value = szse_cycle_market_cap_source max = 8000000000 multiply = 0.10 } max = 800000000 min = 0 }
 szse_div_gross = { value = { value = szse_div_gross_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_gross_raw subtract = { value = szse_div_gross_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
 szse_div_proposal_raw = { value = szse_div_gross multiply = szse_div_ratio }
 szse_div_proposal = { value = { value = szse_div_proposal_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_div_proposal_raw subtract = { value = szse_div_proposal_raw divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }

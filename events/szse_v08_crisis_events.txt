@@ -22,15 +22,15 @@ szse_v08_crisis.1 = {
 		name = SZSE_V08_EV1_A
 		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 25000 has_variable = szse_banking_schema szse_banking_b1_valid = yes szse_banking_b2_valid = yes }
 		custom_tooltip = SZSE_V08_EV1_A_TT
-		change_variable = { name = szse_state_cash subtract = 25000 }
-		save_temporary_scope_value_as = { name = eq_co value = 0 }
-		save_temporary_scope_value_as = { name = eq_st value = 10000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
-		save_temporary_scope_value_as = { name = eq_st value = 15000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b2 }
-		remove_modifier = szse_ext_bank_run_panic
-		add_modifier = { name = szse_ext_v08_bank_rescue_mod years = 2 }
-		if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 0.5 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
+		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_state_cash }
+		szse_ext_v13_single_recap_effect = { BANK = b1 AMT = 10000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
+		szse_ext_v13_single_recap_effect = { BANK = b2 AMT = 15000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
+		if = {
+			limit = { var:szse_state_cash < scope:recap_cash_before }
+			remove_modifier = szse_ext_bank_run_panic
+			add_modifier = { name = szse_ext_v08_bank_rescue_mod years = 2 }
+			if = { limit = { has_variable = szse_bond_reputation } change_variable = { name = szse_bond_reputation add = 0.5 } clamp_variable = { name = szse_bond_reputation min = 0 max = 10 } }
+		}
 	}
 
 	# Option B: Market Liquidation (Preserves fiscal credibility; triggers construction slump & radicals)
@@ -53,15 +53,16 @@ szse_v08_crisis.1 = {
 		name = SZSE_V08_EV1_C
 		trigger = { has_variable = szse_state_cash var:szse_state_cash >= 10000 has_variable = szse_banking_schema szse_banking_b1_valid = yes }
 		custom_tooltip = SZSE_V08_EV1_C_TT
-		change_variable = { name = szse_state_cash subtract = 10000 }
-		save_temporary_scope_value_as = { name = eq_co value = 0 }
-		save_temporary_scope_value_as = { name = eq_st value = 10000 }
-		szse_ext_v13_bank_apply_recap_effect = { BANK = b1 }
-		add_modifier = { name = szse_ext_v08_bank_partial_mod years = 2 }
-		ordered_scope_state = {
-			limit = { is_incorporated = yes is_capital = yes }
-			max = 1
-			add_radicals_in_state = { strata = middle value = 0.04 }
+		save_temporary_scope_value_as = { name = recap_cash_before value = var:szse_state_cash }
+		szse_ext_v13_single_recap_effect = { BANK = b1 AMT = 10000 ACCOUNT = szse_state_cash SIGN = -1 POOL = st }
+		if = {
+			limit = { var:szse_state_cash < scope:recap_cash_before }
+			add_modifier = { name = szse_ext_v08_bank_partial_mod years = 2 }
+			ordered_scope_state = {
+				limit = { is_incorporated = yes is_capital = yes }
+				max = 1
+				add_radicals_in_state = { strata = middle value = 0.04 }
+			}
 		}
 	}
 }

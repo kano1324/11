@@ -31,8 +31,8 @@
  SZSE_ST_3_F:0 "The telegraph wire outruns the statute book, and privileged ink always dries before the morning edition reaches the public."
  SZSE_ST_3_A:0 "Prosecute the directors and pass a Mandatory Disclosure Act"
  SZSE_ST_3_A_TT:0 "Slightly trims near-term corporate expansion, but cuts sovereign borrowing spreads for 3 years and pleases the Intelligentsia and Petite Bourgeoisie."
- SZSE_ST_3_B:0 "Settle quietly: levy a £15,000 fine to fortify Commercial Bank 1"
- SZSE_ST_3_B_TT:0 "Transfers £15,000 in real cash from the Company securities pool into Bank 1 reserves and equity (strictly balanced), calming the scandal."
+ SZSE_ST_3_B:0 "Settle quietly: levy up to £15,000 to fortify Commercial Bank 1"
+ SZSE_ST_3_B_TT:0 "Transfers up to £15,000 in real cash from the Company securities pool into Bank 1 reserves and equity (strictly balanced), calming the scandal."
  SZSE_ST_3_C:0 "Suppress the story on grounds of industrial secrecy"
  SZSE_ST_3_C_TT:0 "Protects corporate sentiment and Industrialist clout, at the cost of prestige and rising radicalism for 3 years."
 
@@ -44,8 +44,8 @@
  SZSE_ST_4_A_TT:0 "Sets Financial Regulation to Self-Regulated and grants 4 years of lower loan interest rates, while empowering Industrialists and irritating Trade Unions."
  SZSE_ST_4_B:0 "Refuse the bargain and defend fiscal sovereignty"
  SZSE_ST_4_B_TT:0 "Temporarily dampens corporate mood, but grants 3 years of prestige, authority, and diplomatic influence."
- SZSE_ST_4_C:0 "Demand £20,000 in fresh bank equity first"
- SZSE_ST_4_C_TT:0 "Transfers £20,000 in real cash from the Company pool into Bank 1 reserves and equity, strengthening run resilience and granting 3 years of steady financial bonuses."
+ SZSE_ST_4_C:0 "Demand up to £20,000 in fresh bank equity first"
+ SZSE_ST_4_C_TT:0 "Transfers up to £20,000 in real cash from the Company pool into Bank 1 reserves and equity, strengthening run resilience and granting 3 years of steady financial bonuses."
 
  # 5. Clerks on the Trading Floor
  SZSE_ST_5_T:0 "Clerks on the Trading Floor"

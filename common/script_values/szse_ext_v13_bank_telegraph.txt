@@ -173,14 +173,14 @@ szse_v13_b3_low_res_now = {
 	}
 }
 
-# Positive-equity banks keep their old units. Check room before any cash
-# is taken. Insolvent banks replace the old units on recapitalization.
+# Snapshot from szse_ext_v13_recap_room_effect. Old holdings can include
+# fractional units. Only whole new units count toward the settlement.
 szse_v13_recap_unit_room = {
- value = 1000000000
- if = { limit = { szse_v13_insolvent_bank = 1 var:szse_banking_b1_equity > 0 } subtract = szse_banking_b1_units }
- if = { limit = { szse_v13_insolvent_bank = 2 var:szse_banking_b2_equity > 0 } subtract = szse_banking_b2_units }
- if = { limit = { szse_v13_insolvent_bank = 3 var:szse_banking_b3_equity > 0 } subtract = szse_banking_b3_units }
- min = 0 floor = yes
+	value = 1000000000
+	subtract = scope:rc_pre_u
+	max = 800000000
+	min = 0
+	floor = yes
 }
 
 # Capital gap required to restore the targeted insolvent bank to +£25,000 positive equity

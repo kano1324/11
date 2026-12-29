@@ -282,6 +282,22 @@ szse_ext_macro_month_effect = {
 }
 
 # ==============================================================================
+# Registry scope. Divide the integer cash budget by ownership without ever
+# rounding a small holding to 0% before multiplication. Normal books allocate
+# pennies. Larger legacy balances use whole pounds so the budget fits.
+szse_ext_liquidation_share_effect = {
+	set_variable = { name = szse_ap_request value = var:$HOLDING$ }
+	szse_ap_divide_effect = yes
+	save_temporary_scope_value_as = { name = $PAYOUT$ value = var:szse_ap_result }
+	if = { limit = { var:szse_reg_issuer_cash <= 1000000000 }
+		# Each half stays under the fixed-point product limit even at £1B.
+		save_temporary_scope_value_as = { name = $PAYOUT$ value = {
+			value = var:szse_ap_result multiply = 0.005
+			add = { value = var:szse_ap_result multiply = 0.005 }
+		} }
+	}
+}
+
 # Monthly Memory & Save-Size Garbage Collector (Zero Accounting Drift!)
 # Safely detaches & destroys settled bank loan, corporate bond, sovereign bond,
 # and idle/dissolved project containers using two-phase staging lists.
@@ -316,14 +332,23 @@ szse_ext_memory_gc_month_effect = {
 							has_variable = szse_reg_issuer_cash
 							var:szse_reg_issuer_cash > 0
 							szse_cap_book_valid = yes
-							exists = var:szse_reg_issuer
+							var:szse_reg_issuer = scope:szse_gc_country
 							var:szse_reg_issuer = { has_variable = szse_state_cash has_variable = szse_company_cash has_variable = szse_household_cash }
 						}
-						# Scale before multiplying. The intermediate product is at most cash / 100000.
-						save_temporary_scope_value_as = { name = liq_scaled value = { value = var:szse_reg_issuer_cash floor = yes multiply = 0.00001 } }
-						save_temporary_scope_value_as = { name = liq_st value = { value = var:szse_reg_state divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_co value = { value = var:szse_reg_company_shares divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_hh value = { value = var:szse_reg_household divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
+						set_variable = { name = szse_ap_total value = var:szse_reg_shares }
+						set_variable = { name = szse_ap_budget value = var:szse_reg_issuer_cash }
+						if = { limit = { var:szse_reg_issuer_cash <= 1000000000 }
+							set_variable = { name = szse_ap_budget value = {
+								value = var:szse_reg_issuer_cash multiply = 0.01 divide = 0.0001 floor = yes
+							} }
+						}
+						szse_ext_liquidation_share_effect = { HOLDING = szse_reg_state PAYOUT = liq_st }
+						szse_ext_liquidation_share_effect = { HOLDING = szse_reg_company_shares PAYOUT = liq_co }
+						szse_ext_liquidation_share_effect = { HOLDING = szse_reg_household PAYOUT = liq_hh }
+						remove_variable = szse_ap_budget
+						remove_variable = szse_ap_request
+						remove_variable = szse_ap_total
+						remove_variable = szse_ap_result
 						# Give the exact balance, including fractional cash, to the last actual holder.
 						save_temporary_scope_value_as = { name = liq_rem value = { value = var:szse_reg_issuer_cash subtract = scope:liq_st subtract = scope:liq_co subtract = scope:liq_hh } }
 						if = { limit = { var:szse_reg_founder > 0 } change_variable = { name = szse_cap_founder_cash add = scope:liq_rem } }

@@ -1,5 +1,6 @@
-﻿# Exact integer floor(B * R / D) for 0 <= B, R <= 1e11, D > 0, min(B, R) <= D.
-# Pure addition/subtraction 37-bit binary long division: 0 multiplications, 0 divisions, 0 CFixedPoint overflow!
+﻿# Exact integer floor(B * R / D) for non-negative B, R, D > 0, min(B, R) <= D.
+# Binary long division. Ordinary orders use 37 bits, larger cash balances up to 47.
+# D must leave room for the doubled remainder.
 szse_ap_bit_step_effect = {
     change_variable = { name = szse_ap_result add = var:szse_ap_result }
     change_variable = { name = szse_ap_rem add = var:szse_ap_rem }
@@ -27,50 +28,69 @@ szse_ap_divide_effect = {
             set_variable = { name = szse_ap_src value = var:szse_ap_mul }
             set_variable = { name = szse_ap_mul value = var:szse_ap_bit }
         }
-        set_variable = { name = szse_ap_rem value = 0 }
-        set_variable = { name = szse_ap_bit value = 68719476736 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 34359738368 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 17179869184 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 8589934592 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 4294967296 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 2147483648 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 1073741824 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 536870912 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 268435456 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 134217728 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 67108864 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 33554432 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 16777216 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 8388608 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 4194304 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 2097152 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 1048576 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 524288 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 262144 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 131072 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 65536 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 32768 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 16384 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 8192 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 4096 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 2048 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 1024 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 512 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 256 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 128 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 64 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 32 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 16 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 8 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 4 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 2 } szse_ap_bit_step_effect = yes
-        set_variable = { name = szse_ap_bit value = 1 } szse_ap_bit_step_effect = yes
-        remove_variable = szse_ap_src
-        remove_variable = szse_ap_mul
-        remove_variable = szse_ap_den
-        remove_variable = szse_ap_rem
-        remove_variable = szse_ap_bit
+        szse_ap_divide_bits_effect = yes
     }
+}
+# Shared by ordinary integer allocations and bank NAV conversions. The
+# caller supplies integer src, 0 <= mul <= den and den > 0. A fractional
+# remainder in mul or den stays exact through doubling and subtraction.
+szse_ap_divide_bits_effect = {
+    set_variable = { name = szse_ap_result value = 0 }
+    set_variable = { name = szse_ap_rem value = 0 }
+    if = { limit = { var:szse_ap_src >= 137438953472 }
+        set_variable = { name = szse_ap_bit value = 70368744177664 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 35184372088832 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 17592186044416 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 8796093022208 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 4398046511104 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 2199023255552 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 1099511627776 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 549755813888 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 274877906944 } szse_ap_bit_step_effect = yes
+        set_variable = { name = szse_ap_bit value = 137438953472 } szse_ap_bit_step_effect = yes
+    }
+    set_variable = { name = szse_ap_bit value = 68719476736 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 34359738368 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 17179869184 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 8589934592 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 4294967296 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 2147483648 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 1073741824 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 536870912 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 268435456 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 134217728 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 67108864 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 33554432 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 16777216 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 8388608 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 4194304 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 2097152 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 1048576 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 524288 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 262144 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 131072 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 65536 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 32768 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 16384 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 8192 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 4096 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 2048 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 1024 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 512 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 256 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 128 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 64 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 32 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 16 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 8 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 4 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 2 } szse_ap_bit_step_effect = yes
+    set_variable = { name = szse_ap_bit value = 1 } szse_ap_bit_step_effect = yes
+    remove_variable = szse_ap_src
+    remove_variable = szse_ap_mul
+    remove_variable = szse_ap_den
+    remove_variable = szse_ap_rem
+    remove_variable = szse_ap_bit
 }
 # Exact integer A * B for 0 <= A, B <= 1e11, A * B <= 9.22e13 (pure addition 37-bit Horner: 0 mul/div overflow!)
 szse_ap_mul_step_effect = {
