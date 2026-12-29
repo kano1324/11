@@ -466,22 +466,36 @@ szse_banking_company_b3_interest_reserve = { value = 0 if = { limit = { exists =
 szse_banking_private_claims = { value = szse_banking_company_assets add = szse_banking_household_assets }
 szse_banking_company_eligible_cash = { value = szse_company_cash_display min = 0 }
 szse_banking_company_liquid = { value = szse_banking_company_eligible_cash add = szse_banking_company_assets }
-szse_banking_company_target = { value = szse_banking_company_liquid multiply = szse_fe_deposit_target }
-szse_banking_company_buffer = { value = szse_banking_company_liquid multiply = 0.10 }
+szse_banking_company_target = {
+ value = szse_banking_company_liquid multiply = 0.00001 floor = yes multiply = szse_fe_deposit_target divide = 0.00001
+ add = { value = szse_banking_company_liquid modulo = 100000 multiply = szse_fe_deposit_target }
+}
+szse_banking_company_buffer = {
+ value = szse_banking_company_liquid multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
+ add = { value = szse_banking_company_liquid modulo = 100000 multiply = 0.10 }
+}
 szse_banking_company_idle = { value = szse_banking_company_eligible_cash subtract = szse_banking_company_buffer min = 0 }
 szse_banking_company_funding_room = { value = szse_banking_company_target subtract = szse_banking_company_assets min = 0 }
 szse_banking_company_withdraw_need = { value = szse_banking_company_buffer subtract = szse_banking_company_eligible_cash min = 0
  min = { value = szse_banking_company_assets subtract = szse_banking_company_target min = 0 } }
 szse_banking_household_eligible_cash = { value = szse_household_cash_display subtract = szse_household_grant_repayable min = 0 }
 szse_banking_household_liquid = { value = szse_banking_household_eligible_cash add = szse_banking_household_assets }
-szse_banking_household_target = { value = szse_banking_household_liquid multiply = szse_fe_deposit_target }
-szse_banking_household_buffer = { value = szse_banking_household_liquid multiply = 0.10 }
+szse_banking_household_target = {
+ value = szse_banking_household_liquid multiply = 0.00001 floor = yes multiply = szse_fe_deposit_target divide = 0.00001
+ add = { value = szse_banking_household_liquid modulo = 100000 multiply = szse_fe_deposit_target }
+}
+szse_banking_household_buffer = {
+ value = szse_banking_household_liquid multiply = 0.00001 floor = yes multiply = 0.10 divide = 0.00001
+ add = { value = szse_banking_household_liquid modulo = 100000 multiply = 0.10 }
+}
 szse_banking_household_idle = { value = szse_banking_household_eligible_cash subtract = szse_banking_household_buffer min = 0 }
 szse_banking_household_funding_room = { value = szse_banking_household_target subtract = szse_banking_household_assets min = 0 }
 szse_banking_household_withdraw_need = { value = szse_banking_household_buffer subtract = szse_banking_household_eligible_cash min = 0
  min = { value = szse_banking_household_assets subtract = szse_banking_household_target min = 0 } }
 szse_banking_management_budget = {
- value = szse_banking_company_idle add = szse_banking_household_idle multiply = 0.20
+ value = { value = szse_banking_company_idle max = 50000000 }
+ add = { value = szse_banking_household_idle max = 50000000 }
+ multiply = 0.20
  max = { value = 50000 multiply = szse_fe_flow_factor }
  max = { value = szse_banking_company_funding_room add = szse_banking_household_funding_room }
  divide = 1000 floor = yes multiply = 1000 min = 0 }

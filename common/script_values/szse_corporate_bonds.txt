@@ -39,9 +39,9 @@ szse_cb_elapsed = { value = game_date subtract = var:szse_cb_last_day min = 0 }
 szse_cb_accrual = { value = var:szse_cb_principal divide = 365 multiply = var:szse_cb_rate divide = 100 multiply = szse_cb_elapsed }
 szse_cb_owed_cents = { value = { value = var:szse_cb_owed multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_cb_owed subtract = { value = var:szse_cb_owed multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_cb_holder_room = { value = 0 if = { limit = { exists = var:szse_cb_owner }
-if = { limit = { var:szse_cb_sector = 1 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_state_cash min = 0 } }
-if = { limit = { var:szse_cb_sector = 2 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_company_cash min = 0 } }
-if = { limit = { var:szse_cb_sector = 3 } var:szse_cb_owner = { value = 1000000000 subtract = var:szse_household_cash min = 0 } }
+if = { limit = { var:szse_cb_sector = 1 } var:szse_cb_owner = { value = 100000000000 subtract = var:szse_state_cash min = 0 } }
+if = { limit = { var:szse_cb_sector = 2 } var:szse_cb_owner = { value = 100000000000 subtract = var:szse_company_cash min = 0 } }
+if = { limit = { var:szse_cb_sector = 3 } var:szse_cb_owner = { value = 100000000000 subtract = var:szse_household_cash min = 0 } }
 } }
 szse_cb_pay_raw = { value = var:szse_cb_request max = { value = szse_cb_owed_cents add = var:szse_cb_principal }
  max = var:szse_cb_record.szse_cb_issuer_free max = szse_cb_holder_room min = 0 }

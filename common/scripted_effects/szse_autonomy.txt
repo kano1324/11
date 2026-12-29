@@ -42,7 +42,7 @@ set_variable = { name = szse_auto_household_outflow value = 0 }
   set_variable = { name = szse_auto_flow_schema value = 1 }
   set_variable = { name = szse_auto_source_previous value = investment_pool }
   set_variable = { name = szse_auto_credits_previous value = szse_auto_pool_credits }
-  set_variable = { name = szse_auto_participation value = 25 }
+  set_variable = { name = szse_auto_participation value = 12 }
   set_variable = { name = szse_auto_surplus_snapshot value = 0 }
   set_variable = { name = szse_auto_source_available value = investment_pool }
   set_variable = { name = szse_auto_company_principal_snapshot value = szse_auto_company_principal }

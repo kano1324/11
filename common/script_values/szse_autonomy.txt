@@ -41,9 +41,85 @@ szse_auto_source_allowance = { value = var:szse_auto_surplus_snapshot min = 0
 szse_auto_source_above_reserve = { value = investment_pool
  subtract = var:szse_auto_reserve_snapshot min = 0 }
 szse_auto_private_assets = { value = var:szse_auto_company_assets_snapshot add = var:szse_auto_household_assets_snapshot min = 0 }
+szse_auto_private_cash_now = { value = szse_company_cash_display add = szse_household_cash_display min = 0 }
+# Overflow-safe idle cash ratio (%) across domestic private pools (0..100)
+szse_auto_idle_cash_pct = {
+ value = 0
+ if = {
+  limit = { szse_auto_private_assets > 0 }
+  value = szse_auto_private_cash_now
+  if = {
+   limit = { szse_auto_private_assets > 800000000000 }
+   multiply = 0.00001
+   divide = { value = szse_auto_private_assets multiply = 0.00001 min = 0.00001 }
+  }
+  else = {
+   multiply = 0.001
+   divide = { value = szse_auto_private_assets multiply = 0.001 min = 0.001 }
+  }
+  multiply = 100
+  min = 0
+  max = 100
+ }
+}
+# Watermark throttle on new pool inflows: full speed below £500k or <=50% idle cash,
+# linearly tapers to 0 between 50% and 70% idle cash to prevent runaway cash hoarding.
+szse_auto_inflow_throttle = {
+ value = 1
+ if = {
+  limit = { szse_auto_private_assets >= 500000 }
+  if = { limit = { szse_auto_idle_cash_pct >= 70 } value = 0 }
+  else_if = {
+   limit = { szse_auto_idle_cash_pct > 50 }
+   value = 70
+   subtract = szse_auto_idle_cash_pct
+   divide = 20
+   min = 0
+   max = 1
+  }
+ }
+}
+szse_auto_company_cash_pct = {
+ value = 0
+ if = {
+  limit = { var:szse_auto_company_assets_snapshot > 0 }
+  value = szse_company_cash_display
+  if = {
+   limit = { var:szse_auto_company_assets_snapshot > 800000000000 }
+   multiply = 0.00001
+   divide = { value = var:szse_auto_company_assets_snapshot multiply = 0.00001 min = 0.00001 }
+  }
+  else = {
+   multiply = 0.001
+   divide = { value = var:szse_auto_company_assets_snapshot multiply = 0.001 min = 0.001 }
+  }
+  multiply = 100
+  min = 0
+  max = 100
+ }
+}
+szse_auto_household_cash_pct = {
+ value = 0
+ if = {
+  limit = { var:szse_auto_household_assets_snapshot > 0 }
+  value = szse_household_cash_display
+  if = {
+   limit = { var:szse_auto_household_assets_snapshot > 800000000000 }
+   multiply = 0.00001
+   divide = { value = var:szse_auto_household_assets_snapshot multiply = 0.00001 min = 0.00001 }
+  }
+  else = {
+   multiply = 0.001
+   divide = { value = var:szse_auto_household_assets_snapshot multiply = 0.001 min = 0.001 }
+  }
+  multiply = 100
+  min = 0
+  max = 100
+ }
+}
 szse_auto_paid_principal = { value = var:szse_auto_company_principal_snapshot add = var:szse_auto_household_principal_snapshot min = 0 }
-szse_auto_total_in_raw = { value = szse_auto_source_allowance subtract = szse_pd_spent min = 0 }
-szse_auto_total_out_raw = { value = 0 }
+szse_auto_total_in_raw = { value = szse_auto_source_allowance subtract = szse_pd_spent min = 0 multiply = szse_auto_inflow_throttle }
+szse_auto_total_out_raw = { value = szse_auto_company_out_raw add = szse_auto_household_out_raw min = 0 }
 szse_auto_company_principal = { value = 0 if = { limit = { has_variable = szse_company_source_inflow } add = var:szse_company_source_inflow }
  if = { limit = { has_variable = szse_company_source_outflow } subtract = var:szse_company_source_outflow } min = 0 }
 szse_auto_household_principal = { value = 0 if = { limit = { has_variable = szse_auto_household_inflow } add = var:szse_auto_household_inflow }
@@ -51,8 +127,8 @@ szse_auto_household_principal = { value = 0 if = { limit = { has_variable = szse
 szse_auto_flow_budget_display = { value = 0 if = { limit = { has_variable = szse_auto_month_budget } value = var:szse_auto_month_budget } }
 szse_auto_surplus_display = { value = 0 if = { limit = { has_variable = szse_auto_surplus_snapshot } value = var:szse_auto_surplus_snapshot } }
 szse_auto_reserve_display = { value = 0 if = { limit = { has_variable = szse_auto_reserve_snapshot } value = var:szse_auto_reserve_snapshot } }
-szse_auto_total_in = { value = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_in_raw subtract = { value = szse_auto_total_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
-szse_auto_total_out = { value = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_total_out_raw subtract = { value = szse_auto_total_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_total_in = { value = { value = szse_auto_total_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_total_in_raw subtract = { value = szse_auto_total_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
+szse_auto_total_out = { value = { value = szse_auto_total_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_total_out_raw subtract = { value = szse_auto_total_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 # Monthly snapshot. Apply the reserve percentages in £100k blocks.
 szse_auto_company_exposure = { value = szse_as_company_securities add = szse_company_frozen_display }
 szse_auto_company_exposure_reserve = {
@@ -64,16 +140,32 @@ szse_auto_company_fundable_cash = { value = szse_company_cash_display
   add = { value = var:szse_auto_company_assets_snapshot modulo = 100000 multiply = 0.10 } } min = 0
  max = { value = var:szse_auto_company_assets_snapshot subtract = szse_auto_company_exposure subtract = szse_auto_company_exposure_reserve min = 0 } }
 szse_auto_company_free_units = { value = { value = var:szse_auto_company_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_auto_company_free_snapshot subtract = { value = var:szse_auto_company_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
-# Apply the 60% target to cumulative principal in 100k blocks plus the remainder.
+# Split ONLY current-month new inflow 60:40 in £100k blocks (never cross-subsidizes prior outflows).
 szse_auto_principal_after_in = { value = szse_auto_paid_principal add = szse_auto_total_in }
 szse_auto_company_in_raw = {
- value = szse_auto_principal_after_in multiply = 0.00001 floor = yes multiply = 0.6 divide = 0.00001
- add = { value = szse_auto_principal_after_in modulo = 100000 multiply = 0.6 }
- subtract = var:szse_auto_company_principal_snapshot min = 0 max = szse_auto_total_in
+ value = szse_auto_total_in multiply = 0.00001 floor = yes multiply = 0.6 divide = 0.00001
+ add = { value = szse_auto_total_in modulo = 100000 multiply = 0.6 }
+ min = 0 max = szse_auto_total_in
 }
-szse_auto_company_in = { value = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_in_raw subtract = { value = szse_auto_company_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
-szse_auto_company_out_raw = { value = 0 }
-szse_auto_company_out = { value = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_company_out_raw subtract = { value = szse_auto_company_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_company_in = { value = { value = szse_auto_company_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_company_in_raw subtract = { value = szse_auto_company_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
+# Symmetric overflow-safe return of excess idle cash (>60% cash share & >=£1M pool) back into investment_pool (up to £100M/mo).
+szse_auto_company_out_raw = {
+ value = 0
+ if = {
+  limit = { var:szse_auto_company_assets_snapshot >= 1000000 szse_auto_company_cash_pct > 60 szse_auto_company_free_units >= 100000 }
+  value = szse_company_cash_display
+  subtract = {
+   value = var:szse_auto_company_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.50 divide = 0.00001
+   add = { value = var:szse_auto_company_assets_snapshot modulo = 100000 multiply = 0.50 }
+  }
+  min = 0
+  max = szse_auto_company_free_units
+  multiply = 0.00001 floor = yes max = 20000 multiply = 5000
+  max = 100000000
+  min = 0
+ }
+}
+szse_auto_company_out = { value = { value = szse_auto_company_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_company_out_raw subtract = { value = szse_auto_company_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 szse_auto_company_equity_target = { value = szse_auto_company_mood_display min = 0 max = 100 multiply = 0.60 add = 20 add = szse_fe_equity_shift min = 0 max = 80 }
 szse_auto_company_bond_target = { value = 45 subtract = { value = szse_auto_company_mood_display min = 0 max = 100 multiply = 0.20 } max = { value = 95 subtract = szse_auto_company_equity_target } min = 0 }
 # Country scope. Sentiment rotates stocks/bonds within each pool's band.
@@ -138,9 +230,24 @@ szse_auto_household_fundable_cash = { value = szse_household_cash_display subtra
  max = { value = var:szse_auto_household_assets_snapshot subtract = szse_auto_household_exposure subtract = szse_auto_household_exposure_reserve subtract = szse_auto_household_exposure_reserve min = 0 } }
 szse_auto_household_free_units = { value = { value = var:szse_auto_household_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_auto_household_free_snapshot subtract = { value = var:szse_auto_household_free_snapshot multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 szse_auto_household_in_raw = { value = szse_auto_total_in subtract = szse_auto_company_in min = 0 }
-szse_auto_household_in = { value = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_in_raw subtract = { value = szse_auto_household_in_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
-szse_auto_household_out_raw = { value = 0 }
-szse_auto_household_out = { value = { value = szse_auto_household_out_raw divide = 100000 floor = yes multiply = 100000 } add = { value = szse_auto_household_out_raw subtract = { value = szse_auto_household_out_raw divide = 100000 floor = yes multiply = 100000 } floor = yes } }
+szse_auto_household_in = { value = { value = szse_auto_household_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_household_in_raw subtract = { value = szse_auto_household_in_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
+szse_auto_household_out_raw = {
+ value = 0
+ if = {
+  limit = { var:szse_auto_household_assets_snapshot >= 1000000 szse_auto_household_cash_pct > 60 szse_auto_household_free_units >= 100000 }
+  value = szse_household_cash_display
+  subtract = {
+   value = var:szse_auto_household_assets_snapshot multiply = 0.00001 floor = yes multiply = 0.50 divide = 0.00001
+   add = { value = var:szse_auto_household_assets_snapshot modulo = 100000 multiply = 0.50 }
+  }
+  min = 0
+  max = szse_auto_household_free_units
+  multiply = 0.00001 floor = yes max = 20000 multiply = 5000
+  max = 100000000
+  min = 0
+ }
+}
+szse_auto_household_out = { value = { value = szse_auto_household_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = szse_auto_household_out_raw subtract = { value = szse_auto_household_out_raw multiply = 0.00001 floor = yes divide = 0.00001 } floor = yes } }
 szse_auto_household_equity_target = { value = szse_auto_household_mood_display min = 0 max = 100 multiply = 0.40 add = 20 add = szse_fe_equity_shift min = 0 max = 60 }
 szse_auto_household_bond_target = { value = 25 subtract = { value = szse_auto_household_mood_display min = 0 max = 100 multiply = 0.10 } max = { value = 95 subtract = szse_auto_household_equity_target } min = 0 }
 # Country scope. Sentiment rotates stocks/bonds within each pool's band.

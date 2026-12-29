@@ -170,8 +170,10 @@ szse_ext_macro_month_effect = {
 				}
 			}
 			# Real-cash profit distribution: sweep 5% of idle excess Household cash (>40% cash share) back into real investment_pool (max £5M/mo)
+			# Skips if symmetric high-watermark return (szse_auto_household_out_plan > 0) already ran this month.
 			if = {
 				limit = {
+					OR = { NOT = { has_variable = szse_auto_household_out_plan } var:szse_auto_household_out_plan <= 0 }
 					var:szse_household_cash >= 250000
 					szse_viz_household_cash_percent > 40
 					szse_banking_household_eligible_cash >= 100000
@@ -180,6 +182,7 @@ szse_ext_macro_month_effect = {
 					name = hh_sweep
 					value = {
 						value = szse_banking_household_eligible_cash
+						max = 100000000
 						multiply = 0.05
 						max = 5000000
 						divide = 1000

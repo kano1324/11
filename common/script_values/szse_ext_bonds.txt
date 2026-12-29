@@ -60,6 +60,31 @@ szse_ext_sovereign_risk_adj = {
 	max = 12.0
 }
 
+# Optional zero-error REO macro-stress yield surcharge (deduplicated & capped at +2.50%)
+szse_ext_reo_yield_adj = {
+	value = 0
+	if = {
+		limit = { has_variable = reo_credit_tier }
+		if = { limit = { var:reo_credit_tier <= 0 } add = 1.8 }
+		else_if = { limit = { var:reo_credit_tier <= 1 } add = 0.8 }
+	}
+	if = {
+		limit = { has_variable = reo_inflation_index }
+		if = {
+			limit = { var:reo_inflation_index > 35 }
+			if = { limit = { OR = { has_modifier = szse_ext_v10_infl_t3 has_modifier = szse_ext_v10_infl_t2 } } add = 0.6 }
+			else = { add = 1.2 }
+		}
+		else_if = {
+			limit = { var:reo_inflation_index > 20 }
+			if = { limit = { OR = { has_modifier = szse_ext_v10_infl_t3 has_modifier = szse_ext_v10_infl_t2 } } add = 0.25 }
+			else = { add = 0.5 }
+		}
+	}
+	min = 0
+	max = 2.5
+}
+
 # Dynamic 1-Year Short-End Yield
 szse_ext_bond_rate_1y = {
 	value = 3
@@ -67,6 +92,8 @@ szse_ext_bond_rate_1y = {
 	add = { value = szse_bond_ratio multiply = 0.035 }
 	add = { value = szse_bond_reputation multiply = 0.80 }
 	add = { value = szse_ext_sovereign_risk_adj multiply = 0.60 }
+	add = { value = szse_ext_war_yield_penalty multiply = 0.50 }
+	add = { value = szse_ext_reo_yield_adj multiply = 0.60 }
 	if = { limit = { szse_fe_debt_days > 0 } add = 2.0 }
 	if = { limit = { szse_fe_bubble_days > 0 } add = 1.0 }
 	min = 1.5
@@ -79,18 +106,11 @@ szse_ext_comp_fast = {
 	if = { limit = { has_variable = szse_ext_cached_comp } value = var:szse_ext_cached_comp }
 }
 
-# Dynamic 5-Year Medium-End Yield (partially pulled down ONLY by realized YCC cut!)
+# Dynamic 5-Year Medium-End Yield (single-source interpolation between 1Y & 10Y_natural; 50% YCC pass-through)
 szse_ext_bond_rate_5y = {
 	value = szse_ext_bond_rate_1y
-	multiply = 0.50
-	add = {
-		value = 3.2
-		add = { value = szse_bond_ratio multiply = 0.055 }
-		add = { value = 50 subtract = szse_ext_comp_fast multiply = 0.035 }
-		add = szse_bond_reputation
-		add = szse_ext_sovereign_risk_adj
-		multiply = 0.50
-	}
+	multiply = 0.45
+	add = { value = szse_ext_bond_rate_10y_natural multiply = 0.55 }
 	if = {
 		limit = { szse_v12_ycc_active = 1 szse_v12_ycc_effective_cut > 0 }
 		subtract = { value = szse_v12_ycc_effective_cut multiply = 0.50 }
@@ -107,17 +127,7 @@ szse_ext_bond_rate_10y_natural = {
 	add = szse_bond_reputation
 	add = szse_ext_sovereign_risk_adj
 	add = szse_ext_war_yield_penalty
-	# Optional zero-error REO macro-stress yield surcharge
-	if = {
-		limit = { has_variable = reo_credit_tier }
-		if = { limit = { var:reo_credit_tier <= 0 } add = 3.0 }
-		else_if = { limit = { var:reo_credit_tier <= 1 } add = 1.2 }
-	}
-	if = {
-		limit = { has_variable = reo_inflation_index }
-		if = { limit = { var:reo_inflation_index > 35 } add = 2.0 }
-		else_if = { limit = { var:reo_inflation_index > 20 } add = 0.8 }
-	}
+	add = szse_ext_reo_yield_adj
 	min = 2.0
 	max = 20
 }

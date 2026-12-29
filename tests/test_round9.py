@@ -370,3 +370,83 @@ class Settlement(unittest.TestCase):
         vis_gui = read("gui/szse_visuals.gui")
         self.assertIn("Clear('szse_ui_sub_tr')", ext_gui.split("type szse_ext_full_subject_row", 1)[1].split("type szse_ext_full_subject_order", 1)[0])
         self.assertIn("Clear('szse_ui_sub_tr')", vis_gui.split("type szse_full_company_row", 1)[1].split("text = \"SZSE_D_LISTED\"", 1)[0])
+
+    def test_bugfix_bundle_20261230(self):
+        # 1. Credit rating atomic components + REO deduplication cap (-24 max)
+        bus = read("common/script_values/szse_ext_v08_bus.txt")
+        for part in ("szse_cr_part_rank", "szse_cr_part_mod_debt", "szse_cr_part_vanilla_debt",
+                     "szse_cr_part_default_hist", "szse_cr_part_inst_macro", "szse_cr_part_inflation", "szse_cr_part_reo"):
+            self.assertIn(f"add = {part}", block(bus, "szse_ext_calc_credit_rating"))
+        reo_cr = block(bus, "szse_cr_part_reo")
+        self.assertIn("min = -24", reo_cr)
+        self.assertIn("scaled_debt >= 0.70", reo_cr)
+        self.assertIn("szse_ext_v10_infl_t3", reo_cr)
+
+        # 2. Yield curve 5Y single-source interpolation + REO yield cap (+2.50% max)
+        ext_b = read("common/script_values/szse_ext_bonds.txt")
+        self.assertIn("max = 2.5", block(ext_b, "szse_ext_reo_yield_adj"))
+        self.assertIn("szse_ext_reo_yield_adj", block(ext_b, "szse_ext_bond_rate_1y"))
+        self.assertIn("szse_ext_war_yield_penalty", block(ext_b, "szse_ext_bond_rate_1y"))
+        r5 = block(ext_b, "szse_ext_bond_rate_5y")
+        self.assertIn("szse_ext_bond_rate_1y", r5)
+        self.assertIn("szse_ext_bond_rate_10y_natural", r5)
+        # Verify smooth monotonic curve numerically under REO stress (1Y=2.83, 5Y=4.67, 10Y=6.19, 30Y=7.04)
+        env_yc = {
+            "szse_ext_bond_rate_1y": int(2.83 * SCALE),
+            "szse_ext_bond_rate_10y_natural": int(6.19 * SCALE),
+            "szse_v12_ycc_active": 0,
+            "szse_v12_ycc_effective_cut": 0,
+        }
+        r5_val = calculate(r5.split("if = {", 1)[0] + "}", env_yc)
+        self.assertGreater(r5_val, env_yc["szse_ext_bond_rate_1y"])
+        self.assertLess(r5_val, env_yc["szse_ext_bond_rate_10y_natural"])
+
+        # 3. Private pool inflow throttle, symmetric outflow, overflow safety >£1B & £100B caps
+        auto_sv = read("common/script_values/szse_autonomy.txt")
+        for fn in ("szse_auto_total_in", "szse_auto_total_out", "szse_auto_company_in",
+                   "szse_auto_company_out", "szse_auto_household_in", "szse_auto_household_out"):
+            self.assertNotIn("divide = 100000", formula("autonomy", fn))
+        self.assertIn("multiply = szse_auto_inflow_throttle", formula("autonomy", "szse_auto_total_in_raw"))
+        self.assertIn("max = 20000", formula("autonomy", "szse_auto_company_out_raw"))
+        self.assertIn("max = 20000", formula("autonomy", "szse_auto_household_out_raw"))
+        # Numerical overflow check at £2B cash / £5B combined idle
+        env_big = {"szse_banking_company_liquid": 2_000_000_000 * SCALE, "szse_fe_deposit_target": int(0.25 * SCALE)}
+        self.assertEqual(calculate(formula("banking", "szse_banking_company_target"), env_big), 500_000_000 * SCALE)
+        self.assertEqual(calculate(formula("banking", "szse_banking_company_buffer"), env_big), 200_000_000 * SCALE)
+        env_bud = {
+            "szse_banking_company_idle": 3_000_000_000 * SCALE,
+            "szse_banking_household_idle": 2_000_000_000 * SCALE,
+            "szse_fe_flow_factor": SCALE,
+            "szse_banking_company_funding_room": 500_000_000 * SCALE,
+            "szse_banking_household_funding_room": 500_000_000 * SCALE,
+        }
+        self.assertEqual(calculate(formula("banking", "szse_banking_management_budget"), env_bud), 50_000 * SCALE)
+        bank_tr = read("common/scripted_triggers/szse_banking.txt")
+        self.assertIn("OR = { szse_banking_b1_valid = yes szse_banking_b2_valid = yes szse_banking_b3_valid = yes }", bank_tr)
+        self.assertIn("var:szse_company_cash <= 100000000000 var:szse_household_cash <= 100000000000", bank_tr)
+        cb_tr = read("common/scripted_triggers/szse_corporate_bonds.txt")
+        self.assertNotIn("var:szse_company_cash <= 1000000000 ", cb_tr)
+        self.assertNotIn("var:szse_household_cash <= 1000000000 ", cb_tr)
+
+        # 4. EV21 always-available customs receivership option & aligned cordial gunboat threshold
+        v09_ev = read("events/szse_v09_events.txt")
+        self.assertNotIn("relations:root < 55", v09_ev)
+        ev21 = block(v09_ev, "szse_v09_events.21")
+        self.assertIn("name = SZSE_V09_EV21_D_OPT", ev21)
+        self.assertIn("szse_ext_v09_collect_customs_effect = yes", ev21)
+        self.assertIn("szse_banking_b3_valid = yes", ev21)
+
+        # 5. Bank legacy equity self-heal, contagion floor/shield, and guarded remove_modifier
+        v13_eff = effect("ext_v13_bank_telegraph")
+        self.assertIn("szse_banking_b3_assets > szse_banking_b3_liabilities", v13_eff)
+        self.assertIn("if = { limit = { has_modifier = szse_ext_bank_run_panic } remove_modifier = szse_ext_bank_run_panic }", v13_eff)
+        v08_eff = effect("ext_v08_coupling")
+        self.assertIn("if = { limit = { has_modifier = szse_ext_rating_tier_5 } remove_modifier = szse_ext_rating_tier_5 }", v08_eff)
+        self.assertIn("NOT = { has_modifier = szse_ext_v13_syndicate_takeover }", v08_eff)
+        self.assertIn("var:szse_banking_b3_equity > 25000", v08_eff)
+        v10_eff = effect("ext_v10_monetary")
+        self.assertIn("if = { limit = { has_modifier = szse_ext_v10_infl_t3 } remove_modifier = szse_ext_v10_infl_t3 }", v10_eff)
+
+        # 6. Reserve tables alignment: no autoresize=yes on expanding/right-aligned columns
+        rt_gui = read("gui/szse_reserve_tables.gui")
+        self.assertNotIn("autoresize = yes", rt_gui)

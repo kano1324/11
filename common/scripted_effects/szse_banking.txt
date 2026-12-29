@@ -671,32 +671,32 @@ szse_banking_management_effect = {
  set_variable = { name = szse_banking_managed_in value = 0 }
  set_variable = { name = szse_banking_managed_out value = 0 }
  set_variable = { name = szse_banking_return_remaining value = 10000 }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_company_deposits max = { value = 100000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b1_company_can_withdraw = yes }
   szse_banking_b1_company_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
   change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_company_deposits max = { value = 100000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b2_company_can_withdraw = yes }
   szse_banking_b2_company_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
   change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_company_deposits max = { value = 1000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_company_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_company_deposits max = { value = 100000000000 subtract = var:szse_company_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b3_company_can_withdraw = yes }
   szse_banking_b3_company_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
   change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b1_withdraw_room max = var:szse_banking_b1_reserves max = var:szse_banking_b1_household_deposits max = { value = 100000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b1_household_can_withdraw = yes }
   szse_banking_b1_household_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
   change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b2_withdraw_room max = var:szse_banking_b2_reserves max = var:szse_banking_b2_household_deposits max = { value = 100000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b2_household_can_withdraw = yes }
   szse_banking_b2_household_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }
   change_variable = { name = szse_banking_managed_out add = var:szse_banking_transfer } }
- set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_household_deposits max = { value = 1000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
+ set_variable = { name = szse_banking_management_request value = { value = szse_banking_household_withdraw_need max = var:szse_banking_return_remaining max = szse_rt_b3_withdraw_room max = var:szse_banking_b3_reserves max = var:szse_banking_b3_household_deposits max = { value = 100000000000 subtract = var:szse_household_cash } divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { szse_banking_b3_household_can_withdraw = yes }
   szse_banking_b3_household_withdraw_effect = yes
   change_variable = { name = szse_banking_return_remaining subtract = var:szse_banking_transfer }

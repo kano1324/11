@@ -260,7 +260,7 @@ szse_ext_v13_resolution_funding_effect = {
 			}
 		}
 		else = {
-			remove_modifier = szse_ext_bank_run_panic
+			if = { limit = { has_modifier = szse_ext_bank_run_panic } remove_modifier = szse_ext_bank_run_panic }
 			add_modifier = { name = szse_ext_v13_bank_nationalized years = 3 }
 		}
 		szse_ext_v10_sync_inflation_effect = yes
@@ -614,6 +614,36 @@ szse_ext_v13_month_effect = {
 		# --- 3. Commercial Bank Insolvency Monitor & 12-Month Legacy Save Grace Guard ---
 		if = {
 			limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
+
+			# 3A. Self-heal legacy positive balance-sheet discrepancy (assets > deposits + equity)
+			# Zero external cash created: restores internal accounting identity & unblocks szse_banking_bX_valid!
+			if = {
+				limit = {
+					var:szse_banking_b1_reserves >= 0 var:szse_banking_b1_loans >= 0 var:szse_banking_b1_bonds >= 0
+					var:szse_banking_b1_state_deposits >= 0 var:szse_banking_b1_company_deposits >= 0 var:szse_banking_b1_household_deposits >= 0
+					szse_banking_b1_assets > szse_banking_b1_liabilities
+				}
+				save_temporary_scope_value_as = { name = b1_eq_fix value = { value = szse_banking_b1_assets subtract = szse_banking_b1_liabilities min = 0 } }
+				if = { limit = { scope:b1_eq_fix > 0 } change_variable = { name = szse_banking_b1_equity add = scope:b1_eq_fix } }
+			}
+			if = {
+				limit = {
+					var:szse_banking_b2_reserves >= 0 var:szse_banking_b2_loans >= 0 var:szse_banking_b2_bonds >= 0
+					var:szse_banking_b2_state_deposits >= 0 var:szse_banking_b2_company_deposits >= 0 var:szse_banking_b2_household_deposits >= 0
+					szse_banking_b2_assets > szse_banking_b2_liabilities
+				}
+				save_temporary_scope_value_as = { name = b2_eq_fix value = { value = szse_banking_b2_assets subtract = szse_banking_b2_liabilities min = 0 } }
+				if = { limit = { scope:b2_eq_fix > 0 } change_variable = { name = szse_banking_b2_equity add = scope:b2_eq_fix } }
+			}
+			if = {
+				limit = {
+					var:szse_banking_b3_reserves >= 0 var:szse_banking_b3_loans >= 0 var:szse_banking_b3_bonds >= 0
+					var:szse_banking_b3_state_deposits >= 0 var:szse_banking_b3_company_deposits >= 0 var:szse_banking_b3_household_deposits >= 0
+					szse_banking_b3_assets > szse_banking_b3_liabilities
+				}
+				save_temporary_scope_value_as = { name = b3_eq_fix value = { value = szse_banking_b3_assets subtract = szse_banking_b3_liabilities min = 0 } }
+				if = { limit = { scope:b3_eq_fix > 0 } change_variable = { name = szse_banking_b3_equity add = scope:b3_eq_fix } }
+			}
 
 			if = {
 				limit = { NOT = { has_variable = szse_v13_bank_guard_schema } }

@@ -35,7 +35,7 @@ szse_v09_events.1 = {
 				NOT = { is_subject_of = root }
 				NOT = { has_war_with = root }
 				NOT = { is_diplomatic_play_enemy_of = root }
-				relations:root < 55
+				relations:root < relations_threshold:cordial
 				trigger_if = {
 					limit = { is_subject = yes }
 					overlord = {
@@ -240,7 +240,7 @@ szse_v09_events.21 = {
 				NOT = { is_subject_of = root }
 				NOT = { has_war_with = root }
 				NOT = { is_diplomatic_play_enemy_of = root }
-				relations:root < 55
+				relations:root < relations_threshold:cordial
 				trigger_if = {
 					limit = { is_subject = yes }
 					overlord = {
@@ -267,26 +267,26 @@ szse_v09_events.21 = {
 		szse_ext_v09_collect_gunboat_effect = yes
 	}
 
-	# B: Unilateral Write-Down & Goodwill (Saves relations; real hit to domestic bank equity & upper strata!)
+	# B: Unilateral Write-Down & Goodwill (Saves relations; real hit to healthy Merchant Bank & upper strata!)
 	option = {
 		name = SZSE_V09_EV21_B
-		default_option = yes
 		custom_tooltip = SZSE_V09_EV21_B_TT
 		if = {
 			limit = {
 				has_variable = szse_banking_schema
+				szse_banking_b3_valid = yes
 				has_variable = szse_banking_b3_reserves
 				has_variable = szse_banking_b3_equity
 				var:szse_banking_b3_reserves >= 5000
-				var:szse_banking_b3_equity >= 5000
+				var:szse_banking_b3_equity >= 30000
 			}
 			change_variable = { name = szse_banking_b3_reserves subtract = 5000 }
 			change_variable = { name = szse_banking_b3_equity subtract = 5000 }
 			if = { limit = { has_variable = szse_banking_b3_loss } change_variable = { name = szse_banking_b3_loss add = 5000 } }
-			if = {
-				limit = { exists = scope:szse_debt_target }
-				scope:szse_debt_target = { change_relations = { country = root value = 25 } }
-			}
+		}
+		if = {
+			limit = { exists = scope:szse_debt_target }
+			scope:szse_debt_target = { change_relations = { country = root value = 25 } }
 		}
 		ordered_scope_state = {
 			limit = { is_incorporated = yes is_capital = yes }
@@ -320,6 +320,18 @@ szse_v09_events.21 = {
 		}
 		custom_tooltip = SZSE_V09_EV21_C_TT
 		szse_ext_v09_collect_debt_to_equity_effect = yes
+	}
+
+	# D: Always-available Customs Receivership / Subject Fiscal Garnishment (ensures real choice even for subjects/friendly debtors!)
+	option = {
+		name = SZSE_V09_EV21_D_OPT
+		default_option = yes
+		custom_tooltip = SZSE_V09_EV21_D_OPT_TT
+		szse_ext_v09_collect_customs_effect = yes
+		if = {
+			limit = { exists = scope:szse_debt_target scope:szse_debt_target = { is_subject_of = root } }
+			scope:szse_debt_target = { add_liberty_desire = 8 }
+		}
 	}
 }
 

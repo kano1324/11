@@ -92,14 +92,16 @@
 
  # === Event 21 (Chapter 5 #5): Foreign Debtor Defaults on Our Bonds ===
  SZSE_V09_EV21_T:0 "Cross-Border Default: [SCOPE.sCountry('szse_debt_target').GetName] Missed Bond Payments!"
- SZSE_V09_EV21_D:0 "Dispatches report that [SCOPE.sCountry('szse_debt_target').GetName], whose sovereign bonds sit in our accounts, has fallen into arrears or default. Merchant bank halls are in uproar."
+ SZSE_V09_EV21_D:0 "Dispatches report that [SCOPE.sCountry('szse_debt_target').GetName], whose sovereign bonds sit in our accounts, has fallen into arrears or default. Merchant bank halls are in uproar — the cabinet must decide between receivership garnishment, a diplomatic write-down, or gunboat / debt-to-equity measures where eligible."
  SZSE_V09_EV21_F:0 "When you lend abroad you buy interest; when they default you buy a diplomatic crisis."
  SZSE_V09_EV21_A:0 "Launch Joint Creditor Gunboat Enforcement!"
  SZSE_V09_EV21_A_TT:0 "(Domestic Ledger) Upholds domestic banking confidence and capital credibility.\n(Foreign Ledger) Starts a Diplomatic Play against [SCOPE.sCountry('szse_debt_target').GetName] for Foreign Investment Rights / Open Market and boosts Great Power creditor ties (+10), rupturing debtor relations (-35)."
  SZSE_V09_EV21_B:0 "Absorb Unilateral Write-Down for Diplomatic Goodwill"
- SZSE_V09_EV21_B_TT:0 "(Domestic Ledger) Writes off £5,000 from domestic Merchant Bank equity and angers capital upper strata.\n(Foreign Ledger) Improves bilateral relations with [SCOPE.sCountry('szse_debt_target').GetName] by +25 and avoids military entanglement."
+ SZSE_V09_EV21_B_TT:0 "(Domestic Ledger) Writes off £5,000 from Merchant Bank equity (only if equity >= £30,000) and angers capital upper strata.\n(Foreign Ledger) Improves bilateral relations with [SCOPE.sCountry('szse_debt_target').GetName] by +25 and avoids military entanglement."
  SZSE_V09_EV21_C:0 "Force Debt-to-Equity Concessions"
  SZSE_V09_EV21_C_TT:0 "(Domestic Ledger) Converts 40% of delinquent bond principal into real shares in the debtor's exchange paying monthly dividends.\n(Foreign Ledger) Triggers nationalist unrest abroad and -30 relations."
+ SZSE_V09_EV21_D_OPT:0 "Impose Customs Receivership & Immediate Cash Garnishment"
+ SZSE_V09_EV21_D_OPT_TT:0 "(Domestic Ledger) Garnishes 8% of the debtor's investment pool (up to £25,000, strictly conserved) into our State Securities Account.\n(Foreign Ledger) Imposes 5-year Customs Receivership on [SCOPE.sCountry('szse_debt_target').GetName] (-25 relations; +8 Liberty Desire if our subject)."
 
  # === Event 22 (Chapter 5 #6): Debtor Country Revolution ===
  SZSE_V09_EV22_T:0 "Debtor Revolution: Will [SCOPE.sCountry('szse_debt_target').GetName] Honor Old Debt?"

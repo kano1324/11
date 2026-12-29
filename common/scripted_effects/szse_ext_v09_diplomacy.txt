@@ -668,19 +668,53 @@ szse_ext_v09_month_effect = {
 						var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
 					}
 				}
-				random_in_list = {
-					variable = szse_scan_sv_holdings
+				# Prefer State-account (account=4) delinquent lots so debt-to-equity option is available when possible
+				if = {
 					limit = {
-						exists = this
-						has_variable = szse_bond_status
-						var:szse_bond_status < 3
-						has_variable = szse_bond_issuer
-						exists = var:szse_bond_issuer
-						NOT = { var:szse_bond_issuer = scope:szse_v09_player }
-						var:szse_bond_principal >= 10000
-						var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+						any_in_list = {
+							variable = szse_scan_sv_holdings
+							exists = this
+							has_variable = szse_bond_status
+							var:szse_bond_status < 3
+							has_variable = szse_bond_issuer
+							exists = var:szse_bond_issuer
+							NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+							var:szse_bond_account = 4
+							var:szse_bond_principal >= 10000
+							var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+						}
 					}
-					var:szse_bond_issuer = { save_scope_as = szse_debt_target }
+					random_in_list = {
+						variable = szse_scan_sv_holdings
+						limit = {
+							exists = this
+							has_variable = szse_bond_status
+							var:szse_bond_status < 3
+							has_variable = szse_bond_issuer
+							exists = var:szse_bond_issuer
+							NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+							var:szse_bond_account = 4
+							var:szse_bond_principal >= 10000
+							var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+						}
+						var:szse_bond_issuer = { save_scope_as = szse_debt_target }
+					}
+				}
+				else = {
+					random_in_list = {
+						variable = szse_scan_sv_holdings
+						limit = {
+							exists = this
+							has_variable = szse_bond_status
+							var:szse_bond_status < 3
+							has_variable = szse_bond_issuer
+							exists = var:szse_bond_issuer
+							NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+							var:szse_bond_principal >= 10000
+							var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
+						}
+						var:szse_bond_issuer = { save_scope_as = szse_debt_target }
+					}
 				}
 				set_variable = { name = szse_v09_ev21_cd value = 1 days = 730 }
 				trigger_event = { id = szse_v09_events.21 }

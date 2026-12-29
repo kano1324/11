@@ -23,11 +23,11 @@ szse_ext_apply_credit_rating_effect = {
 				NOT = { has_variable = szse_ext_rating_ttl }
 			}
 		}
-		remove_modifier = szse_ext_rating_tier_5
-		remove_modifier = szse_ext_rating_tier_4
-		remove_modifier = szse_ext_rating_tier_3
-		remove_modifier = szse_ext_rating_tier_2
-		remove_modifier = szse_ext_rating_tier_1
+		if = { limit = { has_modifier = szse_ext_rating_tier_5 } remove_modifier = szse_ext_rating_tier_5 }
+		if = { limit = { has_modifier = szse_ext_rating_tier_4 } remove_modifier = szse_ext_rating_tier_4 }
+		if = { limit = { has_modifier = szse_ext_rating_tier_3 } remove_modifier = szse_ext_rating_tier_3 }
+		if = { limit = { has_modifier = szse_ext_rating_tier_2 } remove_modifier = szse_ext_rating_tier_2 }
+		if = { limit = { has_modifier = szse_ext_rating_tier_1 } remove_modifier = szse_ext_rating_tier_1 }
 		set_variable = { name = szse_ext_credit_rating value = scope:cr_tier }
 
 		if = {
@@ -496,17 +496,20 @@ szse_ext_v08_month_effect = {
 						change_relations = { country = scope:szse_v08_country value = 2 }
 					}
 					# Creditor Bank Contagion when a debtor country we hold >= £50k bonds in is in arrears!
-					# Strictly double-entry: debits BOTH b3_reserves and b3_equity (never breaks assets == liabilities!)
+					# Strictly double-entry, respects bank ledger validity, restructuring shield, and £25k equity floor!
 					if = {
 						limit = { scope:lot_p >= 50000 szse_bond_arrears > 0 }
 						scope:szse_v08_country = {
 							if = {
 								limit = {
 									has_variable = szse_banking_schema
+									szse_banking_b3_valid = yes
+									NOT = { has_modifier = szse_ext_v13_bank_nationalized }
+									NOT = { has_modifier = szse_ext_v13_syndicate_takeover }
 									has_variable = szse_banking_b3_reserves
 									has_variable = szse_banking_b3_equity
 									var:szse_banking_b3_reserves >= 500
-									var:szse_banking_b3_equity >= 500
+									var:szse_banking_b3_equity > 25000
 								}
 								save_temporary_scope_value_as = {
 									name = b_hit
@@ -515,7 +518,7 @@ szse_ext_v08_month_effect = {
 										multiply = 0.02
 										max = 15000
 										max = var:szse_banking_b3_reserves
-										max = var:szse_banking_b3_equity
+										max = { value = var:szse_banking_b3_equity subtract = 25000 min = 0 }
 										floor = yes
 										min = 0
 									}

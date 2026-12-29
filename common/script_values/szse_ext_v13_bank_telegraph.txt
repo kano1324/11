@@ -209,6 +209,37 @@ szse_v13_insolvent_gap = {
 	floor = yes
 }
 
+# Diagnostic scalars for szse_v13_events.1 description (equity, deposits, actual reserve ratio %)
+szse_v13_target_equity_disp = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_banking_schema }
+		if = { limit = { szse_v13_insolvent_bank = 1 } value = var:szse_banking_b1_equity }
+		else_if = { limit = { szse_v13_insolvent_bank = 2 } value = var:szse_banking_b2_equity }
+		else_if = { limit = { szse_v13_insolvent_bank = 3 } value = var:szse_banking_b3_equity }
+	}
+}
+
+szse_v13_target_deposits_disp = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_banking_schema }
+		if = { limit = { szse_v13_insolvent_bank = 1 } value = szse_banking_b1_deposits }
+		else_if = { limit = { szse_v13_insolvent_bank = 2 } value = szse_banking_b2_deposits }
+		else_if = { limit = { szse_v13_insolvent_bank = 3 } value = szse_banking_b3_deposits }
+	}
+}
+
+szse_v13_target_res_ratio_disp = {
+	value = 0
+	if = {
+		limit = { has_variable = szse_banking_schema }
+		if = { limit = { szse_v13_insolvent_bank = 1 } value = szse_rt_b1_ratio }
+		else_if = { limit = { szse_v13_insolvent_bank = 2 } value = szse_rt_b2_ratio }
+		else_if = { limit = { szse_v13_insolvent_bank = 3 } value = szse_rt_b3_ratio }
+	}
+}
+
 # Whether a healthy sibling bank (with transferable liquidity) or Banking Dynasty magnate can run Syndicate Takeover (Option B)
 szse_v13_has_syndicate_rescuer = {
 	value = 0

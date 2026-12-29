@@ -85,7 +85,7 @@
  # === 国债动态收益率曲线、4大品种、二级市场回购与央行 OMO ===
  SZSE_EXT_BOND_CURVE_TITLE:0 "动态收益率曲线、债种与主动债务管理"
  SZSE_EXT_YIELD_CURVE:0 "收益率曲线：1年 [GetPlayer.MakeScope.ScriptValue('szse_ext_bond_rate_1y')|2]% · 5年 [GetPlayer.MakeScope.ScriptValue('szse_ext_bond_rate_5y')|2]% · 10年 [GetPlayer.MakeScope.ScriptValue('szse_ext_bond_rate_10y')|2]% · 30年 [GetPlayer.MakeScope.ScriptValue('szse_ext_bond_rate_30y')|2]%\n期限利差（10Y－1Y）：[GetPlayer.MakeScope.ScriptValue('szse_ext_yield_curve_spread')|2] 个百分点"
- SZSE_EXT_YIELD_CURVE_TT:0 "短端（1年）锚定央行政策利率与短期危机流动性；长端（10/30年）锚定债务/GDP、经济竞争力、法律承诺背书与无偿国有化风险溢价。"
+ SZSE_EXT_YIELD_CURVE_TT:0 "短端（1年）锚定央行政策利率与短期流动性；中端（5年）由 1 年与 10 年市场收益率平滑插值生成；长端（10/30年）锚定债务/GDP、竞争力、法律承诺、战时溢价与主权风险。\n\n#header 当前利率构成：#!\n• 央行政策利率：#v [GetPlayer.MakeScope.ScriptValue('szse_banking_policy_rate')|2]%#! · 主权风险修正：#v [GetPlayer.MakeScope.ScriptValue('szse_ext_sovereign_risk_adj')|+2]%#!\n• 战时利率附加：#v +[GetPlayer.MakeScope.ScriptValue('szse_ext_war_yield_penalty')|2]%#! · 外部宏观（REO）附加：#v +[GetPlayer.MakeScope.ScriptValue('szse_ext_reo_yield_adj')|2]%#!\n• YCC 实际压降：#v -[GetPlayer.MakeScope.ScriptValue('szse_v12_ycc_effective_cut')|2]%#!"
  SZSE_EXT_CURVE_INVERTED:0 "#n 警报：国债收益率曲线已倒挂（1年期高于10年期）！显示银根过紧或短期流动性高度承压，请警惕衰退风险。#!"
  SZSE_EXT_BOND_MODE_STATUS:0 "当前发行债种：#high [GetPlayer.GetCustom('szse_enum_bond_mode')]#! · 债种利差 [GetPlayer.MakeScope.ScriptValue('szse_ext_bond_mode_rate_adj')|2]%"
  SZSE_EXT_BMODE_0:0 "普通公债"

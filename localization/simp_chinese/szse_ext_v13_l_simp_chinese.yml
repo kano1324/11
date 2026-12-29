@@ -10,7 +10,7 @@
  SZSE_V13_BTN_BUY_NPL:0 "折价收购破产银行持仓国债（违约债3折/正常债95%全价 · 剩余面值额度 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_npl_face')|0] · 剩 [GetPlayer.MakeScope.ScriptValue('szse_v13_npl_days_left')|0] 天）"
  SZSE_V13_BTN_BUY_NPL_TT:0 "使用国家证券账户真实现金从破产银行持仓中真实买断一笔未清偿国债转入国家证券账户：违约不良债享面值 30% 抄底价，正常未违约国债按二级全价 95% 急售清算（防无限破产刷钱；不改银行股本、无免费修正）。若该行未持有可买国债则按钮不可用。"
  SZSE_V13_EV1_T:0 "银行危机：[GetPlayer.GetCustom('szse_enum_v13_insolvent_bank')]濒临破产！"
- SZSE_V13_EV1_DESC:0 "受持续坏账核销或准备金枯竭冲击，本国的#high [GetPlayer.GetCustom('szse_enum_v13_insolvent_bank')]#!已陷入资不抵债（预计资本修复缺口约 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_insolvent_gap')|0]）。储户排起长队等待兑付，内阁必须在央行国有化注资、健康行流动性支持与银团增资、或放任破产清算之间立即做出决断！"
+ SZSE_V13_EV1_DESC:0 "受坏账核销或准备金持续不足冲击，本国的#high [GetPlayer.GetCustom('szse_enum_v13_insolvent_bank')]#!已触发破产警戒（当前资本金 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_target_equity_disp')|0] · 存款 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_target_deposits_disp')|0] · 准备金率 [GetPlayer.MakeScope.ScriptValue('szse_v13_target_res_ratio_disp')|1]% · 预计资本修复缺口约 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_insolvent_gap')|0]）。即便准备金仍高，一旦资本金归零或为负也将面临资不抵债与挤兑风险，内阁必须立即在央行国有化注资、健康行流动性支持与银团增资、或放任破产清算之间做出决断！"
  SZSE_V13_EV1_F:0 "“一家银行倒下只是账本上的红字；若恐慌蔓延到整条金融街，它将成为帝国的政治风暴。”"
  SZSE_V13_EV1_A:0 "央行接管注资（国家/QE/国库出资按净值增发国有股 · 零挤兑传染 · 引发道德风险）"
  SZSE_V13_EV1_B:0 "健康行同业调拨 + 银团联合增资（兄弟行不亏权益 · 按实际出资方精准配股 · 保住储户）"

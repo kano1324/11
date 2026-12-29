@@ -61,47 +61,54 @@ szse_ext_credit_rating = {
 	if = { limit = { has_variable = szse_ext_credit_rating } value = var:szse_ext_credit_rating }
 }
 
-# Live calculator used for ALL countries (Player + AI, real-time on country_panel.gui!)
-szse_ext_calc_credit_rating = {
-	value = 64
-	# International standing & recognition credibility
+# Atomic credit-rating components (single source of truth for score & tooltip; O(1), zero RAM)
+szse_cr_part_rank = {
+	value = 0
 	if = { limit = { is_country_type = unrecognized } subtract = 14 }
 	else_if = { limit = { country_rank >= rank_value:great_power } add = 10 }
 	else_if = { limit = { country_rank >= rank_value:major_power } add = 5 }
-	# Debt burden D penalty (Mod sovereign bond book)
+}
+
+szse_cr_part_mod_debt = {
+	value = 0
 	if = { limit = { szse_bus_d >= 50 } subtract = 40 }
 	else_if = { limit = { szse_bus_d >= 35 } subtract = 26 }
 	else_if = { limit = { szse_bus_d >= 20 } subtract = 14 }
 	else_if = { limit = { szse_bus_d >= 10 } subtract = 5 }
 	else = { add = 4 }
-	# Vanilla debt ratio & default status (works for every AI country on the map!)
+}
+
+szse_cr_part_vanilla_debt = {
+	value = 0
 	if = { limit = { in_default = yes } subtract = 35 }
 	if = { limit = { scaled_debt >= 0.70 } subtract = 24 }
 	else_if = { limit = { scaled_debt >= 0.40 } subtract = 12 }
 	else_if = { limit = { scaled_debt >= 0.15 } subtract = 5 }
-	# Mod default, arrears & expropriation history
+}
+
+szse_cr_part_default_hist = {
+	value = 0
 	if = { limit = { szse_bond_arrears > 0 } subtract = 30 }
 	subtract = { value = szse_bond_reputation multiply = 8 max = 32 }
-	if = { limit = { has_modifier = szse_ext_haircut_stigma } subtract = 18 }
+	# Prevent forced-haircut + haircut-stigma double-stacking on the same restructuring
+	if = { limit = { has_modifier = szse_ext_v09_forced_haircut_mod } subtract = 25 }
+	else_if = { limit = { has_modifier = szse_ext_haircut_stigma } subtract = 18 }
 	if = { limit = { has_modifier = szse_ext_moratorium_credit_hit } subtract = 12 }
 	if = { limit = { has_modifier = szse_ext_v09_orderly_restruct_mod } subtract = 14 }
-	if = { limit = { has_modifier = szse_ext_v09_forced_haircut_mod } subtract = 25 }
 	if = { limit = { has_modifier = szse_ext_v09_repudiation_pariah } subtract = 45 }
 	if = { limit = { szse_ext_perm_expropriation_risk > 0 } subtract = 12 }
-	# Institutional credibility & monetary anchor
+}
+
+szse_cr_part_inst_macro = {
+	value = 0
 	if = { limit = { szse_ext_monetary_std = 1 } add = 8 }
 	else_if = { limit = { szse_ext_monetary_std = 2 } add = 6 }
 	if = { limit = { szse_ext_reg_law = 2 } add = 5 }
 	if = { limit = { szse_ext_treaty_law_commitment_count > 0 } add = 4 }
 	if = { limit = { szse_ext_capital_controls_active = 1 } subtract = 12 }
-	# Gold reserves & war stress
 	if = { limit = { scaled_gold_reserves >= 0.25 } add = 8 }
 	if = { limit = { is_at_war = yes } subtract = 4 }
 	if = { limit = { is_at_war = yes szse_ext_war_fin_mode = 2 } subtract = 10 }
-	if = { limit = { has_modifier = szse_ext_v10_infl_t3 } subtract = 28 }
-	else_if = { limit = { has_modifier = szse_ext_v10_infl_t2 } subtract = 14 }
-	else_if = { limit = { has_modifier = szse_ext_v10_infl_t1 } subtract = 5 }
-	# v1.1 Deep Coupling: Global Hegemon, Monetary Union, Central Banker, FX & Capital Strike
 	if = { limit = { has_modifier = szse_ext_v11_reserve_hegemon } add = 10 }
 	if = { limit = { has_modifier = szse_ext_v11_monetary_union_leader } add = 6 }
 	else_if = { limit = { has_modifier = szse_ext_v11_monetary_union_member } add = 4 }
@@ -110,18 +117,60 @@ szse_ext_calc_credit_rating = {
 	else_if = { limit = { szse_v11_fx_policy = 1 } subtract = 6 }
 	if = { limit = { has_modifier = szse_ext_v11_capital_strike } subtract = 12 }
 	if = { limit = { has_modifier = szse_ext_v11_union_contagion } subtract = 10 }
-	# Optional zero-error compatibility bridge for Realistic Economy Overhaul (REO)
-	# Uses variable presence checks only so setups without REO produce zero error.log entries.
+}
+
+szse_cr_part_inflation = {
+	value = 0
+	if = { limit = { has_modifier = szse_ext_v10_infl_t3 } subtract = 28 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t2 } subtract = 14 }
+	else_if = { limit = { has_modifier = szse_ext_v10_infl_t1 } subtract = 5 }
+}
+
+# Optional zero-error compatibility bridge for Realistic Economy Overhaul (REO)
+# Deduplicated against vanilla scaled_debt & native QE inflation, and capped at -24.
+szse_cr_part_reo = {
+	value = 0
 	if = {
 		limit = { has_variable = reo_credit_tier }
-		if = { limit = { var:reo_credit_tier <= 0 } subtract = 40 }
-		else_if = { limit = { var:reo_credit_tier <= 1 } subtract = 22 }
+		if = {
+			limit = { var:reo_credit_tier <= 0 }
+			if = { limit = { scaled_debt >= 0.70 } subtract = 10 }
+			else = { subtract = 20 }
+		}
+		else_if = {
+			limit = { var:reo_credit_tier <= 1 }
+			if = { limit = { scaled_debt >= 0.40 } subtract = 5 }
+			else = { subtract = 10 }
+		}
 	}
 	if = {
 		limit = { has_variable = reo_inflation_index }
-		if = { limit = { var:reo_inflation_index > 35 } subtract = 22 }
-		else_if = { limit = { var:reo_inflation_index > 20 } subtract = 10 }
+		if = {
+			limit = { var:reo_inflation_index > 35 }
+			if = { limit = { has_modifier = szse_ext_v10_infl_t3 } subtract = 0 }
+			else_if = { limit = { has_modifier = szse_ext_v10_infl_t2 } subtract = 7 }
+			else = { subtract = 14 }
+		}
+		else_if = {
+			limit = { var:reo_inflation_index > 20 }
+			if = { limit = { OR = { has_modifier = szse_ext_v10_infl_t3 has_modifier = szse_ext_v10_infl_t2 } } subtract = 0 }
+			else = { subtract = 6 }
+		}
 	}
+	min = -24
+	max = 0
+}
+
+# Live calculator used for ALL countries (Player + AI, real-time on country_panel.gui!)
+szse_ext_calc_credit_rating = {
+	value = 64
+	add = szse_cr_part_rank
+	add = szse_cr_part_mod_debt
+	add = szse_cr_part_vanilla_debt
+	add = szse_cr_part_default_hist
+	add = szse_cr_part_inst_macro
+	add = szse_cr_part_inflation
+	add = szse_cr_part_reo
 	min = 0
 	max = 100
 }

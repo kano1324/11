@@ -151,7 +151,7 @@ szse_banking_b1_state_can_withdraw = { szse_banking_b1_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b1_state_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
  OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 1 var:szse_banking_b1_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
- var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_state_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
 szse_banking_b1_company_can_capitalize = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
@@ -169,7 +169,7 @@ szse_banking_b1_company_can_deposit = { szse_banking_b1_valid = yes
 szse_banking_b1_company_can_withdraw = { szse_banking_b1_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b1_company_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
- var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_company_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
 szse_banking_b1_household_can_capitalize = { szse_banking_b1_valid = yes szse_bank_facility_present = yes
@@ -187,7 +187,7 @@ szse_banking_b1_household_can_deposit = { szse_banking_b1_valid = yes
 szse_banking_b1_household_can_withdraw = { szse_banking_b1_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b1_household_deposits >= szse_banking_transfer_amount var:szse_banking_b1_reserves >= szse_banking_transfer_amount
- var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_household_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b1_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b1_after_withdraw >= szse_rt_b1_after_floor }
 # Registry scope; one active contract with each bank. Histories never reused.
@@ -259,7 +259,7 @@ szse_banking_b2_state_can_withdraw = { szse_banking_b2_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b2_state_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
  OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 2 var:szse_banking_b2_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
- var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_state_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
 szse_banking_b2_company_can_capitalize = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
@@ -277,7 +277,7 @@ szse_banking_b2_company_can_deposit = { szse_banking_b2_valid = yes
 szse_banking_b2_company_can_withdraw = { szse_banking_b2_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b2_company_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
- var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_company_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
 szse_banking_b2_household_can_capitalize = { szse_banking_b2_valid = yes szse_bank_facility_present = yes
@@ -295,7 +295,7 @@ szse_banking_b2_household_can_deposit = { szse_banking_b2_valid = yes
 szse_banking_b2_household_can_withdraw = { szse_banking_b2_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b2_household_deposits >= szse_banking_transfer_amount var:szse_banking_b2_reserves >= szse_banking_transfer_amount
- var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_household_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b2_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b2_after_withdraw >= szse_rt_b2_after_floor }
 # Registry scope; one active contract with each bank. Histories never reused.
@@ -367,7 +367,7 @@ szse_banking_b3_state_can_withdraw = { szse_banking_b3_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b3_state_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
  OR = { NOT = { has_variable = szse_ext_repo_principal } var:szse_ext_repo_principal <= 0 NOT = { has_variable = szse_ext_repo_bank } var:szse_ext_repo_bank != 3 var:szse_banking_b3_state_deposits >= { value = szse_banking_transfer_amount add = var:szse_ext_repo_principal } }
- var:szse_state_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_state_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
 szse_banking_b3_company_can_capitalize = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
@@ -385,7 +385,7 @@ szse_banking_b3_company_can_deposit = { szse_banking_b3_valid = yes
 szse_banking_b3_company_can_withdraw = { szse_banking_b3_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b3_company_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
- var:szse_company_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_company_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
 szse_banking_b3_household_can_capitalize = { szse_banking_b3_valid = yes szse_bank_facility_present = yes
@@ -403,7 +403,7 @@ szse_banking_b3_household_can_deposit = { szse_banking_b3_valid = yes
 szse_banking_b3_household_can_withdraw = { szse_banking_b3_valid = yes
  szse_banking_transfer_amount >= 1000 szse_banking_transfer_amount <= 100000
  var:szse_banking_b3_household_deposits >= szse_banking_transfer_amount var:szse_banking_b3_reserves >= szse_banking_transfer_amount
- var:szse_household_cash <= { value = 1000000000 subtract = szse_banking_transfer_amount } 
+ var:szse_household_cash <= { value = 100000000000 subtract = szse_banking_transfer_amount } 
  szse_rt_b3_withdraw_room >= szse_banking_transfer_amount
  szse_rt_b3_after_withdraw >= szse_rt_b3_after_floor }
 # Registry scope; one active contract with each bank. Histories never reused.
@@ -452,10 +452,10 @@ szse_banking_contract_ledger_valid = { exists = var:szse_banking_owner save_temp
  AND = { var:szse_banking_bank = 3 var:szse_banking_owner = { szse_banking_b3_valid = yes } }
 } }
 szse_banking_management_ready = { szse_banking_country_ready = yes
- szse_banking_b1_valid = yes szse_banking_b2_valid = yes szse_banking_b3_valid = yes
+ OR = { szse_banking_b1_valid = yes szse_banking_b2_valid = yes szse_banking_b3_valid = yes }
  has_variable = szse_company_cash has_variable = szse_household_cash
  var:szse_company_cash >= 0 var:szse_household_cash >= 0
- var:szse_company_cash <= 1000000000 var:szse_household_cash <= 1000000000 }
+ var:szse_company_cash <= 100000000000 var:szse_household_cash <= 100000000000 }
 szse_banking_management_live = { szse_banking_management_ready = yes
  has_variable = szse_banking_management_schema var:szse_banking_management_schema = 1
  has_variable = szse_banking_management_day has_variable = szse_banking_management_cursor
