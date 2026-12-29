@@ -82,7 +82,7 @@ szse_cap_household_cent = { value = { value = var:szse_cap_household_amount divi
 szse_cap_issue_request = { value = 800000000
  if = { limit = { var:szse_cap_issue_price > 0 var:szse_cap_maximum < { value = 8000000 divide = { value = var:szse_cap_issue_price min = 0.01 } } }
   value = var:szse_cap_maximum multiply = var:szse_cap_issue_price max = 8000000 multiply = 100 } }
-szse_cap_issue_minimum = { value = var:szse_cap_issue_price multiply = 10000 }
+szse_cap_issue_minimum = { value = var:szse_cap_issue_price divide = 0.0001 }
 szse_cap_public_actual = { value = 0 if = { limit = { var:szse_cp_shares > 0 } value = var:szse_cp_household_fill multiply = 0.001 divide = { value = var:szse_cp_shares multiply = 0.001 min = 0.001 } multiply = 100 } }
 szse_cap_pay_pounds = { value = var:szse_cp_proceeds multiply = 0.005 add = { value = var:szse_cp_proceeds multiply = 0.005 } }
 szse_cap_restrict_pounds = { value = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } add = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } subtract = { value = { value = szse_cap_pay_pounds multiply = var:szse_cap_expansion_share divide = 100 } divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }

@@ -22,13 +22,13 @@ szse_ld_valuation_upside = {
 szse_ld_candidate_return = { value = 0 if = { limit = { szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key } value = szse_sc_expected } }
 szse_ld_household_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_household_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_household_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
 szse_ld_household_whole_qty = { value = szse_ld_household_affordable_qty divide = 100 floor = yes multiply = 100 }
-szse_ld_household_whole_cost = { value = szse_ld_household_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_household_whole_cost = { value = 0 if = { limit = { szse_ld_household_whole_qty <= szse_tr_max_safe_lot } value = szse_ld_household_whole_qty multiply = szse_tr_buy_limit } }
 szse_ld_company_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_company_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_company_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
 szse_ld_company_whole_qty = { value = szse_ld_company_affordable_qty divide = 100 floor = yes multiply = 100 }
-szse_ld_company_whole_cost = { value = szse_ld_company_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_company_whole_cost = { value = 0 if = { limit = { szse_ld_company_whole_qty <= szse_tr_max_safe_lot } value = szse_ld_company_whole_qty multiply = szse_tr_buy_limit } }
 szse_ld_state_affordable_qty = { value = 0 if = { limit = { szse_tr_buy_limit > 0 var:szse_reg_issuer.var:szse_sc_state_bid_budget >= 1000 } value = var:szse_reg_issuer.var:szse_sc_state_bid_budget max = 100000 divide = szse_tr_buy_limit floor = yes min = 0 max = 1000000 } }
 szse_ld_state_whole_qty = { value = szse_ld_state_affordable_qty divide = 100 floor = yes multiply = 100 }
-szse_ld_state_whole_cost = { value = szse_ld_state_whole_qty multiply = szse_tr_buy_limit }
+szse_ld_state_whole_cost = { value = 0 if = { limit = { szse_ld_state_whole_qty <= szse_tr_max_safe_lot } value = szse_ld_state_whole_qty multiply = szse_tr_buy_limit } }
 szse_ld_b1_income_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_income_period } value = var:szse_ld_b1_income_period } }
 szse_ld_b1_recovery_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_recovery_period } value = var:szse_ld_b1_recovery_period } }
 szse_ld_b1_loss_period = { value = 0 if = { limit = { has_variable = szse_ld_b1_loss_period } value = var:szse_ld_b1_loss_period } }

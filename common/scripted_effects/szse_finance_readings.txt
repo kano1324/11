@@ -32,15 +32,21 @@ szse_fr_dividend_adjust_effect = {
  if = { limit = { szse_fr_included_day = game_date szse_fr_included_price = szse_fr_price_before
  szse_fr_included_revision = { value = szse_auto_revision subtract = 1 }
  var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_cache_day = game_date } }
- save_temporary_scope_value_as = { name = fr_old_hh_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_household min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_new_hh_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_household min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_diff_hh value = { value = scope:fr_old_hh_k subtract = scope:fr_new_hh_k min = 0 multiply = 1000 } }
- save_temporary_scope_value_as = { name = fr_old_co_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_company_shares min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_new_co_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_company_shares min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_diff_co value = { value = scope:fr_old_co_k subtract = scope:fr_new_co_k min = 0 multiply = 1000 } }
- save_temporary_scope_value_as = { name = fr_old_st_k value = { value = szse_fr_price_before multiply = 0.001 multiply = var:szse_reg_state min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_new_st_k value = { value = var:szse_cap_price multiply = 0.001 multiply = var:szse_reg_state min = 0 max = 500000 } }
- save_temporary_scope_value_as = { name = fr_diff_st value = { value = scope:fr_old_st_k subtract = scope:fr_new_st_k min = 0 multiply = 1000 } }
+ # Bound shares before multiplication. Leave one share for division truncation,
+ # then apply the exact £500M cap after valuing the position.
+ save_temporary_scope_value_as = { name = fr_old_max_shares value = { value = 500000000 divide = { value = szse_fr_price_before min = 1 } floor = yes add = 1 } }
+ save_temporary_scope_value_as = { name = fr_diff_hh value = {
+  value = var:szse_reg_household max = scope:fr_old_max_shares multiply = szse_fr_price_before max = 500000000
+  subtract = szse_sc_household_position min = 0
+ } }
+ save_temporary_scope_value_as = { name = fr_diff_co value = {
+  value = var:szse_reg_company_shares max = scope:fr_old_max_shares multiply = szse_fr_price_before max = 500000000
+  subtract = szse_sc_company_position min = 0
+ } }
+ save_temporary_scope_value_as = { name = fr_diff_st value = {
+  value = var:szse_reg_state max = scope:fr_old_max_shares multiply = szse_fr_price_before max = 500000000
+  subtract = szse_sc_state_position min = 0
+ } }
  var:szse_reg_issuer = {
  if = { limit = { has_variable = szse_sc_household_collateral szse_fr_household_dirty = 0 }
  change_variable = { name = szse_sc_household_collateral subtract = scope:fr_diff_hh }
@@ -66,13 +72,28 @@ szse_fr_state_mark_dirty_effect = yes
 }
  }
 }
+# Registry scope. Issuance and splits change the share count or reference price.
+# Drop the old contribution before any same-day dividend or tender adjustment.
+szse_fr_issue_invalidate_effect = {
+ remove_variable = szse_fr_included_day
+ remove_variable = szse_fr_included_price
+ remove_variable = szse_fr_included_revision
+ if = { limit = { exists = var:szse_reg_issuer var:szse_reg_issuer = { has_variable = szse_sc_schema } }
+  var:szse_reg_issuer = {
+   set_variable = { name = szse_fr_household_dirty value = 1 }
+   set_variable = { name = szse_fr_company_dirty value = 1 }
+   set_variable = { name = szse_fr_state_dirty value = 1 }
+   szse_fr_collateral_guard_effect = yes
+  }
+ }
+}
 # Called only after a successful, fully paid founder-to-state transfer.
 # Its cash premium is not collateral. Never splice an increment into stale totals.
 szse_fr_tender_sync_effect = {
  if = { limit = { szse_fr_included_day = game_date szse_fr_included_price = var:szse_cap_price szse_fr_included_revision = szse_auto_revision
  var:szse_reg_issuer = { has_variable = szse_sc_schema szse_fr_cache_day = game_date
  has_variable = szse_sc_state_shares has_variable = szse_sc_state_collateral szse_fr_state_dirty = 0 } }
- save_temporary_scope_value_as = { name = fr_tender_add value = { value = var:szse_ca_tender_qty multiply = 0.001 multiply = var:szse_cap_price min = 0 max = 500000 multiply = 1000 } }
+ save_temporary_scope_value_as = { name = fr_tender_add value = { value = szse_sc_state_position subtract = scope:szse_fr_tender_before } }
  var:szse_reg_issuer = {
  change_variable = { name = szse_sc_state_shares add = prev.var:szse_ca_tender_qty }
  change_variable = { name = szse_sc_state_collateral add = scope:fr_tender_add }
@@ -167,21 +188,23 @@ szse_fr_expected_record_effect = {
  if = { limit = { szse_cap_live = yes var:szse_reg_listed = 1 var:szse_cap_price > 0
  szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key
  var:szse_reg_issuer = { has_variable = szse_sc_schema } }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_household min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+# £100M per holding maps to the existing 100000 weight limit.
+save_temporary_scope_value_as = { name = fr_weight_max_shares value = { value = 100000000 divide = { value = var:szse_cap_price min = 1 } floor = yes add = 1 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_household min = 100 max = scope:fr_weight_max_shares multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
 var:szse_reg_issuer = {
  change_variable = { name = szse_sc_household_weight add = prev.var:szse_sc_weight_tmp }
  change_variable = { name = szse_sc_household_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
  change_variable = { name = szse_sc_household_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
  change_variable = { name = szse_fr_household_samples add = 1 }
 }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_company_shares min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_company_shares min = 100 max = scope:fr_weight_max_shares multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
 var:szse_reg_issuer = {
  change_variable = { name = szse_sc_company_weight add = prev.var:szse_sc_weight_tmp }
  change_variable = { name = szse_sc_company_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }
  change_variable = { name = szse_sc_company_risk_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_sc_liquidity_risk } }
  change_variable = { name = szse_fr_company_samples add = 1 }
 }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_state min = 100 multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_state min = 100 max = scope:fr_weight_max_shares multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
 var:szse_reg_issuer = {
  change_variable = { name = szse_sc_state_weight add = prev.var:szse_sc_weight_tmp }
  change_variable = { name = szse_sc_state_return_sum add = { value = prev.var:szse_sc_weight_tmp multiply = prev.szse_ld_candidate_return } }

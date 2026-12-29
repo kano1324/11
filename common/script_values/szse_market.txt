@@ -89,26 +89,28 @@ szse_mkt_last_bid_interest_display = { value = 0 if = { limit = { exists = var:s
 szse_mkt_last_ask_interest_display = { value = 0 if = { limit = { exists = var:szse_registry_entry }
  var:szse_registry_entry = { if = { limit = { has_variable = szse_mkt_last_ask_interest } value = var:szse_mkt_last_ask_interest } } } }
 szse_mkt_samples_display = { value = 0 if = { limit = { has_variable = szse_mkt_samples } value = var:szse_mkt_samples } }
-szse_mkt_reg_state_val_k = { value = var:szse_reg_state multiply = 0.001 multiply = var:szse_cap_price }
-szse_mkt_reg_company_val_k = { value = var:szse_reg_company_shares multiply = 0.001 multiply = var:szse_cap_price }
-szse_mkt_reg_household_val_k = { value = var:szse_reg_household multiply = 0.001 multiply = var:szse_cap_price }
+# Registry positions can reach 100M shares. Price integer blocks of 100000,
+# 1000 and the remainder separately (each product <= 100M at a 100k quote).
+# Divide by the reciprocal to restore place value without a large multiplication.
+szse_mkt_reg_state_value = {
+ value = var:szse_reg_state divide = 100000 floor = yes multiply = var:szse_cap_price divide = 0.00001
+ add = { value = var:szse_reg_state divide = 1000 floor = yes modulo = 100 multiply = var:szse_cap_price divide = 0.001 }
+ add = { value = var:szse_reg_state modulo = 1000 multiply = var:szse_cap_price }
+}
+szse_mkt_reg_company_value = {
+ value = var:szse_reg_company_shares divide = 100000 floor = yes multiply = var:szse_cap_price divide = 0.00001
+ add = { value = var:szse_reg_company_shares divide = 1000 floor = yes modulo = 100 multiply = var:szse_cap_price divide = 0.001 }
+ add = { value = var:szse_reg_company_shares modulo = 1000 multiply = var:szse_cap_price }
+}
+szse_mkt_reg_household_value = {
+ value = var:szse_reg_household divide = 100000 floor = yes multiply = var:szse_cap_price divide = 0.00001
+ add = { value = var:szse_reg_household divide = 1000 floor = yes modulo = 100 multiply = var:szse_cap_price divide = 0.001 }
+ add = { value = var:szse_reg_household modulo = 1000 multiply = var:szse_cap_price }
+}
 szse_mkt_state_securities = { value = 0
  if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
   limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
-  if = { limit = { szse_mkt_reg_state_val_k <= 800000 }
-   add = { value = var:szse_reg_state multiply = var:szse_cap_price }
-  } else = {
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_state multiply = 0.1 multiply = var:szse_cap_price }
-  } } } }
+  add = szse_mkt_reg_state_value } } }
 szse_mkt_state_assets = { value = szse_state_cash_display add = szse_state_frozen_display add = szse_mkt_state_securities add = szse_bond_state_assets add = szse_banking_state_assets add = szse_cb_state_assets 
 if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_state_buffer subtract = szse_sc_state_principal subtract = szse_sc_state_owed }
 }
@@ -117,29 +119,27 @@ szse_mkt_state_external = { value = 0
  if = { limit = { has_variable = szse_state_inflow } add = var:szse_state_inflow }
  if = { limit = { has_variable = szse_state_outflow } subtract = var:szse_state_outflow }
 }
+# Use the weekly snapshot once per pool. Keep cent precision for ordinary
+# returns, and scale both sides further before dividing very large P&L.
+szse_mkt_return_now = {
+ value = 0
+ if = { limit = { scope:szse_mkt_nav > 0 }
+  value = scope:szse_mkt_pnl
+  if = { limit = { OR = { scope:szse_mkt_pnl > 800000000000 scope:szse_mkt_pnl < -800000000000 scope:szse_mkt_nav > 800000000000 } }
+   multiply = 0.00001 divide = { value = scope:szse_mkt_nav multiply = 0.00001 min = 0.00001 }
+  }
+  else = { multiply = 0.001 divide = { value = scope:szse_mkt_nav multiply = 0.001 min = 0.00001 } }
+  min = -8000000 max = 8000000 multiply = 100
+ }
+}
 szse_mkt_state_pnl_now = { value = szse_mkt_state_assets subtract = var:szse_mkt_state_nav
  subtract = szse_mkt_state_external add = var:szse_mkt_state_source }
-szse_mkt_state_return_now = { value = 0 if = { limit = { var:szse_mkt_state_nav > 0 }
- value = szse_mkt_state_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_state_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
 szse_mkt_state_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_state_return } value = var:szse_mkt_state_return } }
 szse_mkt_state_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_state_ready } value = var:szse_mkt_state_ready } }
 szse_mkt_company_securities = { value = 0
  if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
   limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
-  if = { limit = { szse_mkt_reg_company_val_k <= 800000 }
-   add = { value = var:szse_reg_company_shares multiply = var:szse_cap_price }
-  } else = {
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_company_shares multiply = 0.1 multiply = var:szse_cap_price }
-  } } }
+  add = szse_mkt_reg_company_value } }
  add = szse_ext_company_foreign_equity_display }
 szse_mkt_company_assets = { value = szse_company_cash_display add = szse_company_frozen_display add = szse_mkt_company_securities add = szse_bond_company_assets add = szse_banking_company_assets add = szse_cb_company_assets 
 if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_company_buffer subtract = szse_sc_company_principal subtract = szse_sc_company_owed }
@@ -151,27 +151,12 @@ szse_mkt_company_external = { value = 0
 }
 szse_mkt_company_pnl_now = { value = szse_mkt_company_assets subtract = var:szse_mkt_company_nav
  subtract = szse_mkt_company_external add = var:szse_mkt_company_source }
-szse_mkt_company_return_now = { value = 0 if = { limit = { var:szse_mkt_company_nav > 0 }
- value = szse_mkt_company_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_company_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
 szse_mkt_company_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_company_return } value = var:szse_mkt_company_return } }
 szse_mkt_company_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_company_ready } value = var:szse_mkt_company_ready } }
 szse_mkt_household_securities = { value = 0
  if = { limit = { has_variable = szse_reg_schema } every_in_list = { variable = szse_reg_entries
   limit = { has_variable = szse_cap_schema var:szse_reg_listed = 1 }
-  if = { limit = { szse_mkt_reg_household_val_k <= 800000 }
-   add = { value = var:szse_reg_household multiply = var:szse_cap_price }
-  } else = {
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-   add = { value = var:szse_reg_household multiply = 0.1 multiply = var:szse_cap_price }
-  } } }
+  add = szse_mkt_reg_household_value } }
  add = szse_ext_household_foreign_equity_display }
 szse_mkt_household_assets = { value = szse_household_cash_display add = szse_household_frozen_display add = szse_mkt_household_securities add = szse_bond_household_assets add = szse_banking_household_assets add = szse_cb_household_assets 
 if = { limit = { has_variable = szse_sc_schema } add = var:szse_sc_household_buffer subtract = szse_sc_household_principal subtract = szse_sc_household_owed }
@@ -185,8 +170,6 @@ szse_mkt_household_external = { value = 0
 }
 szse_mkt_household_pnl_now = { value = szse_mkt_household_assets subtract = var:szse_mkt_household_nav
  subtract = szse_mkt_household_external add = var:szse_mkt_household_source }
-szse_mkt_household_return_now = { value = 0 if = { limit = { var:szse_mkt_household_nav > 0 }
- value = szse_mkt_household_pnl_now multiply = 0.001 divide = { value = var:szse_mkt_household_nav multiply = 0.001 min = 0.00001 } multiply = 100 } }
 szse_mkt_household_return_display = { value = 0 if = { limit = { has_variable = szse_mkt_household_return } value = var:szse_mkt_household_return } }
 szse_mkt_household_return_ready = { value = 0 if = { limit = { has_variable = szse_mkt_household_ready } value = var:szse_mkt_household_ready } }
 # Financial events adapter v1

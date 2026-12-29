@@ -378,15 +378,7 @@ szse_ext_global_markets_month_effect = {
 				# --- A. AI Foreign Sovereign Bond Issuance & Servicing ---
 				szse_bond_initialize_effect = yes
 				set_variable = { name = szse_ext_cached_comp value = szse_bond_competitiveness }
-				# Roll 2-month lagged 10Y yield snapshot on AI market for Electric Telegraph information lag
-				if = {
-					limit = { has_variable = szse_v13_yield_10y_lag1 }
-					set_variable = { name = szse_v13_yield_10y_lag2 value = var:szse_v13_yield_10y_lag1 }
-				}
-				else = {
-					set_variable = { name = szse_v13_yield_10y_lag2 value = szse_ext_bond_rate_10y_natural }
-				}
-				set_variable = { name = szse_v13_yield_10y_lag1 value = szse_ext_bond_rate_10y_natural }
+				szse_ext_v13_sample_yield_effect = yes
 				szse_bond_month_effect = yes
 				# Prune & destroy any legacy repaid/void bond containers on AI issuer via safe staging list
 				clear_variable_list = szse_ext_ai_bond_gc
@@ -954,12 +946,13 @@ szse_ext_global_markets_month_effect = {
 					save_temporary_scope_value_as = { name = ex_px value = { value = var:szse_fex_lot_target.szse_fex_price min = 1 } }
 					save_temporary_scope_value_as = { name = ex_disc value = 1.0 }
 					if = { limit = { var:szse_fex_lot_target = { has_war_with = scope:szse_fex_player_country } } save_temporary_scope_value_as = { name = ex_disc value = 0.90 } }
+					# Size each sale against the available pool before multiplying, then pay for whole shares only.
+					save_temporary_scope_value_as = { name = ex_sale_px value = { value = scope:ex_px multiply = scope:ex_disc min = 0.5 } }
 					if = {
 						limit = { var:szse_fex_lot_adr_sh > 0 }
-						save_temporary_scope_value_as = { name = ex_adr_v value = szse_fex_lot_adr_val }
 						var:szse_fex_lot_target = {
-							save_temporary_scope_value_as = { name = ex_adr_pay value = { value = scope:ex_adr_v multiply = 0.5 multiply = scope:ex_disc add = { value = scope:ex_adr_v multiply = 0.5 multiply = scope:ex_disc } max = { value = investment_pool max = 4000000000 multiply = 0.20 } max = 800000000 min = 0 floor = yes } }
-							save_temporary_scope_value_as = { name = ex_adr_sh_sold value = { value = scope:ex_adr_pay divide = { value = scope:ex_px multiply = scope:ex_disc min = 0.5 } floor = yes min = 0 max = scope:szse_fex_lot.var:szse_fex_lot_adr_sh } }
+							save_temporary_scope_value_as = { name = ex_adr_sh_sold value = { value = investment_pool max = 4000000000 multiply = 0.20 divide = scope:ex_sale_px max = scope:szse_fex_lot.var:szse_fex_lot_adr_sh floor = yes min = 0 } }
+							save_temporary_scope_value_as = { name = ex_adr_pay value = { value = scope:ex_adr_sh_sold multiply = scope:ex_sale_px floor = yes } }
 							if = {
 								limit = { scope:ex_adr_pay >= 1 scope:ex_adr_sh_sold >= 1 investment_pool >= scope:ex_adr_pay }
 								add_investment_pool = { value = scope:ex_adr_pay multiply = -1 }
@@ -970,10 +963,9 @@ szse_ext_global_markets_month_effect = {
 					}
 					if = {
 						limit = { var:szse_fex_lot_hh_sh > 0 }
-						save_temporary_scope_value_as = { name = ex_hh_v value = szse_fex_lot_hh_val }
 						var:szse_fex_lot_target = {
-							save_temporary_scope_value_as = { name = ex_hh_pay value = { value = scope:ex_hh_v multiply = 0.5 multiply = scope:ex_disc add = { value = scope:ex_hh_v multiply = 0.5 multiply = scope:ex_disc } max = { value = investment_pool max = 4000000000 multiply = 0.20 } max = 800000000 min = 0 floor = yes } }
-							save_temporary_scope_value_as = { name = ex_hh_sh_sold value = { value = scope:ex_hh_pay divide = { value = scope:ex_px multiply = scope:ex_disc min = 0.5 } floor = yes min = 0 max = scope:szse_fex_lot.var:szse_fex_lot_hh_sh } }
+							save_temporary_scope_value_as = { name = ex_hh_sh_sold value = { value = investment_pool max = 4000000000 multiply = 0.20 divide = scope:ex_sale_px max = scope:szse_fex_lot.var:szse_fex_lot_hh_sh floor = yes min = 0 } }
+							save_temporary_scope_value_as = { name = ex_hh_pay value = { value = scope:ex_hh_sh_sold multiply = scope:ex_sale_px floor = yes } }
 							if = {
 								limit = { scope:ex_hh_pay >= 1 scope:ex_hh_sh_sold >= 1 investment_pool >= scope:ex_hh_pay }
 								add_investment_pool = { value = scope:ex_hh_pay multiply = -1 }

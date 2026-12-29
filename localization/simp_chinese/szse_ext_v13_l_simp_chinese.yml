@@ -7,7 +7,7 @@
  SZSE_V13_BANK_NAME_3:0 "商人银行"
  SZSE_V13_GRACE_WARN:0 "#n 老存档重整宽限中：#!检测到商业银行资本不足，已自动启动 12 个月重整保护窗口（剩余 [GetPlayer.MakeScope.ScriptValue('szse_v13_any_grace_days')|0] 天），请在到期前通过注资或 OMO 修复资本金！"
  SZSE_V13_GRACE_TT:0 "为防止旧版本存档载入瞬间爆发连环银行破产，系统自动对已资不抵债的银行提供 365 天宽限期；一旦权益恢复正数则自动解除宽限，到期仍未修复则进入破产处置事件。"
- SZSE_V13_BTN_BUY_NPL:0 "折价收购破产银行持仓国债（违约债3折/正常债95%全价 · 上限 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_npl_buy_cost')|0] · 剩 [GetPlayer.MakeScope.ScriptValue('szse_v13_npl_days_left')|0] 天）"
+ SZSE_V13_BTN_BUY_NPL:0 "折价收购破产银行持仓国债（违约债3折/正常债95%全价 · 剩余面值额度 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_npl_face')|0] · 剩 [GetPlayer.MakeScope.ScriptValue('szse_v13_npl_days_left')|0] 天）"
  SZSE_V13_BTN_BUY_NPL_TT:0 "使用国家证券账户真实现金从破产银行持仓中真实买断一笔未清偿国债转入国家证券账户：违约不良债享面值 30% 抄底价，正常未违约国债按二级全价 95% 急售清算（防无限破产刷钱；不改银行股本、无免费修正）。若该行未持有可买国债则按钮不可用。"
  SZSE_V13_EV1_T:0 "银行危机：[GetPlayer.GetCustom('szse_enum_v13_insolvent_bank')]濒临破产！"
  SZSE_V13_EV1_DESC:0 "受持续坏账核销或准备金枯竭冲击，本国的#high [GetPlayer.GetCustom('szse_enum_v13_insolvent_bank')]#!已陷入资不抵债（预计资本修复缺口约 @money![GetPlayer.MakeScope.ScriptValue('szse_v13_insolvent_gap')|0]）。储户排起长队等待兑付，内阁必须在央行国有化注资、健康行流动性支持与银团增资、或放任破产清算之间立即做出决断！"

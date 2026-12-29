@@ -173,6 +173,16 @@ szse_v13_b3_low_res_now = {
 	}
 }
 
+# Positive-equity banks keep their old units. Check room before any cash
+# is taken. Insolvent banks replace the old units on recapitalization.
+szse_v13_recap_unit_room = {
+ value = 1000000000
+ if = { limit = { szse_v13_insolvent_bank = 1 var:szse_banking_b1_equity > 0 } subtract = szse_banking_b1_units }
+ if = { limit = { szse_v13_insolvent_bank = 2 var:szse_banking_b2_equity > 0 } subtract = szse_banking_b2_units }
+ if = { limit = { szse_v13_insolvent_bank = 3 var:szse_banking_b3_equity > 0 } subtract = szse_banking_b3_units }
+ min = 0 floor = yes
+}
+
 # Capital gap required to restore the targeted insolvent bank to +£25,000 positive equity
 szse_v13_insolvent_gap = {
 	value = 25000
@@ -368,14 +378,20 @@ szse_v13_info_lag_months = {
 
 # Country scope: Lagged 10Y benchmark yield observed by pre-telegraph foreign buyers (2-month stale snapshot)
 szse_v13_yield_10y_lagged = {
+	# The issuer's monthly tick can run after this quote. Select only an
+	# observation dated exactly two months ago, otherwise use the live yield.
 	value = szse_ext_bond_rate_10y_natural
 	if = {
-		limit = { has_variable = szse_v13_yield_10y_lag2 }
+		limit = { has_variable = szse_v13_yield_month var:szse_v13_yield_month = szse_fin_month_key has_variable = szse_v13_yield_10y_lag2 }
 		value = var:szse_v13_yield_10y_lag2
 	}
 	else_if = {
-		limit = { has_variable = szse_v13_yield_10y_lag1 }
+		limit = { has_variable = szse_v13_yield_month var:szse_v13_yield_month = szse_fe_prior_month_key has_variable = szse_v13_yield_10y_lag1 }
 		value = var:szse_v13_yield_10y_lag1
+	}
+	else_if = {
+		limit = { has_variable = szse_v13_yield_month var:szse_v13_yield_month = szse_fe_two_months_ago has_variable = szse_v13_yield_10y_current }
+		value = var:szse_v13_yield_10y_current
 	}
 	min = 2.0
 	max = 20.0

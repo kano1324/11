@@ -338,10 +338,10 @@ set_variable = { name = szse_fr_included_day value = game_date }
 set_variable = { name = szse_fr_included_price value = var:szse_cap_price }
 set_variable = { name = szse_fr_included_revision value = szse_auto_revision }
 var:szse_reg_issuer = {
-change_variable = { name = szse_sc_household_collateral add = { value = prev.var:szse_reg_household max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+change_variable = { name = szse_sc_household_collateral add = prev.szse_sc_household_position }
 }
 if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_household multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = szse_sc_household_position multiply = 0.001 min = 1 max = 100000 } }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_household_weight add = prev.var:szse_sc_weight_tmp }
 change_variable = { name = szse_fr_household_samples add = 1 }
@@ -350,10 +350,10 @@ change_variable = { name = szse_sc_household_risk_sum add = { value = prev.var:s
 }
 }
 var:szse_reg_issuer = {
-change_variable = { name = szse_sc_company_collateral add = { value = prev.var:szse_reg_company_shares max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+change_variable = { name = szse_sc_company_collateral add = prev.szse_sc_company_position }
 }
 if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_company_shares multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = szse_sc_company_position multiply = 0.001 min = 1 max = 100000 } }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_company_weight add = prev.var:szse_sc_weight_tmp }
 change_variable = { name = szse_fr_company_samples add = 1 }
@@ -362,10 +362,10 @@ change_variable = { name = szse_sc_company_risk_sum add = { value = prev.var:szs
 }
 }
 var:szse_reg_issuer = {
-change_variable = { name = szse_sc_state_collateral add = { value = prev.var:szse_reg_state max = { value = 500000000 divide = { value = prev.var:szse_cap_price min = 1 } } multiply = prev.var:szse_cap_price } }
+change_variable = { name = szse_sc_state_collateral add = prev.szse_sc_state_position }
 }
 if = { limit = { has_variable = szse_sc_history_ready szse_sc_history_ready_safe = 1 szse_sc_month_safe = szse_fin_month_key }
-set_variable = { name = szse_sc_weight_tmp value = { value = var:szse_reg_state multiply = 0.001 multiply = var:szse_cap_price min = 1 max = 100000 } }
+set_variable = { name = szse_sc_weight_tmp value = { value = szse_sc_state_position multiply = 0.001 min = 1 max = 100000 } }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_state_weight add = prev.var:szse_sc_weight_tmp }
 change_variable = { name = szse_fr_state_samples add = 1 }
@@ -1313,7 +1313,7 @@ set_variable = { name = szse_sc_household_sale_credit value = 0 }
 }
 szse_sc_household_draw_effect = {
 if = { limit = { var:szse_reg_issuer = { szse_fr_household_dirty = 0 } }
-set_variable = { name = szse_sc_household_draw value = { value = var:szse_tr_household_fill multiply = var:szse_cap_price } }
+set_variable = { name = szse_sc_household_draw value = var:szse_tr_household_pay }
 if = { limit = { szse_sc_household_order_bank_safe = 1 var:szse_sc_household_draw > 0 var:szse_reg_issuer = { szse_lterm_household_b1_draw_window = yes } }
 var:szse_reg_issuer = {
 szse_sc_household_b1_accrue_effect = yes
@@ -1389,7 +1389,8 @@ set_variable = { name = szse_tr_household_eligible_day value = szse_cap_new_due 
 set_variable = { name = szse_tr_household_due value = szse_tr_execution_day }
 set_variable = { name = szse_tr_household_quote_version value = szse_tr_quote_version_now }
 set_variable = { name = szse_tr_household_quote_price value = var:szse_cap_price }
-set_variable = { name = szse_sc_household_sale_credit value = { value = var:szse_tr_household_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_household_qty }
+set_variable = { name = szse_sc_household_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_household_sale_committed add = prev.var:szse_sc_household_sale_credit }
 }
@@ -1408,7 +1409,8 @@ szse_tr_order_household_cancel_effect = yes
 else = {
 change_variable = { name = szse_reg_frozen_household subtract = { value = szse_tr_household_quantity subtract = var:szse_sc_household_sale_qty_now } }
 set_variable = { name = szse_tr_household_qty value = var:szse_sc_household_sale_qty_now }
-set_variable = { name = szse_sc_household_sale_credit value = { value = var:szse_tr_household_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_household_qty }
+set_variable = { name = szse_sc_household_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_household_sale_committed add = prev.var:szse_sc_household_sale_credit }
 }
@@ -1531,7 +1533,7 @@ set_variable = { name = szse_sc_company_sale_credit value = 0 }
 }
 szse_sc_company_draw_effect = {
 if = { limit = { var:szse_reg_issuer = { szse_fr_company_dirty = 0 } }
-set_variable = { name = szse_sc_company_draw value = { value = var:szse_tr_company_fill multiply = var:szse_cap_price } }
+set_variable = { name = szse_sc_company_draw value = var:szse_tr_company_pay }
 if = { limit = { szse_sc_company_order_bank_safe = 1 var:szse_sc_company_draw > 0 var:szse_reg_issuer = { szse_lterm_company_b1_draw_window = yes } }
 var:szse_reg_issuer = {
 szse_sc_company_b1_accrue_effect = yes
@@ -1607,7 +1609,8 @@ set_variable = { name = szse_tr_company_eligible_day value = szse_cap_new_due }
 set_variable = { name = szse_tr_company_due value = szse_tr_execution_day }
 set_variable = { name = szse_tr_company_quote_version value = szse_tr_quote_version_now }
 set_variable = { name = szse_tr_company_quote_price value = var:szse_cap_price }
-set_variable = { name = szse_sc_company_sale_credit value = { value = var:szse_tr_company_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_company_qty }
+set_variable = { name = szse_sc_company_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_company_sale_committed add = prev.var:szse_sc_company_sale_credit }
 }
@@ -1626,7 +1629,8 @@ szse_tr_order_company_cancel_effect = yes
 else = {
 change_variable = { name = szse_reg_frozen_company subtract = { value = szse_tr_company_quantity subtract = var:szse_sc_company_sale_qty_now } }
 set_variable = { name = szse_tr_company_qty value = var:szse_sc_company_sale_qty_now }
-set_variable = { name = szse_sc_company_sale_credit value = { value = var:szse_tr_company_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_company_qty }
+set_variable = { name = szse_sc_company_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_company_sale_committed add = prev.var:szse_sc_company_sale_credit }
 }
@@ -1749,7 +1753,7 @@ set_variable = { name = szse_sc_state_sale_credit value = 0 }
 }
 szse_sc_state_draw_effect = {
 if = { limit = { var:szse_reg_issuer = { szse_fr_state_dirty = 0 } }
-set_variable = { name = szse_sc_state_draw value = { value = var:szse_tr_state_fill multiply = var:szse_cap_price } }
+set_variable = { name = szse_sc_state_draw value = var:szse_tr_state_pay }
 if = { limit = { szse_sc_state_order_bank_safe = 1 var:szse_sc_state_draw > 0 var:szse_reg_issuer = { szse_lterm_state_b1_draw_window = yes } }
 var:szse_reg_issuer = {
 szse_sc_state_b1_accrue_effect = yes
@@ -1825,7 +1829,8 @@ set_variable = { name = szse_tr_state_eligible_day value = szse_cap_new_due }
 set_variable = { name = szse_tr_state_due value = szse_tr_execution_day }
 set_variable = { name = szse_tr_state_quote_version value = szse_tr_quote_version_now }
 set_variable = { name = szse_tr_state_quote_price value = var:szse_cap_price }
-set_variable = { name = szse_sc_state_sale_credit value = { value = var:szse_tr_state_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_state_qty }
+set_variable = { name = szse_sc_state_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_state_sale_committed add = prev.var:szse_sc_state_sale_credit }
 }
@@ -1844,7 +1849,8 @@ szse_tr_order_state_cancel_effect = yes
 else = {
 change_variable = { name = szse_reg_frozen_state subtract = { value = szse_tr_state_quantity subtract = var:szse_sc_state_sale_qty_now } }
 set_variable = { name = szse_tr_state_qty value = var:szse_sc_state_sale_qty_now }
-set_variable = { name = szse_sc_state_sale_credit value = { value = var:szse_tr_state_qty multiply = var:szse_cap_price } }
+save_temporary_scope_value_as = { name = szse_tr_quote_qty value = var:szse_tr_state_qty }
+set_variable = { name = szse_sc_state_sale_credit value = szse_tr_quote_value }
 var:szse_reg_issuer = {
 change_variable = { name = szse_sc_state_sale_committed add = prev.var:szse_sc_state_sale_credit }
 }

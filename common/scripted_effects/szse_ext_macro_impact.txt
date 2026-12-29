@@ -314,25 +314,29 @@ szse_ext_memory_gc_month_effect = {
 							NOT = { exists = var:szse_banking_loan_3 }
 							NOT = { exists = var:szse_cb_latest }
 							has_variable = szse_reg_issuer_cash
-							var:szse_reg_issuer_cash >= 1
-							has_variable = szse_reg_shares
-							var:szse_reg_shares > 0
+							var:szse_reg_issuer_cash > 0
+							szse_cap_book_valid = yes
 							exists = var:szse_reg_issuer
+							var:szse_reg_issuer = { has_variable = szse_state_cash has_variable = szse_company_cash has_variable = szse_household_cash }
 						}
-						save_temporary_scope_value_as = { name = liq_cash value = { value = var:szse_reg_issuer_cash floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_sh_k value = { value = var:szse_reg_shares multiply = 0.001 min = 0.001 } }
-						save_temporary_scope_value_as = { name = liq_st value = { value = var:szse_reg_state multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_co value = { value = var:szse_reg_company_shares multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_hh value = { value = var:szse_reg_household multiply = 0.001 divide = scope:liq_sh_k multiply = scope:liq_cash floor = yes min = 0 } }
-						save_temporary_scope_value_as = { name = liq_fd value = { value = scope:liq_cash subtract = scope:liq_st subtract = scope:liq_co subtract = scope:liq_hh min = 0 } }
+						# Scale before multiplying. The intermediate product is at most cash / 100000.
+						save_temporary_scope_value_as = { name = liq_scaled value = { value = var:szse_reg_issuer_cash floor = yes multiply = 0.00001 } }
+						save_temporary_scope_value_as = { name = liq_st value = { value = var:szse_reg_state divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_co value = { value = var:szse_reg_company_shares divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
+						save_temporary_scope_value_as = { name = liq_hh value = { value = var:szse_reg_household divide = var:szse_reg_shares multiply = scope:liq_scaled divide = 0.00001 floor = yes min = 0 } }
+						# Give the exact balance, including fractional cash, to the last actual holder.
+						save_temporary_scope_value_as = { name = liq_rem value = { value = var:szse_reg_issuer_cash subtract = scope:liq_st subtract = scope:liq_co subtract = scope:liq_hh } }
+						if = { limit = { var:szse_reg_founder > 0 } change_variable = { name = szse_cap_founder_cash add = scope:liq_rem } }
+						else_if = { limit = { var:szse_reg_household > 0 } save_temporary_scope_value_as = { name = liq_hh value = { value = scope:liq_hh add = scope:liq_rem } } }
+						else_if = { limit = { var:szse_reg_company_shares > 0 } save_temporary_scope_value_as = { name = liq_co value = { value = scope:liq_co add = scope:liq_rem } } }
+						else = { save_temporary_scope_value_as = { name = liq_st value = { value = scope:liq_st add = scope:liq_rem } } }
+						var:szse_reg_issuer = {
+							change_variable = { name = szse_state_cash add = scope:liq_st }
+							change_variable = { name = szse_company_cash add = scope:liq_co }
+							change_variable = { name = szse_household_cash add = scope:liq_hh }
+						}
 						set_variable = { name = szse_reg_issuer_cash value = 0 }
 						set_variable = { name = szse_reg_restricted value = 0 }
-						if = { limit = { scope:liq_fd >= 1 has_variable = szse_cap_founder_cash } change_variable = { name = szse_cap_founder_cash add = scope:liq_fd } }
-						var:szse_reg_issuer = {
-							if = { limit = { scope:liq_st >= 1 has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:liq_st } }
-							if = { limit = { scope:liq_co >= 1 has_variable = szse_company_cash } change_variable = { name = szse_company_cash add = scope:liq_co } }
-							if = { limit = { scope:liq_hh >= 1 has_variable = szse_household_cash } change_variable = { name = szse_household_cash add = scope:liq_hh } }
-						}
 					}
 					clear_variable_list = szse_scan_pj_active
 					clear_variable_list = szse_ext_pj_gc

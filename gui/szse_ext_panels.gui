@@ -1325,6 +1325,7 @@ types szse_ext_panel_types {
 				using = default_button size = { 452 46 } text = "[Company.GetNameNoFormatting]" tooltip = "SZSE_EXT_SUB_OPEN_TT"
 				onclick = "[GetScriptedGui('szse_ext_sub_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_sub_company', Company.MakeScope).End)]"
 				onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+				onclick = "[GetVariableSystem.Clear('szse_ui_sub_tr')]"
 				onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]" fontsize = 18
 			}
 		}

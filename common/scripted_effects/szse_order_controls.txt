@@ -13,7 +13,7 @@ szse_tr_state_released_receipt_effect = {
 szse_tr_state_settled_receipt_effect = {
  szse_tr_state_released_receipt_effect = yes
  set_variable = { name = szse_tr_state_receipt_fill value = var:szse_tr_state_fill }
- set_variable = { name = szse_tr_state_receipt_cash value = { value = var:szse_tr_state_fill multiply = var:szse_cap_price } }
+ set_variable = { name = szse_tr_state_receipt_cash value = var:szse_tr_state_pay }
  if = { limit = { var:szse_tr_state_side = 1 }
   change_variable = { name = szse_tr_state_receipt_refund subtract = var:szse_tr_state_receipt_cash }
  }

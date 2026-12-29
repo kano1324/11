@@ -25,17 +25,26 @@ szse_ext_co_cycle_div_policy_effect = {
 szse_ext_co_debt_to_equity_effect = {
 	if = {
 		limit = { szse_ext_co_d2e_ready = 1 }
+		# Snapshot the same whole-share quote as the button before any cash or loan mutation.
+		save_temporary_scope_value_as = { name = d2e_new_sh value = szse_ext_co_d2e_shares_est }
+		save_temporary_scope_value_as = { name = d2e_sh_room value = szse_ext_co_d2e_share_room }
+		save_temporary_scope_value_as = { name = d2e_pay value = szse_ext_co_d2e_cost }
 		save_scope_as = szse_d2e_company
 		owner = { save_scope_as = szse_d2e_owner }
 		var:szse_registry_entry = {
 			var:szse_banking_loan_1 = {
 				save_temporary_scope_value_as = { name = d2e_face value = var:szse_banking_principal }
-				save_temporary_scope_value_as = { name = d2e_pay value = { value = scope:d2e_face multiply = 0.80 floor = yes min = 1 } }
 				save_temporary_scope_value_as = { name = d2e_haircut value = { value = scope:d2e_face subtract = scope:d2e_pay min = 0 } }
 				save_temporary_scope_value_as = { name = d2e_res_cap value = { value = 1000000000 subtract = scope:d2e_pay min = 0 } }
 				if = {
 					limit = {
 						var:szse_banking_status = 1
+						var:szse_banking_bank = 1
+						var:szse_banking_owner = scope:szse_d2e_owner
+						var:szse_banking_record = scope:szse_d2e_company.var:szse_registry_entry
+						scope:d2e_new_sh >= 1
+						scope:d2e_new_sh <= 1000000
+						scope:d2e_new_sh <= scope:d2e_sh_room
 						scope:szse_d2e_owner = {
 							szse_banking_b1_valid = yes
 							var:szse_state_cash >= scope:d2e_pay
@@ -68,19 +77,14 @@ szse_ext_co_debt_to_equity_effect = {
 					scope:szse_d2e_company.var:szse_registry_entry = {
 						if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
 						set_variable = { name = szse_ext_co_d2e_cd_t value = 1 days = 365 }
-						save_temporary_scope_value_as = { name = d2e_sh_room value = { value = 100000000 subtract = var:szse_reg_shares min = 0 } }
-						save_temporary_scope_value_as = { name = d2e_new_sh value = { value = scope:d2e_pay divide = var:szse_cap_price floor = yes min = 0 max = 1000000 max = scope:d2e_sh_room } }
-						if = {
-							limit = { scope:d2e_new_sh >= 1 }
-							change_variable = { name = szse_reg_shares add = scope:d2e_new_sh }
-							change_variable = { name = szse_reg_state add = scope:d2e_new_sh }
-							set_variable = { name = szse_cap_basis value = { value = var:szse_cap_price add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
-							if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
-							change_variable = { name = szse_cap_mechanical_revision add = 1 }
-							set_variable = { name = szse_cap_mechanical_day value = game_date }
-							set_variable = { name = szse_cap_mechanical_kind value = 2 }
-							scope:szse_d2e_owner = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
-						}
+						change_variable = { name = szse_reg_shares add = scope:d2e_new_sh }
+						change_variable = { name = szse_reg_state add = scope:d2e_new_sh }
+						set_variable = { name = szse_cap_basis value = { value = var:szse_cap_price add = 0.001 divide = { value = szse_cap_price_raw_base min = 0.01 } } }
+						if = { limit = { NOT = { has_variable = szse_cap_mechanical_revision } } set_variable = { name = szse_cap_mechanical_revision value = 0 } }
+						change_variable = { name = szse_cap_mechanical_revision add = 1 }
+						set_variable = { name = szse_cap_mechanical_day value = game_date }
+						set_variable = { name = szse_cap_mechanical_kind value = 2 }
+						szse_fr_issue_invalidate_effect = yes
 					}
 				}
 			}
@@ -259,7 +263,7 @@ szse_ext_governance_month_effect = {
 						change_variable = { name = szse_cap_mechanical_revision add = 1 }
 						set_variable = { name = szse_cap_mechanical_day value = game_date }
 						set_variable = { name = szse_cap_mechanical_kind value = 2 }
-						scope:szse_gov_country = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
+						szse_fr_issue_invalidate_effect = yes
 					}
 				}
 			}
@@ -365,11 +369,22 @@ szse_ext_stock_split_effect = {
 				szse_cap_live = yes
 				var:szse_reg_listed = 1
 				var:szse_cap_status = 3
+				szse_cap_book_valid = yes
+				var:szse_reg_shares <= { value = 100000000 divide = $FACTOR$ }
+				var:szse_cap_price >= { value = 0.20 multiply = $FACTOR$ }
+				OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_order_status != 1 szse_tr_funds_valid = yes }
 			}
 		}
 		var:szse_registry_entry = {
 			# Release any pending orders first so frozen shares = 0 and all escrows return intact
 			if = { limit = { has_variable = szse_tr_order_schema var:szse_tr_order_status = 1 } szse_tr_order_release_effect = yes }
+
+			# The keypad and submitted limit are per-share prices in pre-split units.
+			remove_variable = szse_tr_custom_limit
+			remove_variable = szse_tr_draft
+			remove_variable = szse_tr_draft_decimal
+			remove_variable = szse_tr_draft_places
+			remove_variable = szse_tr_draft_next
 
 			# Multiply all share buckets by $FACTOR$ (exact total conservation!)
 			change_variable = { name = szse_reg_shares multiply = $FACTOR$ }
@@ -428,6 +443,7 @@ szse_ext_stock_split_effect = {
 			change_variable = { name = szse_cap_mechanical_revision add = 1 }
 			set_variable = { name = szse_cap_mechanical_day value = game_date }
 			set_variable = { name = szse_cap_mechanical_kind value = 3 }
+			szse_fr_issue_invalidate_effect = yes
 		}
 		# Update Company scope directly (guarantees index baseline & quote chart cache stay 100% split-neutral!)
 		set_variable = { name = szse_security_reference_price value = var:szse_registry_entry.var:szse_cap_price }

@@ -132,13 +132,28 @@ value = 0 if = { limit = { szse_sc_household_principal > 0 var:szse_sc_household
 szse_sc_household_sale_credit = {
 value = 0 if = { limit = { has_variable = szse_sc_household_sale_credit } value = var:szse_sc_household_sale_credit }
 }
+# Registry scope. Rebuilds and incremental trades must apply the same per-position cap.
+szse_sc_state_position = { value = szse_mkt_reg_state_value max = 500000000 }
+szse_sc_company_position = { value = szse_mkt_reg_company_value max = 500000000 }
+szse_sc_household_position = { value = szse_mkt_reg_household_value max = 500000000 }
+
+# For large calls compare actual proceeds before rounding up to the next share.
+szse_sc_household_large_sale_whole = {
+ value = var:szse_reg_issuer.szse_sc_household_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 floor = yes min = 0
+}
+szse_sc_household_large_sale_whole_value = {
+ value = szse_sc_household_large_sale_whole divide = 1000 floor = yes multiply = var:szse_cap_price divide = 0.001
+ add = { value = szse_sc_household_large_sale_whole modulo = 1000 multiply = var:szse_cap_price }
+}
 szse_sc_household_sale_qty = {
 value = 0
 if = { limit = { var:szse_cap_price > 0 }
  if = { limit = { var:szse_reg_issuer.szse_sc_household_sale_need <= 800000000 }
   value = var:szse_reg_issuer.szse_sc_household_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_household_sale_need > { value = var:szse_reg_issuer.szse_sc_household_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
  } else = {
-  value = var:szse_reg_issuer.szse_sc_household_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+  value = szse_sc_household_large_sale_whole
+  if = { limit = { var:szse_reg_issuer.szse_sc_household_sale_need > szse_sc_household_large_sale_whole_value } add = 1 }
+  max = 1000000
  }
 }
 }
@@ -216,13 +231,22 @@ value = 0 if = { limit = { szse_sc_company_principal > 0 var:szse_sc_company_liq
 szse_sc_company_sale_credit = {
 value = 0 if = { limit = { has_variable = szse_sc_company_sale_credit } value = var:szse_sc_company_sale_credit }
 }
+szse_sc_company_large_sale_whole = {
+ value = var:szse_reg_issuer.szse_sc_company_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 floor = yes min = 0
+}
+szse_sc_company_large_sale_whole_value = {
+ value = szse_sc_company_large_sale_whole divide = 1000 floor = yes multiply = var:szse_cap_price divide = 0.001
+ add = { value = szse_sc_company_large_sale_whole modulo = 1000 multiply = var:szse_cap_price }
+}
 szse_sc_company_sale_qty = {
 value = 0
 if = { limit = { var:szse_cap_price > 0 }
  if = { limit = { var:szse_reg_issuer.szse_sc_company_sale_need <= 800000000 }
   value = var:szse_reg_issuer.szse_sc_company_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_company_sale_need > { value = var:szse_reg_issuer.szse_sc_company_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
  } else = {
-  value = var:szse_reg_issuer.szse_sc_company_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+  value = szse_sc_company_large_sale_whole
+  if = { limit = { var:szse_reg_issuer.szse_sc_company_sale_need > szse_sc_company_large_sale_whole_value } add = 1 }
+  max = 1000000
  }
 }
 }
@@ -300,13 +324,22 @@ value = 0 if = { limit = { szse_sc_state_principal > 0 var:szse_sc_state_liquida
 szse_sc_state_sale_credit = {
 value = 0 if = { limit = { has_variable = szse_sc_state_sale_credit } value = var:szse_sc_state_sale_credit }
 }
+szse_sc_state_large_sale_whole = {
+ value = var:szse_reg_issuer.szse_sc_state_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 floor = yes min = 0
+}
+szse_sc_state_large_sale_whole_value = {
+ value = szse_sc_state_large_sale_whole divide = 1000 floor = yes multiply = var:szse_cap_price divide = 0.001
+ add = { value = szse_sc_state_large_sale_whole modulo = 1000 multiply = var:szse_cap_price }
+}
 szse_sc_state_sale_qty = {
 value = 0
 if = { limit = { var:szse_cap_price > 0 }
  if = { limit = { var:szse_reg_issuer.szse_sc_state_sale_need <= 800000000 }
   value = var:szse_reg_issuer.szse_sc_state_sale_need divide = var:szse_cap_price floor = yes if = { limit = { var:szse_reg_issuer.szse_sc_state_sale_need > { value = var:szse_reg_issuer.szse_sc_state_sale_need divide = var:szse_cap_price floor = yes multiply = var:szse_cap_price } } add = 1 } max = 1000000 min = 0
  } else = {
-  value = var:szse_reg_issuer.szse_sc_state_sale_need multiply = 0.001 divide = { value = var:szse_cap_price min = 0.01 } max = 1000 multiply = 1000 add = 1 floor = yes max = 1000000 min = 0
+  value = szse_sc_state_large_sale_whole
+  if = { limit = { var:szse_reg_issuer.szse_sc_state_sale_need > szse_sc_state_large_sale_whole_value } add = 1 }
+  max = 1000000
  }
 }
 }
@@ -396,7 +429,7 @@ szse_sc_household_effective_escrow = {
 value = var:szse_tr_household_escrow add = szse_sc_household_credit
 }
 szse_sc_household_order_cost = {
-value = var:szse_sc_household_order_qty multiply = szse_tr_buy_limit
+value = 0 if = { limit = { var:szse_sc_household_order_qty <= szse_tr_max_safe_lot } value = var:szse_sc_household_order_qty multiply = szse_tr_buy_limit }
 }
 szse_sc_household_lot = { value = 0
  if = { limit = { szse_ld_household_affordable_qty >= 100 szse_ld_household_whole_cost >= 1000 } value = szse_ld_household_whole_qty }
@@ -413,7 +446,7 @@ szse_sc_company_effective_escrow = {
 value = var:szse_tr_company_escrow add = szse_sc_company_credit
 }
 szse_sc_company_order_cost = {
-value = var:szse_sc_company_order_qty multiply = szse_tr_buy_limit
+value = 0 if = { limit = { var:szse_sc_company_order_qty <= szse_tr_max_safe_lot } value = var:szse_sc_company_order_qty multiply = szse_tr_buy_limit }
 }
 szse_sc_company_lot = { value = 0
  if = { limit = { szse_ld_company_affordable_qty >= 100 szse_ld_company_whole_cost >= 1000 } value = szse_ld_company_whole_qty }
@@ -430,7 +463,7 @@ szse_sc_state_effective_escrow = {
 value = var:szse_tr_state_escrow add = szse_sc_state_credit
 }
 szse_sc_state_order_cost = {
-value = var:szse_sc_state_order_qty multiply = szse_tr_buy_limit
+value = 0 if = { limit = { var:szse_sc_state_order_qty <= szse_tr_max_safe_lot } value = var:szse_sc_state_order_qty multiply = szse_tr_buy_limit }
 }
 szse_sc_state_lot = { value = 0
  if = { limit = { szse_ld_state_affordable_qty >= 100 szse_ld_state_whole_cost >= 1000 } value = szse_ld_state_whole_qty }

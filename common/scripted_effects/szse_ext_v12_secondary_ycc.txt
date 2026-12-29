@@ -390,30 +390,30 @@ szse_ext_v12_ycc_defend_effect = {
 
 			szse_bond_reconcile_effect = yes
 			szse_ext_v10_sync_inflation_effect = yes
-
-			# Unified Collapse Rule:
-			# Fires ONLY when (QE room exhausted < £1,000 AND unsuppressed yield gap >= 3.0 pp)
-			# OR (currency gold-backing < 35% AND treasury gold reserves < 5%)!
-			if = {
-				limit = {
-					OR = {
-						AND = {
-							szse_cb_qe_room < 1000
-							szse_v12_ycc_gap >= 3.0
-						}
-						AND = {
-							szse_cb_currency_backing < 35
-							scaled_gold_reserves < 0.05
-						}
-					}
-				}
-				szse_ext_v12_ycc_collapse_effect = yes
-			}
 		}
 		else = {
-			# Natural 10Y is already <= YCC target: peg holds naturally without buying!
+			# No purchase in the 0.05 pp dead band. Do not suppress a later rise for free.
 			set_variable = { name = szse_v12_ycc_last_buy value = 0 }
-			set_variable = { name = szse_v12_ycc_achieved_ratio value = 1 }
+			set_variable = { name = szse_v12_ycc_achieved_ratio value = 0 }
+		}
+
+		# Unified Collapse Rule:
+		# Fires ONLY when (QE room exhausted < £1,000 AND unsuppressed yield gap >= 3.0 pp)
+		# OR (currency gold-backing < 35% AND treasury gold reserves < 5%)!
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						szse_cb_qe_room < 1000
+						szse_v12_ycc_gap >= 3.0
+					}
+					AND = {
+						szse_cb_currency_backing < 35
+						scaled_gold_reserves < 0.05
+					}
+				}
+			}
+			szse_ext_v12_ycc_collapse_effect = yes
 		}
 	}
 }

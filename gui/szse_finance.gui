@@ -2948,6 +2948,7 @@ type szse_company_row = szse_card {
    tooltip = "SZSE_D_COMPANY_OPEN_TT"
    onclick = "[GetScriptedGui('szse_pg_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_pg_company', Company.MakeScope).End)]"
  onclick = "[GetVariableSystem.Set('szse_ui_company_detail', Company.GetNameNoFormatting)]"
+   onclick = "[GetVariableSystem.Clear('szse_ui_sub_tr')]"
    onclick = "[GetVariableSystem.Set('szse_ui_details', 'yes')]"
    onclick = "[GetVariableSystem.Set('szse_ui_company_page', 'overview')]"
    onclick = "[GetVariableSystem.Clear('szse_ui_company_chart')]"

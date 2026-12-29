@@ -1339,6 +1339,15 @@ widget = { size = { 0 0 } layoutpolicy_horizontal = expanding layoutstretchfacto
 }
 }
 }
+type szse_cb_action = button {
+ using = default_button
+ size = { 0 32 }
+ minimumsize = { 0 32 }
+ layoutpolicy_horizontal = expanding
+ layoutstretchfactor_horizontal = 1
+ layoutpolicy_vertical = fixed
+ fontsize = 14
+}
 type szse_full_company_detail = szse_full_card {
  layoutpolicy_horizontal = expanding
  visible = "[GetVariableSystem.HasValue('szse_ui_company_detail', Company.GetNameNoFormatting)]"
@@ -1569,11 +1578,95 @@ hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking
 szse_ext_section_box = {
  tooltip = "SZSE_CB_TERMS_TT"
   szse_kv_row = { szse_kv_label = { text = "SZSE_KV_STATUS" } szse_kv_value = { text = "SZSE_KV_CB_STATUS_VAL" } }
-  szse_kv_row = { szse_kv_label = { text = "SZSE_KV_CB_HOLDER" } szse_kv_value = { text = "SZSE_KV_CB_HOLDER_VAL" } }
+  szse_kv_row = { visible = "[GreaterThan_CFixedPoint(Company.MakeScope.ScriptValue('szse_cb_company_contract_sector'), '(CFixedPoint)0')]" szse_kv_label = { text = "SZSE_KV_CB_HOLDER" } szse_kv_value = { text = "SZSE_KV_CB_HOLDER_VAL" } }
   szse_kv_row = { szse_kv_label = { text = "SZSE_KV_RATE" } szse_kv_value = { text = "SZSE_KV_CB_RATE_VAL" } }
   szse_kv_row = { szse_kv_label = { text = "SZSE_KV_CB_PRINCIPAL" } szse_kv_value = { text = "SZSE_KV_CB_PRINCIPAL_VAL" } }
   szse_kv_row = { szse_kv_label = { text = "SZSE_KV_CB_PRINCIPAL_PAID" } szse_kv_value = { text = "SZSE_KV_CB_PRINCIPAL_PAID_VAL" } }
   szse_kv_row = { szse_kv_label = { text = "SZSE_KV_CB_INTEREST_PAID" } szse_kv_value = { text = "SZSE_KV_CB_INTEREST_PAID_VAL" } }
+}
+szse_cb_action = {
+ visible = "[EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cb_company_contract_status'), '(CFixedPoint)1')]"
+ text = "SZSE_CB_REPAY"
+ tooltip = "SZSE_CB_RULES"
+ enabled = "[GetScriptedGui('szse_cb_repay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+ onclick = "[GetScriptedGui('szse_cb_repay').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+}
+szse_ext_section_box = {
+ visible = "[And(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cap_status_display'), '(CFixedPoint)3'), Not(EqualTo_CFixedPoint(Company.MakeScope.ScriptValue('szse_cb_company_contract_status'), '(CFixedPoint)1')))]"
+ tooltip = "SZSE_CB_RULES"
+ szse_ext_full_text = { text = "SZSE_CB_SUBSCRIPTION" }
+ hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+  szse_cb_action = {
+   text = "SZSE_BANKING_AMOUNT_1000"
+   enabled = "[GetScriptedGui('szse_banking_set_amount_1000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_banking_set_amount_1000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_BANKING_AMOUNT_10000"
+   enabled = "[GetScriptedGui('szse_banking_set_amount_10000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_banking_set_amount_10000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_BANKING_AMOUNT_100000"
+   enabled = "[GetScriptedGui('szse_banking_set_amount_100000').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_banking_set_amount_100000').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+  }
+ }
+ szse_ext_full_muted = { text = "SZSE_CB_NOTICE" }
+ szse_ext_section_label = { text = "SZSE_CB_BANK_1" }
+ hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+  szse_cb_action = {
+   text = "SZSE_CB_STATE"
+   enabled = "[GetScriptedGui('szse_cb_b1_state_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b1_state_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_COMPANY"
+   enabled = "[GetScriptedGui('szse_cb_b1_company_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b1_company_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_HOUSEHOLD"
+   enabled = "[GetScriptedGui('szse_cb_b1_household_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b1_household_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+ }
+ szse_ext_section_label = { text = "SZSE_CB_BANK_2" }
+ hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+  szse_cb_action = {
+   text = "SZSE_CB_STATE"
+   enabled = "[GetScriptedGui('szse_cb_b2_state_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b2_state_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_COMPANY"
+   enabled = "[GetScriptedGui('szse_cb_b2_company_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b2_company_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_HOUSEHOLD"
+   enabled = "[GetScriptedGui('szse_cb_b2_household_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b2_household_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+ }
+ szse_ext_section_label = { text = "SZSE_CB_BANK_3" }
+ hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
+  szse_cb_action = {
+   text = "SZSE_CB_STATE"
+   enabled = "[GetScriptedGui('szse_cb_b3_state_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b3_state_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_COMPANY"
+   enabled = "[GetScriptedGui('szse_cb_b3_company_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b3_company_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+  szse_cb_action = {
+   text = "SZSE_CB_HOUSEHOLD"
+   enabled = "[GetScriptedGui('szse_cb_b3_household_subscribe').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+   onclick = "[GetScriptedGui('szse_cb_b3_household_subscribe').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('szse_cb_target', Company.MakeScope).End)]"
+  }
+ }
 }
 }
 vbox = {

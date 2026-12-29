@@ -30,6 +30,7 @@ szse_ca_issue_effect = {
         change_variable = { name = szse_cap_mechanical_revision add = 1 }
         set_variable = { name = szse_cap_mechanical_day value = game_date }
         set_variable = { name = szse_cap_mechanical_kind value = 2 }
+        szse_fr_issue_invalidate_effect = yes
         set_variable = { name = szse_ca_last_cost value = var:szse_ca_issue_cost }
         set_variable = { name = szse_ca_last_shares value = var:szse_ca_issue_qty }
         set_variable = { name = szse_ca_last_issue_month value = szse_fin_month_key }
@@ -58,6 +59,7 @@ szse_ca_tender_effect = {
         }
         change_variable = { name = szse_cap_founder_cash add = var:szse_ca_tender_paid }
         change_variable = { name = szse_reg_founder subtract = var:szse_ca_tender_qty }
+        save_temporary_scope_value_as = { name = szse_fr_tender_before value = szse_sc_state_position }
         change_variable = { name = szse_reg_state add = var:szse_ca_tender_qty }
  szse_fr_tender_sync_effect = yes
         if = { limit = { NOT = { has_variable = szse_ca_tender_cumulative } }

@@ -92,6 +92,9 @@ szse_ext_stock_split_100 = {
 			var:szse_reg_status = 1
 			var:szse_reg_listed = 1
 			var:szse_cap_status = 3
+			szse_cap_live = yes
+			szse_cap_book_valid = yes
+			OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_order_status != 1 szse_tr_funds_valid = yes }
 			var:szse_cap_price >= 20
 			var:szse_reg_shares <= 1000000
 		}
@@ -112,6 +115,9 @@ szse_ext_stock_split_1000 = {
 			var:szse_reg_status = 1
 			var:szse_reg_listed = 1
 			var:szse_cap_status = 3
+			szse_cap_live = yes
+			szse_cap_book_valid = yes
+			OR = { NOT = { has_variable = szse_tr_order_schema } var:szse_tr_order_status != 1 szse_tr_funds_valid = yes }
 			var:szse_cap_price >= 200
 			var:szse_reg_shares <= 100000
 		}

@@ -339,7 +339,7 @@ szse_ext_v11_swf_smart_month_effect = {
 					change_variable = { name = szse_cap_mechanical_revision add = 1 }
 					set_variable = { name = szse_cap_mechanical_day value = game_date }
 					set_variable = { name = szse_cap_mechanical_kind value = 2 }
-					scope:v11_swf_owner = { if = { limit = { has_variable = szse_sc_schema } szse_fr_state_mark_dirty_effect = yes } }
+					szse_fr_issue_invalidate_effect = yes
 				}
 			}
 		}

@@ -20,26 +20,46 @@ szse_tr_sell_limit = { value = { value = szse_tr_sell_limit_raw divide = 100000 
 szse_tr_max_safe_lot = { value = 800000000 divide = { value = szse_tr_buy_limit min = 0.01 } floor = yes }
 szse_tr_order_cost = { value = 800000001
  if = { limit = { szse_tr_lot <= szse_tr_max_safe_lot } value = szse_tr_buy_limit multiply = szse_tr_lot } }
-szse_tr_founder_escrow_cent = { value = { value = var:szse_tr_founder_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_founder_escrow subtract = { value = var:szse_tr_founder_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+# Integer quantities, prices up to 105,000. Split BEFORE multiplying to keep
+# fixed-point intermediates safe and preserve even sub-cent post-split prices.
+# Up to four 1M orders plus 1M internal shares: 5000 * 105000 < 800M.
+szse_tr_quote_value = {
+ value = scope:szse_tr_quote_qty divide = 1000 floor = yes multiply = var:szse_cap_price divide = 0.001
+ add = { value = scope:szse_tr_quote_qty modulo = 1000 multiply = var:szse_cap_price }
+}
+# Use reciprocal scaling on old escrows above the current 800M buy cap.
+szse_tr_founder_escrow_cent = { value = { value = var:szse_tr_founder_escrow multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_tr_founder_escrow subtract = { value = var:szse_tr_founder_escrow multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_tr_founder_quantity = { value = 10
     if = { limit = { has_variable = szse_tr_founder_qty var:szse_tr_founder_qty > 0 } value = var:szse_tr_founder_qty } }
 szse_tr_founder_whole_lots = { value = szse_tr_founder_quantity divide = 100 floor = yes multiply = 100 }
-szse_tr_founder_expected_escrow = { value = var:szse_tr_founder_limit multiply = szse_tr_founder_quantity }
-szse_tr_state_escrow_cent = { value = { value = var:szse_tr_state_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_state_escrow subtract = { value = var:szse_tr_state_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_founder_expected_escrow = {
+ value = szse_tr_founder_quantity divide = 1000 floor = yes multiply = var:szse_tr_founder_limit divide = 0.001
+ add = { value = szse_tr_founder_quantity modulo = 1000 multiply = var:szse_tr_founder_limit }
+}
+szse_tr_state_escrow_cent = { value = { value = var:szse_tr_state_escrow multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_tr_state_escrow subtract = { value = var:szse_tr_state_escrow multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_tr_state_quantity = { value = 10
     if = { limit = { has_variable = szse_tr_state_qty var:szse_tr_state_qty > 0 } value = var:szse_tr_state_qty } }
 szse_tr_state_whole_lots = { value = szse_tr_state_quantity divide = 100 floor = yes multiply = 100 }
-szse_tr_state_expected_escrow = { value = var:szse_tr_state_limit multiply = szse_tr_state_quantity }
-szse_tr_company_escrow_cent = { value = { value = var:szse_tr_company_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_company_escrow subtract = { value = var:szse_tr_company_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_state_expected_escrow = {
+ value = szse_tr_state_quantity divide = 1000 floor = yes multiply = var:szse_tr_state_limit divide = 0.001
+ add = { value = szse_tr_state_quantity modulo = 1000 multiply = var:szse_tr_state_limit }
+}
+szse_tr_company_escrow_cent = { value = { value = var:szse_tr_company_escrow multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_tr_company_escrow subtract = { value = var:szse_tr_company_escrow multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_tr_company_quantity = { value = 10
     if = { limit = { has_variable = szse_tr_company_qty var:szse_tr_company_qty > 0 } value = var:szse_tr_company_qty } }
 szse_tr_company_whole_lots = { value = szse_tr_company_quantity divide = 100 floor = yes multiply = 100 }
-szse_tr_company_expected_escrow = { value = var:szse_tr_company_limit multiply = szse_tr_company_quantity }
-szse_tr_household_escrow_cent = { value = { value = var:szse_tr_household_escrow divide = 100000 floor = yes multiply = 100000 } add = { value = var:szse_tr_household_escrow subtract = { value = var:szse_tr_household_escrow divide = 100000 floor = yes multiply = 100000 } multiply = 100 floor = yes divide = 100 } }
+szse_tr_company_expected_escrow = {
+ value = szse_tr_company_quantity divide = 1000 floor = yes multiply = var:szse_tr_company_limit divide = 0.001
+ add = { value = szse_tr_company_quantity modulo = 1000 multiply = var:szse_tr_company_limit }
+}
+szse_tr_household_escrow_cent = { value = { value = var:szse_tr_household_escrow multiply = 0.00001 floor = yes divide = 0.00001 } add = { value = var:szse_tr_household_escrow subtract = { value = var:szse_tr_household_escrow multiply = 0.00001 floor = yes divide = 0.00001 } multiply = 100 floor = yes divide = 100 } }
 szse_tr_household_quantity = { value = 10
     if = { limit = { has_variable = szse_tr_household_qty var:szse_tr_household_qty > 0 } value = var:szse_tr_household_qty } }
 szse_tr_household_whole_lots = { value = szse_tr_household_quantity divide = 100 floor = yes multiply = 100 }
-szse_tr_household_expected_escrow = { value = var:szse_tr_household_limit multiply = szse_tr_household_quantity }
+szse_tr_household_expected_escrow = {
+ value = szse_tr_household_quantity divide = 1000 floor = yes multiply = var:szse_tr_household_limit divide = 0.001
+ add = { value = szse_tr_household_quantity modulo = 1000 multiply = var:szse_tr_household_limit }
+}
 szse_tr_founder_free_shares = { value = var:szse_reg_founder subtract = var:szse_reg_frozen_founder }
 szse_tr_state_free_shares = { value = var:szse_reg_state subtract = var:szse_reg_frozen_state }
 szse_tr_company_free_shares = { value = var:szse_reg_company_shares subtract = var:szse_reg_frozen_company }

@@ -241,6 +241,7 @@ change_variable = { name = szse_household_cash add = { value = prev.var:szse_cp_
             set_variable = { name = szse_cap_quote_revision value = 0 }
             set_variable = { name = szse_cap_quote_history_count value = 0 }
             szse_cap_quote_effect = yes
+            szse_fr_issue_invalidate_effect = yes
         }
         else_if = { limit = { var:szse_cp_ok = 1 }
             szse_cap_refund_effect = yes

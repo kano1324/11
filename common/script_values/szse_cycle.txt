@@ -100,24 +100,20 @@ szse_cycle_basket_month_11 = { value = szse_fin_month_key subtract = 11 }
 szse_cycle_basket_month_12 = { value = szse_fin_month_key subtract = 12 }
 szse_cycle_basket_change_source = { value = var:szse_cycle_h_0_index divide = var:szse_cycle_h_12_index subtract = 1 }
 # Registry scope. All denominators are guarded by tick effects.
-szse_cycle_mcap_k = { value = var:szse_reg_shares multiply = 0.001 multiply = var:szse_cap_price }
+# Same integer blocks as the three position values in szse_market.txt.
 szse_cycle_market_cap_source = {
- if = { limit = { szse_cycle_mcap_k <= 800000 }
-  value = var:szse_reg_shares multiply = var:szse_cap_price
- } else = {
-  value = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
-  add = { value = var:szse_reg_shares multiply = 0.1 multiply = var:szse_cap_price }
- }
+ value = var:szse_reg_shares divide = 100000 floor = yes multiply = var:szse_cap_price divide = 0.00001
+ add = { value = var:szse_reg_shares divide = 1000 floor = yes modulo = 100 multiply = var:szse_cap_price divide = 0.001 }
+ add = { value = var:szse_reg_shares modulo = 1000 multiply = var:szse_cap_price }
 }
-szse_cycle_pe_source = { value = szse_cycle_market_cap_source multiply = 0.001 divide = { value = var:szse_cycle_ttm multiply = 0.001 min = 0.00001 } }
+szse_cycle_pe_source = {
+ value = szse_cycle_market_cap_source
+ if = { limit = { szse_cycle_market_cap_source > 800000000000 }
+  multiply = 0.00001 divide = { value = var:szse_cycle_ttm multiply = 0.00001 min = 0.00001 }
+ }
+ else = { multiply = 0.001 divide = { value = var:szse_cycle_ttm multiply = 0.001 min = 0.00001 } }
+ max = 800000000
+}
 szse_cycle_growth_source = { value = var:szse_reg_company.szse_cycle_recent_source multiply = 0.001 divide = { value = var:szse_reg_company.szse_cycle_previous_source multiply = 0.001 min = 0.00001 } subtract = 1 min = 0 max = 1 }
 szse_cycle_justified_pe = { value = var:szse_cycle_growth add = 1 multiply = 15 }
 szse_cycle_overvaluation_source = { value = var:szse_cycle_pe divide = szse_cycle_justified_pe subtract = 1 min = 0 }

@@ -118,5 +118,5 @@ szse_cb_b3_household_can_subscribe = { szse_cb_record_ready = yes
  has_variable = szse_household_cash var:szse_household_cash >= szse_cb_amount var:szse_household_cash <= 1000000000
  var:szse_banking_b3_reserves <= { value = 1000000000 subtract = szse_cb_fee }
  var:szse_banking_b3_equity <= { value = 1000000000 subtract = szse_cb_fee } } }
-szse_cb_can_repay = { szse_cap_live = yes exists = var:szse_cb_latest
- var:szse_cb_latest = { szse_cb_payment_ready = yes } }
+szse_cb_can_repay = { szse_cap_live = yes exists = var:szse_cb_latest szse_cb_issuer_free >= 0.01
+ var:szse_cb_latest = { szse_cb_payment_ready = yes szse_cb_holder_room >= 0.01 } }

@@ -50,15 +50,15 @@ szse_mkt_quote_prepare_effect = {
    OR = { NOT = { has_variable = szse_mkt_flow_in } var:szse_mkt_flow_in <= 0 }
    szse_mkt_internal_pool_turnover >= 10
   }
-  save_temporary_scope_value_as = { name = q_int_vol value = szse_mkt_internal_pool_turnover }
-  save_temporary_scope_value_as = { name = q_int_val value = { value = scope:q_int_vol multiply = var:szse_cap_price } }
+  save_temporary_scope_value_as = { name = szse_tr_quote_qty value = szse_mkt_internal_pool_turnover }
+  save_temporary_scope_value_as = { name = q_int_val value = szse_tr_quote_value }
   set_variable = { name = szse_mkt_flow_in value = scope:q_int_val }
   set_variable = { name = szse_mkt_flow_out value = scope:q_int_val }
   if = { limit = { NOT = { has_variable = szse_mkt_bid_interest } } set_variable = { name = szse_mkt_bid_interest value = 0 } set_variable = { name = szse_mkt_ask_interest value = 0 } }
   change_variable = { name = szse_mkt_bid_interest add = scope:q_int_val }
   change_variable = { name = szse_mkt_ask_interest add = scope:q_int_val }
-  set_variable = { name = szse_tr_last_volume value = scope:q_int_vol }
-  set_variable = { name = szse_tr_last_trade_qty value = scope:q_int_vol }
+  set_variable = { name = szse_tr_last_volume value = scope:szse_tr_quote_qty }
+  set_variable = { name = szse_tr_last_trade_qty value = scope:szse_tr_quote_qty }
   set_variable = { name = szse_tr_last_price value = var:szse_cap_price }
  }
 }
@@ -71,15 +71,18 @@ szse_mkt_record_auction_effect = {
   set_variable = { name = szse_mkt_flow_in value = 0 }
   set_variable = { name = szse_mkt_flow_out value = 0 } }
  save_temporary_scope_value_as = { name = mkt_int_vol value = szse_mkt_internal_pool_turnover }
- save_temporary_scope_value_as = { name = mkt_tot_vol value = { value = var:szse_tr_volume add = scope:mkt_int_vol } }
- change_variable = { name = szse_mkt_flow_in add = { value = scope:mkt_tot_vol multiply = var:szse_cap_price } }
- change_variable = { name = szse_mkt_flow_out add = { value = scope:mkt_tot_vol multiply = var:szse_cap_price } }
+ save_temporary_scope_value_as = { name = szse_tr_quote_qty value = { value = var:szse_tr_volume add = scope:mkt_int_vol } }
+ save_temporary_scope_value_as = { name = mkt_turnover value = szse_tr_quote_value }
+ change_variable = { name = szse_mkt_flow_in add = scope:mkt_turnover }
+ change_variable = { name = szse_mkt_flow_out add = scope:mkt_turnover }
  if = { limit = { NOT = { has_variable = szse_mkt_bid_interest } }
   set_variable = { name = szse_mkt_bid_interest value = 0 }
   set_variable = { name = szse_mkt_ask_interest value = 0 } }
  # Executable order interest + symmetrical internal multi-agent pool liquidity (strictly zero fake cash).
- change_variable = { name = szse_mkt_bid_interest add = { value = var:szse_tr_buy_total add = scope:mkt_int_vol multiply = var:szse_cap_price } }
- change_variable = { name = szse_mkt_ask_interest add = { value = var:szse_tr_sell_total add = scope:mkt_int_vol multiply = var:szse_cap_price } }
+ save_temporary_scope_value_as = { name = szse_tr_quote_qty value = { value = var:szse_tr_buy_total add = scope:mkt_int_vol } }
+ change_variable = { name = szse_mkt_bid_interest add = szse_tr_quote_value }
+ save_temporary_scope_value_as = { name = szse_tr_quote_qty value = { value = var:szse_tr_sell_total add = scope:mkt_int_vol } }
+ change_variable = { name = szse_mkt_ask_interest add = szse_tr_quote_value }
 }
 # Country: sample after weekly published prices, before new autonomous orders.
 # First observation establishes a baseline, never invents historical returns.
@@ -108,17 +111,23 @@ szse_mkt_week_effect = {
    change_variable = { name = szse_mkt_samples add = 1 }
    set_variable = { name = szse_mkt_state_ready value = 0 }
    if = { limit = { var:szse_mkt_state_nav > 0 } set_variable = { name = szse_mkt_state_ready value = 1 } }
-   set_variable = { name = szse_mkt_state_return value = szse_mkt_state_return_now }
+   save_temporary_scope_value_as = { name = szse_mkt_pnl value = szse_mkt_state_pnl_now }
+   save_temporary_scope_value_as = { name = szse_mkt_nav value = var:szse_mkt_state_nav }
+   set_variable = { name = szse_mkt_state_return value = szse_mkt_return_now }
    set_variable = { name = szse_mkt_state_nav value = szse_mkt_state_assets }
    set_variable = { name = szse_mkt_state_source value = szse_mkt_state_external }
    set_variable = { name = szse_mkt_company_ready value = 0 }
    if = { limit = { var:szse_mkt_company_nav > 0 } set_variable = { name = szse_mkt_company_ready value = 1 } }
-   set_variable = { name = szse_mkt_company_return value = szse_mkt_company_return_now }
+   save_temporary_scope_value_as = { name = szse_mkt_pnl value = szse_mkt_company_pnl_now }
+   save_temporary_scope_value_as = { name = szse_mkt_nav value = var:szse_mkt_company_nav }
+   set_variable = { name = szse_mkt_company_return value = szse_mkt_return_now }
    set_variable = { name = szse_mkt_company_nav value = szse_mkt_company_assets }
    set_variable = { name = szse_mkt_company_source value = szse_mkt_company_external }
    set_variable = { name = szse_mkt_household_ready value = 0 }
    if = { limit = { var:szse_mkt_household_nav > 0 } set_variable = { name = szse_mkt_household_ready value = 1 } }
-   set_variable = { name = szse_mkt_household_return value = szse_mkt_household_return_now }
+   save_temporary_scope_value_as = { name = szse_mkt_pnl value = szse_mkt_household_pnl_now }
+   save_temporary_scope_value_as = { name = szse_mkt_nav value = var:szse_mkt_household_nav }
+   set_variable = { name = szse_mkt_household_return value = szse_mkt_return_now }
    set_variable = { name = szse_mkt_household_nav value = szse_mkt_household_assets }
    set_variable = { name = szse_mkt_household_source value = szse_mkt_household_external }
    if = { limit = { has_variable = szse_reg_schema }

@@ -52,25 +52,10 @@ szse_fex_player_shares = {
 	if = { limit = { has_variable = szse_fex_player_shares } value = var:szse_fex_player_shares }
 }
 
-szse_fex_player_val_k = { value = szse_fex_player_shares multiply = 0.001 multiply = szse_fex_price }
+# Integer 1k blocks keep 15M shares at a 10k quote within range.
 szse_fex_player_value = {
-	if = {
-		limit = { szse_fex_player_val_k <= 800000 }
-		value = szse_fex_player_shares
-		multiply = szse_fex_price
-	}
-	else = {
-		value = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_player_shares multiply = 0.1 multiply = szse_fex_price }
-	}
+	value = szse_fex_player_shares divide = 1000 floor = yes multiply = szse_fex_price divide = 0.001
+	add = { value = szse_fex_player_shares modulo = 1000 multiply = szse_fex_price }
 }
 
 szse_fex_player_pct = {
@@ -258,7 +243,7 @@ szse_fex_actor_cap_pct = {
 	}
 }
 
-# Total market value of scope:szse_fex_buyer's own overseas holdings in THIS AI country (State + Private + Co Lots; overflow-safe up to £9.22B!)
+# Total market value of scope:szse_fex_buyer's own overseas holdings in THIS AI country (State + Private + Co Lots; priced in integer blocks!)
 szse_fex_actor_total_value = {
 	value = 0
 	if = {
@@ -325,104 +310,40 @@ szse_fex_lot_adr_status_display = {
 	if = { limit = { has_variable = szse_fex_lot_adr_status } value = var:szse_fex_lot_adr_status }
 }
 
-# Container scope (szse_fex_mkt_lots / szse_fex_co_lots): overflow-safe valuation readers (up to £9.22B per market!)
-szse_fex_lot_state_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_shares } value = var:szse_fex_lot_shares multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
+# Container scope (szse_fex_mkt_lots / szse_fex_co_lots): preserve fractional quotes and avoid large fixed-point products.
 szse_fex_lot_state_val = {
 	value = 0
 	if = {
 		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_shares var:szse_fex_lot_shares > 0 }
-		if = {
-			limit = { szse_fex_lot_state_val_k <= 800000 }
-			value = var:szse_fex_lot_shares
-			multiply = var:szse_fex_lot_target.szse_fex_price
-		}
-		else = {
-			value = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_shares multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-		}
+		value = var:szse_fex_lot_shares divide = 1000 floor = yes multiply = var:szse_fex_lot_target.szse_fex_price divide = 0.001
+		add = { value = var:szse_fex_lot_shares modulo = 1000 multiply = var:szse_fex_lot_target.szse_fex_price }
 	}
 }
 
-szse_fex_lot_adr_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_adr_sh } value = var:szse_fex_lot_adr_sh multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
 szse_fex_lot_adr_val = {
 	value = 0
 	if = {
 		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_adr_sh var:szse_fex_lot_adr_sh > 0 }
-		if = {
-			limit = { szse_fex_lot_adr_val_k <= 800000 }
-			value = var:szse_fex_lot_adr_sh
-			multiply = var:szse_fex_lot_target.szse_fex_price
-		}
-		else = {
-			value = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_adr_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-		}
+		value = var:szse_fex_lot_adr_sh divide = 1000 floor = yes multiply = var:szse_fex_lot_target.szse_fex_price divide = 0.001
+		add = { value = var:szse_fex_lot_adr_sh modulo = 1000 multiply = var:szse_fex_lot_target.szse_fex_price }
 	}
 }
 
-szse_fex_lot_hh_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_hh_sh } value = var:szse_fex_lot_hh_sh multiply = 0.001 multiply = var:szse_fex_lot_target.szse_fex_price } }
 szse_fex_lot_hh_val = {
 	value = 0
 	if = {
 		limit = { exists = var:szse_fex_lot_target has_variable = szse_fex_lot_hh_sh var:szse_fex_lot_hh_sh > 0 }
-		if = {
-			limit = { szse_fex_lot_hh_val_k <= 800000 }
-			value = var:szse_fex_lot_hh_sh
-			multiply = var:szse_fex_lot_target.szse_fex_price
-		}
-		else = {
-			value = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-			add = { value = var:szse_fex_lot_hh_sh multiply = 0.1 multiply = var:szse_fex_lot_target.szse_fex_price }
-		}
+		value = var:szse_fex_lot_hh_sh divide = 1000 floor = yes multiply = var:szse_fex_lot_target.szse_fex_price divide = 0.001
+		add = { value = var:szse_fex_lot_hh_sh modulo = 1000 multiply = var:szse_fex_lot_target.szse_fex_price }
 	}
 }
 
-szse_fex_lot_co_val_k = { value = 0 if = { limit = { exists = var:szse_fex_lot_co has_variable = szse_fex_lot_co_shares } value = var:szse_fex_lot_co_shares multiply = 0.001 multiply = var:szse_fex_lot_co.szse_fex_co_price } }
 szse_fex_lot_co_val = {
 	value = 0
 	if = {
 		limit = { exists = var:szse_fex_lot_co has_variable = szse_fex_lot_co_shares var:szse_fex_lot_co_shares > 0 }
-		if = {
-			limit = { szse_fex_lot_co_val_k <= 800000 }
-			value = var:szse_fex_lot_co_shares
-			multiply = var:szse_fex_lot_co.szse_fex_co_price
-		}
-		else = {
-			value = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-			add = { value = var:szse_fex_lot_co_shares multiply = 0.1 multiply = var:szse_fex_lot_co.szse_fex_co_price }
-		}
+		value = var:szse_fex_lot_co_shares divide = 1000 floor = yes multiply = var:szse_fex_lot_co.szse_fex_co_price divide = 0.001
+		add = { value = var:szse_fex_lot_co_shares modulo = 1000 multiply = var:szse_fex_lot_co.szse_fex_co_price }
 	}
 }
 
@@ -454,7 +375,10 @@ szse_ext_sel_sub_co_value = {
 		every_in_list = {
 			variable = szse_ext_sub_selection
 			limit = { exists = this }
-			add = { value = prev.var:szse_ext_sel_sub_co_shares multiply = szse_fex_co_price }
+			add = {
+				value = prev.var:szse_ext_sel_sub_co_shares divide = 1000 floor = yes multiply = szse_fex_co_price divide = 0.001
+				add = { value = prev.var:szse_ext_sel_sub_co_shares modulo = 1000 multiply = szse_fex_co_price }
+			}
 		}
 	}
 }
@@ -513,25 +437,9 @@ szse_fex_adr_private_shares = {
 	if = { limit = { has_variable = szse_fex_adr_private_shares } value = var:szse_fex_adr_private_shares }
 }
 
-szse_fex_adr_priv_val_k = { value = szse_fex_adr_private_shares multiply = 0.001 multiply = szse_fex_price }
 szse_fex_adr_private_value = {
-	if = {
-		limit = { szse_fex_adr_priv_val_k <= 800000 }
-		value = szse_fex_adr_private_shares
-		multiply = szse_fex_price
-	}
-	else = {
-		value = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_adr_private_shares multiply = 0.1 multiply = szse_fex_price }
-	}
+	value = szse_fex_adr_private_shares divide = 1000 floor = yes multiply = szse_fex_price divide = 0.001
+	add = { value = szse_fex_adr_private_shares modulo = 1000 multiply = szse_fex_price }
 }
 
 szse_fex_hh_private_shares = {
@@ -539,25 +447,9 @@ szse_fex_hh_private_shares = {
 	if = { limit = { has_variable = szse_fex_hh_private_shares } value = var:szse_fex_hh_private_shares }
 }
 
-szse_fex_hh_priv_val_k = { value = szse_fex_hh_private_shares multiply = 0.001 multiply = szse_fex_price }
 szse_fex_hh_private_value = {
-	if = {
-		limit = { szse_fex_hh_priv_val_k <= 800000 }
-		value = szse_fex_hh_private_shares
-		multiply = szse_fex_price
-	}
-	else = {
-		value = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-		add = { value = szse_fex_hh_private_shares multiply = 0.1 multiply = szse_fex_price }
-	}
+	value = szse_fex_hh_private_shares divide = 1000 floor = yes multiply = szse_fex_price divide = 0.001
+	add = { value = szse_fex_hh_private_shares modulo = 1000 multiply = szse_fex_price }
 }
 
 szse_fex_private_total_value = {
@@ -674,8 +566,8 @@ szse_fex_co_shares = {
 }
 
 szse_fex_co_value = {
-	value = szse_fex_co_shares
-	multiply = szse_fex_co_price
+	value = szse_fex_co_shares divide = 1000 floor = yes multiply = szse_fex_co_price divide = 0.001
+	add = { value = szse_fex_co_shares modulo = 1000 multiply = szse_fex_co_price }
 }
 
 szse_fex_co_cost_1k = {
