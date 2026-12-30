@@ -18,6 +18,8 @@
  SZSE_RT_Q_CHANGE_TT:0 "参考价相对上一周的变化；红色上涨，绿色下跌。缺少上一周报价时显示 —。"
  SZSE_RT_Q_DETAIL:0 "[Company.GetNameNoFormatting]\n点击查看公司详情。\n$SZSE_D_QUOTE$\n$SZSE_D_FLOW$"
  SZSE_RT_B_ISSUER_VALUE:0 "[Scope.GetScriptContainer.GetCustom('szse_bond_issuer_name')]\n[Scope.Var('szse_bond_term').GetValue|0] 年期"
+ SZSE_RT_B_ISSUER_ONLY:0 "[Scope.GetScriptContainer.GetCustom('szse_bond_issuer_name')]"
+ SZSE_RT_B_TERM_ONLY:0 "[Scope.Var('szse_bond_term').GetValue|0] 年期"
  SZSE_RT_B_PRINCIPAL_VALUE:0 "£[Scope.Var('szse_bond_principal').GetValue|D1]"
  SZSE_RT_B_RATE_VALUE:0 "[Scope.Var('szse_bond_coupon').GetValue|2]%"
  SZSE_RT_B_OWED_VALUE:0 "£[Scope.Var('szse_bond_owed').GetValue|D1]"

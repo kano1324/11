@@ -447,6 +447,44 @@ class Settlement(unittest.TestCase):
         v10_eff = effect("ext_v10_monetary")
         self.assertIn("if = { limit = { has_modifier = szse_ext_v10_infl_t3 } remove_modifier = szse_ext_v10_infl_t3 }", v10_eff)
 
-        # 6. Reserve tables alignment: no autoresize=yes on expanding/right-aligned columns
+        # 6. Reserve tables alignment: no autoresize=yes & split issuer/term lines prevent vertical clipping
         rt_gui = read("gui/szse_reserve_tables.gui")
         self.assertNotIn("autoresize = yes", rt_gui)
+        self.assertEqual(rt_gui.count('text = "SZSE_RT_B_ISSUER_ONLY"'), 2)
+        self.assertEqual(rt_gui.count('text = "SZSE_RT_B_TERM_ONLY"'), 2)
+
+        # 7. Dual-audit followup P1/P2 guards
+        # 7a. 3A self-heal requires units > 0, borrower_deposits = 0, loans/bonds reconciled
+        for b in ("b1", "b2", "b3"):
+            self.assertIn(f"szse_banking_{b}_units > 0", v13_eff)
+            self.assertIn(f"var:szse_banking_{b}_borrower_deposits = 0", v13_eff)
+            self.assertIn(f"var:szse_banking_{b}_loans = szse_banking_{b}_recorded_principal", v13_eff)
+            self.assertIn(f"var:szse_banking_{b}_bonds = szse_bond_{b}_recorded", v13_eff)
+        # 7b. Cash ratio pre-clamped <= 2 before *100; extreme cash=100B / assets=1 never overflows
+        for fn in ("szse_auto_idle_cash_pct", "szse_auto_company_cash_pct", "szse_auto_household_cash_pct"):
+            f = formula("autonomy", fn)
+            self.assertIn("max = 2", f)
+            self.assertLess(f.index("max = 2"), f.index("multiply = 100"))
+        # 7c. Same-month in/out mutex, £100B in_effect guard, 28d hh_out marker & hh_month_return pre-clamp
+        auto_eff = effect("autonomy")
+        self.assertIn("var:szse_auto_company_out_plan <= 0 var:szse_company_cash <= { value = 100000000000", auto_eff)
+        self.assertIn("var:szse_auto_household_out_plan <= 0 var:szse_household_cash <= { value = 100000000000", auto_eff)
+        self.assertIn("name = szse_auto_hh_out_ran_t value = 1 days = 28", auto_eff)
+        macro_eff = effect("ext_macro_impact")
+        self.assertIn("min = -1 max = 1 multiply = 100", macro_eff)
+        self.assertIn("NOT = { has_variable = szse_auto_hh_out_ran_t }", macro_eff)
+        # 7d. b3 contagion reserve floor + 18x banking_management bX_valid prefix
+        self.assertIn("value = szse_banking_b3_deposits multiply = 0.12", v08_eff)
+        bank_eff = effect("banking")
+        self.assertEqual(bank_eff.count("szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0"), 6)
+        self.assertEqual(bank_eff.count("szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0"), 6)
+        self.assertEqual(bank_eff.count("szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0"), 6)
+        # 7e. Gunboat cordial alignment, customs before/after conservation & overflow-safe max=312500, EV21 B funding fallback, 1Y policy rate alignment
+        v09_eff = effect("ext_v09_diplomacy")
+        self.assertNotIn("relations:root < 55", v09_eff)
+        self.assertIn("max = 312500 multiply = 0.08", v09_eff)
+        self.assertIn("name = garn_before value = investment_pool", v09_eff)
+        self.assertIn("name = garn_act", v09_eff)
+        self.assertIn("NOT = { has_variable = szse_v09_collect_cd } investment_pool >= 1000", v09_eff)
+        self.assertIn("value = szse_banking_policy_rate", block(ext_b, "szse_ext_bond_rate_1y"))
+        self.assertIn("var:szse_state_cash >= 5000", ev21)

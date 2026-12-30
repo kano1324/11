@@ -616,10 +616,18 @@ szse_ext_v13_month_effect = {
 			limit = { has_variable = szse_banking_schema var:szse_banking_schema = 1 }
 
 			# 3A. Self-heal legacy positive balance-sheet discrepancy (assets > deposits + equity)
-			# Zero external cash created: restores internal accounting identity & unblocks szse_banking_bX_valid!
+			# Strict guards: requires live shareholders (units > 0), borrower_deposits == 0, loans/bonds reconciled,
+			# and within £1B bank ledger bounds so dirty loans or unitless shells can never be laundered into equity.
 			if = {
 				limit = {
-					var:szse_banking_b1_reserves >= 0 var:szse_banking_b1_loans >= 0 var:szse_banking_b1_bonds >= 0
+					has_variable = szse_banking_b1_equity
+					szse_banking_b1_units > 0
+					var:szse_banking_b1_borrower_deposits = 0
+					var:szse_banking_b1_reserves >= 0 var:szse_banking_b1_reserves <= 1000000000
+					var:szse_banking_b1_loans >= 0 var:szse_banking_b1_loans <= 1000000000
+					var:szse_banking_b1_bonds >= 0 var:szse_banking_b1_bonds <= 1000000000
+					var:szse_banking_b1_loans = szse_banking_b1_recorded_principal
+					var:szse_banking_b1_bonds = szse_bond_b1_recorded
 					var:szse_banking_b1_state_deposits >= 0 var:szse_banking_b1_company_deposits >= 0 var:szse_banking_b1_household_deposits >= 0
 					szse_banking_b1_assets > szse_banking_b1_liabilities
 				}
@@ -628,7 +636,14 @@ szse_ext_v13_month_effect = {
 			}
 			if = {
 				limit = {
-					var:szse_banking_b2_reserves >= 0 var:szse_banking_b2_loans >= 0 var:szse_banking_b2_bonds >= 0
+					has_variable = szse_banking_b2_equity
+					szse_banking_b2_units > 0
+					var:szse_banking_b2_borrower_deposits = 0
+					var:szse_banking_b2_reserves >= 0 var:szse_banking_b2_reserves <= 1000000000
+					var:szse_banking_b2_loans >= 0 var:szse_banking_b2_loans <= 1000000000
+					var:szse_banking_b2_bonds >= 0 var:szse_banking_b2_bonds <= 1000000000
+					var:szse_banking_b2_loans = szse_banking_b2_recorded_principal
+					var:szse_banking_b2_bonds = szse_bond_b2_recorded
 					var:szse_banking_b2_state_deposits >= 0 var:szse_banking_b2_company_deposits >= 0 var:szse_banking_b2_household_deposits >= 0
 					szse_banking_b2_assets > szse_banking_b2_liabilities
 				}
@@ -637,7 +652,14 @@ szse_ext_v13_month_effect = {
 			}
 			if = {
 				limit = {
-					var:szse_banking_b3_reserves >= 0 var:szse_banking_b3_loans >= 0 var:szse_banking_b3_bonds >= 0
+					has_variable = szse_banking_b3_equity
+					szse_banking_b3_units > 0
+					var:szse_banking_b3_borrower_deposits = 0
+					var:szse_banking_b3_reserves >= 0 var:szse_banking_b3_reserves <= 1000000000
+					var:szse_banking_b3_loans >= 0 var:szse_banking_b3_loans <= 1000000000
+					var:szse_banking_b3_bonds >= 0 var:szse_banking_b3_bonds <= 1000000000
+					var:szse_banking_b3_loans = szse_banking_b3_recorded_principal
+					var:szse_banking_b3_bonds = szse_bond_b3_recorded
 					var:szse_banking_b3_state_deposits >= 0 var:szse_banking_b3_company_deposits >= 0 var:szse_banking_b3_household_deposits >= 0
 					szse_banking_b3_assets > szse_banking_b3_liabilities
 				}

@@ -85,10 +85,9 @@ szse_ext_reo_yield_adj = {
 	max = 2.5
 }
 
-# Dynamic 1-Year Short-End Yield
+# Dynamic 1-Year Short-End Yield (aligned with szse_banking_policy_rate fallback so curve matches tooltip)
 szse_ext_bond_rate_1y = {
-	value = 3
-	if = { limit = { has_variable = szse_banking_policy_rate } value = szse_banking_policy_rate }
+	value = szse_banking_policy_rate
 	add = { value = szse_bond_ratio multiply = 0.035 }
 	add = { value = szse_bond_reputation multiply = 0.80 }
 	add = { value = szse_ext_sovereign_risk_adj multiply = 0.60 }

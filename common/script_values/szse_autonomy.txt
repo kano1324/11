@@ -40,16 +40,21 @@ szse_auto_source_allowance = { value = var:szse_auto_surplus_snapshot min = 0
  multiply = { value = var:szse_auto_participation min = 0 max = 100 divide = 100 } }
 szse_auto_source_above_reserve = { value = investment_pool
  subtract = var:szse_auto_reserve_snapshot min = 0 }
-szse_auto_private_assets = { value = var:szse_auto_company_assets_snapshot add = var:szse_auto_household_assets_snapshot min = 0 }
+szse_auto_private_assets = {
+ value = 0
+ if = { limit = { has_variable = szse_auto_company_assets_snapshot } add = var:szse_auto_company_assets_snapshot }
+ if = { limit = { has_variable = szse_auto_household_assets_snapshot } add = var:szse_auto_household_assets_snapshot }
+ min = 0
+}
 szse_auto_private_cash_now = { value = szse_company_cash_display add = szse_household_cash_display min = 0 }
-# Overflow-safe idle cash ratio (%) across domestic private pools (0..100)
+# Overflow-safe idle cash ratio (%) across domestic private pools (0..100); pre-clamps ratio <= 2 before *100.
 szse_auto_idle_cash_pct = {
  value = 0
  if = {
   limit = { szse_auto_private_assets > 0 }
   value = szse_auto_private_cash_now
   if = {
-   limit = { szse_auto_private_assets > 800000000000 }
+   limit = { OR = { szse_auto_private_assets > 800000000000 szse_auto_private_cash_now > 800000000000 } }
    multiply = 0.00001
    divide = { value = szse_auto_private_assets multiply = 0.00001 min = 0.00001 }
   }
@@ -57,6 +62,8 @@ szse_auto_idle_cash_pct = {
    multiply = 0.001
    divide = { value = szse_auto_private_assets multiply = 0.001 min = 0.001 }
   }
+  min = 0
+  max = 2
   multiply = 100
   min = 0
   max = 100
@@ -82,10 +89,10 @@ szse_auto_inflow_throttle = {
 szse_auto_company_cash_pct = {
  value = 0
  if = {
-  limit = { var:szse_auto_company_assets_snapshot > 0 }
+  limit = { has_variable = szse_auto_company_assets_snapshot var:szse_auto_company_assets_snapshot > 0 }
   value = szse_company_cash_display
   if = {
-   limit = { var:szse_auto_company_assets_snapshot > 800000000000 }
+   limit = { OR = { var:szse_auto_company_assets_snapshot > 800000000000 szse_company_cash_display > 800000000000 } }
    multiply = 0.00001
    divide = { value = var:szse_auto_company_assets_snapshot multiply = 0.00001 min = 0.00001 }
   }
@@ -93,6 +100,8 @@ szse_auto_company_cash_pct = {
    multiply = 0.001
    divide = { value = var:szse_auto_company_assets_snapshot multiply = 0.001 min = 0.001 }
   }
+  min = 0
+  max = 2
   multiply = 100
   min = 0
   max = 100
@@ -101,10 +110,10 @@ szse_auto_company_cash_pct = {
 szse_auto_household_cash_pct = {
  value = 0
  if = {
-  limit = { var:szse_auto_household_assets_snapshot > 0 }
+  limit = { has_variable = szse_auto_household_assets_snapshot var:szse_auto_household_assets_snapshot > 0 }
   value = szse_household_cash_display
   if = {
-   limit = { var:szse_auto_household_assets_snapshot > 800000000000 }
+   limit = { OR = { var:szse_auto_household_assets_snapshot > 800000000000 szse_household_cash_display > 800000000000 } }
    multiply = 0.00001
    divide = { value = var:szse_auto_household_assets_snapshot multiply = 0.00001 min = 0.00001 }
   }
@@ -112,6 +121,8 @@ szse_auto_household_cash_pct = {
    multiply = 0.001
    divide = { value = var:szse_auto_household_assets_snapshot multiply = 0.001 min = 0.001 }
   }
+  min = 0
+  max = 2
   multiply = 100
   min = 0
   max = 100

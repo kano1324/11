@@ -267,9 +267,10 @@ szse_v09_events.21 = {
 		szse_ext_v09_collect_gunboat_effect = yes
 	}
 
-	# B: Unilateral Write-Down & Goodwill (Saves relations; real hit to healthy Merchant Bank & upper strata!)
+	# B: Unilateral Write-Down & Goodwill (Real £5k hit via Merchant Bank or State cash for +25 rel; symbolic +10 if neither funded)
 	option = {
 		name = SZSE_V09_EV21_B
+		default_option = yes
 		custom_tooltip = SZSE_V09_EV21_B_TT
 		if = {
 			limit = {
@@ -283,10 +284,24 @@ szse_v09_events.21 = {
 			change_variable = { name = szse_banking_b3_reserves subtract = 5000 }
 			change_variable = { name = szse_banking_b3_equity subtract = 5000 }
 			if = { limit = { has_variable = szse_banking_b3_loss } change_variable = { name = szse_banking_b3_loss add = 5000 } }
+			if = {
+				limit = { exists = scope:szse_debt_target }
+				scope:szse_debt_target = { change_relations = { country = root value = 25 } }
+			}
 		}
-		if = {
-			limit = { exists = scope:szse_debt_target }
-			scope:szse_debt_target = { change_relations = { country = root value = 25 } }
+		else_if = {
+			limit = { has_variable = szse_state_cash var:szse_state_cash >= 5000 }
+			change_variable = { name = szse_state_cash subtract = 5000 }
+			if = {
+				limit = { exists = scope:szse_debt_target }
+				scope:szse_debt_target = { change_relations = { country = root value = 25 } }
+			}
+		}
+		else = {
+			if = {
+				limit = { exists = scope:szse_debt_target }
+				scope:szse_debt_target = { change_relations = { country = root value = 10 } }
+			}
 		}
 		ordered_scope_state = {
 			limit = { is_incorporated = yes is_capital = yes }
@@ -308,6 +323,7 @@ szse_v09_events.21 = {
 				var:szse_bond_status < 3
 				has_variable = szse_bond_issuer
 				var:szse_bond_issuer = scope:szse_debt_target
+				has_variable = szse_bond_account
 				var:szse_bond_account = 4
 				var:szse_bond_principal >= 1000
 			}
@@ -325,7 +341,6 @@ szse_v09_events.21 = {
 	# D: Always-available Customs Receivership / Subject Fiscal Garnishment (ensures real choice even for subjects/friendly debtors!)
 	option = {
 		name = SZSE_V09_EV21_D_OPT
-		default_option = yes
 		custom_tooltip = SZSE_V09_EV21_D_OPT_TT
 		szse_ext_v09_collect_customs_effect = yes
 		if = {

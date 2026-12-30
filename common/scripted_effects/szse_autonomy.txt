@@ -70,7 +70,7 @@ szse_auto_fundamentals_effect = {
  set_variable = { name = szse_auto_source_trend value = szse_auto_source_change }
 }
 szse_auto_company_in_effect = {
- if = { limit = { var:szse_auto_company_in_plan > 0 investment_pool >= var:szse_auto_company_in_plan szse_auto_source_above_reserve >= var:szse_auto_company_in_plan }
+ if = { limit = { var:szse_auto_company_in_plan > 0 var:szse_auto_company_out_plan <= 0 var:szse_company_cash <= { value = 100000000000 subtract = var:szse_auto_company_in_plan } investment_pool >= var:szse_auto_company_in_plan szse_auto_source_above_reserve >= var:szse_auto_company_in_plan }
   set_variable = { name = szse_auto_before value = investment_pool }
   set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_company_in_plan multiply = -1 } }
   add_investment_pool = var:szse_auto_transfer
@@ -108,7 +108,7 @@ szse_auto_company_out_effect = {
  }
 }
 szse_auto_household_in_effect = {
- if = { limit = { var:szse_auto_household_in_plan > 0 investment_pool >= var:szse_auto_household_in_plan szse_auto_source_above_reserve >= var:szse_auto_household_in_plan }
+ if = { limit = { var:szse_auto_household_in_plan > 0 var:szse_auto_household_out_plan <= 0 var:szse_household_cash <= { value = 100000000000 subtract = var:szse_auto_household_in_plan } investment_pool >= var:szse_auto_household_in_plan szse_auto_source_above_reserve >= var:szse_auto_household_in_plan }
   set_variable = { name = szse_auto_before value = investment_pool }
   set_variable = { name = szse_auto_transfer value = { value = var:szse_auto_household_in_plan multiply = -1 } }
   add_investment_pool = var:szse_auto_transfer
@@ -137,6 +137,7 @@ szse_auto_household_out_effect = {
    change_variable = { name = szse_auto_household_outflow add = var:szse_auto_actual }
    change_variable = { name = szse_auto_household_net subtract = var:szse_auto_actual }
    change_variable = { name = szse_transfer_sequence add = 1 }
+   set_variable = { name = szse_auto_hh_out_ran_t value = 1 days = 28 }
   }
   else = {
    set_variable = { name = szse_auto_reverse value = { value = var:szse_auto_actual multiply = -1 } }

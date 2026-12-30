@@ -147,7 +147,7 @@ szse_ext_v09_collect_gunboat_effect = {
 				NOT = { is_subject_of = root }
 				NOT = { has_war_with = root }
 				NOT = { is_diplomatic_play_enemy_of = root }
-				relations:root < 55
+				relations:root < relations_threshold:cordial
 				trigger_if = {
 					limit = { is_subject = yes }
 					overlord = {
@@ -235,20 +235,25 @@ szse_ext_v09_collect_customs_effect = {
 		scope:szse_debt_target = {
 			add_modifier = { name = szse_ext_v09_customs_receivership years = 5 }
 			change_relations = { country = scope:szse_cust_creditor value = -25 }
-			set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
-			# Immediate real garnishment from target investment_pool (up to £25,000, strictly conserved!)
+			# Immediate real garnishment from target investment_pool (up to £25,000, overflow-safe & before/after conserved; gated by 2Y CD!)
 			if = {
-				limit = { investment_pool >= 1000 }
-				save_temporary_scope_value_as = { name = garn_pay value = { value = investment_pool multiply = 0.08 min = 1000 max = 25000 floor = yes } }
+				limit = { NOT = { has_variable = szse_v09_collect_cd } investment_pool >= 1000 }
+				save_temporary_scope_value_as = { name = garn_pay value = { value = investment_pool max = 312500 multiply = 0.08 min = 1000 max = 25000 floor = yes } }
 				if = {
 					limit = { scope:garn_pay >= 1000 investment_pool >= scope:garn_pay }
+					save_temporary_scope_value_as = { name = garn_before value = investment_pool }
 					add_investment_pool = { value = scope:garn_pay multiply = -1 }
-					scope:szse_cust_creditor = {
-						if = { limit = { has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:garn_pay } }
-						else = { add_treasury = scope:garn_pay }
+					save_temporary_scope_value_as = { name = garn_act value = { value = scope:garn_before subtract = investment_pool min = 0 max = scope:garn_pay } }
+					if = {
+						limit = { scope:garn_act >= 1 }
+						scope:szse_cust_creditor = {
+							if = { limit = { has_variable = szse_state_cash } change_variable = { name = szse_state_cash add = scope:garn_act } }
+							else = { add_treasury = scope:garn_act }
+						}
 					}
 				}
 			}
+			set_variable = { name = szse_v09_collect_cd value = 1 days = 730 }
 		}
 	}
 }
@@ -679,6 +684,7 @@ szse_ext_v09_month_effect = {
 							has_variable = szse_bond_issuer
 							exists = var:szse_bond_issuer
 							NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+							has_variable = szse_bond_account
 							var:szse_bond_account = 4
 							var:szse_bond_principal >= 10000
 							var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }
@@ -693,6 +699,7 @@ szse_ext_v09_month_effect = {
 							has_variable = szse_bond_issuer
 							exists = var:szse_bond_issuer
 							NOT = { var:szse_bond_issuer = scope:szse_v09_player }
+							has_variable = szse_bond_account
 							var:szse_bond_account = 4
 							var:szse_bond_principal >= 10000
 							var:szse_bond_issuer = { OR = { szse_bond_arrears > 0 in_default = yes } }

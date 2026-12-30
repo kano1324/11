@@ -717,7 +717,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_company_can_capitalize = yes }
  szse_banking_b1_company_capitalize_effect = yes
@@ -739,7 +739,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_household_can_capitalize = yes }
  szse_banking_b1_household_capitalize_effect = yes
@@ -761,7 +761,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_company_can_capitalize = yes }
  szse_banking_b2_company_capitalize_effect = yes
@@ -783,7 +783,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_household_can_capitalize = yes }
  szse_banking_b2_household_capitalize_effect = yes
@@ -805,7 +805,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_company_can_capitalize = yes }
  szse_banking_b3_company_capitalize_effect = yes
@@ -827,7 +827,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_household_can_capitalize = yes }
  szse_banking_b3_household_capitalize_effect = yes
@@ -851,7 +851,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_company_can_capitalize = yes }
  szse_banking_b2_company_capitalize_effect = yes
@@ -873,7 +873,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_household_can_capitalize = yes }
  szse_banking_b2_household_capitalize_effect = yes
@@ -895,7 +895,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_company_can_capitalize = yes }
  szse_banking_b3_company_capitalize_effect = yes
@@ -917,7 +917,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_household_can_capitalize = yes }
  szse_banking_b3_household_capitalize_effect = yes
@@ -939,7 +939,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_company_can_capitalize = yes }
  szse_banking_b1_company_capitalize_effect = yes
@@ -961,7 +961,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_household_can_capitalize = yes }
  szse_banking_b1_household_capitalize_effect = yes
@@ -985,7 +985,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_company_can_capitalize = yes }
  szse_banking_b3_company_capitalize_effect = yes
@@ -1007,7 +1007,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b3_units = 0
+ if = { limit = { szse_banking_b3_valid = yes OR = { szse_banking_b3_units = 0
  var:szse_banking_b3_equity < { value = szse_banking_b3_assets multiply = 0.20 } }
  szse_banking_b3_household_can_capitalize = yes }
  szse_banking_b3_household_capitalize_effect = yes
@@ -1029,7 +1029,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_company_can_capitalize = yes }
  szse_banking_b1_company_capitalize_effect = yes
@@ -1051,7 +1051,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b1_units = 0
+ if = { limit = { szse_banking_b1_valid = yes OR = { szse_banking_b1_units = 0
  var:szse_banking_b1_equity < { value = szse_banking_b1_assets multiply = 0.20 } }
  szse_banking_b1_household_can_capitalize = yes }
  szse_banking_b1_household_capitalize_effect = yes
@@ -1073,7 +1073,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_company_can_capitalize = yes }
  szse_banking_b2_company_capitalize_effect = yes
@@ -1095,7 +1095,7 @@ set_variable = { name = szse_banking_household_room_snapshot value = szse_bankin
  divide = 1000 floor = yes multiply = 1000 min = 0 } }
  if = { limit = { var:szse_banking_management_request >= 1000 }
  set_variable = { name = szse_banking_transfer_done value = 0 }
- if = { limit = { OR = { szse_banking_b2_units = 0
+ if = { limit = { szse_banking_b2_valid = yes OR = { szse_banking_b2_units = 0
  var:szse_banking_b2_equity < { value = szse_banking_b2_assets multiply = 0.20 } }
  szse_banking_b2_household_can_capitalize = yes }
  szse_banking_b2_household_capitalize_effect = yes

@@ -77,8 +77,12 @@ textbox = { size = { 86 28 } minimumsize = { 86 28 } maximumsize = { 86 28 } lay
 }
 type szse_rt_bond = flowcontainer { direction = vertical spacing = 6
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 146 48 } minimumsize = { 146 48 } maximumsize = { 146 48 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
- autoresize = no multiline = yes elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_ISSUER_VALUE" tooltip = "SZSE_RT_B_DETAIL" }
+flowcontainer = { direction = vertical size = { 146 48 } minimumsize = { 146 48 } maximumsize = { 146 48 }
+textbox = { size = { 146 24 } minimumsize = { 146 24 } maximumsize = { 146 24 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+ autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_ISSUER_ONLY" tooltip = "SZSE_RT_B_DETAIL" }
+textbox = { size = { 146 24 } minimumsize = { 146 24 } maximumsize = { 146 24 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 16
+ autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_TERM_ONLY" tooltip = "SZSE_RT_B_DETAIL" }
+}
 textbox = { size = { 104 48 } minimumsize = { 104 48 } maximumsize = { 104 48 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_B_PRINCIPAL_VALUE" tooltip = "SZSE_RT_B_DETAIL" }
 textbox = { size = { 72 48 } minimumsize = { 72 48 } maximumsize = { 72 48 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
@@ -101,63 +105,63 @@ szse_text = { text = "SZSE_CYCLE_NORMAL" tooltip = "SZSE_RT_E_PHASE_TT" visible 
 szse_text = { text = "SZSE_CYCLE_HOT" tooltip = "SZSE_RT_E_PHASE_TT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)3')]" }
 szse_text = { text = "SZSE_CYCLE_SUPPLY_STRESS" tooltip = "SZSE_RT_E_PHASE_TT" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_phase_display'), '(CFixedPoint)4')]" }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_GDP" tooltip = "SZSE_RT_E_GDP_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_GDP_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_real_ready_display'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_GDP_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_real_ready_display'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_GDP_TT" }
 }
 }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_SOL" tooltip = "SZSE_RT_E_SOL_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_SOL_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_real_ready_display'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_SOL_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_real_ready_display'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_SOL_TT" }
 }
 }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_PRICES" tooltip = "SZSE_RT_E_PRICES_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_PRICES_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_price_ready_display'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_PRICES_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_price_ready_display'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_PRICES_TT" }
 }
 }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_BASKET" tooltip = "SZSE_RT_E_BASKET_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_BASKET_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_basket_ready_display'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_BASKET_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_cycle_basket_ready_display'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_BASKET_TT" }
 }
 }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_BUBBLE" tooltip = "SZSE_RT_E_BUBBLE_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_BUBBLE_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_bubble_ready'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_BUBBLE_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_bubble_ready'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_BUBBLE_TT" }
 }
 }
 szse_text = { text = "SZSE_FR_PREVIOUS" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_bubble_stale'), '(CFixedPoint)1')]" }
 flowcontainer = { direction = horizontal spacing = 4 
-textbox = { size = { 238 28 } minimumsize = { 238 28 } maximumsize = { 238 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 268 28 } minimumsize = { 268 28 } maximumsize = { 268 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_E_DEBT" tooltip = "SZSE_RT_E_DEBT_TT" }
-flowcontainer = { direction = vertical size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+flowcontainer = { direction = vertical size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 }
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_E_DEBT_VALUE" visible = "[EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_fragility_ready'), '(CFixedPoint)1')]" tooltip = "SZSE_RT_E_DEBT_TT" }
-textbox = { size = { 266 28 } minimumsize = { 266 28 } maximumsize = { 266 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
+textbox = { size = { 236 28 } minimumsize = { 236 28 } maximumsize = { 236 28 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_NA" visible = "[Not(EqualTo_CFixedPoint(GetPlayer.MakeScope.ScriptValue('szse_fr_fragility_ready'), '(CFixedPoint)1'))]" tooltip = "SZSE_RT_E_DEBT_TT" }
 }
 }
@@ -243,8 +247,12 @@ textbox = { size = { 96 28 } minimumsize = { 96 28 } maximumsize = { 96 28 } lay
 }
 type szse_rt_bond_full = vbox { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 6
 hbox = { layoutpolicy_horizontal = expanding layoutpolicy_vertical = shrinking spacing = 8 
-textbox = { size = { 0 48 } minimumsize = { 140 48 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 layoutpolicy_vertical = fixed fontsize = 18
- autoresize = no multiline = yes elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_ISSUER_VALUE" tooltip = "SZSE_RT_B_DETAIL" }
+vbox = { minimumsize = { 140 48 } layoutpolicy_horizontal = expanding layoutstretchfactor_horizontal = 1 layoutpolicy_vertical = fixed
+textbox = { size = { 0 24 } minimumsize = { 0 24 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed fontsize = 18
+ autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_ISSUER_ONLY" tooltip = "SZSE_RT_B_DETAIL" }
+textbox = { size = { 0 24 } minimumsize = { 0 24 } layoutpolicy_horizontal = expanding layoutpolicy_vertical = fixed fontsize = 16
+ autoresize = no multiline = no elide = right align = left|vcenter|nobaseline text = "SZSE_RT_B_TERM_ONLY" tooltip = "SZSE_RT_B_DETAIL" }
+}
 textbox = { size = { 112 48 } minimumsize = { 112 48 } maximumsize = { 112 48 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
  autoresize = no multiline = no elide = right align = right|vcenter|nobaseline text = "SZSE_RT_B_PRINCIPAL_VALUE" tooltip = "SZSE_RT_B_DETAIL" }
 textbox = { size = { 82 48 } minimumsize = { 82 48 } maximumsize = { 82 48 } layoutpolicy_horizontal = fixed layoutpolicy_vertical = fixed fontsize = 18
